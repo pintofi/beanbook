@@ -93,7 +93,11 @@ android {
     // was settled. The namespace is internal, changeable at any time, and moving it touches
     // every source file in the repository, so it is its own change.
     namespace = "io.github.pintofi.beanbook.app"
-    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         applicationId = "io.github.pintofi.beanbook"

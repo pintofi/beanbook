@@ -11,8 +11,8 @@
 # red build. Raise this when Chaquopy documents the wider range.
 agp = "9.2.0"
 kotlin = "2.4.21"
-# Current AndroidX and Compose require compileSdk 37. The SDK package is named
-# "platforms;android-37.0", not "platforms;android-37".
+# Current AndroidX and Compose require compileSdk 37.1. The SDK package is named
+# "platforms;android-37.1", not "platforms;android-37". targetSdk stays where it is.
 composeBom = "2026.09.00"
 # Material 3 is pinned above the BOM (which carries 1.4.0) for the Expressive components --
 # MaterialExpressiveTheme, MotionScheme, ButtonGroup, LoadingIndicator, MaterialShapes --
@@ -30,6 +30,7 @@ detekt = "1.23.8"
 python = "3.13"
 
 compileSdk = "37"
+compileSdkMinor = "1"
 targetSdk = "36"
 # 29, not 28: on API 28 the engine cannot start at all. Chaquopy's libpython3.13.so
 # calls the legacy `open()` syscall from a static constructor, and Android's seccomp

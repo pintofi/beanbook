@@ -20,7 +20,7 @@ not "or later", and they run in-process, so the combined work carries the same t
 ## What you need
 
 - **JDK 21.** The Kotlin toolchain is pinned to 21; the app compiles against Java 17 bytecode.
-- **Android SDK** with `compileSdk` 37. That platform package is named `platforms;android-37.0`
+- **Android SDK** with `compileSdk` 37.1. That platform package is named `platforms;android-37.1`
   rather than `android-37`, which trips people up.
 - **Gradle 9.9.2**, via the wrapper in this repository. Use `./gradlew`.
 - **A host CPython 3.13.** Chaquopy runs pip with it at build time. It is a build tool, not the

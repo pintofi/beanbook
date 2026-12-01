@@ -96,8 +96,8 @@ for badge, pattern, want, source in (
 expect("CONTRIBUTING.md", r"host CPython (3\.\d+)", python_minor, "the host CPython", LIBS)
 expect("CONTRIBUTING.md", r"\*\*JDK (\d+)\.\*\*", jdk, "the JDK", "jvmToolchain in the build files")
 expect("CONTRIBUTING.md", r"\*\*Gradle ([0-9.]+)\*\*", gradle, "Gradle", "gradle-wrapper.properties")
-expect("CONTRIBUTING.md", r"`compileSdk` (\d+)", compile_sdk, "compileSdk", LIBS)
-expect("CONTRIBUTING.md", r"platforms;android-(\d+)\.0", compile_sdk, "the platform package", LIBS)
+expect("CONTRIBUTING.md", r"`compileSdk` (\d+)(?:\.\d+)?", compile_sdk, "compileSdk", LIBS)
+expect("CONTRIBUTING.md", r"platforms;android-(\d+)\.\d+", compile_sdk, "the platform package", LIBS)
 
 ARCH = "docs/architecture.md"
 expect(ARCH, r"^\|\s*Chaquopy\s*\|\s*([0-9.]+)", chaquopy, "Chaquopy in the pinned-versions table", LIBS)
