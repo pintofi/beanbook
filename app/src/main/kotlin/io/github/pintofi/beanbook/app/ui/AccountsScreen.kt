@@ -83,17 +83,28 @@ fun AccountsScreen(
     // The groups the person closed, kept for this project while the app runs: it survives a rotation and a
     // killed process, and is not a preference. One text with a line per group, because a set does not save.
     var collapsedGroups by rememberSaveable(projectKey) { mutableStateOf("") }
+    var opening by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val collapsed = collapsedGroups.split('\n').filter { it.isNotEmpty() }.toSet()
     val (closed, open) = accounts.filter { it.matchesQuery(query) }.partition { it.isClosed }
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FolioPage(modifier = Modifier.readableMeasureCentred()) {
-            message?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
+            // While an account is being opened the answer is beside the button that asked, where it cannot be
+            // scrolled out of sight; success is said by the Undo bar.
+            if (!opening) {
+                message?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
+            }
 
             // Opening an account comes first, then the search, then the accounts by kind.
             if (onSave != null) {
                 FolioHeading("Open an account")
                 FolioGroup {
-                    item { FolioBody { OpenAccountForm(names, accounts.map { it.name }, today, onSave) } }
+                    item {
+                        FolioBody {
+                            OpenAccountForm(names, accounts.map { it.name }, today, onSave, message, opening) {
+                                opening = it
+                            }
+                        }
+                    }
                 }
             }
 
@@ -326,6 +337,10 @@ private fun OpenAccountForm(
     existing: List<String>,
     today: LocalDate,
     onSave: (DirectiveDraft) -> Unit,
+    /** What the last write said, and whether it was this form that asked for it. */
+    message: String?,
+    opening: Boolean,
+    onOpening: (Boolean) -> Unit,
 ) {
     var root by rememberSaveable { mutableStateOf(names.roots.first()) }
     var typed by rememberSaveable { mutableStateOf("") }
@@ -334,12 +349,25 @@ private fun OpenAccountForm(
     // Key and value pairs, kept as one saved string so they survive rotation.
     var details by rememberSaveable { mutableStateOf("") }
     val rows = DetailRows.parse(details)
+    // What was typed stays until the account is opened: a refusal used to take it away with the fields cleared
+    // at the tap.
+    androidx.compose.runtime.LaunchedEffect(message) {
+        if (opening && message?.startsWith("Opened ") == true) {
+            typed = ""
+            currencies = ""
+            details = ""
+            onOpening(false)
+        }
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         names.roots.forEach { FilterChip(selected = root == it, onClick = { root = it }, label = { Text(it) }) }
     }
     OutlinedTextField(
         value = typed,
-        onValueChange = { typed = it },
+        onValueChange = {
+            typed = it
+            onOpening(false)
+        },
         label = { Text("Name under $root") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
@@ -371,14 +399,13 @@ private fun OpenAccountForm(
     if (typed.isNotBlank() && problems.isEmpty() && invalid.isNotEmpty()) Hint(invalid.first(), isError = true)
     Button(
         onClick = {
+            onOpening(true)
             onSave(draft)
-            typed = ""
-            currencies = ""
-            details = ""
         },
         enabled = typed.isNotBlank() && problems.isEmpty() && invalid.isEmpty(),
         modifier = Modifier.fillMaxWidth(),
     ) { Text("Open account") }
+    if (opening) message?.let { StatusLine(it) }
 }
 
 private fun List<Pair<String, String>>.replaced(index: Int, row: Pair<String, String>) =

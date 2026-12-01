@@ -542,7 +542,9 @@ internal fun LedgerApp(
         // keyboard went away and the animation settled.
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.ime),
         // Undo, over any screen, above the bar and under the lifted add button.
-        snackbarHost = { UndoBar() },
+        // Not while the entry form is open: it says "Saved." beside its own button, and the bar would say it
+        // twice. The offer waits in the controller and shows when the form closes.
+        snackbarHost = { if (!adding) UndoBar() },
         topBar = {
             LedgerTopBar(
                 projectName = projects.firstOrNull { it.id == activeProjectId }?.title

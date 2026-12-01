@@ -315,6 +315,7 @@ fun ScannerScreen(
     // preview view's own bitmap, which the Compose viewfinder does not have -- and the analysis
     // frame is the camera's picture rather than a screenshot of the view, so the outline no
     // longer depends on how the preview happens to be letterboxed.
+    val haptics = rememberOutcomeHaptics()
     fun onSample(quad: CropQuad?, frame: androidx.compose.ui.unit.IntSize) {
         // Not while a page is open for editing: the camera is still running behind the editor, and
         // a shutter that fires there would add a page nobody asked for to the batch being reviewed.
@@ -324,7 +325,10 @@ fun ScannerScreen(
         aimed = quad != null
         val fire = shutter.sample(quad, kotlin.math.hypot(frame.width.toFloat(), frame.height.toFloat()))
         holdProgress = if (autoCapture) shutter.progress else 0f
-        if (autoCapture && fire) shoot()
+        if (autoCapture && fire) {
+            haptics.confirm()
+            shoot()
+        }
     }
 
     // Opening the editor forgets what the shutter was holding on, so coming back to the camera has to
