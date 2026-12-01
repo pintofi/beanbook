@@ -33,7 +33,7 @@ What is left from 1.0.6:
 | Item | Status | Why |
 |---|---|---|
 | A TalkBack pass on a device ([#18](https://github.com/pintofi/beanbook/issues/18)) | accepted, on hold | Automated checks do not cover screen-reader order |
-| The instrumentation suite in CI, weekly ([#19](https://github.com/pintofi/beanbook/issues/19)) | in progress: the weekly run exists and is waiting for a green scheduled run | Regressions and flakes should be visible |
+| The instrumentation suite in CI, weekly ([#19](https://github.com/pintofi/beanbook/issues/19)) | merged, ships in 1.0.7: the weekly run is green on schedule | Regressions and flakes should be visible |
 | User-facing strings moved into resources ([#21](https://github.com/pintofi/beanbook/issues/21), [#76](https://github.com/pintofi/beanbook/issues/76)) | accepted, with no visible change | Groundwork for translations |
 | Hand-passed parameters grouped into state holders ([#67](https://github.com/pintofi/beanbook/issues/67)) | accepted | Every new screen needs a parameter threaded through three files |
 | A click-through walkthrough of the app on the site ([#160](https://github.com/pintofi/beanbook/issues/160)) | accepted | Show the app before someone installs it |
