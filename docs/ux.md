@@ -88,6 +88,21 @@ mandatory, not optional.
 
 **Undo** restores a durable snapshot, with a clear description of what will be reverted.
 
+**Feedback after an action** comes in two places and never as a toast. Work on the page the person is
+looking at answers beside the control that asked, in a status line, where it cannot be scrolled out of
+sight (the entry form, Backup, Mirror, and an account being opened). A ledger write that can be undone also
+puts "Opened Assets:Bank. Undo" in the bar over the screen, for entries, accounts opened or closed, and
+deletes. While the entry form is open the bar waits, because the form says "Saved." itself; the offer
+shows when the form closes. A toast cannot carry Undo, cannot be placed above the keyboard and has a fixed
+display time, so the app uses none.
+
+A short **haptic** buzz goes with two outcomes the person may not be looking at: a ledger write that landed
+(when the Undo offer appears) and one that was refused ("Not saved"), and with the scanner's automatic
+shutter. It goes through the system's own haptic feedback, so the person's touch-feedback setting is the
+switch, the app needs no vibration permission, and there is none on Android 10, which lacks the effects.
+Android 13 and later show their own "Copied" confirmation, so the app's own clipboard message is shown only
+before that.
+
 ---
 
 ## 5. Raw editor
@@ -216,7 +231,7 @@ done later under More, Remote.
 
 ### Accounts
 
-More, then Accounts, opens with the form for a new account at the top, then a search box, then the
+More, then Accounts, opens with the form for a new account at the top (what was typed stays until the account is opened, and a refusal is said under the button), then a search box, then the
 open accounts by kind (Assets, Liabilities, Equity, Income, Expenses) with their balance and any
 currency restriction, then the closed accounts. Each of those groups opens and closes with a tap on its
 heading, which says how many accounts it holds and whether it is open; they start open, the choice is kept
@@ -243,3 +258,19 @@ The Expert edition shows one notice on Home after a week of use -- "Beanbook is 
 *Support on Ko-fi* and *No thanks* -- and never again once either is pressed. The Play edition
 shows no donation notice or link (Play Payments policy); it describes the Expert edition at the
 top of More. Never a modal interruption mid-task, and never a dark pattern.
+
+## 11. What's new
+
+After an update, the first time Home is shown, a sheet from the bottom of the screen lists what changed:
+the newest release open, older ones folded, each as a version and a date. The text is `CHANGELOG.md`,
+copied into the app when it is built, with the references to pull requests and issues taken out, so
+the sheet shows no link and needs no network. The Play build is made without the entries that begin
+"Expert edition:", and the Expert build shows them with an "Expert" label.
+
+It shows once for each version and is closed by Close, the scrim, a swipe down or Back. It is only ever
+hosted by Home, which is composed only when it is the page in front and no entry is being added, so it
+never opens over the entry form, the first-run setup, a restore or a passphrase prompt. If the support
+notice is also due, it waits for the next launch. A first install records the version and shows nothing:
+the introduction on the first run is for new people. A version no newer than the one recorded (a
+downgrade, or the same one again) shows nothing and never lowers the record. The record is one line in
+`state/whats-new`; it is not in a backup or a mirror. **What's new** in About opens the same sheet at any time.

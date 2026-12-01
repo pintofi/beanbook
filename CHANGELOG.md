@@ -8,9 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Opening or closing an account offers Undo, and a saved or refused change gives a short vibration if your phone's touch feedback is on. ([#470])
+- After an update, a What's new sheet lists the changes in each version, and About opens it any time. ([#464])
 - The first run has two short pages on Beancount and Fava before setup, with Skip to setup, and they can be reopened from About. ([#461])
 
+### Changed
+- What's new has a header with the version and a count for each kind of change, a card with an icon for each kind, a New label for versions since your last update, and earlier versions folded. ([#471])
+- The example entry on the Beancount page looks like the preview in the entry form. ([#471])
+
 ### Fixed
+- Opening an account from the Accounts page keeps what you typed if it is refused, and says why beside the button. ([#470])
+- Android 13 and later no longer show the app's own clipboard message beside the system's. ([#470])
+- The suggestion list under a field no longer covers the keyboard when the field is near the bottom of the screen. ([#468])
 - The status-bar icon of Beanbook's notifications is larger and easier to recognise. ([#460])
 
 ## [1.0.6] - 2026-11-24
@@ -241,7 +250,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Scripts show their output live, can be cancelled, and no longer stop after 30 seconds.
 - The Mirror page lists the last ten files and decisions.
 - A README with animated artwork, screenshots, a social preview and store images.
-- A Support row in About in the Expert edition, linking to Ko-fi.
+- Expert edition: A Support row in About, linking to Ko-fi.
 - Units, At cost and Market value on Home, Balances and the widgets, matching Fava's switch.
 - Journal filters for errors, pending and flagged entries.
 - Add forms follow the ledger's plugins (`commodity_attr`, `leafonly`, `check_commodity`).
@@ -431,3 +440,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#456]: https://github.com/pintofi/beanbook/issues/456
 [#460]: https://github.com/pintofi/beanbook/issues/460
 [#461]: https://github.com/pintofi/beanbook/issues/461
+[#464]: https://github.com/pintofi/beanbook/issues/464
+[#468]: https://github.com/pintofi/beanbook/issues/468
+[#470]: https://github.com/pintofi/beanbook/issues/470
+[#471]: https://github.com/pintofi/beanbook/issues/471
