@@ -43,6 +43,30 @@ class WhatsNewSheetTest {
         compose.onNodeWithText("An older fix.").assertIsDisplayed()
     }
 
+    @Test fun aVersionSinceTheLastOneSeenIsLabelledNewAndOlderOnesAreNot() {
+        val three = listOf(
+            WhatsNewRelease("1.0.7", "2026-12-01", listOf(WhatsNewGroup("Added", listOf("Newest.")))),
+        ) + releases
+        compose.setContent { MaterialTheme { WhatsNewSheet(onDismiss = {}, releases = three, lastSeen = "1.0.5") } }
+
+        compose.onNodeWithText("New").assertIsDisplayed()
+        compose.onNodeWithText("A bold thing and code.").assertIsDisplayed()
+        compose.onNodeWithText("An older fix.").assertDoesNotExistOrHidden()
+    }
+
+    @Test fun aLongCardShowsItsFirstEntriesAndAButtonForTheRest() {
+        val many = (1..9).map { "Change number $it." }
+        compose.setContent {
+            MaterialTheme {
+                WhatsNewSheet(onDismiss = {}, releases = listOf(WhatsNewRelease("1.0.7", null, listOf(WhatsNewGroup("Added", many)))))
+            }
+        }
+
+        compose.onNodeWithText("Change number 7.").assertDoesNotExist()
+        compose.onNodeWithText("Show all 9").performScrollTo().performClick()
+        compose.onNodeWithText("Change number 9.").performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun closeDismissesTheSheet() {
         var closed = false
         compose.setContent { MaterialTheme { WhatsNewSheet(onDismiss = { closed = true }, releases = releases) } }
