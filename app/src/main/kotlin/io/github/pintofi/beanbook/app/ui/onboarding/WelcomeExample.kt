@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app.ui.onboarding
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,12 +22,12 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.ui.BeanbookMark
 import io.github.pintofi.beanbook.app.ui.InBalanceStamp
 import io.github.pintofi.beanbook.app.ui.RollingFigure
 import io.github.pintofi.beanbook.app.ui.theme.rememberAnimationsEnabled
+import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import kotlinx.coroutines.delay
 
@@ -64,7 +65,7 @@ internal fun WelcomeExample(modifier: Modifier = Modifier) {
             shown = true
         }
     }
-    val mono = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace)
+    val mono = LedgerType.source.copy(color = MaterialTheme.colorScheme.onSurface)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -75,18 +76,27 @@ internal fun WelcomeExample(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(Measure.tight),
     ) {
         Text("A ledger is a list of entries like this one", style = MaterialTheme.typography.labelLarge)
-        Text("2026-10-21 * \"Coffee\"", style = mono.copy(color = MaterialTheme.colorScheme.onSurface))
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text("  Expenses:Food", style = mono)
-            RollingFigure(
-                text = if (shown) "4.50 USD" else "0.00 USD",
-                style = mono,
-                rollInFrom = if (animate) "0.00 USD" else null,
-            )
-        }
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text("  Assets:Cash", style = mono)
-            Text("-4.50 USD", style = mono)
+        // The same box the entry form shows under "Will be written as": the lines in the source face on the
+        // raised surface, so the example looks like the file it stands for.
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .padding(Measure.indent),
+        ) {
+            Text("2026-10-21 * \"Coffee\"", style = mono)
+            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Text("  Expenses:Food", style = mono)
+                RollingFigure(
+                    text = if (shown) "4.50 USD" else "0.00 USD",
+                    style = mono,
+                    rollInFrom = if (animate) "0.00 USD" else null,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Text("  Assets:Cash", style = mono)
+                Text("-4.50 USD", style = mono)
+            }
         }
         Row(
             verticalAlignment = Alignment.CenterVertically,

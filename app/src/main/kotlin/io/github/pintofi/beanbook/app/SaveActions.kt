@@ -70,6 +70,8 @@ internal fun MainActivity.saveText(
      * result was out of date the moment the entry landed.
      */
     reload: Boolean = true,
+    /** What the Undo offer says for a committed write that is not an entry ("opened Assets:Bank"); null offers none. */
+    undoWhat: String? = null,
     onResult: (String) -> Unit = { saveMessage = it },
 ) {
     val ledgerPath = app.workspace.mainFile(projectId).absolutePath
@@ -92,6 +94,8 @@ internal fun MainActivity.saveText(
         ) {
             entryCommits += 1
             app.undo.offerFor(projectId, result, "saved the entry")
+        } else if (result is io.github.pintofi.beanbook.core.data.WriteResult.Committed && undoWhat != null) {
+            app.undo.offerFor(projectId, result, undoWhat)
         }
         // A change the person wrote that adds errors is not only refused: they are asked, and may save it
         // anyway. The form keeps what was typed until they answer.
@@ -105,6 +109,8 @@ internal fun MainActivity.saveText(
                 if (operation in ENTRY_OPERATIONS) {
                     entryCommits += 1
                     app.undo.offerFor(projectId, kept, "saved the entry with errors")
+                } else if (undoWhat != null) {
+                    app.undo.offerFor(projectId, kept, "$undoWhat, with errors")
                 }
                 onResult(
                     "Saved with ${kept.warnings.size} ${if (kept.warnings.size == 1) "error" else "errors"} " +
@@ -154,6 +160,13 @@ internal fun accountSaveMessage(draft: io.github.pintofi.beanbook.core.domain.Di
     }
 }
 
+/** What the Undo bar says after an account was opened or closed: "Opened Assets:Bank." Null for any other draft. */
+internal fun accountUndoWhat(draft: io.github.pintofi.beanbook.core.domain.DirectiveDraft): String? = when (draft) {
+    is io.github.pintofi.beanbook.core.domain.DirectiveDraft.Open -> "opened ${draft.account}"
+    is io.github.pintofi.beanbook.core.domain.DirectiveDraft.Close -> "closed ${draft.account}"
+    else -> null
+}
+
 /**
  * Writes an `open` or `close` line from the entry form or the Accounts screen. Not an entry commit
  * ([OPEN_ACCOUNT_OPERATION]): the form it was started from keeps what was typed.
@@ -173,6 +186,7 @@ internal fun MainActivity.writeAccountDirective(
             draft.render(currencyColumnOf(ledger)),
             OPEN_ACCOUNT_OPERATION,
             target = target,
+            undoWhat = accountUndoWhat(draft),
             onResult = { saveMessage = accountSaveMessage(draft, it) },
         )
     }

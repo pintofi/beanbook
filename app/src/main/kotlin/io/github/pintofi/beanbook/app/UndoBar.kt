@@ -53,9 +53,12 @@ private fun UndoBar(undo: UndoController, onUndone: () -> Unit, modifier: Modifi
     val offer by undo.offer.collectAsStateWithLifecycle()
     val message by undo.message.collectAsStateWithLifecycle()
     val accessibility = LocalAccessibilityManager.current
+    val haptics = io.github.pintofi.beanbook.app.ui.rememberOutcomeHaptics()
 
     LaunchedEffect(offer) {
         val current = offer ?: return@LaunchedEffect
+        // A write landed: the one buzz that says so, for the person who is not looking at the screen.
+        haptics.confirm()
         val wait = accessibility?.calculateRecommendedTimeoutMillis(
             OFFER_MS,
             containsIcons = false,

@@ -40,6 +40,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 
 /**
@@ -175,6 +177,10 @@ fun SuggestingField(
     }
     var focused by remember { mutableStateOf(false) }
     var fieldWidth by remember { mutableStateOf(0) }
+    // Where the field is in the window and how much of the window is usable above the keyboard and the
+    // navigation bar, so the list opens where the person can see it.
+    var room by remember { mutableStateOf(SuggestionRoom()) }
+    val view = androidx.compose.ui.platform.LocalView.current
     // Set when a suggestion is chosen, cleared by the next keystroke: a list that reopens
     // under a value the person just picked from it is the list getting in the way.
     var chosen by remember { mutableStateOf(false) }
@@ -234,6 +240,22 @@ fun SuggestingField(
             modifier = Modifier
                 .fillMaxWidth()
                 .onFocusChanged { focused = it.isFocused }
+                .onGloballyPositioned { coordinates ->
+                    val bounds = coordinates.boundsInWindow()
+                    // Read from the root view: a parent that pads for the keyboard has consumed the insets
+                    // Compose would hand down, and the popup is a window of its own that ignores that padding.
+                    val insets = androidx.core.view.ViewCompat.getRootWindowInsets(view)
+                    val bars = androidx.core.view.WindowInsetsCompat.Type.statusBars()
+                    val bottom = androidx.core.view.WindowInsetsCompat.Type.ime() or
+                        androidx.core.view.WindowInsetsCompat.Type.navigationBars()
+                    room = SuggestionRoom(
+                        fieldLeft = bounds.left.toInt(),
+                        fieldTop = bounds.top.toInt(),
+                        fieldBottom = bounds.bottom.toInt(),
+                        usableTop = insets?.getInsets(bars)?.top ?: 0,
+                        usableBottom = view.rootView.height - (insets?.getInsets(bottom)?.bottom ?: 0),
+                    )
+                }
                 .semantics { contentDescription = describe },
         )
         // An overlay on the fields below, not a part of the layout: inline, the list pushed
@@ -243,14 +265,20 @@ fun SuggestingField(
         // keyboard stays up while it is open.
         if (open) {
             val shown = remember(offered) { offered }
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val placement = suggestionPlacement(
+                room,
+                wantedPx = with(density) { SUGGESTION_LIST_HEIGHT.roundToPx() },
+                minPx = with(density) { (MIN_SUGGESTION_ROWS * 48).dp.roundToPx() },
+            )
             androidx.compose.ui.window.Popup(
-                popupPositionProvider = SuggestionsBelow,
+                popupPositionProvider = SuggestionsAt(placement.above, room),
                 properties = androidx.compose.ui.window.PopupProperties(focusable = false),
             ) {
                 androidx.compose.foundation.layout.Column(
                     modifier = Modifier
                         .width(with(androidx.compose.ui.platform.LocalDensity.current) { fieldWidth.toDp() })
-                        .heightIn(max = SUGGESTION_LIST_HEIGHT)
+                        .heightIn(max = with(density) { placement.maxHeightPx.toDp() })
                         .shadow(4.dp, io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.control)
                         .clip(io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.control)
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
@@ -283,22 +311,53 @@ fun SuggestingField(
     }
 }
 
-/** Under the field it belongs to, level with its left edge; above it when the room below is too small. */
-private object SuggestionsBelow : androidx.compose.ui.window.PopupPositionProvider {
+/** Where the field sits in the window and the part of the window that is not under a system bar or the keyboard. */
+internal data class SuggestionRoom(
+    val fieldLeft: Int = 0,
+    val fieldTop: Int = 0,
+    val fieldBottom: Int = 0,
+    val usableTop: Int = 0,
+    val usableBottom: Int = Int.MAX_VALUE,
+)
+
+/** Which side of the field the list opens on, and the most height it may take there. */
+internal data class SuggestionPlacement(val above: Boolean, val maxHeightPx: Int)
+
+/**
+ * The list opens below the field when at least [minPx] fit between the field and the keyboard, and above it when
+ * there is less room below than above. Either way it is no taller than the room on its side, so it never covers
+ * the keyboard or runs off the screen.
+ */
+internal fun suggestionPlacement(room: SuggestionRoom, wantedPx: Int, minPx: Int): SuggestionPlacement {
+    val below = (room.usableBottom - room.fieldBottom).coerceAtLeast(0)
+    val above = (room.fieldTop - room.usableTop).coerceAtLeast(0)
+    val goAbove = below < minPx && above > below
+    return SuggestionPlacement(goAbove, minOf(wantedPx, if (goAbove) above else below))
+}
+
+/**
+ * Level with the field's left edge, directly under it or directly over it. It goes by the bounds the field itself
+ * measured, not by the anchor the popup is given: that one is not updated while the keyboard moves the field, and
+ * the list was left where the field used to be.
+ */
+private class SuggestionsAt(
+    private val above: Boolean,
+    private val room: SuggestionRoom,
+) : androidx.compose.ui.window.PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: androidx.compose.ui.unit.IntRect,
         windowSize: androidx.compose.ui.unit.IntSize,
         layoutDirection: androidx.compose.ui.unit.LayoutDirection,
         popupContentSize: androidx.compose.ui.unit.IntSize,
     ): androidx.compose.ui.unit.IntOffset {
-        val below = anchorBounds.bottom
-        val fits = below + popupContentSize.height <= windowSize.height
-        val y = if (fits) below else (anchorBounds.top - popupContentSize.height).coerceAtLeast(0)
-        return androidx.compose.ui.unit.IntOffset(anchorBounds.left, y)
+        val y = if (above) (room.fieldTop - popupContentSize.height).coerceAtLeast(0) else room.fieldBottom
+        return androidx.compose.ui.unit.IntOffset(room.fieldLeft, y)
     }
 }
 
-/** About five rows: enough to choose from, not so much that the form scrolls away under it. */
+/** How many 48dp rows the room below the field must hold before the list opens there. */
+private const val MIN_SUGGESTION_ROWS = 2
+
 private val SUGGESTION_LIST_HEIGHT = 240.dp
 
 /** Enough to be useful, few enough that the menu does not become its own screen. */
