@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The first run has two short pages on Beancount and Fava before setup, with Skip to setup, and they can be reopened from About. ([#461])
 
 ### Fixed
+- The suggestion list under a field no longer covers the keyboard when the field is near the bottom of the screen. ([#468])
 - The status-bar icon of Beanbook's notifications is larger and easier to recognise. ([#460])
 
 ## [1.0.6] - 2026-11-24
@@ -433,3 +434,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#460]: https://github.com/pintofi/beanbook/issues/460
 [#461]: https://github.com/pintofi/beanbook/issues/461
 [#464]: https://github.com/pintofi/beanbook/issues/464
+[#468]: https://github.com/pintofi/beanbook/issues/468
