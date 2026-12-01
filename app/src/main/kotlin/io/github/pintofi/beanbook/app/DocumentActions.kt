@@ -1040,7 +1040,10 @@ internal fun MainActivity.diagnosticsUi(): io.github.pintofi.beanbook.app.ui.Dia
         },
         onCopy = {
             clipboard.setText(androidx.compose.ui.text.AnnotatedString(diagnostics.report()))
-            saveMessage = "The report is on the clipboard."
+            // Android 13 and later shows its own "Copied" confirmation, so the app's would say it twice.
+            if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.S_V2) {
+                saveMessage = "The report is on the clipboard."
+            }
         },
         onShare = { shareDiagnostics() },
         onClear = { diagnostics.clear() },

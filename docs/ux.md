@@ -88,6 +88,21 @@ mandatory, not optional.
 
 **Undo** restores a durable snapshot, with a clear description of what will be reverted.
 
+**Feedback after an action** comes in two places and never as a toast. Work on the page the person is
+looking at answers beside the control that asked, in a status line, where it cannot be scrolled out of
+sight (the entry form, Backup, Mirror, and an account being opened). A ledger write that can be undone also
+puts "Opened Assets:Bank. Undo" in the bar over the screen, for entries, accounts opened or closed, and
+deletes. While the entry form is open the bar waits, because the form says "Saved." itself; the offer
+shows when the form closes. A toast cannot carry Undo, cannot be placed above the keyboard and has a fixed
+display time, so the app uses none.
+
+A short **haptic** buzz goes with two outcomes the person may not be looking at: a ledger write that landed
+(when the Undo offer appears) and one that was refused ("Not saved"), and with the scanner's automatic
+shutter. It goes through the system's own haptic feedback, so the person's touch-feedback setting is the
+switch, the app needs no vibration permission, and there is none on Android 10, which lacks the effects.
+Android 13 and later show their own "Copied" confirmation, so the app's own clipboard message is shown only
+before that.
+
 ---
 
 ## 5. Raw editor
@@ -216,7 +231,7 @@ done later under More, Remote.
 
 ### Accounts
 
-More, then Accounts, opens with the form for a new account at the top, then a search box, then the
+More, then Accounts, opens with the form for a new account at the top (what was typed stays until the account is opened, and a refusal is said under the button), then a search box, then the
 open accounts by kind (Assets, Liabilities, Equity, Income, Expenses) with their balance and any
 currency restriction, then the closed accounts. Each of those groups opens and closes with a tap on its
 heading, which says how many accounts it holds and whether it is open; they start open, the choice is kept
