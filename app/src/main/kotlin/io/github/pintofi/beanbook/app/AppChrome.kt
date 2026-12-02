@@ -303,7 +303,9 @@ internal fun ledgerHealth(status: EngineStatus, ledger: LedgerSnapshot?): String
     ledger == null && status is EngineStatus.Failed -> "Couldn't read the ledger"
     ledger == null -> "Loading…"
     else -> listOfNotNull(
-        "${ledger.entryCount} entries",
+        // Beancount calls every directive an entry, so the total included each open and balance line. The
+        // Journal lists transactions, and that is what people count.
+        ledger.entryCounts["Transaction"].let { n -> if (n == 1) "1 transaction" else "${n ?: 0} transactions" },
         when (ledger.errors.size) {
             0 -> "no errors"
             1 -> "1 error"
