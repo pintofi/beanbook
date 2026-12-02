@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The first run has two short pages on Beancount and Fava before setup, with Skip to setup, and they can be reopened from About. ([#461])
 
 ### Changed
+- The count under the project name counts transactions, not every line of the ledger, and the setup heading "Reminders" is now "Notifications". ([#476])
 - What's new has a header with the version and a count for each kind of change, a card with an icon for each kind, a New label for versions since your last update, and earlier versions folded. ([#471])
 - The example entry on the Beancount page looks like the preview in the entry form. ([#471])
 
@@ -444,3 +445,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#468]: https://github.com/pintofi/beanbook/issues/468
 [#470]: https://github.com/pintofi/beanbook/issues/470
 [#471]: https://github.com/pintofi/beanbook/issues/471
+[#476]: https://github.com/pintofi/beanbook/issues/476

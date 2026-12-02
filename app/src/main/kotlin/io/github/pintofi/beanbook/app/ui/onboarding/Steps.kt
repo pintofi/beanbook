@@ -493,7 +493,7 @@ internal fun GetSetStep(
         }
     }
 
-    FolioHeading("Reminders")
+    FolioHeading("Notifications")
     FolioGroup {
         item {
             // Greyed and saying so once the permission is given, so there is nothing left to press.
