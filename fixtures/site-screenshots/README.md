@@ -28,3 +28,8 @@ annotated notes (`site/assets/site.js`) depend on where things sit in those imag
 before replacing any file.
 
 The raw PNGs are not kept in the repository; the WebP files are what the site serves.
+
+The README's and the store listing's pictures use the same ledger and steps: add
+`--profile readme` or `--profile fdroid`. They write into `docs/assets/screenshots` and
+`fastlane/metadata/android/en-US/images/phoneScreenshots`, and record when and from which commit in
+`docs/assets/screenshots/capture.json`.

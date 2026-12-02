@@ -164,13 +164,13 @@ your records out is not a paid feature.
 <sub><b>New entry</b>: the exact text is shown before anything is written.</sub>
 </td>
 <td align="center" width="33%">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/balances-dark.webp"><img src="docs/assets/screenshots/balances-light.webp" width="240" alt="Balances: Assets 6581.90 EUR with Bank and Cash below it, Liabilities -18.50 EUR, Equity -3350.00 EUR, with a filter field, a Filters button and the Units, At cost and Market value switch."></picture><br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/balances-dark.webp"><img src="docs/assets/screenshots/balances-light.webp" width="240" alt="Balances: Assets 6581.90 EUR with Bank and Cash below it, Liabilities -18.50 EUR, Equity -3350.00 EUR, with a Filters button and the Units, At cost and Market value switch."></picture><br>
 <sub><b>Balances</b>, in Units, At cost or Market value, as Fava does.</sub>
 </td>
 </tr>
 <tr>
 <td align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/journal-dark.webp"><img src="docs/assets/screenshots/journal-light.webp" width="240" alt="The Journal: a search field, Errors, Pending and Flagged filters, and entries newest first with their postings. One entry is marked pending, one says Has a document."></picture><br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/journal-dark.webp"><img src="docs/assets/screenshots/journal-light.webp" width="240" alt="The Journal: a Filters button, the Units, At cost and Market value switch, Errors, Pending and Other flags filters, and entries newest first with their postings. One entry is marked pending, one says Has a document."></picture><br>
 <sub><b>Journal</b>: search, and filters for errors, pending entries and other flags.</sub>
 </td>
 <td align="center">
