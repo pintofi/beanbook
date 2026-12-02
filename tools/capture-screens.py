@@ -1,8 +1,21 @@
 #!/usr/bin/env python3
 """Captures the website's screenshots from the app on an emulator, in both themes, in one command.
 
-    python3 tools/capture-screens.py [--out DIR] [--themes light,dark] [--only home,journal]
-                                     [--serial SERIAL] [--package ID] [--dry-run]
+    python3 tools/capture-screens.py [--profile site|readme|fdroid] [--out DIR] [--themes light,dark]
+                                     [--only home,journal] [--serial SERIAL] [--package ID] [--dry-run]
+
+The same capture feeds three places, chosen with `--profile`:
+
+  site    (default) the website's pictures from site/assets/screenshots/manifest.json.
+  readme  the README's pictures in docs/assets/screenshots: the opened entry (written as entry), balances,
+          journal, reports, documents, More scrolled down (more2) and plugins, in both themes, 480 x 853
+          WebP. The widget, the phones montage, the four-field form (form4) and the Balance Sheet
+          comparison are made by hand and left alone.
+  fdroid  the store listing's eight phone screenshots, 1.png to 8.png in fastlane/.../phoneScreenshots:
+          Home, Journal, the entry preview, Balances, Reports, Documents, More, and Home in the dark theme.
+
+`readme` and `fdroid` write when they were captured, and from which commit, to docs/assets/screenshots/
+capture.json, which tools/check-site-screens.py reads to say when the app's screens have changed since.
 
 It replaces the ten-step recipe in fixtures/site-screenshots/README.md. What it does:
 
@@ -193,7 +206,7 @@ def home(dev):
 
 def journal(dev):
     dev.tap("Journal")
-    dev.wait_for("Search entries", prefix=True)
+    dev.wait_for("Filters", prefix=True)
     time.sleep(1.5)
 
 
@@ -204,6 +217,19 @@ def entry(dev):
     dev.tap("Clone")
     dev.wait_for("Save entry")
     time.sleep(1.0)
+
+
+def detail(dev):
+    """An entry opened, with its postings, its document and its Clone, Edit and Delete."""
+    dev.tap("Journal")
+    dev.tap("2026-09-12, Corner grocer", prefix=True)
+    dev.wait_for("Clone")
+    time.sleep(1.0)
+
+
+def close_detail(dev):
+    dev.tap("Close")
+    time.sleep(0.8)
 
 
 def preview(dev):
@@ -233,7 +259,7 @@ def close_form(dev):
 
 def balances(dev):
     dev.tap("Balances")
-    dev.wait_for("Filter accounts", prefix=True)
+    dev.wait_for("Filters", prefix=True)
     time.sleep(1.5)
 
 
@@ -255,6 +281,14 @@ def more(dev):
     time.sleep(1.0)
 
 
+def more_end(dev):
+    """More scrolled down to Remote, Share on Wi-Fi, Plugins and Scripts."""
+    dev.tap("More")
+    dev.wait_for("Projects", prefix=True)
+    dev.scroll_to("Scripts", prefix=True)
+    time.sleep(1.0)
+
+
 def plugins(dev):
     dev.tap("More")
     dev.scroll_to("Plugins", prefix=True)
@@ -267,18 +301,60 @@ def plugins(dev):
 SCREENS = {
     "home": (home, None),
     "journal": (journal, None),
+    "detail": (detail, close_detail),
     "entry": (entry, close_form),
     "preview": (preview, close_form),
     "balances": (balances, None),
     "reports": (reports, None),
     "documents": (documents, None),
     "more": (more, None),
+    "more_end": (more_end, None),
     "plugins": (plugins, None),
 }
 ORDER = list(SCREENS)
 
 
 # --- output ------------------------------------------------------------------------------------
+
+README_DIR = ROOT / "docs" / "assets" / "screenshots"
+FDROID_DIR = ROOT / "fastlane" / "metadata" / "android" / "en-US" / "images" / "phoneScreenshots"
+STAMP = README_DIR / "capture.json"
+# What the README calls each screen it shows.
+README_NAMES = {"detail": "entry", "balances": "balances", "journal": "journal", "reports": "reports",
+                "documents": "documents", "more_end": "more2", "plugins": "plugins"}
+# The store listing, in the order it shows: (file number, screen, theme).
+FDROID_SET = [(1, "home", "light"), (2, "journal", "light"), (3, "preview", "light"), (4, "balances", "light"),
+              (5, "reports", "light"), (6, "documents", "light"), (7, "more", "light"), (8, "home", "dark")]
+
+
+def encode_readme(png, out_dir, screen, theme):
+    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as handle:
+        handle.write(png)
+        path = handle.name
+    try:
+        subprocess.run(["magick", path, "-strip", "-resize", "480x853!", "-quality", "82",
+                        str(out_dir / f"{README_NAMES[screen]}-{theme}.webp")], check=True)
+    finally:
+        os.unlink(path)
+
+
+def encode_fdroid(png, out_dir, number):
+    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as handle:
+        handle.write(png)
+        path = handle.name
+    try:
+        subprocess.run(["magick", path, "-strip", str(out_dir / f"{number}.png")], check=True)
+    finally:
+        os.unlink(path)
+
+
+def write_stamp(profile, themes):
+    stamp = json.loads(STAMP.read_text(encoding="utf-8")) if STAMP.exists() else {}
+    stamp[profile] = {"on": time.strftime("%Y-%m-%d"), "app": app_version(), "commit": git("rev-parse", "HEAD"),
+                      "device": f"Android emulator, {SIZE} at {DENSITY} dpi, font scale 1.0, en-US, portrait",
+                      "fixture": "fixtures/site-screenshots/household", "clock": CLOCK, "themes": themes}
+    STAMP.write_text(json.dumps(stamp, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
 
 def encode(png, out_dir, name):
     with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as handle:
@@ -301,9 +377,61 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
+def capture_set(args):
+    """The README's or the store listing's pictures: the screens they show, in the themes they show them."""
+    if args.profile == "readme":
+        out = args.out or README_DIR
+        themes = args.themes.split(",")
+        steps = [(theme, [name for name in ORDER if name in README_NAMES]) for theme in themes]
+    else:
+        out = args.out or FDROID_DIR
+        themes = ["light", "dark"]
+        steps = [(theme, [s for _, s, t in FDROID_SET if t == theme]) for theme in themes]
+    if args.only:
+        wanted = args.only.split(",")
+        steps = [(theme, [s for s in names if s in wanted]) for theme, names in steps]
+    if not shutil.which("magick") or not shutil.which("adb"):
+        print("capture: needs adb and ImageMagick's magick on the PATH", file=sys.stderr)
+        return 1
+    if args.dry_run:
+        print(f"would capture {steps} into {out}")
+        return 0
+    out.mkdir(parents=True, exist_ok=True)
+    dev = Device(args.serial)
+    try:
+        prepare(dev, args.package)
+        for theme, names in steps:
+            if not names:
+                continue
+            reset_app(dev, args.package, theme)
+            start(dev, args.package)
+            for screen in [s for s in ORDER if s in names]:
+                step, after = SCREENS[screen]
+                step(dev)
+                png = dev.png()
+                if args.profile == "readme":
+                    encode_readme(png, out, screen, theme)
+                else:
+                    encode_fdroid(png, out, next(n for n, s, t in FDROID_SET if s == screen and t == theme))
+                print(f"captured {screen}-{theme}")
+                if after:
+                    after(dev)
+    except Stop as stop:
+        print(f"capture: {stop}", file=sys.stderr)
+        return 1
+    finally:
+        dev.shell("am broadcast -a com.android.systemui.demo -e command exit >/dev/null", check=False)
+        dev.shell("wm size reset; wm density reset", check=False)
+    if not args.only:
+        write_stamp(args.profile, themes)
+        print(f"wrote {STAMP}")
+    return 0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
+    parser.add_argument("--profile", choices=("site", "readme", "fdroid"), default="site")
+    parser.add_argument("--out", type=Path, default=None, help="where to write; the profile's own folder if left out")
     parser.add_argument("--themes", default="light,dark")
     parser.add_argument("--only", help="comma-separated screen ids; any the script knows")
     parser.add_argument("--serial", default=os.environ.get("ANDROID_SERIAL"))
@@ -311,6 +439,9 @@ def main():
     parser.add_argument("--dry-run", action="store_true", help="check the manifest and the tools, touch no device")
     args = parser.parse_args()
 
+    if args.profile != "site":
+        return capture_set(args)
+    args.out = args.out or DEFAULT_OUT
     manifest_path = DEFAULT_OUT / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {"screens": []}
     listed = [s["id"] for s in manifest["screens"]]

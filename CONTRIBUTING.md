@@ -149,6 +149,15 @@ ticked, download the `screenshots` folder from the API 36 artifact into that ass
 commit it: the pictures change in the same pull request as the code, so a reviewer sees them.
 A failing run keeps what was drawn and a picture with the differing pixels in red.
 
+The pictures in the README (`docs/assets/screenshots`) and the store listing
+(`fastlane/.../phoneScreenshots`) are drawn from the same invented ledger as the site's, on an emulator,
+with one command each: `python3 tools/capture-screens.py --profile readme` and `--profile fdroid`
+(see `fixtures/site-screenshots/README.md` for what the emulator needs). Run both before a release, and after
+a change that you can see in them, and commit the new pictures with it. The widget, the phones
+montage, the four-field form and the Balance Sheet comparison in the README are made by hand.
+`tools/check-site-screens.py`, which CI runs, warns when the app's screens have changed since the
+pictures were drawn; the warning does not fail the build.
+
 The Python layer uses the standard library runner, but the interpreter has to have `beancount`
 importable, because a couple of cases load a ledger:
 

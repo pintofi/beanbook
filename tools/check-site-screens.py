@@ -58,6 +58,20 @@ def main():
         if n:
             print(f"check-site-screens: warning: {n} commit(s) touched the app UI since the screenshots "
                   f"({commit}); recapture if the change shows.")
+    stamps = ROOT / "docs" / "assets" / "screenshots" / "capture.json"
+    if stamps.exists() and not errors:
+        for profile, what in (("readme", "the README's pictures"), ("fdroid", "the store listing's pictures")):
+            commit = json.loads(stamps.read_text(encoding="utf-8")).get(profile, {}).get("commit")
+            if not commit:
+                print(f"check-site-screens: warning: {what} have no record of when they were captured; "
+                      f"run tools/capture-screens.py --profile {profile}")
+                continue
+            r = subprocess.run(["git", "log", "--oneline", f"{commit}..HEAD", "--", "app/src/main/kotlin",
+                                "app/src/main/res"], cwd=ROOT, capture_output=True, text=True)
+            n = len(r.stdout.splitlines()) if r.returncode == 0 else 0
+            if n:
+                print(f"check-site-screens: warning: {n} commit(s) touched the app UI since {what} "
+                      f"({commit[:7]}); run tools/capture-screens.py --profile {profile} if the change shows.")
     if errors:
         return 1
     print(f"check-site-screens: {len(manifest['screens'])} screens ok")
