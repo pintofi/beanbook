@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The first run has two short pages on Beancount and Fava before setup, with Skip to setup, and they can be reopened from About. ([#461])
 
 ### Changed
+- On the entry form the keyboard's Next key now walks from the date through payee and description to each posting's account and amount, and choosing an account suggestion moves on to its amount. ([#479])
 - The entry form no longer says a field is wrong while you are still typing in it or before you reach it; pressing Save says everything that is wrong and writes nothing. ([#478])
 - The count under the project name counts transactions, not every line of the ledger, and the setup heading "Reminders" is now "Notifications". ([#476])
 - What's new has a header with the version and a count for each kind of change, a card with an icon for each kind, a New label for versions since your last update, and earlier versions folded. ([#471])
@@ -448,3 +449,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#471]: https://github.com/pintofi/beanbook/issues/471
 [#476]: https://github.com/pintofi/beanbook/issues/476
 [#478]: https://github.com/pintofi/beanbook/issues/478
+[#479]: https://github.com/pintofi/beanbook/issues/479

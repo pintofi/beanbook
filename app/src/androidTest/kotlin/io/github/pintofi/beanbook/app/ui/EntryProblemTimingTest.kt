@@ -3,12 +3,18 @@ package io.github.pintofi.beanbook.app.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.core.domain.LedgerVocabulary
@@ -80,5 +86,21 @@ class EntryProblemTimingTest {
 
         said("needs at least two postings").assertCountEquals(1)
         assertEquals(0, saved.size)
+    }
+
+    @Test fun theKeyboardCarriesAnEntryFromTheFirstAccountToTheLastAmount() {
+        show()
+        val account1 = compose.onNode(hasContentDescription("Account for posting 1"))
+        account1.performClick()
+        account1.performTextInput("Expenses:Fo")
+        compose.onNodeWithContentDescription("Use Expenses:Food").performClick()
+        compose.waitForIdle()
+
+        // Choosing the account moves on to its amount.
+        compose.onNode(isFocused()).assert(hasText("Amount"))
+        compose.onNode(isFocused()).performTextInput("12")
+        compose.onNode(isFocused()).performImeAction()
+        compose.waitForIdle()
+        compose.onNodeWithContentDescription("Account for posting 2").assertIsFocused()
     }
 }

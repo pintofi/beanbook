@@ -12,6 +12,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
@@ -64,6 +65,7 @@ fun DateField(
     modifier: Modifier = Modifier,
     label: String = "Date",
     today: LocalDate = LocalDate.now(),
+    imeAction: ImeAction = ImeAction.Default,
 ) {
     var picking by remember { mutableStateOf(false) }
 
@@ -72,6 +74,7 @@ fun DateField(
         onValueChange = onValueChange,
         label = { Text(label) },
         singleLine = true,
+        keyboardOptions = KeyboardOptions(imeAction = imeAction),
         trailingIcon = {
             IconButton(
                 onClick = { picking = true },
@@ -162,6 +165,9 @@ fun SuggestingField(
      * in the order given is not the right rule: accounts match the way Fava's entry form does.
      */
     matcher: ((typed: String, suggestions: List<String>) -> List<String>)? = null,
+    imeAction: ImeAction = ImeAction.Default,
+    /** Called after a suggestion is tapped, so the form can move on to the next box. */
+    onPicked: () -> Unit = {},
 ) {
     // The field's own copy, so the selection survives the caller's round trip. It follows the
     // caller whenever the caller's value is something the field did not produce -- a template
@@ -235,6 +241,7 @@ fun SuggestingField(
             },
             placeholder = placeholder?.let { { Text(it) } },
             singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = imeAction),
             trailingIcon = trailingIcon,
             leadingIcon = leadingIcon,
             shape = io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.control,
@@ -300,6 +307,7 @@ fun SuggestingField(
                                         selection = TextRange(suggestion.length),
                                     )
                                     onValueChange(suggestion)
+                                    onPicked()
                                 }
                                 .heightIn(min = 48.dp)
                                 .padding(horizontal = 16.dp, vertical = 12.dp)
@@ -417,6 +425,7 @@ fun AmountField(
     modifier: Modifier = Modifier,
     label: String = "Amount",
     placeholder: String? = null,
+    imeAction: ImeAction = ImeAction.Default,
 ) {
     var selection by remember { mutableStateOf(TextRange(value.length)) }
     val field = TextFieldValue(value, selection.coerceIn(0, value.length))
@@ -429,7 +438,7 @@ fun AmountField(
         label = { Text(label) },
         placeholder = placeholder?.let { { Text(it) } },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
         trailingIcon = {
             IconButton(
                 onClick = {

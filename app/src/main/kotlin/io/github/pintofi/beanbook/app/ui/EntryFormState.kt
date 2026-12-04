@@ -52,6 +52,8 @@ internal class PostingRow(
     var notesBefore: List<String> = emptyList()
 
     /** Whether the person has been in this box and gone on: only then is a problem with it said. */
+    val accountFocus = androidx.compose.ui.focus.FocusRequester()
+    val amountFocus = androidx.compose.ui.focus.FocusRequester()
     var accountLeft by mutableStateOf(false)
     var amountLeft by mutableStateOf(false)
 }
