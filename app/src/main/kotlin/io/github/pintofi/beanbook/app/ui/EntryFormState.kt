@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.pintofi.beanbook.core.domain.Amount
+import io.github.pintofi.beanbook.core.domain.DraftProblem
 import io.github.pintofi.beanbook.core.domain.FlagChoice
 import io.github.pintofi.beanbook.core.domain.PostingDraft
 import io.github.pintofi.beanbook.core.domain.TransactionDraft
@@ -49,6 +50,10 @@ internal class PostingRow(
      */
     var comment: String? = null
     var notesBefore: List<String> = emptyList()
+
+    /** Whether the person has been in this box and gone on: only then is a problem with it said. */
+    var accountLeft by mutableStateOf(false)
+    var amountLeft by mutableStateOf(false)
 }
 
 /** One editable metadata pair, on a transaction or on a posting. */
@@ -105,6 +110,51 @@ internal class EntryFormState(date: String, commodity: String) {
      * saved by mistake the way a wrong prefilled one can.
      */
     val rows = mutableStateListOf(PostingRow(), PostingRow())
+
+    /** Whether the date box has been left. */
+    var dateLeft by mutableStateOf(false)
+
+    /** Set when Save was pressed while something was wrong: from then on every problem is said. */
+    var saveAttempted by mutableStateOf(false)
+
+    /**
+     * Set when the boxes were filled in for the person (a template, an entry being edited, Use last): what they
+     * hold was not typed field by field, so their problems are said at once, and so are the buttons that open
+     * an account they name.
+     */
+    var everythingReached by mutableStateOf(false)
+
+    private val sayEverything get() = saveAttempted || everythingReached
+
+    /** The postings as a whole have been reached: the last one's account was left, or the person asked to save. */
+    val postingsReached: Boolean get() = sayEverything || rows.lastOrNull()?.accountLeft == true
+
+    private fun accountLeft(account: String) = rows.any { it.account.trim() == account && it.accountLeft }
+
+    /**
+     * Whether to say [problem] now. A field is not scolded while it is being typed in or before it is reached: an
+     * empty form is not wrong, it is empty, and "not a valid account" under three letters of the first account
+     * is noise. Everything is said once Save is pressed.
+     */
+    fun isShown(problem: DraftProblem): Boolean = sayEverything || when (problem) {
+        is DraftProblem.InvalidDate -> dateLeft
+        is DraftProblem.InvalidAccount -> accountLeft(problem.account)
+        is DraftProblem.UnknownAccount -> accountLeft(problem.account)
+        is DraftProblem.ClosedAccount -> accountLeft(problem.account)
+        is DraftProblem.UnreadableDetails -> accountLeft(problem.account)
+        is DraftProblem.TooFewPostings,
+        is DraftProblem.DoesNotBalance,
+        is DraftProblem.TooManyElidedPostings,
+        is DraftProblem.MissingAmount,
+        -> postingsReached
+        // About a tag, a link, a key or a commodity: said as it is typed, as before.
+        else -> true
+    }
+
+    /** What [unreadableAmounts] says, for the boxes the person has left (all of them once Save was pressed). */
+    fun shownUnreadableAmounts(): List<String> = rows
+        .filter { it.amount.isNotBlank() && parseTypedAmount(it.amount) == null && (sayEverything || it.amountLeft) }
+        .map { unreadableAmountMessage(it.amount) }
 
     /** The entry the boxes describe. A posting with no account is left out, as it always was. */
     fun draft(): TransactionDraft = TransactionDraft(

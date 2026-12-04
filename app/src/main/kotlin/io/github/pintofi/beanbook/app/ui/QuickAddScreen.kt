@@ -152,6 +152,7 @@ fun QuickAddScreen(
 ) {
     // The values of the form live in one plain class, so what they write can be tested without a screen. The
     // delegates keep every use below reading and writing them as before.
+    val haptics = rememberOutcomeHaptics()
     val form = remember {
         EntryFormState(
             // Today, and intentionally so: almost every entry is for the day it is typed, and the
@@ -177,6 +178,8 @@ fun QuickAddScreen(
     val draft = form.draft()
     val problems = draft.validate(format, vocabulary.declaredAccounts, vocabulary.closedOn)
     val unreadableAmounts = form.unreadableAmounts()
+    // What is said now: a problem waits until its field has been left, or Save was pressed.
+    val shownProblems = problems.filter(form::isShown)
 
     // What the session had saved when this form opened, so the sweep answers this form's own
     // save rather than running as soon as a second entry is started.
@@ -232,6 +235,7 @@ fun QuickAddScreen(
         val applied = template.apply(
             runCatching { LocalDate.parse(date.trim()) }.getOrDefault(today),
         )
+        form.everythingReached = true
         date = applied.date
         flagChoice = FlagChoice.of(applied.flag)
         payee = applied.payee.orEmpty()
@@ -275,6 +279,7 @@ fun QuickAddScreen(
             leadingNotes = draft.notes
             trailingNotes = draft.trailingNotes
             draft.postings.firstOrNull()?.amount?.currency?.let { commodity = it }
+            form.everythingReached = true
             rows.clear()
             draft.postings.forEach { posting ->
                 rows.add(
@@ -416,7 +421,7 @@ fun QuickAddScreen(
             DateField(
                 value = date,
                 onValueChange = { date = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().whenLeft { form.dateLeft = true },
                 today = today,
             )
             FlagChoiceRow(choice = flagChoice, onChoice = { flagChoice = it })
@@ -436,6 +441,7 @@ fun QuickAddScreen(
             // Beancount worked out, so only the first keeps its amount; used when the entry's own text
             // cannot be read.
             fun reuseFromEntry(last: io.github.pintofi.beanbook.core.domain.JournalEntry) {
+                form.everythingReached = true
                 narration = last.narration.orEmpty()
                 // Grow to fit: reusing a three-posting entry into two rows would drop
                 // a posting silently, which is exactly the quiet loss the app must not do.
@@ -477,6 +483,7 @@ fun QuickAddScreen(
             // description, the flag, and the tags and links the line writes. Not the date, which is
             // today's, and not what only that entry is: its details, its comments, its documents.
             fun reuseAsWritten(draft: io.github.pintofi.beanbook.core.domain.TransactionDraft) {
+                form.everythingReached = true
                 narration = draft.narration.orEmpty()
                 flagChoice = FlagChoice.of(draft.flag)
                 tagRows.clear()
@@ -629,7 +636,12 @@ fun QuickAddScreen(
 
         // The imbalance is information, not an error: an elided posting is the normal way
         // to let Beancount finish the arithmetic.
-        LedgerReveal(visible = residuals.isNotEmpty(), label = "residual") {
+        // "Does not balance" waits until the last posting has been reached: it is true while the second account is
+        // still being typed, and it is not the person's mistake yet. The line about a posting left blank is not
+        // a complaint and is said at once.
+        val residualShown = residuals.isNotEmpty() &&
+            (form.postingsReached || draft.postings.count { it.isElided } == 1)
+        LedgerReveal(visible = residualShown, label = "residual") {
             val shownResiduals = remember(residuals) { residuals }
             // What Beancount writes, which is the leftover rounded by the ledger's own tolerance.
             val inferred = remember(draft, format) { draft.inferredForBlank(format) }
@@ -731,14 +743,16 @@ fun QuickAddScreen(
     // greeting it with "needs at least two postings" is noise the person did nothing to cause.
     // The button stays disabled either way.
     FormSaveBar(
-        problems = if (dirty) unreadableAmounts + problems.map { it.describe() } else emptyList(),
+        problems = if (dirty || form.saveAttempted) {
+            form.shownUnreadableAmounts() + shownProblems.map { it.describe() }
+        } else emptyList(),
         // What the write did, arriving beside the button that did it.
         message = saveState,
         problemActions = {
             // Only a name the app would write: the reader takes more than Beancount's account rule does.
-            val unopened = problems.filterIsInstance<DraftProblem.UnknownAccount>().map { it.account }.distinct()
+            val unopened = shownProblems.filterIsInstance<DraftProblem.UnknownAccount>().map { it.account }.distinct()
                 .filter { io.github.pintofi.beanbook.core.domain.AccountName.problems(it, names).isEmpty() }
-            if (onOpenAccount != null && dirty) {
+            if (onOpenAccount != null && (dirty || form.saveAttempted)) {
                 unopened.forEach { account ->
                     androidx.compose.material3.OutlinedButton(
                         onClick = {
@@ -760,7 +774,13 @@ fun QuickAddScreen(
         },
     ) {
         Button(
-            onClick = {
+            onClick = onClick@{
+                // Pressed with something wrong: say all of it, and write nothing.
+                if (problems.isNotEmpty() || unreadableAmounts.isNotEmpty()) {
+                    form.saveAttempted = true
+                    haptics.reject()
+                    return@onClick
+                }
                 submitted = draft
                 val what = if (editing != null) "Saving changes" else "Saving entry"
                 saving = SavingForm(
@@ -778,7 +798,7 @@ fun QuickAddScreen(
                     onSave(draft)
                 }
             },
-            enabled = saving == null && problems.isEmpty() && unreadableAmounts.isEmpty() && draft != submitted,
+            enabled = saving == null && draft != submitted,
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
         ) {
             val inFlight = saving
@@ -942,7 +962,7 @@ private fun PostingEditor(
                 suggestions = accountOptions,
                 describe = "Account for posting ${index + 1}",
                 matcher = AccountSuggestions::matching,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).whenLeft { row.accountLeft = true },
             )
             if (removable) {
                 androidx.compose.foundation.layout.Spacer(Modifier.width(Measure.tight))
@@ -959,7 +979,7 @@ private fun PostingEditor(
                 placeholder = if (index == 0) null else "optional",
                 // Even halves: at 3:2 the commodity box was too narrow for "Commodity · PKR",
                 // and the default it falls back to was cut off its own label.
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).whenLeft { row.amountLeft = true },
             )
             SuggestingField(
                 value = row.commodity,

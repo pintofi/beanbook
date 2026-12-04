@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.core.domain.DraftProblem
 import io.github.pintofi.beanbook.core.domain.TransactionDraft
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -113,5 +114,83 @@ class EntryFormStateTest {
 
         assertEquals("kept", draft.headerComment)
         assertEquals(listOf("; above"), draft.notes)
+    }
+
+    // --- when a problem is said ---------------------------------------------------------------------------
+
+    private val unknown = DraftProblem.UnknownAccount("Expenses:Fo")
+
+    @Test fun `an account problem waits until that account has been left`() {
+        val state = form()
+        state.rows[0].account = "Expenses:Fo"
+
+        assertFalse(state.isShown(unknown))
+
+        state.rows[0].accountLeft = true
+        assertTrue(state.isShown(unknown))
+    }
+
+    @Test fun `leaving one account does not say another's problem`() {
+        val state = form()
+        state.rows[0].account = "Expenses:Fo"
+        state.rows[1].account = "Assets:Ca"
+        state.rows[1].accountLeft = true
+
+        assertFalse(state.isShown(unknown))
+    }
+
+    @Test fun `the postings are not called wrong until the last account has been left`() {
+        val state = form()
+        val problems = listOf(DraftProblem.TooFewPostings(1), DraftProblem.DoesNotBalance(emptyList()))
+
+        state.rows[0].accountLeft = true
+        assertFalse(problems.any(state::isShown))
+
+        state.rows[1].accountLeft = true
+        assertTrue(problems.all(state::isShown))
+    }
+
+    @Test fun `a bad date waits until the date box has been left`() {
+        val state = form()
+        val problem = DraftProblem.InvalidDate("2026-1")
+
+        assertFalse(state.isShown(problem))
+        state.dateLeft = true
+        assertTrue(state.isShown(problem))
+    }
+
+    @Test fun `pressing Save says everything`() {
+        val state = form()
+        state.saveAttempted = true
+
+        assertTrue(state.isShown(unknown))
+        assertTrue(state.isShown(DraftProblem.TooFewPostings(0)))
+        assertTrue(state.isShown(DraftProblem.InvalidDate("")))
+        assertTrue(state.postingsReached)
+    }
+
+    @Test fun `a form filled in for the person says everything at once`() {
+        val state = form()
+        state.everythingReached = true
+
+        assertTrue(state.isShown(unknown))
+        assertTrue(state.postingsReached)
+    }
+
+    @Test fun `a problem with a tag is said as it is typed`() {
+        assertTrue(form().isShown(DraftProblem.InvalidTag("a b")))
+    }
+
+    @Test fun `an unreadable amount is said once its box has been left, or Save was pressed`() {
+        val state = form().simple()
+        state.rows[1].amount = "ten"
+
+        assertEquals(emptyList<String>(), state.shownUnreadableAmounts())
+
+        state.rows[1].amountLeft = true
+        assertEquals(1, state.shownUnreadableAmounts().size)
+
+        val other = form().simple().apply { rows[1].amount = "ten"; saveAttempted = true }
+        assertEquals(1, other.shownUnreadableAmounts().size)
     }
 }
