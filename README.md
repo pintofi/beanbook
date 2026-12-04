@@ -192,7 +192,7 @@ your records out is not a paid feature.
 <sub><b>Plugins</b>, with the warning said plainly (Expert edition shown).</sub>
 </td>
 <td align="center">
-<img src="docs/assets/screenshots/widget-home.webp" width="240" alt="An Android home screen with two Beanbook widgets: Net worth 6563.40 EUR, and Balance listing Checking 6568.65 EUR, Cash 13.25 EUR and Groceries 237.80 EUR, each with a plus button to add an entry."><br>
+<img src="docs/assets/screenshots/widget-home.webp" width="240" alt="An Android home screen with two Beanbook widgets: Net worth 6563.40 EUR, and Balance listing Checking 6568.65 EUR, Cash 13.25 EUR and Groceries 237.80 EUR, each with a Units, At cost and Market value switch and a plus button to add an entry."><br>
 <sub><b>Widgets</b> for net worth and chosen balances, each with a + to add an entry.</sub>
 </td>
 </tr>
@@ -511,7 +511,7 @@ and the status of every item.
   - [x] Instrumentation tests in CI, weekly ([#19](https://github.com/pintofi/beanbook/issues/19))
   - [ ] User-facing strings moved into resources ([#21](https://github.com/pintofi/beanbook/issues/21), [#76](https://github.com/pintofi/beanbook/issues/76))
   - [ ] Hand-passed parameters grouped into state holders ([#67](https://github.com/pintofi/beanbook/issues/67))
-  - [ ] A click-through walkthrough of the app on the site ([#160](https://github.com/pintofi/beanbook/issues/160))
+  - [x] A click-through walkthrough of the app on the site ([#160](https://github.com/pintofi/beanbook/issues/160))
 - [ ] **1.1.0 Capture**: add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)); a Quick Settings tile and shortcut ([#24](https://github.com/pintofi/beanbook/issues/24)); templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)); rules that suggest the account for a shared message ([#283](https://github.com/pintofi/beanbook/issues/283)); settling an entry with a linked refund or pay-back ([#242](https://github.com/pintofi/beanbook/issues/242))
 - [ ] **1.2.0 Reconcile and import**: a reconcile screen ([#26](https://github.com/pintofi/beanbook/issues/26)); bank statements on the phone ([#27](https://github.com/pintofi/beanbook/issues/27)); Syncthing conflict files ([#28](https://github.com/pintofi/beanbook/issues/28))
 - [ ] **1.3.0 Reach**: a send queue for a remote Fava ([#29](https://github.com/pintofi/beanbook/issues/29)); price updates on request ([#30](https://github.com/pintofi/beanbook/issues/30)); translations ([#31](https://github.com/pintofi/beanbook/issues/31)); Git sync that never merges for you ([#154](https://github.com/pintofi/beanbook/issues/154))

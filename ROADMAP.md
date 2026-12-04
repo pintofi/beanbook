@@ -36,7 +36,7 @@ What is left from 1.0.6:
 | The instrumentation suite in CI, weekly ([#19](https://github.com/pintofi/beanbook/issues/19)) | done: the weekly run is green on schedule | Regressions and flakes should be visible |
 | User-facing strings moved into resources ([#21](https://github.com/pintofi/beanbook/issues/21), [#76](https://github.com/pintofi/beanbook/issues/76)) | accepted, with no visible change | Groundwork for translations |
 | Hand-passed parameters grouped into state holders ([#67](https://github.com/pintofi/beanbook/issues/67)) | accepted | Every new screen needs a parameter threaded through three files |
-| A click-through walkthrough of the app on the site ([#160](https://github.com/pintofi/beanbook/issues/160)) | accepted | Show the app before someone installs it |
+| A click-through walkthrough of the app on the site ([#160](https://github.com/pintofi/beanbook/issues/160)) | done: the home page gallery steps through nine annotated screens | Show the app before someone installs it |
 | Measured speed figures for the README ([#363](https://github.com/pintofi/beanbook/issues/363)) | accepted | A one-off benchmark on a phone and the emulator |
 
 ## Next: 1.1.0 Capture

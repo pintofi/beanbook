@@ -154,8 +154,8 @@ The pictures in the README (`docs/assets/screenshots`) and the store listing
 with one command each: `python3 tools/capture-screens.py --profile readme` and `--profile fdroid`
 (see `fixtures/site-screenshots/README.md` for what the emulator needs). Run both before a release, and after
 a change that you can see in them, and commit the new pictures with it. After the README pictures, run
-`python3 tools/build-tour.py`, which redraws the tour animation and the phones montage from them. Only the widget and the
-Balance Sheet comparison in the README are made by hand.
+`python3 tools/build-tour.py`, which redraws the tour animation and the phones montage from them. `python3 tools/capture-widget.py` redraws the widget picture on the emulator. Only the
+Balance Sheet comparison in the README is made by hand.
 `tools/check-site-screens.py`, which CI runs, warns when the app's screens have changed since the
 pictures were drawn; the warning does not fail the build.
 

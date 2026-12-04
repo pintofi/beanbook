@@ -258,6 +258,46 @@
           { x: 88.9, y: 56.6, label: "Actions on the file", text: "View it, share it, move it to another account, unlink it, or delete the file." },
         ],
       },
+      detail: {
+        title: "One entry",
+        overview: "A transaction opened from the Journal: everything about it, and what you can do with it.",
+        notes: [
+          { x: 30, y: 19, label: "The entry itself", text: "Its flag, payee and description, and the date it happened." },
+          { x: 52, y: 32, label: "Postings", text: "Each account the entry touches and the amount, as written in the file." },
+          { x: 75, y: 49, label: "Its receipt", text: "A document filed against this entry. View it or share it from here." },
+          { x: 32, y: 60, label: "Where it lives", text: "The file and line the entry is on, so you can find it in your own text." },
+          { x: 15, y: 68, label: "Clone, edit or delete", text: "Clone starts a new entry from this one. Edit and delete change the file, and delete can be undone." },
+        ],
+      },
+      preview: {
+        title: "Exactly what will be written",
+        overview: "Before you save, the entry is shown as the text that will be added to your file.",
+        notes: [
+          { x: 49, y: 16, label: "Transactions and more", text: "Switch to other Beancount entries: balance checks, prices, notes, documents." },
+          { x: 43, y: 55, label: "Will be written as", text: "The exact lines, in the source face. What you see is what lands in the file." },
+          { x: 26, y: 69, label: "Save as a template", text: "Keep this entry's shape, without its date, to start from next time." },
+          { x: 49, y: 82, label: "Save entry", text: "Adds the entry to the end of the file. Nothing is written until you press it." },
+        ],
+      },
+      balances: {
+        title: "Balances",
+        overview: "Every account's balance, with the subtotals Beancount works out.",
+        notes: [
+          { x: 50, y: 17, label: "Filters", text: "Narrow the accounts by time, account or tag, as in Fava." },
+          { x: 50, y: 26, label: "Units, At cost or Market value", text: "The same switch as on Home: how holdings in other commodities are shown." },
+          { x: 77, y: 35, label: "Totals per branch", text: "Each branch of the account tree adds up its children, double-ruled." },
+          { x: 13, y: 42, label: "Open or close a branch", text: "Tap the arrow to see the accounts beneath, or fold them away." },
+        ],
+      },
+      more: {
+        title: "More",
+        overview: "Everything that is not one of the five main screens, in one list.",
+        notes: [
+          { x: 24, y: 22, label: "Your ledger", text: "Projects, accounts, the ledger files themselves, and documents." },
+          { x: 34, y: 34, label: "Accounts", text: "Open an account, or close one you no longer use." },
+          { x: 34, y: 76, label: "Backup", text: "Write a backup, restore one, or schedule it." },
+        ],
+      },
     };
 
     const title = dialog.querySelector("[data-shot-title]");
@@ -525,69 +565,4 @@
     // still settles on the balanced figure the HTML states.
     setTimeout(settle, delay + 600);
   }
-})();
-
-/* -- the walkthrough: one step at a time, hash-driven, so Back and links keep working ------- */
-(() => {
-  const walk = document.querySelector("[data-walk]");
-  if (!walk) return;
-  const steps = [...walk.querySelectorAll(".walk-step")];
-  const status = walk.querySelector("[data-walk-status]");
-  const root = document.documentElement;
-  const theme = () => root.dataset.theme ||
-    (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-
-  // The theme button sets data-theme, which a <picture> media query does not read: set the image by hand.
-  const paint = () => {
-    const t = theme();
-    steps.forEach((step) => {
-      const img = step.querySelector("img");
-      const base = `assets/screenshots/${step.dataset.shot}-${t}`;
-      step.querySelector("source")?.remove();
-      img.srcset = `${base}-540.webp 540w, ${base}-1080.webp 1080w`;
-      img.src = `${base}-540.webp`;
-    });
-  };
-
-  const current = () => {
-    const n = Number((location.hash.match(/^#step-(\d+)$/) || [])[1]);
-    return n >= 1 && n <= steps.length ? n : 1;
-  };
-  let shown = 0;
-  const show = () => {
-    const n = current();
-    steps.forEach((step, i) => { step.hidden = i + 1 !== n; });
-    if (shown && status) status.textContent = `Step ${n} of ${steps.length}: ${steps[n - 1].querySelector("h2").textContent}`;
-    shown = n;
-    // The next picture is fetched before it is wanted.
-    steps[n]?.querySelector("img")?.removeAttribute("loading");
-  };
-  const go = (n) => {
-    if (n >= 1 && n <= steps.length && n !== current()) location.hash = `step-${n}`;
-  };
-
-  paint();
-  walk.dataset.walkReady = "";
-  show();
-  window.addEventListener("hashchange", show);
-  document.addEventListener("sitetheme", paint);
-
-  document.addEventListener("keydown", (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
-    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
-    if (e.key === "ArrowRight") go(current() + 1);
-    if (e.key === "ArrowLeft") go(current() - 1);
-  });
-
-  // A swipe is a mostly-horizontal drag of at least 50px; a vertical scroll is left alone.
-  let from = null;
-  walk.addEventListener("pointerdown", (e) => { from = { x: e.clientX, y: e.clientY }; });
-  walk.addEventListener("pointerup", (e) => {
-    if (!from) return;
-    const dx = e.clientX - from.x;
-    const dy = e.clientY - from.y;
-    from = null;
-    if (Math.abs(dx) >= 50 && Math.abs(dx) > 2 * Math.abs(dy)) go(current() + (dx < 0 ? 1 : -1));
-  });
-  walk.addEventListener("pointercancel", () => { from = null; });
 })();
