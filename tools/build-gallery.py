@@ -4,13 +4,21 @@
     python3 tools/build-gallery.py          rewrite the gallery cards, the version label and the structured data
     python3 tools/build-gallery.py --check  exit 1 if site/index.html is not what the manifest says
 
-Adding or dropping a screen is a manifest edit (id, title, caption, alt) and a recapture with
-tools/capture-screens.py, then this script. The numbered notes in the open dialog are written by hand in
-site/site.js (NOTES), one entry per id.
+Adding or dropping a screen is a manifest edit (id, title, caption, alt, overview, notes) and a recapture
+with tools/capture-screens.py, then this script. Each numbered note in the open dialog names the element it is
+about (`target`); the capture reads where that element is on the screen and writes the note's x and y, so the
+notes follow the layout. This script writes them into site/site.js, and refuses a picture that is not the one
+the notes were placed on (`notes_image`), so a replaced picture cannot keep stale notes.
+
+    python3 tools/build-gallery.py --preview DIR   draw the notes onto each picture, to look at them
+    python3 tools/build-gallery.py --accept ID     say that the hand-placed (`fixed`) notes of screen ID, a web
+                                                   page the capture cannot read, were checked against its picture
 """
+import hashlib
 import html
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -44,15 +52,40 @@ def card(i, s):
             </li>"""
 
 
+def image_hash(sid):
+    return hashlib.sha256((ROOT / "site" / "assets" / "screenshots" / f"{sid}-light-1080.webp").read_bytes()).hexdigest()
+
+
+def notes_js(manifest):
+    out = {}
+    for s in manifest["screens"]:
+        sid = s["id"]
+        notes = s.get("notes") or []
+        if not notes or not s.get("overview", "").strip():
+            raise SystemExit(f"build-gallery: {sid}: needs an overview and at least one note")
+        for n in notes:
+            if not n.get("label", "").strip() or not n.get("text", "").strip():
+                raise SystemExit(f"build-gallery: {sid}: a note has no label or text")
+            if "x" not in n or "y" not in n:
+                raise SystemExit(f'build-gallery: {sid}: the note "{n["label"]}" has no position; run tools/capture-screens.py')
+        if s.get("notes_image") != image_hash(sid):
+            raise SystemExit(
+                f"build-gallery: the notes of {sid} were not placed on this picture. Recapture it with "
+                "tools/capture-screens.py (notes with a target move by themselves)"
+                + ("; its `fixed` notes need looking at: run --preview, check them, then --accept " + sid
+                   if any(n.get("fixed") for n in notes) else ""))
+        out[sid] = {"title": s["title"], "overview": s["overview"],
+                    "notes": [{k: n[k] for k in ("x", "y", "via", "label", "text") if k in n} for n in notes]}
+    body = json.dumps(out, indent=2, ensure_ascii=False)
+    return "    const NOTES = " + body.replace("\n", "\n    ") + ";\n"
+
+
 def build(page, manifest):
     screens = manifest["screens"]
-    notes = SITE_JS.read_text(encoding="utf-8")
     for s in screens:
         for key in ("title", "caption", "alt"):
             if not s.get(key, "").strip() or s[key].strip().upper() == "TODO":
                 raise SystemExit(f"build-gallery: {s['id']}: no {key}")
-        if not re.search(rf"^      {s['id']}: \{{$", notes, re.M):
-            raise SystemExit(f"build-gallery: {s['id']}: no NOTES entry in site/site.js")
     cap = manifest.get("capture", {})
     label = f"Screens from Beanbook {cap.get('app', '')}, captured on {cap.get('on', '')}."
     cards = "\n".join(card(i, s) for i, s in enumerate(screens))
@@ -62,15 +95,47 @@ def build(page, manifest):
     return re.sub(r'("screenshot": \[\n).*?(\n  \])', lambda m: m.group(1) + urls + m.group(2), page, flags=re.S)
 
 
+def build_js(js, manifest):
+    return re.sub(r"(// notes:begin[^\n]*\n).*?(    // notes:end)", lambda m: m.group(1) + notes_js(manifest) + m.group(2), js, flags=re.S)
+
+
+def preview(manifest, folder):
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    for s in manifest["screens"]:
+        args = ["magick", str(ROOT / "site" / "assets" / "screenshots" / f"{s['id']}-light-1080.webp"),
+                "-fill", "#d81b60", "-stroke", "white", "-strokewidth", "3", "-pointsize", "44", "-gravity", "NorthWest"]
+        for i, n in enumerate(s["notes"], 1):
+            cx, cy = n["x"] / 100 * 1080, n["y"] / 100 * 1920
+            args += ["-draw", f"circle {cx:.0f},{cy:.0f} {cx + 26:.0f},{cy:.0f}"]
+        args += ["-stroke", "none", "-fill", "white"]
+        for i, n in enumerate(s["notes"], 1):
+            cx, cy = n["x"] / 100 * 1080, n["y"] / 100 * 1920
+            args += ["-annotate", f"+{cx - 11:.0f}+{cy - 24:.0f}", str(i)]
+        subprocess.run(args + [str(folder / f"{s['id']}.png")], check=True)
+
+
 def main():
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    if "--preview" in sys.argv:
+        preview(manifest, sys.argv[sys.argv.index("--preview") + 1])
+        return 0
+    if "--accept" in sys.argv:
+        sid = sys.argv[sys.argv.index("--accept") + 1]
+        screen = next(s for s in manifest["screens"] if s["id"] == sid)
+        screen["notes_image"] = image_hash(sid)
+        MANIFEST.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        return 0
     page = PAGE.read_text(encoding="utf-8")
-    new = build(page, json.loads(MANIFEST.read_text(encoding="utf-8")))
+    js = SITE_JS.read_text(encoding="utf-8")
+    new, new_js = build(page, manifest), build_js(js, manifest)
     if "--check" in sys.argv:
-        if new != page:
-            print("build-gallery: site/index.html is out of date; run tools/build-gallery.py", file=sys.stderr)
+        if new != page or new_js != js:
+            print("build-gallery: site/index.html or site/site.js is out of date; run tools/build-gallery.py", file=sys.stderr)
             return 1
         return 0
     PAGE.write_text(new, encoding="utf-8")
+    SITE_JS.write_text(new_js, encoding="utf-8")
     return 0
 
 
