@@ -4,61 +4,380 @@
       "id": "home",
       "alt": "Beanbook's Home screen for the Household ledger: net worth, income and expenses, and this month's spending by category.",
       "title": "Home",
-      "caption": "Where the month stands: net worth, income and expenses, and anything in the ledger that needs your attention."
+      "caption": "Where the month stands: net worth, income and expenses, and anything in the ledger that needs your attention.",
+      "overview": "The first screen: where the open ledger stands this month, and anything that needs attention.",
+      "notes": [
+        {
+          "target": "Household",
+          "label": "Switch projects",
+          "text": "The ledger you are in, its number of transactions and whether Beancount found errors. Tap to open another.",
+          "x": 24.0,
+          "y": 6.6
+        },
+        {
+          "target": "Filters",
+          "label": "Filters",
+          "text": "Narrow what Home, the Journal and Balances add up by period, text, tags, amount or account.",
+          "x": 53.5,
+          "y": 18.6
+        },
+        {
+          "target": "6563.40 EUR",
+          "label": "Totals from your entries",
+          "text": "Net worth, income and expenses, worked out by Beancount and double-ruled like a closed column.",
+          "x": 35.5,
+          "y": 29.6
+        },
+        {
+          "target": "Market value",
+          "label": "Units, At cost or Market value",
+          "text": "The same switch Fava has: the figures on Home, Balances and the widgets follow it.",
+          "x": 84.3,
+          "y": 41.1
+        },
+        {
+          "target": "Where the money went",
+          "label": "Where the money went",
+          "text": "This month's spending by category, compared with the month before.",
+          "x": 43.7,
+          "y": 60.3
+        },
+        {
+          "target": "Add an entry",
+          "label": "Add an entry",
+          "text": "Opens the entry form from any main screen.",
+          "x": 79.1,
+          "y": 81.1
+        }
+      ],
+      "notes_image": "dc82477d45ab15e234d80108d54143415b77f8184bbcdf81c86a22f56d4fa75f"
     },
     {
       "id": "journal",
       "alt": "The Journal: recent transactions with their accounts and amounts, one flagged as pending and one with a linked receipt.",
       "title": "Journal",
-      "caption": "Every transaction in the ledger, newest first, with its accounts and amounts. Filters narrow it down."
+      "caption": "Every transaction in the ledger, newest first, with its accounts and amounts. Filters narrow it down.",
+      "overview": "Every transaction in the ledger, newest first, with the accounts and amounts it moves.",
+      "notes": [
+        {
+          "target": "Filters",
+          "label": "Filters",
+          "text": "Find transactions by period, text, tags, amount or account.",
+          "x": 53.5,
+          "y": 17.0
+        },
+        {
+          "target": "Market value",
+          "label": "Units, At cost or Market value",
+          "text": "Show the amounts as held, at what they cost, or at market value.",
+          "x": 83.7,
+          "y": 25.7
+        },
+        {
+          "target": "Pending",
+          "label": "Errors, Pending, Other flags",
+          "text": "Choose one to narrow the list to entries with errors, pending entries, or entries with another flag.",
+          "x": 35.0,
+          "y": 34.6
+        },
+        {
+          "target": "Corner grocer · Weekly shop",
+          "label": "Open an entry",
+          "text": "Tap to see a transaction and clone, edit or delete it. Hold to select several.",
+          "x": 36.2,
+          "y": 75.3
+        },
+        {
+          "target": "Has a document",
+          "label": "Linked receipts",
+          "text": "A transaction with a document says so, and its page opens the file.",
+          "x": 44.6,
+          "y": 78.2
+        }
+      ],
+      "notes_image": "e41569b508ddf68128668ad7db1f544fe1af1c2d8b756e3163ad462792790e2b"
     },
     {
       "id": "detail",
       "alt": "One transaction opened from the Journal: Corner grocer, Weekly shop, 12 September 2026, with its two postings of 71.85 EUR, an attached receipt, its place in transactions.beancount, and Clone, Edit, Delete and Close buttons.",
       "title": "One entry",
-      "caption": "Tap a transaction to read it in full: its postings, the receipts filed against it, and the line in the file where it lives. From here you can clone, edit or delete it."
+      "caption": "Tap a transaction to read it in full: its postings, the receipts filed against it, and the line in the file where it lives. From here you can clone, edit or delete it.",
+      "overview": "A transaction opened from the Journal: everything about it, and what you can do with it.",
+      "notes": [
+        {
+          "target": "Corner grocer · Weekly shop",
+          "label": "The entry itself",
+          "text": "Its flag, payee and description, and the date it happened.",
+          "x": 37.3,
+          "y": 18.8
+        },
+        {
+          "target": "71.85 EUR",
+          "label": "Postings",
+          "text": "Each account the entry touches and the amount, as written in the file.",
+          "x": 85.6,
+          "y": 31.9
+        },
+        {
+          "target": "View",
+          "label": "Its receipt",
+          "text": "A document filed against this entry. View it or share it from here.",
+          "x": 64.2,
+          "y": 49.1
+        },
+        {
+          "target": "transactions.beancount:62",
+          "label": "Where it lives",
+          "text": "The file and line the entry is on, so you can find it in your own text.",
+          "x": 31.9,
+          "y": 60.0
+        },
+        {
+          "target": "Edit",
+          "label": "Clone, edit or delete",
+          "text": "Clone starts a new entry from this one. Edit and delete change the file, and delete can be undone.",
+          "x": 36.7,
+          "y": 67.6
+        }
+      ],
+      "notes_image": "ba73c8dd540cca01344bd865ac1d242736be7aebfd7810ff3f23db95140b4514"
     },
     {
       "id": "entry",
       "alt": "The New entry form, copied from a grocery transaction: date, payee, description, and the first posting's account.",
       "title": "New entry",
-      "caption": "Clone an entry, or start fresh. The form offers the accounts, payees and commodities your ledger already uses."
+      "caption": "Clone an entry, or start fresh. The form offers the accounts, payees and commodities your ledger already uses.",
+      "overview": "Recording a transaction with a form. This one was copied from an earlier grocery shop.",
+      "notes": [
+        {
+          "target": "Other directives",
+          "label": "Transactions and more",
+          "text": "Switch to other Beancount entries: balance checks, prices, notes, documents.",
+          "x": 73.2,
+          "y": 15.9
+        },
+        {
+          "target": "Cleared *",
+          "label": "Flag",
+          "text": "Cleared, pending or another flag, as Beancount writes it.",
+          "x": 20.6,
+          "y": 34.2
+        },
+        {
+          "target": "Use last:",
+          "label": "Reuse the last entry",
+          "text": "Fills in the accounts used the last time for this payee.",
+          "prefix": true,
+          "x": 24.1,
+          "y": 51.9
+        },
+        {
+          "target": "Link",
+          "label": "Tags, links and details",
+          "text": "Everything that belongs to the whole transaction.",
+          "x": 42.5,
+          "y": 69.6
+        },
+        {
+          "target": "Weekly shop",
+          "label": "Payee and description",
+          "text": "Suggestions come from what your ledger already uses, so names stay the same from one entry to the next.",
+          "x": 50.0,
+          "y": 60.7
+        }
+      ],
+      "notes_image": "707cbdc5f55bd63b6332336d8cb7fd152012a5ee01c811cc1af89d3d9bc36d46"
     },
     {
       "id": "preview",
       "alt": "The New entry form scrolled down to the amount fields and the Will be written as box, which shows the entry as Beancount text above the Save entry button.",
       "title": "Exactly what will be written",
-      "caption": "Before you save, the entry is shown as the text that will be appended to your file. Nothing is hidden behind the form."
+      "caption": "Before you save, the entry is shown as the text that will be appended to your file. Nothing is hidden behind the form.",
+      "overview": "Before you save, the entry is shown as the text that will be added to your file.",
+      "notes": [
+        {
+          "target": "Other directives",
+          "label": "Transactions and more",
+          "text": "Switch to other Beancount entries: balance checks, prices, notes, documents.",
+          "x": 73.2,
+          "y": 15.8
+        },
+        {
+          "target": "Add posting",
+          "label": "Postings",
+          "text": "Each posting is an account and an amount. The form says what does not balance before you save.",
+          "x": 24.9,
+          "y": 38.2
+        },
+        {
+          "target": "2026-09-18 * ",
+          "label": "Will be written as",
+          "text": "The exact lines, in the source face. What you see is what lands in the file.",
+          "prefix": true,
+          "x": 51.9,
+          "y": 57.1
+        },
+        {
+          "target": "Save as template",
+          "label": "Save as a template",
+          "text": "Keep this entry's shape, without its date, to start from next time.",
+          "x": 24.7,
+          "y": 68.8
+        },
+        {
+          "target": "Save entry",
+          "label": "Save entry",
+          "text": "Adds the entry to the end of the file. Nothing is written until you press it.",
+          "x": 50.0,
+          "y": 81.8
+        }
+      ],
+      "notes_image": "ad07f5d897dddd6eb3b72f15df013e86046acb0b0ef19ab9acc4c291486ab5c6"
     },
     {
       "id": "balances",
       "alt": "The Balances screen for the Household ledger: Assets 6581.90 EUR with Bank and Cash beneath it, Liabilities and Equity, with Units, At cost and Market value buttons above.",
       "title": "Balances",
-      "caption": "Every account's balance, in units, at cost or at market value, with the subtotals Beancount computes."
+      "caption": "Every account's balance, in units, at cost or at market value, with the subtotals Beancount computes.",
+      "overview": "Every account's balance, with the subtotals Beancount works out.",
+      "notes": [
+        {
+          "target": "Filters",
+          "label": "Filters",
+          "text": "Narrow the accounts by period, text, tags, amount or account.",
+          "x": 53.5,
+          "y": 17.0
+        },
+        {
+          "target": "Market value",
+          "label": "Units, At cost or Market value",
+          "text": "The same switch as on Home: how holdings in other commodities are shown.",
+          "x": 83.7,
+          "y": 25.7
+        },
+        {
+          "target": "6581.90 EUR",
+          "label": "Totals per branch",
+          "text": "Each branch of the account tree adds up its children, double-ruled.",
+          "x": 79.5,
+          "y": 34.0
+        },
+        {
+          "target": "Bank",
+          "label": "Open or close a branch",
+          "text": "Tap a branch to see the accounts beneath it, or fold them away.",
+          "x": 22.4,
+          "y": 41.8
+        }
+      ],
+      "notes_image": "b3f9470d8b728c9ee6898f49cefc5f8c031979f1f9a85ea6855a833e47af3faf"
     },
     {
       "id": "reports",
       "alt": "Fava's Income Statement inside the app: monthly income and expenses as stacked bars.",
       "title": "Reports",
-      "caption": "Fava's reports, such as the income statement, run on the phone against your own ledger."
+      "caption": "Fava's reports, such as the income statement, run on the phone against your own ledger.",
+      "overview": "Fava, the web interface for Beancount, running on the phone and reading the same files.",
+      "notes": [
+        {
+          "x": 65.7,
+          "y": 15.6,
+          "fixed": true,
+          "label": "Fava on your device",
+          "text": "The balance sheet, income statement, journal and queries people use with Beancount on a computer."
+        },
+        {
+          "x": 38,
+          "y": 28.4,
+          "fixed": true,
+          "label": "Filters",
+          "text": "Narrow any report by time, account, tag or payee."
+        },
+        {
+          "x": 87,
+          "y": 37.4,
+          "fixed": true,
+          "label": "Chart options",
+          "text": "Stacked or single bars, at cost or at market value, by month or by year."
+        },
+        {
+          "x": 61,
+          "y": 62.5,
+          "fixed": true,
+          "label": "Charts from your entries",
+          "text": "Income and expenses by month, drawn from the ledger itself."
+        }
+      ],
+      "notes_image": "144a526e8bb411e7ac54dc5603a0c28a3d0e8c3a7195146909e0f9fd1ab893ef"
     },
     {
       "id": "documents",
       "alt": "The Documents screen's Organize tab: two receipts, each with the account it is filed under and actions to view, share, refile, unlink or delete.",
       "title": "Documents",
-      "caption": "Receipts and statements, photographed or attached, filed under an account or an entry."
+      "caption": "Receipts and statements, photographed or attached, filed under an account or an entry.",
+      "overview": "Receipts and statements in the project, each filed under an account or linked from an entry.",
+      "notes": [
+        {
+          "target": "Organize",
+          "label": "Add and organize",
+          "text": "Scan or attach on Add; Organize lists every document in the project.",
+          "x": 72.5,
+          "y": 17.0
+        },
+        {
+          "target": "Attached to ",
+          "label": "Filed where it belongs",
+          "text": "Each document with the account it is filed under, or the entry it is attached to.",
+          "prefix": true,
+          "x": 41.5,
+          "y": 32.9
+        },
+        {
+          "target": "Share",
+          "label": "Actions on the file",
+          "text": "View it, share it, move it to another account, unlink it, or delete the file.",
+          "x": 36.9,
+          "y": 37.8
+        }
+      ],
+      "notes_image": "8a9388bbb04b0670f28ce5d6bfbdf855ba93e51c9f389f6fbb1098094d4b76df"
     },
     {
       "id": "more",
       "alt": "The More menu: Projects, Accounts, Files and Documents under Your ledger, and Backup under Keep it safe.",
       "title": "More",
-      "caption": "Projects, accounts, files, documents, backup and settings, kept out of the way of the five main screens."
+      "caption": "Projects, accounts, files, documents, backup and settings, kept out of the way of the five main screens.",
+      "overview": "Everything that is not one of the five main screens, in one list.",
+      "notes": [
+        {
+          "target": "Projects",
+          "label": "Your ledger",
+          "text": "Projects, accounts, the ledger files themselves, and documents.",
+          "x": 29.7,
+          "y": 22.2
+        },
+        {
+          "target": "Accounts",
+          "label": "Accounts",
+          "text": "Open an account, or close one you no longer use.",
+          "x": 30.6,
+          "y": 34.0
+        },
+        {
+          "target": "Backup",
+          "label": "Backup",
+          "text": "Write a backup, restore one, or schedule it.",
+          "x": 28.9,
+          "y": 76.6
+        }
+      ],
+      "notes_image": "28299c0d39d59e690efee107907f7f6cbef2adfb9da2091172f690f1ebc82c4f"
     }
   ],
   "capture": {
     "on": "2026-12-04",
     "app": "1.0.6",
-    "commit": "314ca33022f82afa42c790c2b9b0cec1b112a23e",
+    "commit": "7a637b9472881b04c5be112a85bde9f5860e5a4c",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",

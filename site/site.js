@@ -206,99 +206,304 @@
     if (!dialog || typeof dialog.showModal !== "function") return;
 
     // x and y are where each note points, as percentages of the screenshot.
+    // notes:begin (written by tools/build-gallery.py from site/assets/screenshots/manifest.json; edit the manifest)
     const NOTES = {
-      home: {
-        title: "Home",
-        overview: "The first screen: where the open ledger stands this month, and anything that needs attention.",
-        notes: [
-          { x: 46.3, y: 7.6, label: "Switch projects", text: "The ledger you are in, its number of entries and whether Beancount found errors. Tap to open another." },
-          { x: 63.7, y: 16.7, label: "Totals from your entries", text: "Net worth, income and expenses, worked out by Beancount and double-ruled like a closed column." },
-          { x: 95, y: 28.1, label: "Units, At cost or Market value", text: "The same switch Fava has: the figures on Home, Balances and the widgets follow it." },
-          { x: 43, y: 47.2, label: "Where the money went", text: "This month's spending by category, compared with the month before." },
-          { x: 78.9, y: 81, label: "Add an entry", text: "Opens the entry form from any main screen." },
-        ],
+      "home": {
+        "title": "Home",
+        "overview": "The first screen: where the open ledger stands this month, and anything that needs attention.",
+        "notes": [
+          {
+            "x": 24.0,
+            "y": 6.6,
+            "label": "Switch projects",
+            "text": "The ledger you are in, its number of transactions and whether Beancount found errors. Tap to open another."
+          },
+          {
+            "x": 53.5,
+            "y": 18.6,
+            "label": "Filters",
+            "text": "Narrow what Home, the Journal and Balances add up by period, text, tags, amount or account."
+          },
+          {
+            "x": 35.5,
+            "y": 29.6,
+            "label": "Totals from your entries",
+            "text": "Net worth, income and expenses, worked out by Beancount and double-ruled like a closed column."
+          },
+          {
+            "x": 84.3,
+            "y": 41.1,
+            "label": "Units, At cost or Market value",
+            "text": "The same switch Fava has: the figures on Home, Balances and the widgets follow it."
+          },
+          {
+            "x": 43.7,
+            "y": 60.3,
+            "label": "Where the money went",
+            "text": "This month's spending by category, compared with the month before."
+          },
+          {
+            "x": 79.1,
+            "y": 81.1,
+            "label": "Add an entry",
+            "text": "Opens the entry form from any main screen."
+          }
+        ]
       },
-      entry: {
-        title: "New entry",
-        overview: "Recording a transaction with a form. This one was copied from an earlier grocery shop.",
-        notes: [
-          { x: 88, y: 15.9, label: "Transactions and more", text: "Switch to other Beancount entries: balance checks, prices, notes, documents." },
-          { x: 43, y: 44.2, label: "Reuse the last entry", text: "Fills in the accounts used the last time for this payee." },
-          { x: 84.8, y: 62, label: "Tags, details and receipts", text: "Everything that belongs to the whole transaction, including a receipt to scan or attach." },
-          { x: 11.5, y: 76, label: "Postings", text: "Each posting is an account and an amount. The form says what does not balance before you save." },
-        ],
+      "journal": {
+        "title": "Journal",
+        "overview": "Every transaction in the ledger, newest first, with the accounts and amounts it moves.",
+        "notes": [
+          {
+            "x": 53.5,
+            "y": 17.0,
+            "label": "Filters",
+            "text": "Find transactions by period, text, tags, amount or account."
+          },
+          {
+            "x": 83.7,
+            "y": 25.7,
+            "label": "Units, At cost or Market value",
+            "text": "Show the amounts as held, at what they cost, or at market value."
+          },
+          {
+            "x": 35.0,
+            "y": 34.6,
+            "label": "Errors, Pending, Other flags",
+            "text": "Choose one to narrow the list to entries with errors, pending entries, or entries with another flag."
+          },
+          {
+            "x": 36.2,
+            "y": 75.3,
+            "label": "Open an entry",
+            "text": "Tap to see a transaction and clone, edit or delete it. Hold to select several."
+          },
+          {
+            "x": 44.6,
+            "y": 78.2,
+            "label": "Linked receipts",
+            "text": "A transaction with a document says so, and its page opens the file."
+          }
+        ]
       },
-      journal: {
-        title: "Journal",
-        overview: "Every entry in the ledger, newest first, with the accounts and amounts it moves.",
-        notes: [
-          { x: 95, y: 18.2, label: "Search", text: "Find entries by date, payee, description or account." },
-          { x: 68, y: 27.1, label: "Errors, Pending, Other flags", text: "Choose one to narrow the list to entries with errors, pending entries, or entries with another flag." },
-          { x: 61.9, y: 33.9, label: "Open an entry", text: "Tap to see an entry and copy, edit or delete it. Hold to select several." },
-          { x: 7, y: 50.8, via: 47, label: "Cleared or pending", text: "Two equal rules mean cleared; a half-drawn rule marks an entry flagged for another look." },
-          { x: 55.6, y: 70.6, label: "Linked receipts", text: "An entry with a document says so, and its page opens the file." },
-        ],
+      "detail": {
+        "title": "One entry",
+        "overview": "A transaction opened from the Journal: everything about it, and what you can do with it.",
+        "notes": [
+          {
+            "x": 37.3,
+            "y": 18.8,
+            "label": "The entry itself",
+            "text": "Its flag, payee and description, and the date it happened."
+          },
+          {
+            "x": 85.6,
+            "y": 31.9,
+            "label": "Postings",
+            "text": "Each account the entry touches and the amount, as written in the file."
+          },
+          {
+            "x": 64.2,
+            "y": 49.1,
+            "label": "Its receipt",
+            "text": "A document filed against this entry. View it or share it from here."
+          },
+          {
+            "x": 31.9,
+            "y": 60.0,
+            "label": "Where it lives",
+            "text": "The file and line the entry is on, so you can find it in your own text."
+          },
+          {
+            "x": 36.7,
+            "y": 67.6,
+            "label": "Clone, edit or delete",
+            "text": "Clone starts a new entry from this one. Edit and delete change the file, and delete can be undone."
+          }
+        ]
       },
-      reports: {
-        title: "Reports",
-        overview: "Fava, the web interface for Beancount, running on the phone and reading the same files.",
-        notes: [
-          { x: 81.9, y: 15.6, label: "Fava on your device", text: "The balance sheet, income statement, journal and queries people use with Beancount on a computer." },
-          { x: 72.6, y: 22.1, label: "Filters", text: "Narrow any report by time, account, tag or payee." },
-          { x: 96.3, y: 37.3, label: "Chart options", text: "Stacked or single bars, at cost or at market value, by month or by year." },
-          { x: 59.6, y: 62.5, label: "Charts from your entries", text: "Income and expenses by month, drawn from the ledger itself." },
-        ],
+      "entry": {
+        "title": "New entry",
+        "overview": "Recording a transaction with a form. This one was copied from an earlier grocery shop.",
+        "notes": [
+          {
+            "x": 73.2,
+            "y": 15.9,
+            "label": "Transactions and more",
+            "text": "Switch to other Beancount entries: balance checks, prices, notes, documents."
+          },
+          {
+            "x": 20.6,
+            "y": 34.2,
+            "label": "Flag",
+            "text": "Cleared, pending or another flag, as Beancount writes it."
+          },
+          {
+            "x": 24.1,
+            "y": 51.9,
+            "label": "Reuse the last entry",
+            "text": "Fills in the accounts used the last time for this payee."
+          },
+          {
+            "x": 42.5,
+            "y": 69.6,
+            "label": "Tags, links and details",
+            "text": "Everything that belongs to the whole transaction."
+          },
+          {
+            "x": 50.0,
+            "y": 60.7,
+            "label": "Payee and description",
+            "text": "Suggestions come from what your ledger already uses, so names stay the same from one entry to the next."
+          }
+        ]
       },
-      documents: {
-        title: "Documents",
-        overview: "Receipts and statements in the project, each filed under an account or linked from an entry.",
-        notes: [
-          { x: 72.6, y: 16.9, label: "Add and organize", text: "Scan or attach on Add; Organize lists every document in the project." },
-          { x: 55.2, y: 51.7, label: "Filed where it belongs", text: "Each document with the account it is filed under, or the entry it is attached to." },
-          { x: 88.9, y: 56.6, label: "Actions on the file", text: "View it, share it, move it to another account, unlink it, or delete the file." },
-        ],
+      "preview": {
+        "title": "Exactly what will be written",
+        "overview": "Before you save, the entry is shown as the text that will be added to your file.",
+        "notes": [
+          {
+            "x": 73.2,
+            "y": 15.8,
+            "label": "Transactions and more",
+            "text": "Switch to other Beancount entries: balance checks, prices, notes, documents."
+          },
+          {
+            "x": 24.9,
+            "y": 38.2,
+            "label": "Postings",
+            "text": "Each posting is an account and an amount. The form says what does not balance before you save."
+          },
+          {
+            "x": 51.9,
+            "y": 57.1,
+            "label": "Will be written as",
+            "text": "The exact lines, in the source face. What you see is what lands in the file."
+          },
+          {
+            "x": 24.7,
+            "y": 68.8,
+            "label": "Save as a template",
+            "text": "Keep this entry's shape, without its date, to start from next time."
+          },
+          {
+            "x": 50.0,
+            "y": 81.8,
+            "label": "Save entry",
+            "text": "Adds the entry to the end of the file. Nothing is written until you press it."
+          }
+        ]
       },
-      detail: {
-        title: "One entry",
-        overview: "A transaction opened from the Journal: everything about it, and what you can do with it.",
-        notes: [
-          { x: 30, y: 19, label: "The entry itself", text: "Its flag, payee and description, and the date it happened." },
-          { x: 52, y: 32, label: "Postings", text: "Each account the entry touches and the amount, as written in the file." },
-          { x: 75, y: 49, label: "Its receipt", text: "A document filed against this entry. View it or share it from here." },
-          { x: 32, y: 60, label: "Where it lives", text: "The file and line the entry is on, so you can find it in your own text." },
-          { x: 15, y: 68, label: "Clone, edit or delete", text: "Clone starts a new entry from this one. Edit and delete change the file, and delete can be undone." },
-        ],
+      "balances": {
+        "title": "Balances",
+        "overview": "Every account's balance, with the subtotals Beancount works out.",
+        "notes": [
+          {
+            "x": 53.5,
+            "y": 17.0,
+            "label": "Filters",
+            "text": "Narrow the accounts by period, text, tags, amount or account."
+          },
+          {
+            "x": 83.7,
+            "y": 25.7,
+            "label": "Units, At cost or Market value",
+            "text": "The same switch as on Home: how holdings in other commodities are shown."
+          },
+          {
+            "x": 79.5,
+            "y": 34.0,
+            "label": "Totals per branch",
+            "text": "Each branch of the account tree adds up its children, double-ruled."
+          },
+          {
+            "x": 22.4,
+            "y": 41.8,
+            "label": "Open or close a branch",
+            "text": "Tap a branch to see the accounts beneath it, or fold them away."
+          }
+        ]
       },
-      preview: {
-        title: "Exactly what will be written",
-        overview: "Before you save, the entry is shown as the text that will be added to your file.",
-        notes: [
-          { x: 49, y: 16, label: "Transactions and more", text: "Switch to other Beancount entries: balance checks, prices, notes, documents." },
-          { x: 43, y: 55, label: "Will be written as", text: "The exact lines, in the source face. What you see is what lands in the file." },
-          { x: 26, y: 69, label: "Save as a template", text: "Keep this entry's shape, without its date, to start from next time." },
-          { x: 49, y: 82, label: "Save entry", text: "Adds the entry to the end of the file. Nothing is written until you press it." },
-        ],
+      "reports": {
+        "title": "Reports",
+        "overview": "Fava, the web interface for Beancount, running on the phone and reading the same files.",
+        "notes": [
+          {
+            "x": 65.7,
+            "y": 15.6,
+            "label": "Fava on your device",
+            "text": "The balance sheet, income statement, journal and queries people use with Beancount on a computer."
+          },
+          {
+            "x": 38,
+            "y": 28.4,
+            "label": "Filters",
+            "text": "Narrow any report by time, account, tag or payee."
+          },
+          {
+            "x": 87,
+            "y": 37.4,
+            "label": "Chart options",
+            "text": "Stacked or single bars, at cost or at market value, by month or by year."
+          },
+          {
+            "x": 61,
+            "y": 62.5,
+            "label": "Charts from your entries",
+            "text": "Income and expenses by month, drawn from the ledger itself."
+          }
+        ]
       },
-      balances: {
-        title: "Balances",
-        overview: "Every account's balance, with the subtotals Beancount works out.",
-        notes: [
-          { x: 50, y: 17, label: "Filters", text: "Narrow the accounts by time, account or tag, as in Fava." },
-          { x: 50, y: 26, label: "Units, At cost or Market value", text: "The same switch as on Home: how holdings in other commodities are shown." },
-          { x: 77, y: 35, label: "Totals per branch", text: "Each branch of the account tree adds up its children, double-ruled." },
-          { x: 13, y: 42, label: "Open or close a branch", text: "Tap the arrow to see the accounts beneath, or fold them away." },
-        ],
+      "documents": {
+        "title": "Documents",
+        "overview": "Receipts and statements in the project, each filed under an account or linked from an entry.",
+        "notes": [
+          {
+            "x": 72.5,
+            "y": 17.0,
+            "label": "Add and organize",
+            "text": "Scan or attach on Add; Organize lists every document in the project."
+          },
+          {
+            "x": 41.5,
+            "y": 32.9,
+            "label": "Filed where it belongs",
+            "text": "Each document with the account it is filed under, or the entry it is attached to."
+          },
+          {
+            "x": 36.9,
+            "y": 37.8,
+            "label": "Actions on the file",
+            "text": "View it, share it, move it to another account, unlink it, or delete the file."
+          }
+        ]
       },
-      more: {
-        title: "More",
-        overview: "Everything that is not one of the five main screens, in one list.",
-        notes: [
-          { x: 24, y: 22, label: "Your ledger", text: "Projects, accounts, the ledger files themselves, and documents." },
-          { x: 34, y: 34, label: "Accounts", text: "Open an account, or close one you no longer use." },
-          { x: 34, y: 76, label: "Backup", text: "Write a backup, restore one, or schedule it." },
-        ],
-      },
+      "more": {
+        "title": "More",
+        "overview": "Everything that is not one of the five main screens, in one list.",
+        "notes": [
+          {
+            "x": 29.7,
+            "y": 22.2,
+            "label": "Your ledger",
+            "text": "Projects, accounts, the ledger files themselves, and documents."
+          },
+          {
+            "x": 30.6,
+            "y": 34.0,
+            "label": "Accounts",
+            "text": "Open an account, or close one you no longer use."
+          },
+          {
+            "x": 28.9,
+            "y": 76.6,
+            "label": "Backup",
+            "text": "Write a backup, restore one, or schedule it."
+          }
+        ]
+      }
     };
+    // notes:end
 
     const title = dialog.querySelector("[data-shot-title]");
     const overview = dialog.querySelector("[data-shot-overview]");

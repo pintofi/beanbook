@@ -7,6 +7,10 @@
 The same capture feeds three places, chosen with `--profile`:
 
   site    (default) the website's pictures from site/assets/screenshots/manifest.json.
+          Each numbered note on the home page gallery names the element it is about; the capture reads
+          where that element is and writes the note's position into the manifest, and stops if the
+          element is gone. Then run tools/build-gallery.py (see its docstring for the web page, whose
+          notes are placed by hand and have to be checked again whenever its picture changes).
   readme  the README's pictures in docs/assets/screenshots: Home, the opened entry (written as entry), the
           entry preview (form4), balances, journal, reports, documents, More (and scrolled down, more2) and
           plugins, in both themes, 480 x 853 WebP. Then run tools/build-tour.py, which draws the tour
@@ -40,6 +44,7 @@ Needs `adb`, ImageMagick's `magick`, a running emulator with the Expert debug bu
 (`./gradlew :app:installExpertDebug`), and a rootable image. Nothing leaves the machine.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -108,6 +113,17 @@ class Device:
             for have in (text, desc):
                 if have and (have.startswith(label) if prefix else have == label):
                     return centre
+        return None
+
+    def rect(self, label, prefix=False):
+        """Where the element called [label] is, as (left, top, right, bottom) in pixels, or None."""
+        self.shell("uiautomator dump /sdcard/capture-ui.xml >/dev/null")
+        xml = self.run("exec-out", "cat", "/sdcard/capture-ui.xml", binary=True)
+        for node in ET.fromstring(xml).iter("node"):
+            bounds = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+            for have in (node.get("text", "").strip(), node.get("content-desc", "").strip()):
+                if bounds and have and (have.startswith(label) if prefix else have == label):
+                    return tuple(map(int, bounds.groups()))
         return None
 
     def wait_for(self, label, timeout=25, prefix=False):
@@ -429,6 +445,31 @@ def capture_set(args):
     return 0
 
 
+def resolve_notes(dev, screen):
+    """Where each numbered note of [screen] points, read from the screen itself, so the notes follow the layout.
+
+    A note names the element it is about (`target`, matched on its text or description, or on how it starts when
+    `prefix` is set); its point is the middle of that element, in percent of the screen. A note that cannot be
+    found stops the capture: the screen changed and the note needs a new target. A note with `fixed` points at a
+    place that is not an element (a web page), keeps the point it has, and is checked by hand: see
+    tools/build-gallery.py.
+    """
+    width, height = map(int, SIZE.split("x"))
+    for note in screen.get("notes", []):
+        if note.get("fixed"):
+            continue
+        box = dev.rect(note["target"], note.get("prefix", False))
+        if not box:
+            raise Stop(f'{screen["id"]}: the note "{note["label"]}" points at "{note["target"]}", which is not on the '
+                       "screen; give the note a target that is, in site/assets/screenshots/manifest.json")
+        note["x"] = round((box[0] + box[2]) / 2 / width * 100, 1)
+        note["y"] = round((box[1] + box[3]) / 2 / height * 100, 1)
+
+
+def image_hash(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--profile", choices=("site", "readme", "fdroid"), default="site")
@@ -473,7 +514,12 @@ def main():
             for screen in order:
                 step, after = SCREENS[screen]
                 step(dev)
+                by_id = {s["id"]: s for s in manifest["screens"]}
+                if theme == themes[0] and screen in by_id:
+                    resolve_notes(dev, by_id[screen])
                 encode(dev.png(), args.out, f"{screen}-{theme}")
+                if theme == themes[0] and screen in by_id and not any(n.get("fixed") for n in by_id[screen].get("notes", [])):
+                    by_id[screen]["notes_image"] = image_hash(args.out / f"{screen}-{theme}-1080.webp")
                 print(f"captured {screen}-{theme}")
                 if after:
                     after(dev)
@@ -484,7 +530,9 @@ def main():
         dev.shell("am broadcast -a com.android.systemui.demo -e command exit >/dev/null", check=False)
         dev.shell("wm size reset; wm density reset", check=False)
 
-    if not args.only:
+    if args.only:
+        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    else:
         manifest["capture"] = {
             "on": time.strftime("%Y-%m-%d"),
             "app": app_version(),
