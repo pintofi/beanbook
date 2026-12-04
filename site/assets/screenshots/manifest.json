@@ -2,35 +2,69 @@
   "screens": [
     {
       "id": "home",
-      "alt": "Beanbook's Home screen for the Household ledger: net worth, income and expenses, and this month's spending by category."
-    },
-    {
-      "id": "entry",
-      "alt": "The New entry form, copied from a grocery transaction: date, payee, description, and the first posting's account."
+      "alt": "Beanbook's Home screen for the Household ledger: net worth, income and expenses, and this month's spending by category.",
+      "title": "Home",
+      "caption": "Where the month stands: net worth, income and expenses, and anything in the ledger that needs your attention."
     },
     {
       "id": "journal",
-      "alt": "The Journal: recent transactions with their accounts and amounts, one flagged as pending and one with a linked receipt."
+      "alt": "The Journal: recent transactions with their accounts and amounts, one flagged as pending and one with a linked receipt.",
+      "title": "Journal",
+      "caption": "Every transaction in the ledger, newest first, with its accounts and amounts. Filters narrow it down."
+    },
+    {
+      "id": "detail",
+      "alt": "One transaction opened from the Journal: Corner grocer, Weekly shop, 12 September 2026, with its two postings of 71.85 EUR, an attached receipt, its place in transactions.beancount, and Clone, Edit, Delete and Close buttons.",
+      "title": "One entry",
+      "caption": "Tap a transaction to read it in full: its postings, the receipts filed against it, and the line in the file where it lives. From here you can clone, edit or delete it."
+    },
+    {
+      "id": "entry",
+      "alt": "The New entry form, copied from a grocery transaction: date, payee, description, and the first posting's account.",
+      "title": "New entry",
+      "caption": "Clone an entry, or start fresh. The form offers the accounts, payees and commodities your ledger already uses."
+    },
+    {
+      "id": "preview",
+      "alt": "The New entry form scrolled down to the amount fields and the Will be written as box, which shows the entry as Beancount text above the Save entry button.",
+      "title": "Exactly what will be written",
+      "caption": "Before you save, the entry is shown as the text that will be appended to your file. Nothing is hidden behind the form."
+    },
+    {
+      "id": "balances",
+      "alt": "The Balances screen for the Household ledger: Assets 6581.90 EUR with Bank and Cash beneath it, Liabilities and Equity, with Units, At cost and Market value buttons above.",
+      "title": "Balances",
+      "caption": "Every account's balance, in units, at cost or at market value, with the subtotals Beancount computes."
     },
     {
       "id": "reports",
-      "alt": "Fava's Income Statement inside the app: monthly income and expenses as stacked bars."
+      "alt": "Fava's Income Statement inside the app: monthly income and expenses as stacked bars.",
+      "title": "Reports",
+      "caption": "Fava's reports, such as the income statement, run on the phone against your own ledger."
     },
     {
       "id": "documents",
-      "alt": "The Documents screen's Organize tab: two receipts, each with the account it is filed under and actions to view, share, refile, unlink or delete."
+      "alt": "The Documents screen's Organize tab: two receipts, each with the account it is filed under and actions to view, share, refile, unlink or delete.",
+      "title": "Documents",
+      "caption": "Receipts and statements, photographed or attached, filed under an account or an entry."
+    },
+    {
+      "id": "more",
+      "alt": "The More menu: Projects, Accounts, Files and Documents under Your ledger, and Backup under Keep it safe.",
+      "title": "More",
+      "caption": "Projects, accounts, files, documents, backup and settings, kept out of the way of the five main screens."
     }
   ],
   "capture": {
-    "on": "2026-10-13",
-    "app": "Expert debug build",
-    "commit": "a329f10",
-    "device": "s1_api36 emulator, 1080x1920, 420 dpi, font scale 1.0, en-US",
+    "on": "2026-12-04",
+    "app": "1.0.6",
+    "commit": "314ca33022f82afa42c790c2b9b0cec1b112a23e",
+    "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
+    "clock": "2026-09-18",
     "themes": [
       "light",
       "dark"
-    ],
-    "note": "Provenance of the published images, captured by hand before tools/capture-screens.py existed."
+    ]
   }
 }

@@ -526,3 +526,68 @@
     setTimeout(settle, delay + 600);
   }
 })();
+
+/* -- the walkthrough: one step at a time, hash-driven, so Back and links keep working ------- */
+(() => {
+  const walk = document.querySelector("[data-walk]");
+  if (!walk) return;
+  const steps = [...walk.querySelectorAll(".walk-step")];
+  const status = walk.querySelector("[data-walk-status]");
+  const root = document.documentElement;
+  const theme = () => root.dataset.theme ||
+    (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+  // The theme button sets data-theme, which a <picture> media query does not read: set the image by hand.
+  const paint = () => {
+    const t = theme();
+    steps.forEach((step) => {
+      const img = step.querySelector("img");
+      const base = `assets/screenshots/${step.dataset.shot}-${t}`;
+      step.querySelector("source")?.remove();
+      img.srcset = `${base}-540.webp 540w, ${base}-1080.webp 1080w`;
+      img.src = `${base}-540.webp`;
+    });
+  };
+
+  const current = () => {
+    const n = Number((location.hash.match(/^#step-(\d+)$/) || [])[1]);
+    return n >= 1 && n <= steps.length ? n : 1;
+  };
+  let shown = 0;
+  const show = () => {
+    const n = current();
+    steps.forEach((step, i) => { step.hidden = i + 1 !== n; });
+    if (shown && status) status.textContent = `Step ${n} of ${steps.length}: ${steps[n - 1].querySelector("h2").textContent}`;
+    shown = n;
+    // The next picture is fetched before it is wanted.
+    steps[n]?.querySelector("img")?.removeAttribute("loading");
+  };
+  const go = (n) => {
+    if (n >= 1 && n <= steps.length && n !== current()) location.hash = `step-${n}`;
+  };
+
+  paint();
+  walk.dataset.walkReady = "";
+  show();
+  window.addEventListener("hashchange", show);
+  document.addEventListener("sitetheme", paint);
+
+  document.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+    if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+    if (e.key === "ArrowRight") go(current() + 1);
+    if (e.key === "ArrowLeft") go(current() - 1);
+  });
+
+  // A swipe is a mostly-horizontal drag of at least 50px; a vertical scroll is left alone.
+  let from = null;
+  walk.addEventListener("pointerdown", (e) => { from = { x: e.clientX, y: e.clientY }; });
+  walk.addEventListener("pointerup", (e) => {
+    if (!from) return;
+    const dx = e.clientX - from.x;
+    const dy = e.clientY - from.y;
+    from = null;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > 2 * Math.abs(dy)) go(current() + (dx < 0 ? 1 : -1));
+  });
+  walk.addEventListener("pointercancel", () => { from = null; });
+})();

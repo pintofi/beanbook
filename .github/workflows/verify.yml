@@ -121,6 +121,9 @@ jobs:
         # Reads site/assets/screenshots/manifest.json. Only warns when the app's UI has changed since.
         run: python3 tools/check-site-screens.py
 
+      - name: The website's walkthrough is the manifest, rendered
+        run: python3 tools/build-walkthrough.py --check
+
       - name: Every site page has its own title, description and canonical link, and the sitemap lists them
         # What search engines read about each page. See tools/site-seo.py for the rules.
         run: python3 tools/site-seo.py check
