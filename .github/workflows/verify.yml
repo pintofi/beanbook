@@ -121,8 +121,8 @@ jobs:
         # Reads site/assets/screenshots/manifest.json. Only warns when the app's UI has changed since.
         run: python3 tools/check-site-screens.py
 
-      - name: The website's walkthrough is the manifest, rendered
-        run: python3 tools/build-walkthrough.py --check
+      - name: The home page's gallery is the manifest, rendered
+        run: python3 tools/build-gallery.py --check
 
       - name: The README's tour animation is drawn from its screens
         run: python3 tools/build-tour.py --check

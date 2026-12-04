@@ -656,6 +656,7 @@ h2 {
    each on a sheet with the photo-album corners the page used for its placeholders. */
 .shots-header { max-width: none; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
 .shots-header > h2, .shots-header > p { flex: 1 1 100%; max-width: 46rem; }
+.shots-version { color: var(--ink-2); margin: 0 0 1.25rem; font-size: .95rem; }
 .shots-theme {
   display: inline-flex; align-items: center; gap: .25rem;
   padding: .25rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--sheet);
@@ -1112,23 +1113,3 @@ tbody tr:last-child > * { border-bottom: 0; }
 .notice .folio { margin: 0 0 .35rem; }
 .notice p:last-child { margin: 0; max-width: 62rem; color: var(--ink-2); }
 .notice a { color: var(--rule); text-decoration: underline; text-underline-offset: 2px; }
-
-/* ------------------------------------------------------------ walkthrough */
-
-.walk-label { color: var(--ink-2); margin: 0 0 1.5rem; }
-.walk-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.5rem, 6vw, 4rem); }
-.walk-step { display: grid; gap: 1.5rem 3rem; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); align-items: start; scroll-margin-top: 6rem; }
-.walk-figure { margin: 0; }
-.walk-figure img { display: block; width: 100%; height: auto; border: 2px solid var(--rule); border-radius: 1.25rem; }
-.walk-count { margin: 0 0 .5rem; color: var(--ink-2); font-size: .95rem; }
-.walk-text h2 { margin: 0 0 .75rem; }
-.walk-text p { max-width: 36rem; }
-.walk-nav { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
-@media (max-width: 699px) { .walk-step { grid-template-columns: minmax(0, 1fr); } .walk-figure { max-width: 22rem; } }
-/* One step at a time, only once the script has taken over: without it every step is on the page. */
-[data-walk-ready] .walk-step[hidden] { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  [data-walk-ready] .walk-step:not([hidden]) { animation: walk-in .25s ease-out; }
-  @keyframes walk-in { from { opacity: 0; transform: translateX(1rem); } to { opacity: 1; transform: none; } }
-}
-[data-walk-ready] .walk-figure { touch-action: pan-y; }

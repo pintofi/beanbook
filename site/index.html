@@ -45,10 +45,14 @@
   "image": "https://pintofi.github.io/beanbook/assets/social-preview.png",
   "screenshot": [
     "https://pintofi.github.io/beanbook/assets/screenshots/home-light-1080.webp",
-    "https://pintofi.github.io/beanbook/assets/screenshots/entry-light-1080.webp",
     "https://pintofi.github.io/beanbook/assets/screenshots/journal-light-1080.webp",
+    "https://pintofi.github.io/beanbook/assets/screenshots/detail-light-1080.webp",
+    "https://pintofi.github.io/beanbook/assets/screenshots/entry-light-1080.webp",
+    "https://pintofi.github.io/beanbook/assets/screenshots/preview-light-1080.webp",
+    "https://pintofi.github.io/beanbook/assets/screenshots/balances-light-1080.webp",
     "https://pintofi.github.io/beanbook/assets/screenshots/reports-light-1080.webp",
-    "https://pintofi.github.io/beanbook/assets/screenshots/documents-light-1080.webp"
+    "https://pintofi.github.io/beanbook/assets/screenshots/documents-light-1080.webp",
+    "https://pintofi.github.io/beanbook/assets/screenshots/more-light-1080.webp"
   ],
   "sameAs": [
     "https://github.com/pintofi/beanbook"
@@ -264,7 +268,7 @@
             <p>
               See where the month stands, record a purchase, find it again, read
               the reports and keep the receipt with it. Open a screen to see what
-              each part does. Or <a href="walkthrough.html">walk through the app one screen at a time</a>.
+              each part does.
             </p>
             <div class="shots-theme" role="group" aria-label="Screenshot theme" hidden>
               <span class="shots-theme-label" aria-hidden="true">Screens in</span>
@@ -272,82 +276,145 @@
               <button type="button" data-shots-theme="dark" aria-pressed="false">Dark</button>
             </div>
           </div>
+          <p class="shots-version">Screens from Beanbook 1.0.6, captured on 2026-12-04.</p>
           <ul class="shots" data-shots>
+            <!-- gallery:begin -->
             <li class="shot" data-shot="home" style="--i: 0">
               <a class="shot-open" href="assets/screenshots/home-light-1080.webp" aria-label="Open annotated Home screen">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/home-dark-540.webp" />
-                    <img src="assets/screenshots/home-light-540.webp" width="540" height="960" alt="Beanbook's Home screen for the Household ledger: net worth, income and expenses, and this month's spending by category." loading="lazy" decoding="async" />
+                    <img src="assets/screenshots/home-light-540.webp" width="540" height="960" alt="Beanbook&#x27;s Home screen for the Household ledger: net worth, income and expenses, and this month&#x27;s spending by category." />
                   </picture>
                 </span>
                 <span class="shot-text">
                   <strong>Home</strong>
-                  <span>Where the month stands, and anything that needs attention.</span>
+                  <span>Where the month stands: net worth, income and expenses, and anything in the ledger that needs your attention.</span>
                   <span class="shot-cue" aria-hidden="true">Open with notes</span>
                 </span>
               </a>
             </li>
-            <li class="shot" data-shot="entry" style="--i: 1">
-              <a class="shot-open" href="assets/screenshots/entry-light-1080.webp" aria-label="Open annotated New entry screen">
-                <span class="shot-card">
-                  <picture>
-                    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/entry-dark-540.webp" />
-                    <img src="assets/screenshots/entry-light-540.webp" width="540" height="960" alt="The New entry form, copied from a grocery transaction: date, payee, description, and the first posting's account." loading="lazy" decoding="async" />
-                  </picture>
-                </span>
-                <span class="shot-text">
-                  <strong>New entry</strong>
-                  <span>A transaction written with a form and checked before it is saved.</span>
-                  <span class="shot-cue" aria-hidden="true">Open with notes</span>
-                </span>
-              </a>
-            </li>
-            <li class="shot" data-shot="journal" style="--i: 2">
+            <li class="shot" data-shot="journal" style="--i: 1">
               <a class="shot-open" href="assets/screenshots/journal-light-1080.webp" aria-label="Open annotated Journal screen">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/journal-dark-540.webp" />
-                    <img src="assets/screenshots/journal-light-540.webp" width="540" height="960" alt="The Journal: recent transactions with their accounts and amounts, one flagged as pending and one with a linked receipt." loading="lazy" decoding="async" />
+                    <img src="assets/screenshots/journal-light-540.webp" width="540" height="960" alt="The Journal: recent transactions with their accounts and amounts, one flagged as pending and one with a linked receipt." loading="lazy" />
                   </picture>
                 </span>
                 <span class="shot-text">
                   <strong>Journal</strong>
-                  <span>Every entry in the ledger, newest first, with its postings.</span>
+                  <span>Every transaction in the ledger, newest first, with its accounts and amounts. Filters narrow it down.</span>
                   <span class="shot-cue" aria-hidden="true">Open with notes</span>
                 </span>
               </a>
             </li>
-            <li class="shot" data-shot="reports" style="--i: 3">
+            <li class="shot" data-shot="detail" style="--i: 2">
+              <a class="shot-open" href="assets/screenshots/detail-light-1080.webp" aria-label="Open annotated One entry screen">
+                <span class="shot-card">
+                  <picture>
+                    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/detail-dark-540.webp" />
+                    <img src="assets/screenshots/detail-light-540.webp" width="540" height="960" alt="One transaction opened from the Journal: Corner grocer, Weekly shop, 12 September 2026, with its two postings of 71.85 EUR, an attached receipt, its place in transactions.beancount, and Clone, Edit, Delete and Close buttons." loading="lazy" />
+                  </picture>
+                </span>
+                <span class="shot-text">
+                  <strong>One entry</strong>
+                  <span>Tap a transaction to read it in full: its postings, the receipts filed against it, and the line in the file where it lives. From here you can clone, edit or delete it.</span>
+                  <span class="shot-cue" aria-hidden="true">Open with notes</span>
+                </span>
+              </a>
+            </li>
+            <li class="shot" data-shot="entry" style="--i: 3">
+              <a class="shot-open" href="assets/screenshots/entry-light-1080.webp" aria-label="Open annotated New entry screen">
+                <span class="shot-card">
+                  <picture>
+                    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/entry-dark-540.webp" />
+                    <img src="assets/screenshots/entry-light-540.webp" width="540" height="960" alt="The New entry form, copied from a grocery transaction: date, payee, description, and the first posting&#x27;s account." loading="lazy" />
+                  </picture>
+                </span>
+                <span class="shot-text">
+                  <strong>New entry</strong>
+                  <span>Clone an entry, or start fresh. The form offers the accounts, payees and commodities your ledger already uses.</span>
+                  <span class="shot-cue" aria-hidden="true">Open with notes</span>
+                </span>
+              </a>
+            </li>
+            <li class="shot" data-shot="preview" style="--i: 4">
+              <a class="shot-open" href="assets/screenshots/preview-light-1080.webp" aria-label="Open annotated Exactly what will be written screen">
+                <span class="shot-card">
+                  <picture>
+                    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/preview-dark-540.webp" />
+                    <img src="assets/screenshots/preview-light-540.webp" width="540" height="960" alt="The New entry form scrolled down to the amount fields and the Will be written as box, which shows the entry as Beancount text above the Save entry button." loading="lazy" />
+                  </picture>
+                </span>
+                <span class="shot-text">
+                  <strong>Exactly what will be written</strong>
+                  <span>Before you save, the entry is shown as the text that will be appended to your file. Nothing is hidden behind the form.</span>
+                  <span class="shot-cue" aria-hidden="true">Open with notes</span>
+                </span>
+              </a>
+            </li>
+            <li class="shot" data-shot="balances" style="--i: 0">
+              <a class="shot-open" href="assets/screenshots/balances-light-1080.webp" aria-label="Open annotated Balances screen">
+                <span class="shot-card">
+                  <picture>
+                    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/balances-dark-540.webp" />
+                    <img src="assets/screenshots/balances-light-540.webp" width="540" height="960" alt="The Balances screen for the Household ledger: Assets 6581.90 EUR with Bank and Cash beneath it, Liabilities and Equity, with Units, At cost and Market value buttons above." loading="lazy" />
+                  </picture>
+                </span>
+                <span class="shot-text">
+                  <strong>Balances</strong>
+                  <span>Every account&#x27;s balance, in units, at cost or at market value, with the subtotals Beancount computes.</span>
+                  <span class="shot-cue" aria-hidden="true">Open with notes</span>
+                </span>
+              </a>
+            </li>
+            <li class="shot" data-shot="reports" style="--i: 1">
               <a class="shot-open" href="assets/screenshots/reports-light-1080.webp" aria-label="Open annotated Reports screen">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/reports-dark-540.webp" />
-                    <img src="assets/screenshots/reports-light-540.webp" width="540" height="960" alt="Fava's Income Statement inside the app: monthly income and expenses as stacked bars." loading="lazy" decoding="async" />
+                    <img src="assets/screenshots/reports-light-540.webp" width="540" height="960" alt="Fava&#x27;s Income Statement inside the app: monthly income and expenses as stacked bars." loading="lazy" />
                   </picture>
                 </span>
                 <span class="shot-text">
                   <strong>Reports</strong>
-                  <span>Fava's reports, running on the phone from the same files.</span>
+                  <span>Fava&#x27;s reports, such as the income statement, run on the phone against your own ledger.</span>
                   <span class="shot-cue" aria-hidden="true">Open with notes</span>
                 </span>
               </a>
             </li>
-            <li class="shot" data-shot="documents" style="--i: 4">
+            <li class="shot" data-shot="documents" style="--i: 2">
               <a class="shot-open" href="assets/screenshots/documents-light-1080.webp" aria-label="Open annotated Documents screen">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/documents-dark-540.webp" />
-                    <img src="assets/screenshots/documents-light-540.webp" width="540" height="960" alt="The Documents screen's Organize tab: two receipts, each with the account it is filed under and actions to view, share, refile, unlink or delete." loading="lazy" decoding="async" />
+                    <img src="assets/screenshots/documents-light-540.webp" width="540" height="960" alt="The Documents screen&#x27;s Organize tab: two receipts, each with the account it is filed under and actions to view, share, refile, unlink or delete." loading="lazy" />
                   </picture>
                 </span>
                 <span class="shot-text">
                   <strong>Documents</strong>
-                  <span>Receipts and statements, filed under an account or an entry.</span>
+                  <span>Receipts and statements, photographed or attached, filed under an account or an entry.</span>
                   <span class="shot-cue" aria-hidden="true">Open with notes</span>
                 </span>
               </a>
             </li>
+            <li class="shot" data-shot="more" style="--i: 3">
+              <a class="shot-open" href="assets/screenshots/more-light-1080.webp" aria-label="Open annotated More screen">
+                <span class="shot-card">
+                  <picture>
+                    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/more-dark-540.webp" />
+                    <img src="assets/screenshots/more-light-540.webp" width="540" height="960" alt="The More menu: Projects, Accounts, Files and Documents under Your ledger, and Backup under Keep it safe." loading="lazy" />
+                  </picture>
+                </span>
+                <span class="shot-text">
+                  <strong>More</strong>
+                  <span>Projects, accounts, files, documents, backup and settings, kept out of the way of the five main screens.</span>
+                  <span class="shot-cue" aria-hidden="true">Open with notes</span>
+                </span>
+              </a>
+            </li>
+            <!-- gallery:end -->
           </ul>
         </div>
       </section>

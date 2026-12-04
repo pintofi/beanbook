@@ -10,8 +10,8 @@ The same capture feeds three places, chosen with `--profile`:
   readme  the README's pictures in docs/assets/screenshots: Home, the opened entry (written as entry), the
           entry preview (form4), balances, journal, reports, documents, More (and scrolled down, more2) and
           plugins, in both themes, 480 x 853 WebP. Then run tools/build-tour.py, which draws the tour
-          animation and the phones montage from them. The widget and the Balance Sheet comparison are
-          made by hand and left alone.
+          animation and the phones montage from them, and tools/capture-widget.py, which draws the widget
+          picture. Only the Balance Sheet comparison, which needs desktop Fava, is made by hand.
   fdroid  the store listing's eight phone screenshots, 1.png to 8.png in fastlane/.../phoneScreenshots:
           Home, Journal, the entry preview, Balances, Reports, Documents, More, and Home in the dark theme.
 
@@ -174,7 +174,7 @@ def prepare(dev, package):
         raise Stop(f"the device clock is {date}, not {CLOCK}")
 
 
-def reset_app(dev, package, theme):
+def reset_app(dev, package, theme, dynamic=False):
     dev.shell(f"am force-stop {package}")
     dev.shell(f"pm clear {package} >/dev/null")
     dev.shell(f"pm grant {package} android.permission.POST_NOTIFICATIONS", check=False)
@@ -184,7 +184,7 @@ def reset_app(dev, package, theme):
     dev.shell(
         f"run-as {package} sh -c 'mkdir -p files/projects files/state && cp -r /data/local/tmp/household "
         f"files/projects/ && printf household > files/state/active-project && "
-        f"printf \"{theme.upper()}\\nfalse\\n\" > files/state/appearance'"
+        f"printf \"{theme.upper()}\\n{str(dynamic).lower()}\\n\" > files/state/appearance'"
     )
     dev.shell("rm -rf /data/local/tmp/household")
 

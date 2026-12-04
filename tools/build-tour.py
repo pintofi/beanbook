@@ -96,9 +96,11 @@ def phones(theme):
         for name, scale, angle in (("journal", 0.8, -8), ("reports", 0.8, 8), ("home", 0.9, 0)):
             parts[name] = Path(tmp) / f"{name}.png"
             phone(SHOTS / f"{name}-{theme}.webp", parts[name], theme, scale, angle)
-        magick("-size", "1200x850", "xc:none", parts["journal"], "-geometry", "+0+60", "-composite",
-               parts["reports"], "-geometry", "+735+60", "-composite", parts["home"], "-gravity", "north", "-geometry", "+0+10",
-               "-composite", "-quality", "82", OUT / "screenshots" / f"phones-{theme}.webp")
+        # The side phones sit against the canvas edges, so a turned phone is never cut off.
+        magick("-size", "1200x850", "xc:none", "-gravity", "northwest", parts["journal"], "-geometry", "+0+60", "-composite",
+               "-gravity", "northeast", parts["reports"], "-geometry", "+0+60", "-composite",
+               "-gravity", "north", parts["home"], "-geometry", "+0+10", "-composite",
+               "-quality", "82", OUT / "screenshots" / f"phones-{theme}.webp")
 
 
 def main():
