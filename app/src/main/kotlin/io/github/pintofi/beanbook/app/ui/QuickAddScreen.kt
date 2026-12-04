@@ -73,64 +73,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.heightIn
 
 /**
- * One editable posting row. Empty amount means elided — Beancount works it out.
- *
- * [commodity] is per posting, blank meaning "the transaction's". A single commodity for the
- * whole transaction could not express an exchange or a foreign-card purchase, which are
- * ordinary things to want to record. Blank rather than a copy of the default, so changing
- * the transaction's commodity still moves every posting that never disagreed.
- */
-private class PostingRow(
-    account: String = "",
-    amount: String = "",
-    commodity: String = "",
-    details: String = "",
-) {
-    var account by mutableStateOf(account)
-    var amount by mutableStateOf(amount)
-    var commodity by mutableStateOf(commodity)
-
-    /**
-     * The rest of the posting line after the units: a lot, a price, or both, as the file
-     * writes them.
-     *
-     * One field rather than four boxes for a cost and a price. The boxes could not say a total
-     * cost, a total price, an acquisition date, a lot label or an empty `{}`, and the file has
-     * all of them; a person who needs this part of the line knows how it is written.
-     */
-    var details by mutableStateOf(details)
-
-    /** Open when the row already carries details, so a clone shows what it is about to write. */
-    var showDetails by mutableStateOf(details.isNotBlank())
-
-    /** Keys describing this leg only. Empty for almost every posting. */
-    val metadata = mutableStateListOf<MetadataRow>()
-
-    /**
-     * What the file has on this posting that the form has no box for: a comment at the end of the
-     * line, and full-line comments above it. Carried through an edit so saving never drops them.
-     */
-    var comment: String? = null
-    var notesBefore: List<String> = emptyList()
-}
-
-/** One editable metadata pair, on a transaction or on a posting. */
-private class MetadataRow(
-    key: String = "",
-    value: String = "",
-    /** Written bare in the file (`trip-days: 5`). */
-    val bare: Boolean = false,
-) {
-    var key by mutableStateOf(key)
-    var value by mutableStateOf(value)
-}
-
-/** One tag or link being typed. A class so each box keeps its own state as others are removed. */
-private class WordRow(value: String = "") {
-    var value by mutableStateOf(value)
-}
-
-/**
  * Transaction entry: fast for the common case, complete for the rest.
  *
  * **Laid out to be read in three groups, and to show only what is being used.** The form
@@ -208,77 +150,33 @@ fun QuickAddScreen(
     entryAsWritten: (suspend (io.github.pintofi.beanbook.core.domain.JournalEntry) ->
         io.github.pintofi.beanbook.core.domain.TransactionDraft?)? = null,
 ) {
-    // Today, and intentionally so: almost every entry is for the day it is typed, and the
-    // calendar is one tap away for the rest.
-    var date by remember { mutableStateOf(today.toString()) }
-    var payee by remember { mutableStateOf("") }
-    var narration by remember { mutableStateOf("") }
-    // Cleared (*), Pending (!) or an Other flag typed by the user. Pending is Beancount's "look at this
-    // again"; an Other flag is how a file marks what it generated or set apart.
-    var flagChoice by remember { mutableStateOf(FlagChoice()) }
-    val flag = flagChoice.flag
-    // Transaction-level metadata, as editable rows so a half-typed key cannot be committed
-    // by accident.
-    val metaRows = remember { mutableStateListOf<MetadataRow>() }
-    // Comments the entry being edited carries. No box for them: held, written back where they
-    // were, and said so on screen.
-    var headerComment by remember { mutableStateOf<String?>(null) }
-    var leadingNotes by remember { mutableStateOf<List<String>>(emptyList()) }
-    var trailingNotes by remember { mutableStateOf<List<String>>(emptyList()) }
-    // Tags and links, one box each, shown only once one is asked for.
-    val tagRows = remember { mutableStateListOf<WordRow>() }
-    val linkRows = remember { mutableStateListOf<WordRow>() }
-    // The default a posting uses when its own commodity box is left empty. There is no field
-    // for it: a transaction does not have one commodity -- each posting does. It still moves
-    // when a template or a cloned entry names a denomination.
-    var commodity by remember {
-        mutableStateOf(vocabulary.defaultCurrency ?: vocabulary.currencies.firstOrNull() ?: "USD")
+    // The values of the form live in one plain class, so what they write can be tested without a screen. The
+    // delegates keep every use below reading and writing them as before.
+    val form = remember {
+        EntryFormState(
+            // Today, and intentionally so: almost every entry is for the day it is typed, and the
+            // calendar is one tap away for the rest.
+            date = today.toString(),
+            commodity = vocabulary.defaultCurrency ?: vocabulary.currencies.firstOrNull() ?: "USD",
+        )
     }
+    var date by form::date
+    var payee by form::payee
+    var narration by form::narration
+    var flagChoice by form::flagChoice
+    val flag = flagChoice.flag
+    val metaRows = form.metaRows
+    var headerComment by form::headerComment
+    var leadingNotes by form::leadingNotes
+    var trailingNotes by form::trailingNotes
+    val tagRows = form.tagRows
+    val linkRows = form.linkRows
+    var commodity by form::commodity
+    val rows = form.rows
 
-    // Two empty postings. The form used to preselect the first expense account and the
-    // first asset account in alphabetical order, which for most ledgers were two accounts
-    // nobody had chosen -- "Expenses:Books" and "Assets:Bank:Old" on every new entry. The
-    // suggestions on focus make picking the right one two taps, and an empty box cannot be
-    // saved by mistake the way a wrong prefilled one can.
-    val rows = remember { mutableStateListOf(PostingRow(), PostingRow()) }
-
-    val draft = TransactionDraft(
-        date = date.trim(),
-        flag = flag,
-        payee = payee.trim().ifBlank { null },
-        narration = narration.trim().ifBlank { null },
-        tags = tagRows.map { it.value.trim().removePrefix("#") }.filter { it.isNotEmpty() },
-        links = linkRows.map { it.value.trim().removePrefix("^") }.filter { it.isNotEmpty() },
-        metadata = metaRows
-            .filter { it.key.isNotBlank() }
-            .associate { it.key.trim() to it.value.trim() },
-        headerComment = headerComment,
-        notes = leadingNotes,
-        trailingNotes = trailingNotes,
-        bareMetadata = metaRows.filter { it.bare && it.key.isNotBlank() }.map { it.key.trim() }.toSet(),
-        postings = rows.filter { it.account.isNotBlank() }.map { row ->
-            PostingDraft(
-                comment = row.comment,
-                notesBefore = row.notesBefore,
-                bareMetadata = row.metadata.filter { it.bare && it.key.isNotBlank() }.map { it.key.trim() }.toSet(),
-                metadata = row.metadata
-                    .filter { it.key.isNotBlank() }
-                    .associate { it.key.trim() to it.value.trim() },
-                account = row.account.trim(),
-                amount = row.amount.trim().takeIf { it.isNotBlank() }?.let { value ->
-                    val denomination = row.commodity.trim().ifBlank { commodity.trim() }
-                    parseTypedAmount(value)?.let { number -> runCatching { Amount(number, denomination) }.getOrNull() }
-                },
-                details = row.details.trim().takeIf { row.showDetails && it.isNotEmpty() },
-            )
-        },
-    )
+    val draft = form.draft()
     val problems = draft.validate(format, vocabulary.declaredAccounts, vocabulary.closedOn)
-    // A box with something in it that is not a number. Without this the posting is built with
-    // no amount, which reads as "let Beancount work it out" and drops what was typed.
-    val unreadableAmounts = rows
-        .filter { it.amount.isNotBlank() && parseTypedAmount(it.amount) == null }
-        .map { unreadableAmountMessage(it.amount) }
+    val unreadableAmounts = form.unreadableAmounts()
 
     // What the session had saved when this form opened, so the sweep answers this form's own
     // save rather than running as soon as a second entry is started.
@@ -299,13 +197,7 @@ fun QuickAddScreen(
     LaunchedEffect(prefilled) { if (prefilled && editing != null) baseline = draft.render() }
     val dirty = if (editing != null) {
         (baseline != null && draft.render() != baseline) || hasDocuments
-    } else payee.isNotBlank() ||
-        narration.isNotBlank() ||
-        rows.any { it.account.isNotBlank() || it.amount.isNotBlank() || it.details.isNotBlank() } ||
-        tagRows.any { it.value.isNotBlank() } ||
-        linkRows.any { it.value.isNotBlank() } ||
-        metaRows.any { it.key.isNotBlank() || it.value.isNotBlank() } ||
-        hasDocuments
+    } else form.hasTypedContent() || hasDocuments
     LaunchedEffect(dirty) { onDirtyChange(dirty) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { onDirtyChange(false) } }
     val residuals = draft.residuals()
