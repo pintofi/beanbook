@@ -35,9 +35,10 @@ import io.github.pintofi.beanbook.app.ui.theme.Measure
  */
 @Composable
 fun FormSaveBar(
-    problems: List<String>,
     message: String?,
     modifier: Modifier = Modifier,
+    /** Left out by a form that lists its problems in its own scroll, where the person is looking. */
+    problems: List<String> = emptyList(),
     /** Buttons that answer the problems above, such as opening an account the entry names. */
     problemActions: @Composable () -> Unit = {},
     button: @Composable ColumnScope.() -> Unit,
@@ -56,18 +57,7 @@ fun FormSaveBar(
                     .padding(horizontal = Measure.gutter, vertical = Measure.gap),
                 verticalArrangement = Arrangement.spacedBy(Measure.snug),
             ) {
-                LedgerReveal(visible = problems.isNotEmpty(), label = "formProblems") {
-                    // Held while it collapses, so the words do not vanish a frame before the room.
-                    val shown = remember(problems) { problems }
-                    // As sentences: the checks are written for logs ("a transaction needs at
-                    // least two postings"), the bar is read by a person. In the error box.
-                    MessageBox(
-                        shown.take(MAX_SHOWN).joinToString("\n") { it.replaceFirstChar { c -> c.uppercase() } } +
-                            if (shown.size > MAX_SHOWN) "\nand ${shown.size - MAX_SHOWN} more" else "",
-                        kind = NoticeKind.ERROR,
-                    )
-                }
-                if (problems.isNotEmpty()) problemActions()
+                FormProblems(problems, problemActions)
                 val haptics = rememberOutcomeHaptics()
                 LaunchedEffect(message) { if (message?.startsWith("Not saved") == true) haptics.reject() }
                 LedgerReveal(visible = message != null && problems.isEmpty(), label = "formMessage") {
@@ -77,6 +67,33 @@ fun FormSaveBar(
                 Column(modifier = Modifier.heightIn(min = 52.dp), content = button)
             }
         }
+    }
+}
+
+/**
+ * What is wrong with the form, in the error box, with the buttons that answer it. Read out when it appears.
+ * The save bar holds it for the forms that keep it there; the entry form puts it in its scroll.
+ */
+@Composable
+fun FormProblems(
+    problems: List<String>,
+    actions: @Composable () -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
+        LedgerReveal(visible = problems.isNotEmpty(), label = "formProblems") {
+            // Held while it collapses, so the words do not vanish a frame before the room.
+            val shown = remember(problems) { problems }
+            // As sentences: the checks are written for logs ("a transaction needs at
+            // least two postings"), the form is read by a person. In the error box.
+            MessageBox(
+                shown.take(MAX_SHOWN).joinToString("\n") { it.replaceFirstChar { c -> c.uppercase() } } +
+                    if (shown.size > MAX_SHOWN) "\nand ${shown.size - MAX_SHOWN} more" else "",
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                kind = NoticeKind.ERROR,
+            )
+        }
+        if (problems.isNotEmpty()) actions()
     }
 }
 
