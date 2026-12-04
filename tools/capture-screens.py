@@ -7,10 +7,11 @@
 The same capture feeds three places, chosen with `--profile`:
 
   site    (default) the website's pictures from site/assets/screenshots/manifest.json.
-  readme  the README's pictures in docs/assets/screenshots: the opened entry (written as entry), balances,
-          journal, reports, documents, More scrolled down (more2) and plugins, in both themes, 480 x 853
-          WebP. The widget, the phones montage, the four-field form (form4) and the Balance Sheet
-          comparison are made by hand and left alone.
+  readme  the README's pictures in docs/assets/screenshots: Home, the opened entry (written as entry), the
+          entry preview (form4), balances, journal, reports, documents, More (and scrolled down, more2) and
+          plugins, in both themes, 480 x 853 WebP. Then run tools/build-tour.py, which draws the tour
+          animation and the phones montage from them. The widget and the Balance Sheet comparison are
+          made by hand and left alone.
   fdroid  the store listing's eight phone screenshots, 1.png to 8.png in fastlane/.../phoneScreenshots:
           Home, Journal, the entry preview, Balances, Reports, Documents, More, and Home in the dark theme.
 
@@ -320,8 +321,8 @@ README_DIR = ROOT / "docs" / "assets" / "screenshots"
 FDROID_DIR = ROOT / "fastlane" / "metadata" / "android" / "en-US" / "images" / "phoneScreenshots"
 STAMP = README_DIR / "capture.json"
 # What the README calls each screen it shows.
-README_NAMES = {"detail": "entry", "balances": "balances", "journal": "journal", "reports": "reports",
-                "documents": "documents", "more_end": "more2", "plugins": "plugins"}
+README_NAMES = {"home": "home", "detail": "entry", "preview": "form4", "balances": "balances", "journal": "journal",
+                "reports": "reports", "documents": "documents", "more": "more", "more_end": "more2", "plugins": "plugins"}
 # The store listing, in the order it shows: (file number, screen, theme).
 FDROID_SET = [(1, "home", "light"), (2, "journal", "light"), (3, "preview", "light"), (4, "balances", "light"),
               (5, "reports", "light"), (6, "documents", "light"), (7, "more", "light"), (8, "home", "dark")]
