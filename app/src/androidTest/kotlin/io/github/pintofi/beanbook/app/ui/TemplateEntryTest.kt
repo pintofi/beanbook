@@ -132,10 +132,10 @@ class TemplateEntryTest {
         compose.onNodeWithText("Save as template").performScrollTo().performClick()
         compose.onNodeWithText("Template name").performTextInput("Broken")
 
-        // The same wording appears on the form behind the dialog, so both are expected.
-        // Case-blind: the save bar sets the same check as a sentence.
+        // Said by the dialog. The form behind it does not say it yet: the second posting has not been reached,
+        // and the form only calls the postings wrong once the last account has been left or Save was pressed.
         compose.onAllNodesWithText("a transaction needs at least two postings", substring = true, ignoreCase = true)
-            .assertCountEquals(2)
+            .assertCountEquals(1)
         compose.onNodeWithText("Save template").assertIsNotEnabled()
         assertNull("an unusable template must not be saved", captured)
     }

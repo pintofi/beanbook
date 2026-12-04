@@ -31,6 +31,7 @@ import java.time.ZoneOffset
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.coerceIn
+import androidx.compose.ui.composed
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.verticalScroll
@@ -513,4 +514,16 @@ fun PasswordField(
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         modifier = modifier,
     )
+}
+
+/**
+ * Calls [onLeft] when focus has been in this element (or one inside it) and has gone: the person has been
+ * through the field and moved on. Not when it is first reached, and not while it is typed in.
+ */
+fun Modifier.whenLeft(onLeft: () -> Unit): Modifier = composed {
+    var had by remember { mutableStateOf(false) }
+    onFocusChanged { state ->
+        if (had && !state.hasFocus) onLeft()
+        had = state.hasFocus
+    }
 }
