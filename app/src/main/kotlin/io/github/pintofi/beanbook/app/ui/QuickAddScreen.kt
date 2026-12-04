@@ -44,6 +44,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -159,6 +161,8 @@ fun QuickAddScreen(
     val haptics = rememberOutcomeHaptics()
     // The keyboard's Next key walks date, payee, description and then each posting's account and amount; the
     // commodity box and the buttons between are skipped (a person who wants them taps them).
+    // Counts Save presses that were refused, so the box that says why is brought into view each time.
+    var refusedSaves by remember { mutableIntStateOf(0) }
     val payeeFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val narrationFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val form = remember {
@@ -680,6 +684,46 @@ fun QuickAddScreen(
             }
         }
 
+        // What is wrong, in the scroll beside the boxes it is about; only Save stays pinned. Not before anything
+        // has been typed: an empty form is not wrong, it is empty. A refused Save brings the box into view.
+        val problemsInView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+        LaunchedEffect(refusedSaves) {
+            if (refusedSaves > 0) {
+                androidx.compose.runtime.withFrameNanos { }
+                problemsInView.bringIntoView()
+            }
+        }
+        FormProblems(
+            problems = if (dirty || form.saveAttempted) {
+                form.shownUnreadableAmounts() + shownProblems.map { it.describe() }
+            } else emptyList(),
+            actions = {
+            // Only a name the app would write: the reader takes more than Beancount's account rule does.
+            val unopened = shownProblems.filterIsInstance<DraftProblem.UnknownAccount>().map { it.account }.distinct()
+                .filter { io.github.pintofi.beanbook.core.domain.AccountName.problems(it, names).isEmpty() }
+            if (onOpenAccount != null && (dirty || form.saveAttempted)) {
+                unopened.forEach { account ->
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = {
+                            // Opened on the entry's own date, or today when that is later: an account
+                            // cannot be used before the day it opens.
+                            val day = draft.date.takeIf { DATE_SHAPE.matches(it) } ?: today.toString()
+                            onOpenAccount(
+                                io.github.pintofi.beanbook.core.domain.DirectiveDraft.Open(
+                                    date = minOf(day, today.toString()),
+                                    account = account,
+                                    currencies = emptyList(),
+                                ),
+                            )
+                        },
+                        modifier = Modifier.semantics { contentDescription = "Open the account $account" },
+                    ) { Text("Open $account") }
+                }
+            }
+            },
+            modifier = Modifier.bringIntoViewRequester(problemsInView).padding(top = Measure.gap),
+        )
+
         FormGap()
 
         // The promise the form makes, and the one moment in it that looks like the file: the
@@ -758,41 +802,15 @@ fun QuickAddScreen(
     // greeting it with "needs at least two postings" is noise the person did nothing to cause.
     // The button stays disabled either way.
     FormSaveBar(
-        problems = if (dirty || form.saveAttempted) {
-            form.shownUnreadableAmounts() + shownProblems.map { it.describe() }
-        } else emptyList(),
         // What the write did, arriving beside the button that did it.
         message = saveState,
-        problemActions = {
-            // Only a name the app would write: the reader takes more than Beancount's account rule does.
-            val unopened = shownProblems.filterIsInstance<DraftProblem.UnknownAccount>().map { it.account }.distinct()
-                .filter { io.github.pintofi.beanbook.core.domain.AccountName.problems(it, names).isEmpty() }
-            if (onOpenAccount != null && (dirty || form.saveAttempted)) {
-                unopened.forEach { account ->
-                    androidx.compose.material3.OutlinedButton(
-                        onClick = {
-                            // Opened on the entry's own date, or today when that is later: an account
-                            // cannot be used before the day it opens.
-                            val day = draft.date.takeIf { DATE_SHAPE.matches(it) } ?: today.toString()
-                            onOpenAccount(
-                                io.github.pintofi.beanbook.core.domain.DirectiveDraft.Open(
-                                    date = minOf(day, today.toString()),
-                                    account = account,
-                                    currencies = emptyList(),
-                                ),
-                            )
-                        },
-                        modifier = Modifier.semantics { contentDescription = "Open the account $account" },
-                    ) { Text("Open $account") }
-                }
-            }
-        },
     ) {
         Button(
             onClick = onClick@{
                 // Pressed with something wrong: say all of it, and write nothing.
                 if (problems.isNotEmpty() || unreadableAmounts.isNotEmpty()) {
                     form.saveAttempted = true
+                    refusedSaves++
                     haptics.reject()
                     return@onClick
                 }
