@@ -15,6 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -153,6 +157,10 @@ fun QuickAddScreen(
     // The values of the form live in one plain class, so what they write can be tested without a screen. The
     // delegates keep every use below reading and writing them as before.
     val haptics = rememberOutcomeHaptics()
+    // The keyboard's Next key walks date, payee, description and then each posting's account and amount; the
+    // commodity box and the buttons between are skipped (a person who wants them taps them).
+    val payeeFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val narrationFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val form = remember {
         EntryFormState(
             // Today, and intentionally so: almost every entry is for the day it is typed, and the
@@ -421,8 +429,10 @@ fun QuickAddScreen(
             DateField(
                 value = date,
                 onValueChange = { date = it },
-                modifier = Modifier.fillMaxWidth().whenLeft { form.dateLeft = true },
+                modifier = Modifier.fillMaxWidth().whenLeft { form.dateLeft = true }
+                    .focusProperties { next = payeeFocus },
                 today = today,
+                imeAction = ImeAction.Next,
             )
             FlagChoiceRow(choice = flagChoice, onChoice = { flagChoice = it })
 
@@ -431,7 +441,9 @@ fun QuickAddScreen(
                 onValueChange = { payee = it },
                 label = "Payee",
                 suggestions = vocabulary.payees,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(payeeFocus)
+                    .focusProperties { next = narrationFocus },
+                imeAction = ImeAction.Next,
             )
 
             // "Use what you used last time" — offered, never applied silently, because reusing
@@ -525,7 +537,9 @@ fun QuickAddScreen(
                 onValueChange = { narration = it },
                 label = "Description",
                 suggestions = vocabulary.narrations,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(narrationFocus)
+                    .focusProperties { next = rows.firstOrNull()?.accountFocus ?: FocusRequester.Default },
+                imeAction = ImeAction.Next,
             )
 
             // The entry's own extras, right under the words that describe it. They sat
@@ -624,6 +638,7 @@ fun QuickAddScreen(
                     accountOptions = accountOptions,
                     defaultCommodity = commodity.trim(),
                     removable = rows.size > 2,
+                    nextAccount = rows.getOrNull(index + 1)?.accountFocus,
                     onRemove = { rows.removeAt(index) },
                 )
             }
@@ -951,6 +966,8 @@ private fun PostingEditor(
     /** What an empty commodity box stands for: the ledger's operating currency, usually. */
     defaultCommodity: String,
     removable: Boolean,
+    /** The next posting's account box, which the keyboard's Next key leads to from this amount; null on the last. */
+    nextAccount: FocusRequester?,
     onRemove: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
@@ -962,7 +979,10 @@ private fun PostingEditor(
                 suggestions = accountOptions,
                 describe = "Account for posting ${index + 1}",
                 matcher = AccountSuggestions::matching,
-                modifier = Modifier.weight(1f).whenLeft { row.accountLeft = true },
+                modifier = Modifier.weight(1f).whenLeft { row.accountLeft = true }
+                    .focusRequester(row.accountFocus).focusProperties { next = row.amountFocus },
+                imeAction = ImeAction.Next,
+                onPicked = { row.amountFocus.requestFocus() },
             )
             if (removable) {
                 androidx.compose.foundation.layout.Spacer(Modifier.width(Measure.tight))
@@ -979,7 +999,10 @@ private fun PostingEditor(
                 placeholder = if (index == 0) null else "optional",
                 // Even halves: at 3:2 the commodity box was too narrow for "Commodity · PKR",
                 // and the default it falls back to was cut off its own label.
-                modifier = Modifier.weight(1f).whenLeft { row.amountLeft = true },
+                modifier = Modifier.weight(1f).whenLeft { row.amountLeft = true }
+                    .focusRequester(row.amountFocus)
+                    .focusProperties { if (nextAccount != null) next = nextAccount },
+                imeAction = if (nextAccount != null) ImeAction.Next else ImeAction.Done,
             )
             SuggestingField(
                 value = row.commodity,
