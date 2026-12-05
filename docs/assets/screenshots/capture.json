@@ -1,8 +1,8 @@
 {
   "fdroid": {
-    "on": "2026-12-04",
-    "app": "1.0.6",
-    "commit": "227d0aca6e9cf981141d2e16a16a8311682262f0",
+    "on": "2026-12-05",
+    "app": "1.0.7",
+    "commit": "6004cee052e42ca3a276469314f1100a4c3a4ce5",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",
@@ -12,9 +12,9 @@
     ]
   },
   "readme": {
-    "on": "2026-12-04",
-    "app": "1.0.6",
-    "commit": "227d0aca6e9cf981141d2e16a16a8311682262f0",
+    "on": "2026-12-05",
+    "app": "1.0.7",
+    "commit": "6004cee052e42ca3a276469314f1100a4c3a4ce5",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",

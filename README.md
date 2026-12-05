@@ -506,12 +506,13 @@ and the status of every item.
 - [x] **1.0.6 Trust and polish, continued**: one Filters sheet, a backup that can carry app data, plugins turned off on restore, and approval before a new ledger file or line
   - [x] One Filters sheet on Home, Journal and Balances, with an amount box and account suggestions ([#442](https://github.com/pintofi/beanbook/issues/442)), merged for 1.0.6
   - [x] Backup of the app's own data, chosen item by item ([#455](https://github.com/pintofi/beanbook/issues/455)), merged for 1.0.6
-- [ ] **1.0.7 Trust and polish, continued** (now)
+- [x] **1.0.7 Trust and polish, continued**: an entry form you can finish from the keyboard, a What's new sheet, and Undo for account changes
+  - [x] Instrumentation tests in CI, weekly ([#19](https://github.com/pintofi/beanbook/issues/19)), merged for 1.0.7
+  - [x] A click-through walkthrough of the app on the site ([#160](https://github.com/pintofi/beanbook/issues/160)), merged for 1.0.7
+- [ ] **1.0.8 Trust and polish, continued** (now)
   - [ ] TalkBack pass on a device ([#18](https://github.com/pintofi/beanbook/issues/18))
-  - [x] Instrumentation tests in CI, weekly ([#19](https://github.com/pintofi/beanbook/issues/19))
   - [ ] User-facing strings moved into resources ([#21](https://github.com/pintofi/beanbook/issues/21), [#76](https://github.com/pintofi/beanbook/issues/76))
   - [ ] Hand-passed parameters grouped into state holders ([#67](https://github.com/pintofi/beanbook/issues/67))
-  - [x] A click-through walkthrough of the app on the site ([#160](https://github.com/pintofi/beanbook/issues/160))
 - [ ] **1.1.0 Capture**: add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)); a Quick Settings tile and shortcut ([#24](https://github.com/pintofi/beanbook/issues/24)); templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)); rules that suggest the account for a shared message ([#283](https://github.com/pintofi/beanbook/issues/283)); settling an entry with a linked refund or pay-back ([#242](https://github.com/pintofi/beanbook/issues/242))
 - [ ] **1.2.0 Reconcile and import**: a reconcile screen ([#26](https://github.com/pintofi/beanbook/issues/26)); bank statements on the phone ([#27](https://github.com/pintofi/beanbook/issues/27)); Syncthing conflict files ([#28](https://github.com/pintofi/beanbook/issues/28))
 - [ ] **1.3.0 Reach**: a send queue for a remote Fava ([#29](https://github.com/pintofi/beanbook/issues/29)); price updates on request ([#30](https://github.com/pintofi/beanbook/issues/30)); translations ([#31](https://github.com/pintofi/beanbook/issues/31)); Git sync that never merges for you ([#154](https://github.com/pintofi/beanbook/issues/154))

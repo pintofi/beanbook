@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.7] - 2026-12-05
+
 ### Added
 - Opening or closing an account offers Undo, and a saved or refused change gives a short vibration if your phone's touch feedback is on. ([#470])
 - After an update, a What's new sheet lists the changes in each version, and About opens it any time. ([#464])
@@ -278,7 +280,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A refused save names the errors it would add; accounts the ledger has not opened are refused.
 - Widgets keep each project's figures.
 
-[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.0.6...HEAD
+[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.0.7...HEAD
+[1.0.7]: https://github.com/pintofi/beanbook/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/pintofi/beanbook/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/pintofi/beanbook/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/pintofi/beanbook/compare/v1.0.3...v1.0.4
