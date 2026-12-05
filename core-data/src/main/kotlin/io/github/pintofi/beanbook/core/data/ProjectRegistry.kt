@@ -137,6 +137,7 @@ class ProjectRegistry(
         // Its entry templates go with it. Left where they were they outlived the project, and a new project
         // that took the same id started with somebody else's templates.
         moveFile(workspace.templatesDir.resolve("$projectId.templates"), templatesBeside(target))
+        moveFile(workspace.entryFilesDir.resolve(projectId), entryFilesBeside(target))
         // Deleting the project that is open leaves another one open, the most recently changed, when
         // there is one: the person is not sent to the first-run screen with projects still there.
         // Deleting any other project leaves the open one alone.
@@ -175,6 +176,10 @@ class ProjectRegistry(
         if (templates.isFile && !workspace.templatesDir.resolve("$projectId.templates").exists()) {
             moveFile(templates, workspace.templatesDir.resolve("$projectId.templates"))
         }
+        val entryFiles = entryFilesBeside(trashed)
+        if (entryFiles.isFile && !workspace.entryFilesDir.resolve(projectId).exists()) {
+            moveFile(entryFiles, workspace.entryFilesDir.resolve(projectId))
+        }
         return projectId
     }
 
@@ -200,6 +205,7 @@ class ProjectRegistry(
         val folder = trashFolder(folderName)
         rootBeside(folder).delete()
         templatesBeside(folder).delete()
+        entryFilesBeside(folder).delete()
         return folder.deleteRecursively()
     }
 
@@ -207,10 +213,13 @@ class ProjectRegistry(
     fun emptyTrash(): Int = trashed().count {
         rootBeside(it).delete()
         templatesBeside(it).delete()
+        entryFilesBeside(it).delete()
         it.deleteRecursively()
     }
 
     /** A trashed project's entry templates: `<folder>.templates`, a file beside the trashed folder. */
+    private fun entryFilesBeside(folder: File) = File(folder.parentFile, folder.name + ".entryfiles")
+
     private fun templatesBeside(folder: File) = File(folder.parentFile, folder.name + ".templates")
 
     /** Moves [from] to [to] when it exists, copying if a rename is not possible. */

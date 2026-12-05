@@ -36,22 +36,87 @@ internal fun MainActivity.saveTargets(
         .filter { it.canonicalPath.startsWith(project) }
         .map { it.relativeToDir(dir) }
         .distinct()
+    val saved = entryDefaults(app, projectId)
     return SaveTargets(
         files = files,
         selected = chosenPath(projectId),
-        defaultFor = { kind ->
-            val draft = if (kind == "COMMODITY") DirectiveDraft.Commodity("1970-01-01", "X") else null
-            val target = when {
-                kind == io.github.pintofi.beanbook.app.ui.TRANSACTION_KIND -> entryTarget(app, projectId, ledger)
-                draft != null -> directiveTarget(app, projectId, ledger, draft)
-                else -> entryTarget(app, projectId, ledger)
-            }
-            runCatching { target.relativeToDir(dir) }.getOrNull()
-        },
+        defaultFor = { kind -> saved[kind] ?: builtinDefault(app, projectId, ledger, dir, kind) },
         mainFile = main.name,
         onSelect = { entryFileChoice = it?.let { path -> projectId to path } },
     )
 }
+
+/** The file the app uses for [kind] when nothing is saved or chosen: where it always wrote. */
+private fun builtinDefault(
+    app: BeancountApplication,
+    projectId: String,
+    ledger: LedgerSnapshot,
+    dir: File,
+    kind: String,
+): String? {
+    val target = if (kind == "COMMODITY") {
+        directiveTarget(app, projectId, ledger, DirectiveDraft.Commodity("1970-01-01", "X"))
+    } else {
+        entryTarget(app, projectId, ledger)
+    }
+    return runCatching { target.relativeToDir(dir) }.getOrNull()
+}
+
+/** The saved default file of each kind for [projectId]; read again only when the file changes. */
+internal fun MainActivity.entryDefaults(app: BeancountApplication, projectId: String): Map<String, String> {
+    // The version is read so a change made on the settings page shows, and is in the key because a file
+    // time can be as coarse as a second and a path can change to another of the same length.
+    val version = entryDefaultsVersion
+    val file = app.workspace.entryFilesDir.resolve(projectId)
+    val stamp = (if (file.isFile) file.lastModified() * 31 + file.length() else 0L) * 31 + version
+    entryDefaultsCache?.takeIf { it.first == projectId && it.second == stamp }?.let { return it.third }
+    val map = io.github.pintofi.beanbook.core.data.EntryFileDefaults(app.workspace).load(projectId)
+    entryDefaultsCache = Triple(projectId, stamp, map)
+    return map
+}
+
+/** The settings page's data: the files, the app's own choice per kind, and what is saved. */
+internal fun MainActivity.entryFilesSettings(
+    app: BeancountApplication,
+    projectId: String,
+    ledger: LedgerSnapshot?,
+): io.github.pintofi.beanbook.app.ui.EntryFilesSettings? {
+    val targets = saveTargets(app, projectId, ledger) ?: return null
+    val dir = app.workspace.mainFile(projectId).parentFile ?: return null
+    return io.github.pintofi.beanbook.app.ui.EntryFilesSettings(
+        targets = targets.copy(defaultFor = { kind -> builtinDefault(app, projectId, ledger!!, dir, kind) }),
+        defaults = entryDefaults(app, projectId),
+        onSet = { kind, path ->
+            app.workScope.launch {
+                val saved = runCatching {
+                    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        io.github.pintofi.beanbook.core.data.EntryFileDefaults(app.workspace).set(projectId, kind, path)
+                    }
+                }
+                if (saved.isFailure) saveMessage = "Could not save that choice: ${saved.exceptionOrNull()?.message}."
+                entryDefaultsVersion += 1
+            }
+        },
+    )
+}
+
+/** The kind name of a directive, as the forms and the settings use it; null for `open` and `close`. */
+private fun DirectiveDraft.kindName(): String? = when (this) {
+    is DirectiveDraft.Balance -> "BALANCE"
+    is DirectiveDraft.Pad -> "PAD"
+    is DirectiveDraft.Note -> "NOTE"
+    is DirectiveDraft.Price -> "PRICE"
+    is DirectiveDraft.Document -> "DOCUMENT"
+    is DirectiveDraft.Event -> "EVENT"
+    is DirectiveDraft.Commodity -> "COMMODITY"
+    is DirectiveDraft.Query -> "QUERY"
+    is DirectiveDraft.Custom -> "CUSTOM"
+    else -> null
+}
+
+/** What a save of [draft] goes to without a choice on the form: the saved default of its kind, if any. */
+internal fun MainActivity.savedDefaultFor(app: BeancountApplication, projectId: String, draft: DirectiveDraft) =
+    draft.kindName()?.let { entryDefaults(app, projectId)[it] }
 
 /**
  * The file for the chosen path, or null when the ledger does not read it yet: the `include` line is then
@@ -113,7 +178,7 @@ internal fun MainActivity.saveEntryDraft(
 ) {
     val format = ledger?.format ?: io.github.pintofi.beanbook.core.domain.LedgerFormat.PLAIN
     val text = draft.render(currencyColumn = format.currencyColumn, indent = format.indent)
-    val choice = chosenPath(projectId)
+    val choice = chosenPath(projectId) ?: entryDefaults(app, projectId)["TRANSACTION"]
     if (choice == null) {
         saveText(app, projectId, text, ENTRY_OPERATION, target = entryTarget(app, projectId, ledger))
         return

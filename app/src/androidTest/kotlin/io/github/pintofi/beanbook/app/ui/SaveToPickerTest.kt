@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -92,5 +93,34 @@ class SaveToPickerTest {
         show(selected = "books/2027.txt")
 
         compose.onNodeWithText("books/2027.txt (new file)").assertIsEnabled()
+    }
+}
+
+/** The settings page: one choice per kind of entry. */
+@RunWith(AndroidJUnit4::class)
+class EntryFilesScreenTest {
+
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test fun everyKindHasAChoiceAndTheSavedOneIsShown() {
+        val set = mutableListOf<Pair<String, String?>>()
+        val settings = EntryFilesSettings(
+            targets = SaveTargets(
+                files = listOf("ledger.bean", "books/2026.bean"),
+                selected = null,
+                defaultFor = { "books/2026.bean" },
+                mainFile = "ledger.bean",
+                onSelect = {},
+            ),
+            defaults = mapOf("NOTE" to "ledger.bean"),
+            onSet = { kind, path -> set += kind to path },
+        )
+        compose.setContent { MaterialTheme { EntryFilesScreen(settings) } }
+
+        compose.onNodeWithText("Transaction").performScrollTo()
+        compose.onNodeWithText("ledger.bean").performScrollTo().performClick()
+        compose.onAllNodesWithText("books/2026.bean").onFirst().performClick()
+
+        assertEquals(listOf<Pair<String, String?>>("NOTE" to "books/2026.bean"), set)
     }
 }

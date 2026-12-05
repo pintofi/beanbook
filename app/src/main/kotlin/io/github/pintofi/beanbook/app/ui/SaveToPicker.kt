@@ -49,7 +49,7 @@ const val TRANSACTION_KIND = "TRANSACTION"
 
 /** "Save to", with the files the ledger reads, the app's own choice, and a new file. */
 @Composable
-fun SaveToPicker(targets: SaveTargets, kind: String, modifier: Modifier = Modifier) {
+fun SaveToPicker(targets: SaveTargets, kind: String, modifier: Modifier = Modifier, label: String = "Save to") {
     var open by remember { mutableStateOf(false) }
     var naming by rememberSaveable { mutableStateOf(false) }
     val default = targets.defaultFor(kind)
@@ -60,7 +60,7 @@ fun SaveToPicker(targets: SaveTargets, kind: String, modifier: Modifier = Modifi
         "Default" + (default?.let { " · $it" }.orEmpty())
     }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Save to", style = MaterialTheme.typography.labelLarge)
+        Text(label, style = MaterialTheme.typography.labelLarge)
         OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
             Text(shown, style = LedgerType.source, maxLines = 2)
         }

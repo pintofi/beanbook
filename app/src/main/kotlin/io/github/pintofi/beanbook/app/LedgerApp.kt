@@ -77,6 +77,7 @@ internal enum class MoreSection(val label: String) {
     PROJECTS("Projects"),
     FILES("Files"),
     ACCOUNTS("Accounts"),
+    ENTRY_FILES("Entry files"),
     DOCUMENTS("Documents"),
     BACKUP("Backup"),
     MIRROR("Mirror"),
@@ -281,6 +282,7 @@ internal fun LedgerApp(
     onRemoteDiscard: () -> Unit,
     onSaveDirective: (io.github.pintofi.beanbook.core.domain.DirectiveDraft) -> Unit,
     saveTargets: io.github.pintofi.beanbook.app.ui.SaveTargets? = null,
+    entryFiles: io.github.pintofi.beanbook.app.ui.EntryFilesSettings? = null,
     onOpenAccount: ((io.github.pintofi.beanbook.core.domain.DirectiveDraft) -> Unit)? = null,
     entryAsWritten: (suspend (io.github.pintofi.beanbook.core.domain.JournalEntry) ->
         io.github.pintofi.beanbook.core.domain.TransactionDraft?)? = null,
@@ -748,6 +750,7 @@ internal fun LedgerApp(
                 onDeleteTemplate = onDeleteTemplate,
                 onSaveDirective = onSaveDirective,
                 saveTargets = saveTargets,
+                entryFiles = entryFiles,
                 onOpenAccount = onOpenAccount,
                 entryAsWritten = entryAsWritten,
                 onEditAccountDetails = onEditAccountDetails,

@@ -92,7 +92,7 @@ internal fun MainActivity.saveDirective(
     draft: DirectiveDraft,
 ) {
     val text = draft.render(currencyColumnOf(ledger))
-    chosenPath(projectId)?.let { choice ->
+    (chosenPath(projectId) ?: savedDefaultFor(app, projectId, draft))?.let { choice ->
         chosenFile(app, projectId, ledger, choice) { saveDirective(app, projectId, ledger, draft) }
             ?.let { saveText(app, projectId, text, DIRECTIVE_OPERATION, target = it) }
         return

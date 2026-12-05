@@ -40,6 +40,7 @@ class AppDataSource(
 ) {
 
     private val templates = TemplateStore(workspace)
+    private val entryFiles = io.github.pintofi.beanbook.core.data.EntryFileDefaults(workspace)
     private val scripts = SavedScripts(stateDir)
     private val catalogue = CatalogueInstaller(catalogueRoot)
 
@@ -77,6 +78,18 @@ class AppDataSource(
                     title = template.name,
                     detail = if (template.postings.size == 1) "1 posting" else "${template.postings.size} postings",
                     bytes = templates.encode(listOf(template)).toByteArray().size.toLong(),
+                    onByDefault = true,
+                ),
+            )
+        }
+        entryFiles.load(projectId).takeIf { it.isNotEmpty() }?.let { map ->
+            add(
+                AppDataItem(
+                    key = "entry-files",
+                    group = AppDataGroup.ENTRY_FILES,
+                    title = "Where entries are saved",
+                    detail = if (map.size == 1) "1 kind of entry" else "${map.size} kinds of entry",
+                    bytes = entryFiles.encode(map).toByteArray().size.toLong(),
                     onByDefault = true,
                 ),
             )
@@ -133,6 +146,11 @@ class AppDataSource(
             if (picked.isNotEmpty()) {
                 val text = templates.encode(picked)
                 add(AppDataPayload(AppDataGroup.TEMPLATES, "templates.templates", text.toByteArray()))
+            }
+        }
+        if ("entry-files" in chosen) {
+            entryFiles.load(projectId).takeIf { it.isNotEmpty() }?.let {
+                add(AppDataPayload(AppDataGroup.ENTRY_FILES, "entry-files.txt", entryFiles.encode(it).toByteArray()))
             }
         }
         val kept = runCatching { catalogue.installed() }.getOrDefault(emptyMap())

@@ -155,6 +155,7 @@ internal fun SurfaceContent(
     onDeleteTemplate: (String) -> Unit,
     onSaveDirective: (io.github.pintofi.beanbook.core.domain.DirectiveDraft) -> Unit,
     saveTargets: io.github.pintofi.beanbook.app.ui.SaveTargets? = null,
+    entryFiles: io.github.pintofi.beanbook.app.ui.EntryFilesSettings? = null,
     onOpenAccount: ((io.github.pintofi.beanbook.core.domain.DirectiveDraft) -> Unit)? = null,
     entryAsWritten: (suspend (io.github.pintofi.beanbook.core.domain.JournalEntry) ->
         io.github.pintofi.beanbook.core.domain.TransactionDraft?)? = null,
@@ -409,6 +410,13 @@ internal fun SurfaceContent(
                             onSave = onSaveFile,
                             onDiscardDraft = onDiscardDraft,
                         )
+
+                        MoreSection.ENTRY_FILES ->
+                            if (entryFiles != null) {
+                                io.github.pintofi.beanbook.app.ui.EntryFilesScreen(entryFiles)
+                            } else {
+                                androidx.compose.material3.Text("Open a ledger to choose where its entries are saved.")
+                            }
 
                         MoreSection.APPEARANCE ->
                             AppearanceScreen(
