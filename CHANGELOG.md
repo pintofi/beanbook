@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The example entry on the Beancount page looks like the preview in the entry form. ([#471])
 
 ### Fixed
+- The entry form said "Does not balance" twice, in two banners; it now says it once. ([#485])
 - Opening an account from the Accounts page keeps what you typed if it is refused, and says why beside the button. ([#470])
 - Android 13 and later no longer show the app's own clipboard message beside the system's. ([#470])
 - The suggestion list under a field no longer covers the keyboard when the field is near the bottom of the screen. ([#468])
@@ -452,3 +453,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#478]: https://github.com/pintofi/beanbook/issues/478
 [#479]: https://github.com/pintofi/beanbook/issues/479
 [#480]: https://github.com/pintofi/beanbook/issues/480
+[#485]: https://github.com/pintofi/beanbook/issues/485
