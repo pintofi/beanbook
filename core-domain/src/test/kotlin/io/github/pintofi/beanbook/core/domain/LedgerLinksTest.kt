@@ -223,6 +223,19 @@ class LedgerLinksTest {
     }
 
     @Test
+    fun `a file named in a fava extension config is followed, over several lines and not when commented`() {
+        val (ledger, _) = walk(
+            "hmw" to "2022-07-01 custom \"fava-extension\" \"fava_portfolio_returns\" \"{\n" +
+                "  'beangrow_config': 'files/beangrow.pbtxt',\n#  'beangrow_debug_dir': 'debug.txt',\n" +
+                "  'currency': 'USD',\n}\"\n",
+            "files/beangrow.pbtxt" to "x", "debug.txt" to "x",
+        )
+
+        assertEquals(listOf("files/beangrow.pbtxt", "hmw"), ledger.paths())
+        assertEquals(LinkedKind.CODE, ledger.files.first { it.path.endsWith("pbtxt") }.kind)
+    }
+
+    @Test
     fun `nothing the links do not name is read, and a folder is listed only where a link points into it`() {
         val (ledger, source) = walk(
             "hmw" to "include \"a.bean\"\ninclude \"glob/*.bean\"\n",

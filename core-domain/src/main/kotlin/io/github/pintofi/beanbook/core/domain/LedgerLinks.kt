@@ -63,7 +63,8 @@ data class LinkedLedger(
  *    plugin would read are brought (under account-named subfolders, named `YYYY-MM-DD.…`).
  *  - **Code**, only when Beancount or Fava would load it from beside the ledger: a `plugin` or
  *    `custom "fava-extension"` module when `option "insert_pythonpath"` is `TRUE`, and Fava's
- *    `import-config` file.
+ *    `import-config` file; and a file named in a `custom "fava-extension"` config string (the extension
+ *    reads it, such as `beangrow.pbtxt`), when it exists beside the ledger.
  *
  * Not followed: Python `import`s inside code files, Fava `import-dirs`, `pluginconfig` strings, and
  * anything inside an attachment. An absolute path is reported, never followed. A link that reaches
@@ -126,6 +127,7 @@ class LedgerLinks(
     private fun scan(path: String, text: String, main: String, pythonPath: Boolean) {
         val from = LinkPath.directoryOf(path)
         val mainDir = LinkPath.directoryOf(main)
+        extensionFiles(text, path, mainDir)
         text.lines().forEachIndexed { index, raw ->
             val line = raw.trimEnd('\r')
             val number = index + 1
@@ -149,6 +151,25 @@ class LedgerLinks(
                         follow(value, from, LinkedKind.DOCUMENT, glob = false, path, number, line.trim())
                     }
                 }
+            }
+        }
+    }
+
+    /**
+     * Files named inside a `custom "fava-extension"` config string, which may run over several lines. The
+     * extension reads them, so they come along when they exist beside the ledger. A string that is not a
+     * file here (a currency, a number) is left alone.
+     */
+    private fun extensionFiles(text: String, path: String, mainDir: String) {
+        for (match in EXTENSION_CONFIG.findAll(text)) {
+            val line = text.substring(0, match.range.first).count { it == '\n' } + 1
+            val config = match.groupValues[1].lines().filterNot { it.trimStart().startsWith("#") }.joinToString("\n")
+            for (quoted in CONFIG_STRING.findAll(config)) {
+                val value = quoted.groupValues[1].ifEmpty { quoted.groupValues[2] }
+                if (value.isBlank() || LinkPath.isAbsolute(value) || ('/' !in value && '.' !in value)) continue
+                val resolved = LinkPath.resolve(mainDir, value)
+                if (LinkPath.levelsUp(resolved) > maxUp || stat(resolved)?.isDirectory != false) continue
+                add(resolved, LinkedKind.CODE, path, line, match.value.lineSequence().first().trim())
             }
         }
     }
@@ -371,6 +392,11 @@ class LedgerLinks(
     private fun lastString(text: String): String? = allStrings(text).lastOrNull()
 
     private companion object {
+        val EXTENSION_CONFIG = Regex(
+            """(?m)^\d{4}-\d{2}-\d{2}[ \t]+custom[ \t]+"fava-extension"[ \t]+"[^"]*"""" +
+                """[ \t]+"((?:[^"\\]|\\.)*)"""",
+        )
+        val CONFIG_STRING = Regex("""'([^'\n]*)'|"([^"\n]*)"""")
         val INCLUDE = Regex("""^include[ \t]+"""")
         val PLUGIN = Regex("""^plugin[ \t]+"""")
         val DIRECTIVE_DATE = Regex("""^\d{4}-\d{2}-\d{2}[ \t]""")

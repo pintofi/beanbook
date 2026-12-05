@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A file that a Fava extension's config names, such as `files/beangrow.pbtxt`, is now mirrored and imported with the ledger. ([#488])
+
 ## [1.0.7] - 2026-12-05
 
 ### Added
@@ -457,3 +460,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#479]: https://github.com/pintofi/beanbook/issues/479
 [#480]: https://github.com/pintofi/beanbook/issues/480
 [#485]: https://github.com/pintofi/beanbook/issues/485
+[#488]: https://github.com/pintofi/beanbook/issues/488
