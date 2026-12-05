@@ -1,0 +1,5 @@
+An entry form you can finish from the keyboard.
+• The keyboard's Next key walks from the date to each account and amount, and picking an account moves on to its amount.
+• A box is not called wrong while you are still typing in it, and Save lists everything that is wrong.
+• Undo for opening or closing an account, and a short vibration when a change is saved or refused.
+• A What's new sheet after each update, and two short pages on Beancount and Fava on first run.

@@ -50,7 +50,7 @@
           "y": 81.1
         }
       ],
-      "notes_image": "dc82477d45ab15e234d80108d54143415b77f8184bbcdf81c86a22f56d4fa75f"
+      "notes_image": "b23dd351805d8fff1070692ab016a30a79e4d5e838fedb6bf76cc81b5fe7e015"
     },
     {
       "id": "journal",
@@ -95,7 +95,7 @@
           "y": 78.2
         }
       ],
-      "notes_image": "e41569b508ddf68128668ad7db1f544fe1af1c2d8b756e3163ad462792790e2b"
+      "notes_image": "8cdad6386e7e9e482c93223fe371056258600035c6b4c9a598255e75c71901ef"
     },
     {
       "id": "detail",
@@ -140,7 +140,7 @@
           "y": 67.6
         }
       ],
-      "notes_image": "ba73c8dd540cca01344bd865ac1d242736be7aebfd7810ff3f23db95140b4514"
+      "notes_image": "711f251e913c57bb93bc252fe6abb61c8bcb4cac266064cd5a590f61bbe7139d"
     },
     {
       "id": "entry",
@@ -186,7 +186,7 @@
           "y": 60.7
         }
       ],
-      "notes_image": "707cbdc5f55bd63b6332336d8cb7fd152012a5ee01c811cc1af89d3d9bc36d46"
+      "notes_image": "cac62890334497ac4e5879275052127f7fcd4655ec7627d6ac481101c5b0a0d7"
     },
     {
       "id": "preview",
@@ -232,7 +232,7 @@
           "y": 81.8
         }
       ],
-      "notes_image": "ad07f5d897dddd6eb3b72f15df013e86046acb0b0ef19ab9acc4c291486ab5c6"
+      "notes_image": "7237c85a09d62b94b0e8603bc4eb05b4c8bf7fe0302010649b6d4230528675ca"
     },
     {
       "id": "balances",
@@ -270,7 +270,7 @@
           "y": 41.8
         }
       ],
-      "notes_image": "b3f9470d8b728c9ee6898f49cefc5f8c031979f1f9a85ea6855a833e47af3faf"
+      "notes_image": "bae9bef547b6499804426a0ab839a334b4e4f713610468b2ff2d1f712369adf9"
     },
     {
       "id": "reports",
@@ -340,7 +340,7 @@
           "y": 37.8
         }
       ],
-      "notes_image": "8a9388bbb04b0670f28ce5d6bfbdf855ba93e51c9f389f6fbb1098094d4b76df"
+      "notes_image": "f176cf33b35e04b592050241c5937564f1dd35b6c84979434d5fb46a2b9e4a79"
     },
     {
       "id": "more",
@@ -371,13 +371,13 @@
           "y": 76.6
         }
       ],
-      "notes_image": "28299c0d39d59e690efee107907f7f6cbef2adfb9da2091172f690f1ebc82c4f"
+      "notes_image": "c2aac1c076e4dd7f9b31e966a83c3b327aa29e7fed042a48237718fe96eaef0f"
     }
   ],
   "capture": {
-    "on": "2026-12-04",
-    "app": "1.0.6",
-    "commit": "7a637b9472881b04c5be112a85bde9f5860e5a4c",
+    "on": "2026-12-05",
+    "app": "1.0.7",
+    "commit": "6004cee052e42ca3a276469314f1100a4c3a4ce5",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",
