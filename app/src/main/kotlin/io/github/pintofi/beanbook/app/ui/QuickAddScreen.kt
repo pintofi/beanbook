@@ -653,32 +653,19 @@ fun QuickAddScreen(
             )
         }
 
-        // The imbalance is information, not an error: an elided posting is the normal way
-        // to let Beancount finish the arithmetic.
-        // "Does not balance" waits until the last posting has been reached: it is true while the second account is
-        // still being typed, and it is not the person's mistake yet. The line about a posting left blank is not
-        // a complaint and is said at once.
-        val residualShown = residuals.isNotEmpty() &&
-            (form.postingsReached || draft.postings.count { it.isElided } == 1)
-        LedgerReveal(visible = residualShown, label = "residual") {
-            val shownResiduals = remember(residuals) { residuals }
+        // A posting left blank is the normal way to let Beancount finish the arithmetic, so this says what it
+        // will write, quietly. An entry that does not balance is a problem, and the box below says so once.
+        val inferredBlank = draft.postings.count { it.isElided } == 1
+        LedgerReveal(visible = inferredBlank && residuals.isNotEmpty(), label = "residual") {
             // What Beancount writes, which is the leftover rounded by the ledger's own tolerance.
             val inferred = remember(draft, format) { draft.inferredForBlank(format) }
-            val elided = draft.postings.count { it.isElided }
-            Notice(
-                if (elided == 1) NoticeTone.QUIET else NoticeTone.ATTENTION,
-                modifier = Modifier.padding(top = Measure.gap),
-            ) {
+            Notice(NoticeTone.QUIET, modifier = Modifier.padding(top = Measure.gap)) {
                 Text(
                     // The residual is what the written postings add up to; the posting left
                     // blank receives its opposite, which is the figure the sentence names
                     // (-300.00 on one side must put 300.00 on the other, not -300.00).
-                    text = if (elided == 1) {
-                        "Beancount will put ${inferred.joinToString(", ") { format.format(it) }} " +
-                            "on the posting with no amount."
-                    } else {
-                        "Does not balance: ${shownResiduals.joinToString(", ") { format.format(it) }}"
-                    },
+                    text = "Beancount will put ${inferred.joinToString(", ") { format.format(it) }} " +
+                        "on the posting with no amount.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

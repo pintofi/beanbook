@@ -107,4 +107,17 @@ class EntryProblemTimingTest {
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Account for posting 2").assertIsFocused()
     }
+
+    @Test fun anEntryThatDoesNotBalanceIsSaidOnce() {
+        show()
+        compose.onNodeWithContentDescription("Account for posting 1").performTextInput("Expenses:Food")
+        compose.onAllNodesWithText("Amount")[0].performTextInput("10")
+        compose.onNodeWithContentDescription("Account for posting 2").performTextInput("Assets:Cash")
+        compose.onAllNodesWithText("Amount")[1].performTextInput("5")
+        compose.onNodeWithText("Save entry").performClick()
+        compose.waitForIdle()
+
+        said("does not balance").assertCountEquals(1)
+        assertEquals(0, saved.size)
+    }
 }
