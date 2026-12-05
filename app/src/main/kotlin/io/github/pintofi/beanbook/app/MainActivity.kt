@@ -97,6 +97,10 @@ class MainActivity : ComponentActivity() {
     /** The project and the file the person picked on the entry forms (relative to the main file's folder). */
     internal var entryFileChoice: Pair<String, String>? by mutableStateOf(null)
 
+    /** Counts changes to the saved default files, so what shows them is read again. */
+    internal var entryDefaultsVersion: Int by mutableStateOf(0)
+    internal var entryDefaultsCache: Triple<String, Long, Map<String, String>>? = null
+
     /** A link out of a report, waiting for the person to confirm it. */
     internal var pendingExternalLink: Uri? by mutableStateOf(null)
 
@@ -714,6 +718,7 @@ class MainActivity : ComponentActivity() {
                         onSaveTemplate = { app.templatesState.save(it) },
                         onDeleteTemplate = { app.templatesState.delete(it) },
                         onSaveDirective = { draft -> saveDirective(app, activeId!!, ledger, draft) },
+                        entryFiles = entryFilesSettings(app, activeId!!, ledger),
                         saveTargets = if (remoteStatus is EngineStatus.Serving) {
                             null
                         } else {

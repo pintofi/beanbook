@@ -80,6 +80,14 @@ named by the person, relative to the main file's folder (no `..`, no quotes or g
 created, and an `include "<path>"` line is added to the main file, only after both are shown and approved.
 A choice lasts for the open project until it is changed.
 
+**Default file per kind.** More → Entry files sets the file for each kind of entry (transaction, balance,
+pad, note, price, document, event, commodity, query, custom), per project. It is kept outside the project, in
+`<app files>/entry-files/<id>`, one `KIND<TAB>path` line per kind, written durably, so an export and the
+mirror carry nothing of it. It follows the project to the trash and back and is deleted with it, comes back
+from a backup as the app data item "Where entries are saved", and is brought back automatically when a
+backup is restored as a new project. A saved file the ledger does not read yet is included on the first save
+to it, after the line is shown and approved, like a new file. Without a setting, the app's own choice applies.
+
 Preserved on every write: user file layout, comments, whitespace outside the edited
 region, include structure, and relative paths.
 

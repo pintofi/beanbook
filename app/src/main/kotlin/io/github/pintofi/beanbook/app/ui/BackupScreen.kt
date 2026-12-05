@@ -503,6 +503,7 @@ private fun RestoreItem.startsTicked() =
 /** The headings app data is grouped under, in the order shown, with the groups each one holds. */
 private val SECTIONS = listOf(
     "Entry templates" to setOf(AppDataGroup.TEMPLATES),
+    "Where entries are saved" to setOf(AppDataGroup.ENTRY_FILES),
     "Plugins in this project" to setOf(AppDataGroup.PLUGINS),
     "Catalogue plugins, names only" to setOf(AppDataGroup.CATALOGUE),
     "Saved scripts" to setOf(AppDataGroup.SCRIPTS),

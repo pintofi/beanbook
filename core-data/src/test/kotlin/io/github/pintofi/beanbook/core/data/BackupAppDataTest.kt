@@ -41,6 +41,8 @@ class BackupAppDataTest {
     }
 
     private val templates = AppDataPayload(AppDataGroup.TEMPLATES, "templates.templates", "rent\t1\n".toByteArray())
+    private val entryFiles =
+        AppDataPayload(AppDataGroup.ENTRY_FILES, "entry-files.txt", "NOTE\tnotes.bean\n".toByteArray())
     private val script = AppDataPayload(AppDataGroup.SCRIPTS, "scripts/check.py", "print(1)\n".toByteArray())
     private val appearance =
         AppDataPayload(AppDataGroup.PREFERENCES, "preferences/appearance", "theme=dark\n".toByteArray())
@@ -91,6 +93,20 @@ class BackupAppDataTest {
             assertEquals("rent\t1\n", File(appData, "templates.templates").readText())
             assertEquals("print(1)\n", File(appData, "scripts/check.py").readText())
             assertEquals("theme=dark\n", File(appData, "preferences/appearance").readText())
+        }
+    }
+
+    @Test
+    fun `where entries are saved travels in a backup and comes out as written, and no other path is accepted`() {
+        project("a", "main.beancount" to "")
+
+        val archive = backup("a", entryFiles)
+        val appData = File(base, "out-entryfiles")
+        assertEquals(emptyList(), archives.extract(archive, File(base, "out-ef"), appDataTarget = appData))
+
+        assertEquals("NOTE\tnotes.bean\n", File(appData, "entry-files.txt").readText())
+        assertFailsWith<IllegalArgumentException> {
+            AppDataPayload(AppDataGroup.ENTRY_FILES, "other.txt", ByteArray(0))
         }
     }
 

@@ -403,6 +403,7 @@ class ProjectsState(
     private companion object {
         private val AUTOMATIC = setOf(
             io.github.pintofi.beanbook.core.data.AppDataGroup.TEMPLATES,
+            io.github.pintofi.beanbook.core.data.AppDataGroup.ENTRY_FILES,
             io.github.pintofi.beanbook.core.data.AppDataGroup.COLOUR,
         )
 

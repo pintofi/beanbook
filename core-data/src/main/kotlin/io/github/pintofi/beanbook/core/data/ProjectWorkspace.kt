@@ -37,6 +37,9 @@ class ProjectWorkspace(private val root: File) {
      * backup (M9) carries them; an exported ledger folder does not.
      */
     val templatesDir: File get() = root.resolve("templates")
+
+    /** Which file each kind of entry goes to, per project: outside the project, like [templatesDir]. */
+    val entryFilesDir: File get() = root.resolve("entry-files")
     val cacheDir: File get() = root.resolve("cache")
 
     /**

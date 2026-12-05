@@ -162,6 +162,9 @@ enum class AppDataGroup(val wire: String) {
     /** Entry templates, kept in the format `TemplateStore` writes, only the ones that were chosen. */
     TEMPLATES("templates"),
 
+    /** Which file each kind of entry is saved to, as `EntryFileDefaults` writes it. */
+    ENTRY_FILES("entry-files"),
+
     /** Saved scripts, one `.py` file each. Code: restored as saved, never run. */
     SCRIPTS("scripts"),
 
@@ -189,6 +192,7 @@ enum class AppDataGroup(val wire: String) {
     /** Whether [path], relative to `appdata/`, is one this group may hold. */
     fun accepts(path: String): Boolean = when (this) {
         TEMPLATES -> path == "templates.templates"
+        ENTRY_FILES -> path == "entry-files.txt"
         COLOUR -> path == "colour"
         REMOTE -> path == "remote.json"
         PLUGINS -> false

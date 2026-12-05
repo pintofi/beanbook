@@ -84,6 +84,7 @@ class AppDataRestorer(
 
 
     private val templates = TemplateStore(workspace)
+    private val entryFiles = io.github.pintofi.beanbook.core.data.EntryFileDefaults(workspace)
 
     private fun stateFile(name: String) = File(stateDir, name)
 
@@ -110,6 +111,18 @@ class AppDataRestorer(
                         ),
                     )
                 }
+            }
+        }
+        File(staging, "entry-files.txt").takeIf { it.isFile }?.let { file ->
+            val found = entryFiles.decode(file.readText())
+            if (found.isNotEmpty()) {
+                add(
+                    RestoreItem(
+                        "entry-files", AppDataGroup.ENTRY_FILES, "Where entries are saved",
+                        if (found.size == 1) "1 kind of entry" else "${found.size} kinds of entry",
+                        if (entryFiles.load(projectId).isEmpty()) RestoreStatus.NEW else RestoreStatus.REPLACES,
+                    ),
+                )
             }
         }
         val here = installedHere()
@@ -173,6 +186,7 @@ class AppDataRestorer(
                 0
             }
         count += attempt("Templates") { applyTemplates(staging, projectId, chosen, clash) }
+        count += attempt("Where entries are saved") { applyEntryFiles(staging, projectId, chosen) }
         count += attempt("Scripts") { applyScripts(staging, chosen, clash) }
         changedSettings += attempt("Preferences") { applyPreferences(staging, chosen) }
         changedSettings += attempt("The project colour") { applyColour(staging, projectId, chosen, notes) }
@@ -210,6 +224,15 @@ class AppDataRestorer(
                 count++
             }
         return count
+    }
+
+    private fun applyEntryFiles(staging: File, projectId: String, chosen: Set<String>): Int {
+        val file = File(staging, "entry-files.txt")
+        if ("entry-files" !in chosen || !file.isFile) return 0
+        val found = entryFiles.decode(file.readText())
+        if (found.isEmpty()) return 0
+        entryFiles.replace(projectId, found)
+        return 1
     }
 
     private fun applyScripts(staging: File, chosen: Set<String>, clash: Clash): Int {
