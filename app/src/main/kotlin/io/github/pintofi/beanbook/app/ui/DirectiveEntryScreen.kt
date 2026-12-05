@@ -73,8 +73,12 @@ fun DirectiveEntryScreen(
     onDirtyChange: (Boolean) -> Unit = {},
     /** The ledger's own `currency-column`, so the preview is the text that will be written. */
     currencyColumn: Int = DirectiveDraft.ALIGN_COLUMN,
+    /** Which file the directive is written to; null leaves the choice out. */
+    saveTargets: SaveTargets? = null,
 ) {
     var kind by remember { mutableStateOf(DirectiveKind.BALANCE) }
+    // Each kind has its own default file, so a choice made for one does not follow the person to the next.
+    androidx.compose.runtime.LaunchedEffect(kind) { saveTargets?.onSelect(null) }
     var date by remember { mutableStateOf(today.toString()) }
     var account by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
@@ -249,6 +253,8 @@ fun DirectiveEntryScreen(
                     .semantics { contentDescription = "Preview of the directive to be saved" },
             )
         }
+
+        saveTargets?.let { SaveToPicker(it, kind.name) }
 
     }
 

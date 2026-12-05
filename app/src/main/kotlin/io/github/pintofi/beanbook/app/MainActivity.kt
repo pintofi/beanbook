@@ -94,6 +94,9 @@ class MainActivity : ComponentActivity() {
 
     internal var pendingLedgerEdit: LedgerEdit? by mutableStateOf(null)
 
+    /** The project and the file the person picked on the entry forms (relative to the main file's folder). */
+    internal var entryFileChoice: Pair<String, String>? by mutableStateOf(null)
+
     /** A link out of a report, waiting for the person to confirm it. */
     internal var pendingExternalLink: Uri? by mutableStateOf(null)
 
@@ -561,23 +564,7 @@ class MainActivity : ComponentActivity() {
                             if (remoteStatus is EngineStatus.Serving) {
                                 app.remoteState.submit(draft)
                             } else {
-                                // Written the way this ledger writes: Fava's `currency-column`
-                                // and `indent` are the file's own layout, and a file the user
-                                // keeps at column 80 should not come back at 61.
-                                saveText(
-                                    app,
-                                    activeId!!,
-                                    draft.render(
-                                        currencyColumn = (ledger?.format
-                                            ?: io.github.pintofi.beanbook.core.domain.LedgerFormat.PLAIN)
-                                            .currencyColumn,
-                                        indent = (ledger?.format
-                                            ?: io.github.pintofi.beanbook.core.domain.LedgerFormat.PLAIN)
-                                            .indent,
-                                    ),
-                                    ENTRY_OPERATION,
-                                    target = entryTarget(app, activeId!!, ledger),
-                                )
+                                saveEntryDraft(app, activeId!!, ledger, draft)
                             }
                         },
                         // Built once and passed whole, and built *outside* this class: the
@@ -727,6 +714,11 @@ class MainActivity : ComponentActivity() {
                         onSaveTemplate = { app.templatesState.save(it) },
                         onDeleteTemplate = { app.templatesState.delete(it) },
                         onSaveDirective = { draft -> saveDirective(app, activeId!!, ledger, draft) },
+                        saveTargets = if (remoteStatus is EngineStatus.Serving) {
+                            null
+                        } else {
+                            saveTargets(app, activeId!!, ledger)
+                        },
                         onOpenAccount = if (remoteStatus is EngineStatus.Serving) null else { draft ->
                             writeAccountDirective(app, activeId!!, ledger, draft)
                         },

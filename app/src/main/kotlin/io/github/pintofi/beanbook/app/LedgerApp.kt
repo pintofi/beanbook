@@ -280,6 +280,7 @@ internal fun LedgerApp(
     onRemoteRetry: () -> Unit,
     onRemoteDiscard: () -> Unit,
     onSaveDirective: (io.github.pintofi.beanbook.core.domain.DirectiveDraft) -> Unit,
+    saveTargets: io.github.pintofi.beanbook.app.ui.SaveTargets? = null,
     onOpenAccount: ((io.github.pintofi.beanbook.core.domain.DirectiveDraft) -> Unit)? = null,
     entryAsWritten: (suspend (io.github.pintofi.beanbook.core.domain.JournalEntry) ->
         io.github.pintofi.beanbook.core.domain.TransactionDraft?)? = null,
@@ -746,6 +747,7 @@ internal fun LedgerApp(
                 onSaveTemplate = onSaveTemplate,
                 onDeleteTemplate = onDeleteTemplate,
                 onSaveDirective = onSaveDirective,
+                saveTargets = saveTargets,
                 onOpenAccount = onOpenAccount,
                 entryAsWritten = entryAsWritten,
                 onEditAccountDetails = onEditAccountDetails,

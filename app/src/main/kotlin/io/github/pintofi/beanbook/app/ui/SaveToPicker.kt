@@ -1,0 +1,123 @@
+package io.github.pintofi.beanbook.app.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.Button
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.ui.theme.LedgerType
+import io.github.pintofi.beanbook.core.domain.NewLedgerFile
+
+/**
+ * Where an entry can be written, for the entry forms.
+ *
+ * Every path is relative to the folder of the main file, which is how an `include` line names a file, and
+ * nothing is assumed about what the files are called.
+ *
+ * @property files the files the ledger reads now, the main file among them.
+ * @property selected the person's choice, or null for what the app would do anyway. A path that is not in
+ * [files] is a new file, which is written once an `include` for it has been approved.
+ * @property defaultFor the file used when nothing is chosen, for the kind of entry (`TRANSACTION`, or a
+ * `DirectiveKind` name).
+ * @property mainFile the main file's name, for the words about the `include` line.
+ */
+data class SaveTargets(
+    val files: List<String>,
+    val selected: String?,
+    val defaultFor: (String) -> String?,
+    val mainFile: String,
+    val onSelect: (String?) -> Unit,
+)
+
+/** The kind name the transaction form asks [SaveTargets.defaultFor] about. */
+const val TRANSACTION_KIND = "TRANSACTION"
+
+/** "Save to", with the files the ledger reads, the app's own choice, and a new file. */
+@Composable
+fun SaveToPicker(targets: SaveTargets, kind: String, modifier: Modifier = Modifier) {
+    var open by remember { mutableStateOf(false) }
+    var naming by rememberSaveable { mutableStateOf(false) }
+    val default = targets.defaultFor(kind)
+    val current = targets.selected
+    val shown = if (current != null) {
+        if (current in targets.files) current else "$current (new file)"
+    } else {
+        "Default" + (default?.let { " · $it" }.orEmpty())
+    }
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Save to", style = MaterialTheme.typography.labelLarge)
+        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text(shown, style = LedgerType.source, maxLines = 2)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text("Default" + (default?.let { " · $it" }.orEmpty())) },
+                onClick = { open = false; targets.onSelect(null) },
+            )
+            targets.files.forEach { file ->
+                DropdownMenuItem(text = { Text(file) }, onClick = { open = false; targets.onSelect(file) })
+            }
+            DropdownMenuItem(text = { Text("New file…") }, onClick = { open = false; naming = true })
+        }
+    }
+    if (naming) {
+        NewFileDialog(targets, onDismiss = { naming = false }) { path ->
+            naming = false
+            targets.onSelect(path)
+        }
+    }
+}
+
+@Composable
+private fun NewFileDialog(targets: SaveTargets, onDismiss: () -> Unit, onChosen: (String) -> Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+    val result = NewLedgerFile.check(name, targets.files)
+    val problem = (result as? NewLedgerFile.Result.Problem)?.message?.takeIf { name.isNotBlank() }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Save to a new file") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("File name") },
+                    supportingText = {
+                        Text(problem ?: "Relative to the folder of ${targets.mainFile}, such as files/2027.beancount")
+                    },
+                    isError = problem != null,
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                val path = (result as? NewLedgerFile.Result.Ok)?.path ?: "that file"
+                Text(
+                    "The entry is written there. Beanbook will add this line to ${targets.mainFile}, " +
+                        "and asks you before it does:",
+                )
+                Text("include \"$path\"", style = LedgerType.source)
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = { (result as? NewLedgerFile.Result.Ok)?.let { onChosen(it.path) } },
+                enabled = result is NewLedgerFile.Result.Ok,
+            ) { Text("Use this file") }
+        },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
