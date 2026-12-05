@@ -392,7 +392,10 @@ class LedgerLinks(
     private fun lastString(text: String): String? = allStrings(text).lastOrNull()
 
     private companion object {
-        val EXTENSION_CONFIG = Regex("""(?m)^\d{4}-\d{2}-\d{2}[ \t]+custom[ \t]+"fava-extension"[ \t]+"[^"]*"[ \t]+"((?:[^"\\]|\\.)*)"""")
+        val EXTENSION_CONFIG = Regex(
+            """(?m)^\d{4}-\d{2}-\d{2}[ \t]+custom[ \t]+"fava-extension"[ \t]+"[^"]*"""" +
+                """[ \t]+"((?:[^"\\]|\\.)*)"""",
+        )
         val CONFIG_STRING = Regex("""'([^'\n]*)'|"([^"\n]*)"""")
         val INCLUDE = Regex("""^include[ \t]+"""")
         val PLUGIN = Regex("""^plugin[ \t]+"""")
