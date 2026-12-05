@@ -133,7 +133,7 @@ configurable), pruned by count and age, stored outside the project tree.
 **Select your Beancount file.** The person selects one file (`ACTION_OPEN_DOCUMENT`). Its name and
 extension do not matter; it has to be UTF-8 text with no NUL bytes. The app follows what the file links to
 (`LedgerLinks`: `include` lines and globs, `document` directives and metadata, `option "documents"`
-folders, Fava's `default-file` and `import-config`, and plugin or extension modules beside the ledger when
+folders, Fava's `default-file` and `import-config`, files named in a `fava-extension` config string, and plugin or extension modules beside the ledger when
 `insert_pythonpath` is `TRUE`), and **no other file is read, listed, copied or changed**. Before anything is
 copied, a preview shows the tree the project will have, with the main file marked, and the links that could
 not be followed (the file, the line and the text as written), and offers **Import** or **Cancel**. A
