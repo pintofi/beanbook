@@ -464,3 +464,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#480]: https://github.com/pintofi/beanbook/issues/480
 [#485]: https://github.com/pintofi/beanbook/issues/485
 [#488]: https://github.com/pintofi/beanbook/issues/488
+[#489]: https://github.com/pintofi/beanbook/issues/489
