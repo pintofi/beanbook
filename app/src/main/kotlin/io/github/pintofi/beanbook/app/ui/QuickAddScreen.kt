@@ -124,6 +124,8 @@ fun QuickAddScreen(
     /** A draft to start from -- an entry being entered again. Applied once. */
     prefill: TransactionDraft? = null,
     onPrefillApplied: () -> Unit = {},
+    /** Which file the entry is written to; null leaves the choice out. Not offered while editing an entry. */
+    saveTargets: SaveTargets? = null,
     templates: List<EntryTemplate> = emptyList(),
     onSaveTemplate: (EntryTemplate) -> Unit = {},
     onDeleteTemplate: (String) -> Unit = {},
@@ -768,6 +770,10 @@ fun QuickAddScreen(
                     modifier = Modifier.semantics { contentDescription = "Edit this entry as text instead" },
                 ) { Text("Edit as text instead") }
             }
+        }
+
+        if (editing == null) {
+            saveTargets?.let { SaveToPicker(it, TRANSACTION_KIND, Modifier.padding(top = Measure.snug)) }
         }
 
         if (namingTemplate) {

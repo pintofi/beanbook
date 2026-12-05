@@ -154,6 +154,7 @@ internal fun SurfaceContent(
     onSaveTemplate: (EntryTemplate) -> Unit,
     onDeleteTemplate: (String) -> Unit,
     onSaveDirective: (io.github.pintofi.beanbook.core.domain.DirectiveDraft) -> Unit,
+    saveTargets: io.github.pintofi.beanbook.app.ui.SaveTargets? = null,
     onOpenAccount: ((io.github.pintofi.beanbook.core.domain.DirectiveDraft) -> Unit)? = null,
     entryAsWritten: (suspend (io.github.pintofi.beanbook.core.domain.JournalEntry) ->
         io.github.pintofi.beanbook.core.domain.TransactionDraft?)? = null,
@@ -310,6 +311,7 @@ internal fun SurfaceContent(
                             io.github.pintofi.beanbook.app.ui.DirectiveEntryScreen(
                                 vocabulary = LedgerVocabulary.from(ledger),
                                 onSave = onSaveDirective,
+                                saveTargets = saveTargets,
                                 saveState = saveState,
                                 committed = entryCommits,
                                 onDirtyChange = onAddDirtyChange,
@@ -322,6 +324,7 @@ internal fun SurfaceContent(
                                 names = ledger.accountNames,
                                 onDirtyChange = onAddDirtyChange,
                                 onSave = onSaveEntry,
+                                saveTargets = saveTargets,
                                 saveState = saveState,
                                 committed = entryCommits,
                                 prefill = prefill,

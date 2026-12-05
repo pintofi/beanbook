@@ -71,6 +71,15 @@ staging folder left by a killed process is removed at the next start. **Imported
 these filenames are a convention for new users, never a requirement. The app discovers
 structure from the root file's `include` graph.
 
+**Which file an entry goes to.** Every entry is appended to one file. Unless the person chooses another on
+the entry form ("Save to"), the app writes where it always did: `files/transactions.beancount` when the
+ledger reads it, `files/commodities.beancount` for a commodity when the ledger reads it, and the main file
+when it does not. Fava's `default-file` line is not used for writing. The choices are the files the ledger
+reads, named relative to the main file's folder, and nothing depends on what they are called. A new file is
+named by the person, relative to the main file's folder (no `..`, no quotes or glob characters); it is
+created, and an `include "<path>"` line is added to the main file, only after both are shown and approved.
+A choice lasts for the open project until it is changed.
+
 Preserved on every write: user file layout, comments, whitespace outside the edited
 region, include structure, and relative paths.
 

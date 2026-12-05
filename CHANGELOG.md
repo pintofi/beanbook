@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The entry forms have a "Save to" choice: any file your ledger reads, or a new file you name, which Beanbook includes from the main file after you approve the line. ([#489])
+
 ### Fixed
 - A file that a Fava extension's config names, such as `files/beangrow.pbtxt`, is now mirrored and imported with the ledger. ([#488])
 
@@ -461,3 +464,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#480]: https://github.com/pintofi/beanbook/issues/480
 [#485]: https://github.com/pintofi/beanbook/issues/485
 [#488]: https://github.com/pintofi/beanbook/issues/488
+[#489]: https://github.com/pintofi/beanbook/issues/489
