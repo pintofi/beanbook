@@ -380,6 +380,7 @@ class BeancountApplication : Application() {
         filesDir.resolve("entitlement").deleteRecursively()
         filesDir.resolve("state/welcomed").delete()
         ProcessLifecycleOwner.get().lifecycle.addObserver(engineManager)
+        NewEntryShortcut.install(this)
         // Fava's file editor saves through the write protocol, not by writing the file itself.
         engine.favaWrites = { write -> commitFromFava(write) }
     }

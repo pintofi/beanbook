@@ -24,6 +24,13 @@ class OpenPageTest {
             .forEach { assertEquals(it, OpenPage.known(it)) }
     }
 
+    @Test fun `the entry form is accepted by name, and only exactly`() {
+        assertEquals("ADD", OpenPage.known(OpenPage.ADD))
+        assertEquals("ADD", OpenPage.known("ADD#3"))
+        assertNull(OpenPage.known("ADD:SHARING"))
+        assertNull(OpenPage.known("add"))
+    }
+
     @Test fun `a serial after the hash is dropped from the page`() {
         assertEquals("MORE:SHARING", OpenPage.known("MORE:SHARING#7"))
         assertNull(OpenPage.known("NOWHERE#7"))
