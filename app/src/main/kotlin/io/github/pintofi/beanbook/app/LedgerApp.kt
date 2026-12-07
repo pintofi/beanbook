@@ -196,6 +196,8 @@ internal fun LedgerApp(
     token: String?,
     /** The surface a launching widget asked for, if any. */
     openOn: String? = null,
+    sharedEntry: TransactionDraft? = null,
+    onSharedApplied: () -> Unit = {},
     debuggingAllowed: Boolean,
     onOpenExternally: (Uri) -> Unit,
     onSaveEntry: (TransactionDraft) -> Unit,
@@ -715,8 +717,13 @@ internal fun LedgerApp(
                 onThemeChoice = onThemeChoice,
                 onDynamicColour = onDynamicColour,
                 hideWidgetAmounts = hideWidgetAmounts,
-                prefill = pendingClone,
-                onPrefillApplied = { pendingClone = null },
+                // Shared text is the same kind of prefill a clone is. Passed from the first composition, so a
+                // kept entry is not put back first and announced as picked up.
+                prefill = pendingClone ?: sharedEntry,
+                onPrefillApplied = {
+                    pendingClone = null
+                    onSharedApplied()
+                },
                 onEnterAgain = { entry ->
                     pendingClone = TransactionDraft.cloneOf(entry, LocalDate.now().toString())
                     adding = true
