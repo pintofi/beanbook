@@ -23,7 +23,7 @@ internal object NewEntryShortcut {
             val shortcut = ShortcutInfo.Builder(context, ID)
                 .setShortLabel(context.getString(R.string.shortcut_new_entry_short))
                 .setLongLabel(context.getString(R.string.shortcut_new_entry_long))
-                .setIcon(Icon.createWithResource(context, R.mipmap.ic_launcher))
+                .setIcon(Icon.createWithResource(context, R.drawable.ic_shortcut_new_entry))
                 .setIntent(
                     Intent(context, MainActivity::class.java)
                         .setAction(Intent.ACTION_VIEW)
