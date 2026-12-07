@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app
 
+import io.github.pintofi.beanbook.core.domain.TransactionDraft
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -273,9 +274,18 @@ class MainActivity : ComponentActivity() {
      */
     internal var requestedSurface: String? by mutableStateOf(null)
 
+    /** Text another app shared, for the form to take once. */
+    internal var sharedEntry: TransactionDraft? by mutableStateOf(null)
+
+    private fun takeSharedText(intent: android.content.Intent?) {
+        sharedEntry = sharedEntryFrom(this, intent) ?: return
+        requestedSurface = OpenPage.request(android.content.Intent().putExtra(OpenPage.EXTRA, OpenPage.ADD))
+    }
+
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        takeSharedText(intent)
         OpenPage.request(intent)?.let { requestedSurface = it }
     }
 
@@ -423,6 +433,7 @@ class MainActivity : ComponentActivity() {
         }
 
         requestedSurface = widgetTarget(app)?.surface ?: OpenPage.from(intent)
+        if (savedInstanceState == null) takeSharedText(intent)
 
         setContent {
             val themeChoice by app.themeSettings.choice.collectAsStateWithLifecycle()
@@ -553,6 +564,8 @@ class MainActivity : ComponentActivity() {
 
                     LedgerApp(
                         openOn = requestedSurface,
+                        sharedEntry = sharedEntry,
+                        onSharedApplied = { sharedEntry = null },
                         onEditEntry = { entry ->
                             activeId?.let { beginEntryEdit(app, it, entry) }
                         },
