@@ -138,6 +138,8 @@ class ProjectRegistry(
         // that took the same id started with somebody else's templates.
         moveFile(workspace.templatesDir.resolve("$projectId.templates"), templatesBeside(target))
         moveFile(workspace.entryFilesDir.resolve(projectId), entryFilesBeside(target))
+        // An entry half typed is not carried to the trash: nobody is looking at it any more.
+        workspace.entryDraftsDir.resolve(projectId).delete()
         // Deleting the project that is open leaves another one open, the most recently changed, when
         // there is one: the person is not sent to the first-run screen with projects still there.
         // Deleting any other project leaves the open one alone.

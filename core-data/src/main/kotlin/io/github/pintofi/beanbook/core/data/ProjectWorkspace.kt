@@ -40,6 +40,9 @@ class ProjectWorkspace(private val root: File) {
 
     /** Which file each kind of entry goes to, per project: outside the project, like [templatesDir]. */
     val entryFilesDir: File get() = root.resolve("entry-files")
+
+    /** The entry being typed, per project, so a killed app does not lose it: private, and never exported. */
+    val entryDraftsDir: File get() = root.resolve("entry-drafts")
     val cacheDir: File get() = root.resolve("cache")
 
     /**

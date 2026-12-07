@@ -80,6 +80,14 @@ named by the person, relative to the main file's folder (no `..`, no quotes or g
 created, and an `include "<path>"` line is added to the main file, only after both are shown and approved.
 A choice lasts for the open project until it is changed.
 
+**The entry being typed.** A new entry's boxes are kept, as typed, in `<app files>/entry-drafts/<id>`, one
+small file per project, a moment after typing stops, so that Android ending the app in the background does not
+lose them. It holds amounts, so it stays in the app's private storage, outside the project folder (an export
+and the mirror carry nothing of it) and is not part of a backup. It is deleted when the entry is saved, when
+the person discards it, and when the project goes to the trash. The next time the entry form opens it is put
+back, with "Picked up where you left off" and a Discard button. An entry being edited, its comments and the
+photographed pages are not kept. A file this version cannot read is treated as no draft.
+
 **Default file per kind.** More → Entry files sets the file for each kind of entry (transaction, balance,
 pad, note, price, document, event, commodity, query, custom), per project. It is kept outside the project, in
 `<app files>/entry-files/<id>`, one `KIND<TAB>path` line per kind, written durably, so an export and the

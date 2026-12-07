@@ -200,6 +200,51 @@ internal class EntryFormState(date: String, commodity: String) {
         .map { unreadableAmountMessage(it.amount) }
 
     /** Whether words were typed or a figure entered: something to lose. Not the date, which the form fills in. */
+    /** The text of every box, to be kept while the app may be killed. */
+    fun snapshot() = io.github.pintofi.beanbook.core.data.EntryDraft(
+        date = date,
+        flag = flagChoice.flag,
+        payee = payee,
+        narration = narration,
+        commodity = commodity,
+        tags = tagRows.map { it.value },
+        links = linkRows.map { it.value },
+        metadata = metaRows.map { it.key to it.value },
+        postings = rows.map {
+            io.github.pintofi.beanbook.core.data.EntryDraft.Posting(it.account, it.amount, it.commodity, it.details)
+        },
+    )
+
+    /** Puts a kept entry back box by box. Nothing is marked as reached: it is said as it is typed, as before. */
+    fun restore(kept: io.github.pintofi.beanbook.core.data.EntryDraft) {
+        date = kept.date
+        flagChoice = FlagChoice.of(kept.flag)
+        payee = kept.payee
+        narration = kept.narration
+        kept.commodity.takeIf { it.isNotBlank() }?.let { commodity = it }
+        tagRows.clear()
+        kept.tags.forEach { tagRows.add(WordRow(it)) }
+        linkRows.clear()
+        kept.links.forEach { linkRows.add(WordRow(it)) }
+        metaRows.clear()
+        kept.metadata.forEach { metaRows.add(MetadataRow(it.first, it.second)) }
+        rows.clear()
+        kept.postings.forEach { rows.add(PostingRow(it.account, it.amount, it.commodity, it.details)) }
+        while (rows.size < 2) rows.add(PostingRow())
+    }
+
+    /** Back to an empty form on [today]. */
+    fun clearAll(today: String) {
+        restore(
+            io.github.pintofi.beanbook.core.data.EntryDraft(
+                today, "*", "", "", commodity, emptyList(), emptyList(), emptyList(), emptyList(),
+            ),
+        )
+        dateLeft = false
+        saveAttempted = false
+        everythingReached = false
+    }
+
     fun hasTypedContent(): Boolean = payee.isNotBlank() ||
         narration.isNotBlank() ||
         rows.any { it.account.isNotBlank() || it.amount.isNotBlank() || it.details.isNotBlank() } ||

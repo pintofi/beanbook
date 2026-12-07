@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- An entry you are typing is kept, so switching to another app and having Android end Beanbook does not lose it; the form opens again with "Picked up where you left off" and a Discard button. ([#491])
 - The entry forms have a "Save to" choice: any file your ledger reads, or a new file you name, which Beanbook includes from the main file after you approve the line. ([#489])
 - More has an Entry files page, where each kind of entry (transaction, balance, note and the rest) gets the file it is saved to by default, per project. The choice comes back with a backup. ([#490])
 
@@ -467,3 +468,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#488]: https://github.com/pintofi/beanbook/issues/488
 [#489]: https://github.com/pintofi/beanbook/issues/489
 [#490]: https://github.com/pintofi/beanbook/issues/490
+[#491]: https://github.com/pintofi/beanbook/issues/491
