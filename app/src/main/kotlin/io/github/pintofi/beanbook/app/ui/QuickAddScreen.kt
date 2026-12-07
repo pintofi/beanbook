@@ -47,7 +47,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -126,6 +128,8 @@ fun QuickAddScreen(
     onPrefillApplied: () -> Unit = {},
     /** Which file the entry is written to; null leaves the choice out. Not offered while editing an entry. */
     saveTargets: SaveTargets? = null,
+    /** Keeps the entry being typed while the app may be killed; null leaves it out. Not for an entry being edited. */
+    entryDraft: EntryDraftHandle? = null,
     templates: List<EntryTemplate> = emptyList(),
     onSaveTemplate: (EntryTemplate) -> Unit = {},
     onDeleteTemplate: (String) -> Unit = {},
@@ -167,13 +171,25 @@ fun QuickAddScreen(
     var refusedSaves by remember { mutableIntStateOf(0) }
     val payeeFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val narrationFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val kept = entryDraft?.restored?.takeIf { editing == null && prefill == null }
+    var pickedUp by remember { mutableStateOf(kept != null) }
     val form = remember {
         EntryFormState(
             // Today, and intentionally so: almost every entry is for the day it is typed, and the
             // calendar is one tap away for the rest.
             date = today.toString(),
             commodity = vocabulary.defaultCurrency ?: vocabulary.currencies.firstOrNull() ?: "USD",
-        )
+        ).also { state -> kept?.let(state::restore) }
+    }
+    if (entryDraft != null && editing == null) {
+        // A moment after typing stops, so each key is not a write. The form's own state goes unchanged when
+        // the screen goes away; only a save or Discard forgets it.
+        LaunchedEffect(form) {
+            snapshotFlow { form.snapshot() }.collectLatest { now ->
+                kotlinx.coroutines.delay(DRAFT_WAIT_MS)
+                entryDraft.onChange(now.takeIf { it.hasContent })
+            }
+        }
     }
     var date by form::date
     var payee by form::payee
@@ -420,6 +436,14 @@ fun QuickAddScreen(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+        }
+
+        if (pickedUp && entryDraft != null) {
+            PickedUpNotice(onDiscard = {
+                entryDraft.onDiscard()
+                form.clearAll(today.toString())
+                pickedUp = false
+            })
         }
 
         // Templates come first because that is when they are useful: before anything has
@@ -1470,3 +1494,6 @@ private fun AttachDocumentSection(
 private data class SavingForm(val preview: String, val label: String)
 
 private val DATE_SHAPE = Regex("""\d{4}-\d{2}-\d{2}""")
+
+/** How long typing must pause before the entry is kept. */
+private const val DRAFT_WAIT_MS = 300L

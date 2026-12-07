@@ -283,6 +283,7 @@ internal fun LedgerApp(
     onSaveDirective: (io.github.pintofi.beanbook.core.domain.DirectiveDraft) -> Unit,
     saveTargets: io.github.pintofi.beanbook.app.ui.SaveTargets? = null,
     entryFiles: io.github.pintofi.beanbook.app.ui.EntryFilesSettings? = null,
+    entryDraft: io.github.pintofi.beanbook.app.ui.EntryDraftHandle? = null,
     onOpenAccount: ((io.github.pintofi.beanbook.core.domain.DirectiveDraft) -> Unit)? = null,
     entryAsWritten: (suspend (io.github.pintofi.beanbook.core.domain.JournalEntry) ->
         io.github.pintofi.beanbook.core.domain.TransactionDraft?)? = null,
@@ -751,6 +752,7 @@ internal fun LedgerApp(
                 onSaveDirective = onSaveDirective,
                 saveTargets = saveTargets,
                 entryFiles = entryFiles,
+                entryDraft = entryDraft,
                 onOpenAccount = onOpenAccount,
                 entryAsWritten = entryAsWritten,
                 onEditAccountDetails = onEditAccountDetails,
@@ -835,6 +837,7 @@ internal fun LedgerApp(
                         // not in the form, so discarding the entry left them behind -- and the
                         // next Add opened already holding the receipt for the entry thrown away.
                         if (!documentCapture.pages.isEmpty) onDiscardPages()
+                        if (editSession == null) entryDraft?.onDiscard?.invoke()
                         leave()
                     },
                     modifier = Modifier.semantics {

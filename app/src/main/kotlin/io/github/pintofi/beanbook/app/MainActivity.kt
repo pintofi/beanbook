@@ -101,6 +101,9 @@ class MainActivity : ComponentActivity() {
     internal var entryDefaultsVersion: Int by mutableStateOf(0)
     internal var entryDefaultsCache: Triple<String, Long, Map<String, String>>? = null
 
+    /** The entry kept for the open project, so the form is not given a stale one after a tab switch. */
+    internal var entryDraftCache: Pair<String, io.github.pintofi.beanbook.core.data.EntryDraft?>? = null
+
     /** A link out of a report, waiting for the person to confirm it. */
     internal var pendingExternalLink: Uri? by mutableStateOf(null)
 
@@ -719,6 +722,7 @@ class MainActivity : ComponentActivity() {
                         onDeleteTemplate = { app.templatesState.delete(it) },
                         onSaveDirective = { draft -> saveDirective(app, activeId!!, ledger, draft) },
                         entryFiles = entryFilesSettings(app, activeId!!, ledger),
+                        entryDraft = entryDraftHandle(app, activeId!!),
                         saveTargets = if (remoteStatus is EngineStatus.Serving) {
                             null
                         } else {

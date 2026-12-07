@@ -36,8 +36,9 @@ class ProjectFileWritesTest {
         "core/data/HeldWrites.kt" to 5, // writes held for the person's decision, outside the project
         "core/data/ImportExport.kt" to 9, // import (the person's choice) and export copies
         "core/data/MirrorPlan.kt" to 5, // planning; applied through the writer
+        "core/data/EntryDraftStore.kt" to 3, // the entry being typed, outside the project tree
         "core/data/EntryFileDefaults.kt" to 3, // which file each kind of entry goes to, outside the project tree
-        "core/data/ProjectRegistry.kt" to 25, // trash, restore and rename of whole projects, and their templates
+        "core/data/ProjectRegistry.kt" to 26, // trash, restore and rename of whole projects, and their templates
         "core/data/ProjectWorkspace.kt" to 15, // creating a new ledger the person asked for
         "core/data/ProjectWriter.kt" to 4, // the write protocol itself
         "core/data/RestorePlan.kt" to 9, // restore, which the person confirms after a preview
