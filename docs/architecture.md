@@ -93,6 +93,8 @@ project is:
             └──────────────┘
 ```
 
+The diagram draws the Compose UI and CPython in one box. The engine runs in its own `:engine` process (§5, §7.1).
+
 ---
 
 ## 3. Trust boundaries
@@ -150,11 +152,11 @@ Detailed adversary analysis: [threat-model.md](threat-model.md).
   `snapshot → write temp → fsync → atomic rename → re-parse → commit journal entry`.
   On start, an uncommitted journal entry triggers recovery: either roll forward (the
   rename completed) or roll back to the snapshot.
-- Unsaved editor buffers are persisted as drafts on every `onStop`, keyed by project and
+- Unsaved editor buffers are saved as drafts on each edit and on close, keyed by project and
   file, and restored on relaunch with a visible "restored draft" banner.
 - Rotation and low-memory recreation are ViewModel/SavedStateHandle concerns and never
   touch the engine.
-- Widgets read a compact Room/Proto cache written after a successful parse. They never
+- Widgets read `state/widgets.json`, written after a successful parse. They never
   start the engine.
 
 ---
@@ -253,7 +255,7 @@ Tracked as risk R9.
 
 ### 7.2 Expert plugins are not sandboxed
 
-User Python runs in the app's process with the app's permissions. There is no Android
+User Python runs in the `:engine` process, with the app's user id and permissions. There is no Android
 mechanism that makes this safe while keeping in-process Fava integration. We document the
 residual risk plainly, offer per-project enable/disable, provenance and checksums,
 execution logs, safe mode, and a plugin-free relaunch, and we never call it secure.
