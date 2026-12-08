@@ -274,18 +274,12 @@ class MainActivity : ComponentActivity() {
      */
     internal var requestedSurface: String? by mutableStateOf(null)
 
-    /** Text another app shared, for the form to take once. */
-    internal var sharedEntry: TransactionDraft? by mutableStateOf(null)
-
-    private fun takeSharedText(intent: android.content.Intent?) {
-        sharedEntry = sharedEntryFrom(this, intent) ?: return
-        requestedSurface = OpenPage.request(android.content.Intent().putExtra(OpenPage.EXTRA, OpenPage.ADD))
-    }
+    private val share = ShareInbox(this) { requestedSurface = OpenPage.requestAdd() }
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        takeSharedText(intent)
+        share.take(intent)
         OpenPage.request(intent)?.let { requestedSurface = it }
     }
 
@@ -433,7 +427,7 @@ class MainActivity : ComponentActivity() {
         }
 
         requestedSurface = widgetTarget(app)?.surface ?: OpenPage.from(intent)
-        if (savedInstanceState == null) takeSharedText(intent)
+        if (savedInstanceState == null) share.take(intent)
 
         setContent {
             val themeChoice by app.themeSettings.choice.collectAsStateWithLifecycle()
@@ -562,10 +556,12 @@ class MainActivity : ComponentActivity() {
                         return@Surface
                     }
 
+                    share.AskProject(projects, activeId) { if (it != activeId) openProject(app, it) }
+
                     LedgerApp(
                         openOn = requestedSurface,
-                        sharedEntry = sharedEntry,
-                        onSharedApplied = { sharedEntry = null },
+                        sharedEntry = share.entry,
+                        onSharedApplied = { share.entry = null },
                         onEditEntry = { entry ->
                             activeId?.let { beginEntryEdit(app, it, entry) }
                         },
