@@ -53,6 +53,26 @@ import androidx.compose.material.icons.outlined.SettingsBackupRestore
  */
 class ScheduleEncryption(val enabled: Boolean, val onChange: (CharArray?) -> Unit)
 
+/** What the Backup page needs, handed down as one thing: its state, and what each button does. */
+data class BackupUi(
+    val pendingRestore: RestoreStaged.Ready?,
+    val passphraseNeeded: Boolean,
+    val onUnlockRestore: (CharArray) -> Unit,
+    val onBackUpNow: (CharArray?, Set<String>?) -> Unit,
+    val message: String?,
+    val scheduleEnabled: Boolean,
+    val scheduleFolder: String?,
+    val lastRun: String?,
+    val rollbackPoints: List<String>,
+    val onChooseRestoreFile: () -> Unit,
+    val onAcceptRestore: (Set<String>, Clash) -> Unit,
+    val loadAppData: () -> AppDataUi,
+    val onDiscardRestore: () -> Unit,
+    val onChooseScheduleFolder: () -> Unit,
+    val onScheduleChanged: (Boolean) -> Unit,
+    val scheduleEncryption: ScheduleEncryption,
+)
+
 /**
  * Back up, restore, and schedule (docs/storage-and-backup.md §7).
  *
