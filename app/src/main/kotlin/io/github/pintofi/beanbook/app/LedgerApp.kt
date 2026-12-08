@@ -760,6 +760,8 @@ internal fun LedgerApp(
                 saveTargets = saveTargets,
                 entryFiles = entryFiles,
                 entryDraft = entryDraft,
+                sharedInto = (projects.firstOrNull { it.id == activeProjectId }?.title ?: ledger?.title)
+                    .takeIf { pendingClone == null && sharedEntry != null },
                 onOpenAccount = onOpenAccount,
                 entryAsWritten = entryAsWritten,
                 onEditAccountDetails = onEditAccountDetails,
