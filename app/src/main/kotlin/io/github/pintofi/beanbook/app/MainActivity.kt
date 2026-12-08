@@ -274,14 +274,14 @@ class MainActivity : ComponentActivity() {
      */
     internal var requestedSurface: String? by mutableStateOf(null)
 
-    private val share = ShareInbox(this) { requestedSurface = OpenPage.requestAdd() }
+    internal var addRequests by androidx.compose.runtime.mutableIntStateOf(0) // see [route]
 
-    override fun onNewIntent(intent: android.content.Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        share.take(intent)
-        OpenPage.request(intent)?.let { requestedSurface = it }
-    }
+    internal val share = ShareInbox(this) { addRequests++ }
+
+    override fun onSaveInstanceState(outState: android.os.Bundle) =
+        super.onSaveInstanceState(outState).also { share.save(outState) }
+
+    override fun onNewIntent(intent: android.content.Intent) = super.onNewIntent(intent).also { arrived(intent) }
 
     internal fun openProject(app: BeancountApplication, projectId: String) {
         val ledgerPath = app.workspace.mainFile(projectId).absolutePath
@@ -426,8 +426,8 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        requestedSurface = widgetTarget(app)?.surface ?: OpenPage.from(intent)
-        if (savedInstanceState == null) share.take(intent)
+        route(widgetTarget(app)?.surface ?: OpenPage.from(intent))
+        if (savedInstanceState == null) share.take(intent) else share.restore(savedInstanceState)
 
         setContent {
             val themeChoice by app.themeSettings.choice.collectAsStateWithLifecycle()
@@ -560,6 +560,7 @@ class MainActivity : ComponentActivity() {
 
                     LedgerApp(
                         openOn = requestedSurface,
+                        addRequest = addRequests,
                         sharedEntry = share.entry,
                         onSharedApplied = { share.entry = null },
                         onEditEntry = { entry ->

@@ -38,9 +38,6 @@ internal object OpenPage {
      */
     fun request(intent: Intent?): String? = from(intent)?.let { "$it#${++serial}" }
 
-    /** A request for the entry form, new every time like [request]. */
-    fun requestAdd(): String = "$ADD#${++serial}"
-
     /** [raw] when it is a surface or a More section of this app, otherwise null. */
     fun known(raw: String?): String? {
         val name = raw?.substringBefore('#') ?: return null

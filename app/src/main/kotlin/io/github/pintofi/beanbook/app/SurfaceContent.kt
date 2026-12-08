@@ -321,7 +321,8 @@ internal fun SurfaceContent(
                                 currencyColumn = ledger.format.currencyColumn,
                             )
                         } else {
-                            QuickAddScreen(
+                            androidx.compose.runtime.key(activeProjectId) {
+QuickAddScreen(
                                 vocabulary = LedgerVocabulary.from(ledger),
                                 format = ledger.format,
                                 names = ledger.accountNames,
@@ -341,6 +342,7 @@ internal fun SurfaceContent(
                                 onOpenAccount = onOpenAccount,
                                 entryAsWritten = entryAsWritten,
                             )
+}
                         }
                     }
                 }
