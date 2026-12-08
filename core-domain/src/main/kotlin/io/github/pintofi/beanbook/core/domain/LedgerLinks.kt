@@ -165,7 +165,8 @@ class LedgerLinks(
             val line = text.substring(0, match.range.first).count { it == '\n' } + 1
             val config = match.groupValues[1].lines().filterNot { it.trimStart().startsWith("#") }.joinToString("\n")
             for (quoted in CONFIG_STRING.findAll(config)) {
-                val value = quoted.groupValues[1].ifEmpty { quoted.groupValues[2] }
+                // A string written \"...\" inside the Beancount string ends in a backslash, which is not the path.
+                val value = quoted.groupValues[1].ifEmpty { quoted.groupValues[2] }.trimEnd('\\')
                 if (value.isBlank() || LinkPath.isAbsolute(value) || ('/' !in value && '.' !in value)) continue
                 val resolved = LinkPath.resolve(mainDir, value)
                 if (LinkPath.levelsUp(resolved) > maxUp || stat(resolved)?.isDirectory != false) continue

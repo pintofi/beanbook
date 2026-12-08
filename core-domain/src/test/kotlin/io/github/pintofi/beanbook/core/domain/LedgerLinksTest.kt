@@ -236,6 +236,16 @@ class LedgerLinksTest {
     }
 
     @Test
+    fun `a double-quoted path in an extension config is followed too`() {
+        val (ledger, _) = walk(
+            "hmw" to "2022-07-01 custom \"fava-extension\" \"ext\" \"{ 'cfg': \\\"files/beangrow.pbtxt\\\" }\"\n",
+            "files/beangrow.pbtxt" to "x",
+        )
+
+        assertEquals(listOf("files/beangrow.pbtxt", "hmw"), ledger.paths())
+    }
+
+    @Test
     fun `nothing the links do not name is read, and a folder is listed only where a link points into it`() {
         val (ledger, source) = walk(
             "hmw" to "include \"a.bean\"\ninclude \"glob/*.bean\"\n",

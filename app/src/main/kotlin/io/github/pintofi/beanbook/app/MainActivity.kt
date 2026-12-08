@@ -276,6 +276,7 @@ class MainActivity : ComponentActivity() {
 
     internal var addRequests by androidx.compose.runtime.mutableIntStateOf(0) // see [route]
 
+    private var widgetPublisher: kotlinx.coroutines.Job? = null
     internal val share = ShareInbox(this) { addRequests++ }
 
     override fun onSaveInstanceState(outState: android.os.Bundle) =
@@ -312,7 +313,8 @@ class MainActivity : ComponentActivity() {
         // The widgets' entire refresh mechanism: the app writes what it just parsed and asks
         // them to redraw. No alarm, no worker, nothing for a background limit to restrict —
         // there is no background work (docs/ux.md §8).
-        lifecycleScope.launch {
+        widgetPublisher?.cancel() // one per open project: the last one would keep publishing under its own id
+        widgetPublisher = lifecycleScope.launch {
             // Republished when the basis changes too, so the widgets follow the same switch
             // as Home and Balances.
             kotlinx.coroutines.flow.combine(
