@@ -392,6 +392,19 @@ internal fun LedgerApp(
     // An entry being entered again. Held here because applying it means switching to
     // the Add surface, which this composable owns; cleared once the form has taken it.
     var pendingClone by remember { mutableStateOf<TransactionDraft?>(null) }
+    // A share never replaces an entry being typed or one kept from before: it would be lost without a word.
+    val shareFits = !addDirty && entryDraft?.restored == null
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(sharedEntry) {
+        if (sharedEntry != null && !shareFits) {
+            android.widget.Toast.makeText(
+                context,
+                "Finish or discard the entry you are typing first. The shared text was not used.",
+                android.widget.Toast.LENGTH_LONG,
+            ).show()
+            onSharedApplied()
+        }
+    }
 
     // Where the user stands inside More: empty is the list of sections, and each further
     // entry is a section opened from the one before it -- About, then Licences from About.
@@ -719,7 +732,7 @@ internal fun LedgerApp(
                 hideWidgetAmounts = hideWidgetAmounts,
                 // Shared text is the same kind of prefill a clone is. Passed from the first composition, so a
                 // kept entry is not put back first and announced as picked up.
-                prefill = pendingClone ?: sharedEntry,
+                prefill = pendingClone ?: sharedEntry.takeIf { shareFits },
                 onPrefillApplied = {
                     pendingClone = null
                     onSharedApplied()
