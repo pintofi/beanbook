@@ -205,7 +205,7 @@ the share, so the text is untrusted. It is refused when it is empty, longer than
 control characters other than line breaks and tabs, and the person is told in one sentence. What is accepted
 becomes only the description (one line, at most 300 characters) of an entry in the form, plus a date or an amount
 when the text holds exactly one ISO date or exactly one amount with an unambiguous currency. The share cannot
-choose a project, a file or an account, and nothing is written until the person presses Save. The page name the
+choose a project, a file or an account (with more than one project the person is asked which, before the form opens), and nothing is written until the person presses Save. The page name the
 shortcut sends is checked against the app's own list, as for notifications.
 
 ### 3.9 Our own bugs (T10)
