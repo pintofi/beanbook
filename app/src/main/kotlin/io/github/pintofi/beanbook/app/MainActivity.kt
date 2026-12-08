@@ -233,8 +233,8 @@ class MainActivity : ComponentActivity() {
 
     private var backupFolder: String? by mutableStateOf(null)
     private var scheduleEnabled: Boolean by mutableStateOf(false)
-    private var mirrorFolder: String? by mutableStateOf(null)
-    private var mirrorEnabled: Boolean by mutableStateOf(false)
+    internal var mirrorFolder: String? by mutableStateOf(null)
+    internal var mirrorEnabled: Boolean by mutableStateOf(false)
 
     /** The folder the project is mirrored into. Persisted so mirroring survives a restart. */
     internal val mirrorFolderPicker = registerForActivityResult(
@@ -641,20 +641,7 @@ class MainActivity : ComponentActivity() {
                             }
                         },
                         onDiscardRestore = { app.backupController.discardRestore(activeId!!) },
-                        mirrorEnabled = mirrorEnabled,
-                        mirrorFolder = mirrorFolder,
-                        mirrorConflicts = mirrorConflicts,
-                        mirrorStatus = mirrorStatus,
-                        mirrorMessage = mirrorMessage,
-                        onChooseMirrorFolder = { mirrorFolderPicker.launch(null) },
-                        onMirrorEnabledChanged = { on ->
-                            mirrorEnabled = on
-                            app.mirror.setEnabled(on)
-                            if (on) app.mirror.sync(activeId!!)
-                        },
-                        onMirrorNow = { app.mirror.sync(activeId!!) },
-                        onKeepMine = { path -> app.mirror.keepMine(activeId!!, path) },
-                        onKeepTheirs = { path -> app.mirror.keepTheirs(activeId!!, path) },
+                        mirror = mirrorUi(app, activeId, mirrorConflicts, mirrorStatus, mirrorMessage),
                         remoteStatus = remoteStatus,
                         remoteCapabilities = remoteCapabilities,
                         savedRemoteAddress = app.remoteState.savedAddress,

@@ -92,16 +92,7 @@ internal fun SurfaceContent(
     onChooseScheduleFolder: () -> Unit,
     onScheduleChanged: (Boolean) -> Unit,
     scheduleEncryption: ScheduleEncryption,
-    mirrorEnabled: Boolean,
-    mirrorFolder: String?,
-    mirrorConflicts: List<MirrorAction.Conflict>,
-    mirrorStatus: io.github.pintofi.beanbook.app.mirror.MirrorStatus,
-    mirrorMessage: String?,
-    onChooseMirrorFolder: () -> Unit,
-    onMirrorEnabledChanged: (Boolean) -> Unit,
-    onMirrorNow: () -> Unit,
-    onKeepMine: (String) -> Unit,
-    onKeepTheirs: (String) -> Unit,
+    mirror: io.github.pintofi.beanbook.app.ui.MirrorUi,
     remoteStatus: EngineStatus,
     remoteCapabilities: io.github.pintofi.beanbook.engine.remote.ServerCapabilities?,
     savedRemoteAddress: String?,
@@ -245,7 +236,7 @@ internal fun SurfaceContent(
                     brokenDocumentLinks = documents.count {
                         it.status == io.github.pintofi.beanbook.core.domain.DocumentStatus.MISSING
                     },
-                    mirrorConflicts = mirrorConflicts.size,
+                    mirrorConflicts = mirror.conflicts.size,
                     onOpenJournal = { onSelectSurface(Surface.JOURNAL) },
                     onOpenBalances = { onSelectSurface(Surface.BALANCES) },
                     onOpenEntry = { onSelectSurface(Surface.JOURNAL) },
@@ -506,16 +497,16 @@ QuickAddScreen(
 
                         MoreSection.MIRROR ->
                             MirrorScreen(
-                                enabled = mirrorEnabled,
-                                folder = mirrorFolder,
-                                conflicts = mirrorConflicts,
-                                status = mirrorStatus,
-                                onChooseFolder = onChooseMirrorFolder,
-                                onEnabledChanged = onMirrorEnabledChanged,
-                                onSyncNow = onMirrorNow,
-                                onKeepMine = onKeepMine,
-                                onKeepTheirs = onKeepTheirs,
-                                message = mirrorMessage,
+                                enabled = mirror.enabled,
+                                folder = mirror.folder,
+                                conflicts = mirror.conflicts,
+                                status = mirror.status,
+                                onChooseFolder = mirror.onChooseFolder,
+                                onEnabledChanged = mirror.onEnabledChanged,
+                                onSyncNow = mirror.onSyncNow,
+                                onKeepMine = mirror.onKeepMine,
+                                onKeepTheirs = mirror.onKeepTheirs,
+                                message = mirror.message,
                             )
 
 
