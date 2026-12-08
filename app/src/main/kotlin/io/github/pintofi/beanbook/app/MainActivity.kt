@@ -169,9 +169,9 @@ class MainActivity : ComponentActivity() {
      * wiped: a passphrase in a field for longer than it is needed is a passphrase in a heap
      * dump.
      */
-    private var pendingBackupPassphrase: CharArray? = null
+    internal var pendingBackupPassphrase: CharArray? = null
 
-    private val backupWriter = registerForActivityResult(
+    internal val backupWriter = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/octet-stream"),
     ) { uri ->
         val app = application as BeancountApplication
@@ -206,7 +206,7 @@ class MainActivity : ComponentActivity() {
         uri?.let { app.scriptRunner.runFrom(it, displayNameOf(it)) }
     }
 
-    private val backupReader = registerForActivityResult(
+    internal val backupReader = registerForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
         val app = application as BeancountApplication
@@ -217,7 +217,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** The folder scheduled backups are written into. Persisted, so the schedule survives. */
-    private val backupFolderPicker = registerForActivityResult(
+    internal val backupFolderPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocumentTree(),
     ) { uri ->
         val app = application as BeancountApplication
@@ -231,8 +231,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private var backupFolder: String? by mutableStateOf(null)
-    private var scheduleEnabled: Boolean by mutableStateOf(false)
+    internal var backupFolder: String? by mutableStateOf(null)
+    internal var scheduleEnabled: Boolean by mutableStateOf(false)
     internal var mirrorFolder: String? by mutableStateOf(null)
     internal var mirrorEnabled: Boolean by mutableStateOf(false)
 
@@ -615,32 +615,7 @@ class MainActivity : ComponentActivity() {
                         onShareDocument = { path -> shareDocument(app, activeId!!, path) },
                         diagnostics = diagnosticsUi(),
                         fileForDocument = { path -> documentFile(app, activeId, path) },
-                        pendingRestore = pendingRestore,
-                        passphraseNeeded = passphraseNeeded,
-                        onUnlockRestore = { typed ->
-                            app.backupController.retryRestoreWithPassphrase(activeId!!, typed)
-                        },
-                        onBackUpNowWithPassphrase = { typed, appDataKeys ->
-                            app.backupController.appDataForNextBackup = appDataKeys
-                            // Held only until the save-file picker comes back with a target.
-                            pendingBackupPassphrase = typed
-                            backupWriter.launch(app.backupController.suggestedName(activeId!!))
-                        },
-                        backupMessage = backupMessage,
-                        scheduleEnabled = scheduleEnabled,
-                        scheduleFolder = backupFolder,
-                        lastBackupRun = app.backupSettings.lastRun(),
-                        rollbackPoints = app.backupController.rollbackPoints(activeId!!),
-                        onChooseRestoreFile = {
-                            backupReader.launch(arrayOf("application/octet-stream", "*/*"))
-                        },
-                        loadAppData = { app.backupController.appDataUi(activeId) },
-                        onAcceptRestore = { keys, clash ->
-                            app.backupController.acceptRestore(activeId!!, keys, clash) {
-                                openProject(app, activeId!!)
-                            }
-                        },
-                        onDiscardRestore = { app.backupController.discardRestore(activeId!!) },
+                        backup = backupUi(app, activeId, pendingRestore, passphraseNeeded, backupMessage),
                         mirror = mirrorUi(app, activeId, mirrorConflicts, mirrorStatus, mirrorMessage),
                         remoteStatus = remoteStatus,
                         remoteCapabilities = remoteCapabilities,
@@ -704,19 +679,6 @@ class MainActivity : ComponentActivity() {
                         onRemoteForget = { app.remoteState.forget() },
                         onRemoteRetry = { app.remoteState.retryPending() },
                         onRemoteDiscard = { app.remoteState.discardPending() },
-                        onChooseScheduleFolder = { backupFolderPicker.launch(null) },
-                        scheduleEncryption = ScheduleEncryption(
-                            app.backupSettings.encryptsScheduled(),
-                            app.backupSettings::setScheduledPassphrase,
-                        ),
-                        onScheduleChanged = { enabled ->
-                            scheduleEnabled = enabled
-                            if (enabled) {
-                                ScheduledBackupWorker.schedule(this@MainActivity)
-                            } else {
-                                ScheduledBackupWorker.cancel(this@MainActivity)
-                            }
-                        },
                         templates = templates,
                         onSaveTemplate = { app.templatesState.save(it) },
                         onDeleteTemplate = { app.templatesState.delete(it) },
