@@ -17,12 +17,23 @@ limitation we hide.
 ├── projects/<project-id>/            ← canonical portable project tree
 │     └── documents/<Account>/…       ← receipts, in Beancount's own documents layout
 ├── snapshots/<project-id>/           ← pre-write snapshots for rollback
-├── journal/<project-id>.wal          ← write-ahead journal
+├── journal/<project-id>/<txn-id>/    ← one folder per write: op, files, baseline, state
 ├── drafts/<project-id>/              ← unsaved editor buffers
+├── entry-drafts/<project-id>         ← the entry being typed in the form
 ├── templates/<project-id>.templates  ← named entry templates (prefill, not directives)
-├── cache/<project-id>/               ← parse cache, widget cache (never backed up)
-└── runtime/                          ← Python runtime state (never in a project tree)
+├── entry-files/<project-id>          ← which file each kind of entry is saved to
+├── roots/<project-id>                ← which file is the project's main file
+├── held/                             ← writes held back for approval
+├── document-trash/<project-id>/      ← deleted documents, kept 30 days
+├── cache/<project-id>/               ← Mirror state and backup scratch (never backed up)
+└── state/                            ← active project, settings, folder grants, widgets.json, trash/
 ```
+
+The ledger's parse cache is not here but in Android's own cache folder (`ledger-snapshots`, `LedgerReader.kt`).
+This list is read from `ProjectWorkspace.kt`; `ondemand/`, `catalogue/` and `plugin-keep/` hold installed plugins and
+packages and are described with them. A deleted project goes to `state/trash/<id>-<time>` with its `.root`, `.templates`
+and `.entryfiles` files beside it, and is removed only by Delete or Empty trash, never on a timer; deleted documents are
+purged after 30 days.
 
 Runtime caches, indexes, logs, credentials, and generated app state are **outside** the
 portable project tree, so an exported project is clean.
@@ -117,15 +128,17 @@ in a subfolder (`../documents`) is judged against the whole project, not the mai
 
 Every mutation, whether from guided entry or the raw editor:
 
-1. **Lock** the project (single-writer, in-process mutex + on-disk lock file).
+1. **Lock** the project: one in-process mutex, and only the app process writes (the engine hands writes back to it); there is no lock file on disk (`ProjectWriter.kt`).
 2. **Snapshot** the affected files into `snapshots/<project>/<txn-id>/`.
 3. **Journal** an intent record (`txn-id`, files, hashes before, operation).
 4. Write each file to `<name>.tmp`, `fsync`, `rename()` over the original (atomic on the
    same filesystem), `fsync` the directory.
 5. **Re-parse** the whole project with Beancount.
 6. On success: commit the journal record, drop the lock, *then* show success in the UI.
-7. On parse failure or any exception: restore from the snapshot, mark the journal record
-   rolled back, and surface the exact Beancount error with file, line, and column.
+7. On an exception, or on new errors under the rollback policy: restore from the snapshot, mark the journal
+   record rolled back, and surface the exact Beancount error with file, line, and column. The raw editor saves
+   with the keep-and-report policy instead: it keeps the text, and says how many errors Beancount reports
+   (`EditorController.kt`).
 
 **A change that adds errors.** A change the person wrote directly (the entry form, editing or deleting an
 entry, a directive from the Add form, opening an account or changing its details, refiling a document)
@@ -146,10 +159,11 @@ roll back to the snapshot. Recovery is reported to the user, never silent.
 
 **Stale-write detection:** the raw editor records the file's content hash at open. If the
 hash changed before save (external mirror, another edit, a script), the save is refused
-and a conflict UI appears with a diff. No last-write-wins.
+and the editor says it was not saved and keeps the typed text. No last-write-wins. A side-by-side diff is
+designed, not built.
 
-**Snapshot retention** powers undo: the last N mutations per project (default 50,
-configurable), pruned by count and age, stored outside the project tree.
+**Snapshot retention** powers undo: the last 50 writes per project, pruned by count only (`WriteJournal.kt`,
+`DEFAULT_UNDO_DEPTH`; nothing changes the 50), stored outside the project tree.
 
 ---
 
@@ -186,7 +200,7 @@ Validation applied to **every** entry before anything is written:
 | Path traversal | Reject any normalized path escaping the project root |
 | Absolute paths | Reject |
 | Symlinks | Reject (archives) / not followed (trees) |
-| Zip bombs | Enforce total-size, entry-count, and compression-ratio caps |
+| Zip bombs | Size and entry-count caps (100,000 entries, an 8 MiB manifest, a sealed payload of 256 MiB or, streamed, 8 GiB, 1 MiB per app-data file); there is no compression-ratio check |
 | Case collisions | Detect `Foo.beancount` vs `foo.beancount` and refuse with a clear report |
 | Duplicate names | Refuse |
 | Unsafe overwrite | Import always targets a fresh project id; never overwrites in place |
@@ -210,8 +224,8 @@ Two forms, both free in every edition:
   Beancount. Interoperability first.
 - **Archive export**: see §7.
 
-Export writes to a temporary staging name and renames into place per file, and reports
-partial failure explicitly (SAF providers do fail).
+Export writes each file directly to its final name (replacing one that is there) and stops at the first
+failure (`SafBridge.kt`, `ImportExport.kt`). A staging name with a rename per file is designed, not built.
 
 ---
 
@@ -264,8 +278,8 @@ directory, never in the project tree.
 ## 7. Backup archives
 
 Explicit backups, not Android Auto Backup. Auto Backup's 25 MB quota and opaque
-scheduling are unsuitable for ledgers with documents; the app **disables Auto Backup for
-project data** and only lets it carry trivial preferences.
+scheduling are unsuitable for ledgers with documents; the app turns **Auto Backup off
+entirely** (`android:allowBackup="false"`, no extraction rules).
 
 Archive format (`.bcaz`, a zip with a strict manifest):
 
@@ -289,7 +303,7 @@ new one.
 **App data.** A backup can also carry some of Beanbook's own data that is not part of the ledger. The
 person ticks each item on the Backup screen. Without "Also include app data", nothing of it is added, and
 the plugins in the project travel with it as before. With it, the items are grouped: entry templates (one by
-one, ticked), the plugins in the project (one by one, ticked; an unticked plugin is left out with its line in
+one, ticked), where entries are saved (ticked), the plugins in the project (one by one, ticked; an unticked plugin is left out with its line in
 the plugin list), the catalogue plugins installed (name and version only, ticked), saved scripts (one by one,
 off), the theme, Home layout and valuation basis (each on its own, off), the project's colour (ticked) and
 the remote server's address and user name (off). A script whose file name the format cannot hold is shown
@@ -312,7 +326,7 @@ a preference, the colour and the server address are replaced when ticked. Each k
 so one that cannot be written is named and the others still come back. Restored scripts are only saved;
 nothing runs. A restored server address is read by the same rules as the Remote screen, and the saved
 password is removed unless the server and user are the same. Restoring a backup as a new project from the
-start screen brings back its templates and colour only. A checksum shows a backup is intact, not who made
+start screen brings back its templates, where entries are saved, and colour only. A checksum shows a backup is intact, not who made
 it, so nothing from a backup is run, and code and the server address are never ticked for you.
 
 **Encryption:** optional, off by default. Plain archives are interoperable and
@@ -336,7 +350,8 @@ forgotten passphrase means permanently lost data; we cannot recover it.
    previous one as a rollback point.
 
 **Never overwrite the only good copy**: activation is a rename, and the prior project is
-kept until the user prunes it.
+kept as `<id>.previous-<time>`. The Backup screen lists these under "Kept from earlier restores" and has no
+action to prune them; a way to remove them is designed, not built.
 
 **Scheduled backups** use `WorkManager` with constraints; exact timing is not
 guaranteed by Android and the UI says so. Retention is configurable by count and age.
@@ -355,7 +370,8 @@ why, rather than writing a plain archive.
 
 Stored under `documents/` inside the project so they travel with it. Filenames are
 deterministic and collision-resistant:
-`<YYYY-MM-DD>.<slug>.<first-8-of-sha256>.<ext>`.
+`documents/<Account path>/<date>[.<label>].<first 12 of sha256>[-n].<ext>`; a document attached to an entry
+goes to `documents/attached/` (`DocumentName.kt`).
 
 The app distinguishes, in wording and in confirmation dialogs, **unlinking** a document
 (removing the directive/metadata) from **deleting** the underlying file. Imported PDFs
