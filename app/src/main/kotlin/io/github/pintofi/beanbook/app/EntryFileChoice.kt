@@ -152,8 +152,18 @@ internal fun MainActivity.chosenFile(
             "; you can also add it yourself.",
         apply = {
             lifecycleScope.launch {
-                if (creating) app.writer.append(projectId, target, ENTRY_FILE_HEADER, operation = "create-entry-file")
-                val result = app.writer.append(projectId, main, "$line\n", operation = "include-entry-file")
+                // The include line points at the new file, so it is only added once the file is there.
+                val made = if (creating) {
+                    app.writer.append(projectId, target, ENTRY_FILE_HEADER, operation = "create-entry-file")
+                } else {
+                    null
+                }
+                val created = made == null || made is io.github.pintofi.beanbook.core.data.WriteResult.Committed
+                val result = if (created) {
+                    app.writer.append(projectId, main, "$line\n", operation = "include-entry-file")
+                } else {
+                    null
+                }
                 val added = result is io.github.pintofi.beanbook.core.data.WriteResult.Committed
                 saveMessage = if (added) "Added the include line. Saving the entry now." else
                     "The line could not be added, so nothing was saved."

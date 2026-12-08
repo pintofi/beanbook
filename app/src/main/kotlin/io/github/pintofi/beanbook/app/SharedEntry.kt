@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app
 
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
@@ -17,19 +18,27 @@ import io.github.pintofi.beanbook.core.domain.Amount
 import io.github.pintofi.beanbook.core.domain.PostingDraft
 import io.github.pintofi.beanbook.core.domain.SharedText
 import io.github.pintofi.beanbook.core.domain.TransactionDraft
+import io.github.pintofi.beanbook.core.engine.EngineStatus
 import java.time.LocalDate
 
 /**
- * The entry to open the form with when [intent] is text another app shared, or null. Text that cannot be used
- * is refused with a sentence. The share is read once: the intent's action is cleared, so a recreated activity
- * does not turn the same share into a second entry. The text only fills the form; it never picks a project,
- * a file or an account.
+ * The text another app shared, when [intent] is a share, else null ("" for a share with no text). It is read once:
+ * the intent's action is cleared, so a recreated activity does not turn the same share into a second entry, and a
+ * share replayed from Recents (the task's root intent, launched from history) is ignored.
  */
-internal fun sharedEntryFrom(context: Context, intent: Intent?): TransactionDraft? {
+internal fun sharedTextOf(intent: Intent?): String? {
     if (intent?.action != Intent.ACTION_SEND || intent.type != "text/plain") return null
     intent.action = null
-    val text = runCatching { intent.getCharSequenceExtra(Intent.EXTRA_TEXT) }.getOrNull()
-    return when (val read = SharedText.read(text)) {
+    if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
+    return runCatching { intent.getCharSequenceExtra(Intent.EXTRA_TEXT) }.getOrNull()?.toString().orEmpty()
+}
+
+/**
+ * The entry to open the form with for shared [text]. Text that cannot be used is refused with a sentence. The text
+ * only fills the form; it never picks a project, a file or an account.
+ */
+internal fun entryFrom(context: Context, text: CharSequence?): TransactionDraft? =
+    when (val read = SharedText.read(text)) {
         is SharedText.Result.Refused -> {
             Toast.makeText(context, read.reason, Toast.LENGTH_LONG).show()
             null
@@ -46,34 +55,61 @@ internal fun sharedEntryFrom(context: Context, intent: Intent?): TransactionDraf
             )
         }
     }
-}
 
 /** Shared text on its way to the form: [pending] while a project is picked, then [entry] for the form. */
 internal class ShareInbox(private val context: Context, private val openForm: () -> Unit) {
     var entry: TransactionDraft? by mutableStateOf(null)
     var pending: TransactionDraft? by mutableStateOf(null)
+    private var pendingText: String? = null
+
+    private companion object {
+        const val KEY = "shared_text_pending"
+    }
 
     /** Opens the form now, or after the person picks a project when there is more than one. */
     fun take(intent: Intent?) {
-        val draft = sharedEntryFrom(context, intent) ?: return
-        val projects = (context.applicationContext as BeancountApplication).projectsState.projects.value.size
+        val text = sharedTextOf(intent) ?: return
+        val draft = entryFrom(context, text) ?: return
+        val app = context.applicationContext as BeancountApplication
+        val projects = app.projectsState.projects.value.size
         if (projects == 0) {
             val say = "Open or create a project first, then share the text again."
             Toast.makeText(context, say, Toast.LENGTH_LONG).show()
             return
         }
-        val several = projects > 1
-        if (several) pending = draft else entry = draft
+        // Connected to a remote server, the entry goes there whatever local project is open: nothing to choose.
+        val several = projects > 1 && app.remoteState.status.value !is EngineStatus.Serving
+        if (several) {
+            pending = draft
+            pendingText = text
+        } else {
+            entry = draft
+        }
         if (!several) openForm()
     }
 
     fun choose() {
         entry = pending
-        pending = null
+        cancel()
     }
 
     fun cancel() {
         pending = null
+        pendingText = null
+    }
+
+    /** Kept across the activity being recreated or its process ending while the question is open. */
+    fun save(out: Bundle) {
+        pendingText?.let { out.putString(KEY, it) }
+    }
+
+    /** Asks the question again for a text saved by [save]; it is read afresh, so it is checked afresh. */
+    fun restore(saved: Bundle) {
+        val text = saved.getString(KEY) ?: return
+        entryFrom(context, text)?.let {
+            pending = it
+            pendingText = text
+        }
     }
 
     /** The question, while there is one; [onChosen] gets the project the person picked. */
@@ -81,8 +117,8 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
     fun AskProject(projects: List<ProjectSummary>, activeId: String?, onChosen: (String) -> Unit) {
         if (pending == null) return
         SharedProjectChoice(projects, activeId, onCancel = ::cancel) { id ->
-            choose()
             onChosen(id)
+            choose()
             openForm()
         }
     }

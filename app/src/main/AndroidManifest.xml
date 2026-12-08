@@ -45,8 +45,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Plain text shared from another app becomes the description of a new entry. It is only
-                 offered on the form; nothing is saved until the person presses Save. -->
+        </activity>
+
+        <!-- Plain text shared from another app becomes the description of a new entry. This has no screen: it
+             forwards only the text to MainActivity in Beanbook's own task (see ShareActivity). Nothing is saved
+             until the person presses Save. -->
+        <activity
+            android:name=".ShareActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

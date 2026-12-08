@@ -196,6 +196,8 @@ internal fun LedgerApp(
     token: String?,
     /** The surface a launching widget asked for, if any. */
     openOn: String? = null,
+    /** Counts requests to open the entry form; it only ever opens it, so a form already open is left as it is. */
+    addRequest: Int = 0,
     sharedEntry: TransactionDraft? = null,
     onSharedApplied: () -> Unit = {},
     debuggingAllowed: Boolean,
@@ -334,7 +336,10 @@ internal fun LedgerApp(
     // The add form, shown over whichever destination is open. The widget's Quick Add tile
     // still asks for "ADD" by name, and that has to keep working now that it is no longer a
     // destination -- landing on Home instead of the form would be a silent regression.
-    var adding by remember(openOn) { mutableStateOf(request == "ADD") }
+    var adding by remember { mutableStateOf(addRequest > 0) }
+    // Asking for another page still closes the form, as it did; asking for the form never closes or resets it.
+    androidx.compose.runtime.LaunchedEffect(openOn) { adding = false }
+    androidx.compose.runtime.LaunchedEffect(addRequest) { if (addRequest > 0) adding = true }
 
     // Whether anything has been typed into the open form, and what to do once the user has
     // decided. Leaving a half-written entry by tapping a destination is one tap away
@@ -393,13 +398,13 @@ internal fun LedgerApp(
     // the Add surface, which this composable owns; cleared once the form has taken it.
     var pendingClone by remember { mutableStateOf<TransactionDraft?>(null) }
     // A share never replaces an entry being typed or one kept from before: it would be lost without a word.
-    val shareFits = !addDirty && entryDraft?.restored == null
+    val shareFits = !addDirty && entryDraft?.restored == null && editSession == null
     val context = androidx.compose.ui.platform.LocalContext.current
     androidx.compose.runtime.LaunchedEffect(sharedEntry) {
         if (sharedEntry != null && !shareFits) {
             android.widget.Toast.makeText(
                 context,
-                "Finish or discard the entry you are typing first. The shared text was not used.",
+                "Finish or discard the entry you have open first. The shared text was not used.",
                 android.widget.Toast.LENGTH_LONG,
             ).show()
             onSharedApplied()
@@ -773,8 +778,13 @@ internal fun LedgerApp(
                 saveTargets = saveTargets,
                 entryFiles = entryFiles,
                 entryDraft = entryDraft,
-                sharedInto = (projects.firstOrNull { it.id == activeProjectId }?.title ?: ledger?.title)
-                    .takeIf { pendingClone == null && sharedEntry != null },
+                sharedInto = (
+                    if (remoteStatus is EngineStatus.Serving) {
+                        "the ledger on ${savedRemoteAddress ?: "your server"}"
+                    } else {
+                        projects.firstOrNull { it.id == activeProjectId }?.title ?: ledger?.title
+                    }
+                    ).takeIf { pendingClone == null && sharedEntry != null },
                 onOpenAccount = onOpenAccount,
                 entryAsWritten = entryAsWritten,
                 onEditAccountDetails = onEditAccountDetails,

@@ -89,6 +89,9 @@ class LedgerState(
     }
 
     fun load(ledgerPath: String) {
+        // Another ledger: the last one's figures and accounts are not this one's, and a form built on them would
+        // save with the wrong accounts and layout.
+        if (ledgerPath != lastPath) _snapshot.value = null
         lastPath = ledgerPath
         job?.cancel()
         _loading.value = true

@@ -59,7 +59,7 @@ internal fun MainActivity.setupActions(app: BeancountApplication): SetupActions 
         onFinish = { id, addEntry ->
             setup.reset()
             openProject(app, id)
-            if (addEntry) requestedSurface = "ADD"
+            if (addEntry) route(OpenPage.ADD)
         },
     )
 }
