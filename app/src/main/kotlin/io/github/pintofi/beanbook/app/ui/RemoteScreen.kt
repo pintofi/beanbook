@@ -68,6 +68,22 @@ private fun CleartextWarning(hasPassword: Boolean) {
     }
 }
 
+/** What the Remote page needs, and what Reports needs when a server is connected, handed down as one thing. */
+data class RemoteUi(
+    val status: EngineStatus,
+    val capabilities: ServerCapabilities?,
+    val savedAddress: String?,
+    val savedUsername: String?,
+    val pendingRetry: Boolean,
+    val message: String?,
+    val reports: io.github.pintofi.beanbook.app.RemoteReports?,
+    val onConnect: (String, String?, CharArray?) -> Unit,
+    val onDisconnect: () -> Unit,
+    val onForget: () -> Unit,
+    val onRetry: () -> Unit,
+    val onDiscard: () -> Unit,
+)
+
 /**
  * Remote mode: point the app at your own Fava.
  *

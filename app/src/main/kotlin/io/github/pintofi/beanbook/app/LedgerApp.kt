@@ -222,13 +222,7 @@ internal fun LedgerApp(
     fileForDocument: (String) -> java.io.File,
     backup: io.github.pintofi.beanbook.app.ui.BackupUi,
     mirror: io.github.pintofi.beanbook.app.ui.MirrorUi,
-    remoteStatus: EngineStatus,
-    remoteCapabilities: io.github.pintofi.beanbook.engine.remote.ServerCapabilities?,
-    savedRemoteAddress: String?,
-    savedRemoteUsername: String?,
-    remotePendingRetry: Boolean,
-    remoteMessage: String?,
-    remoteReports: RemoteReports?,
+    remote: io.github.pintofi.beanbook.app.ui.RemoteUi,
     themeChoice: io.github.pintofi.beanbook.app.ui.theme.ThemeChoice,
     dynamicColour: Boolean,
     onThemeChoice: (io.github.pintofi.beanbook.app.ui.theme.ThemeChoice) -> Unit,
@@ -255,11 +249,6 @@ internal fun LedgerApp(
     /** Modules the open ledger names, and the way to add or remove one. */
     recoveryNotice: String?,
     onDismissRecovery: () -> Unit,
-    onRemoteConnect: (String, String?, CharArray?) -> Unit,
-    onRemoteDisconnect: () -> Unit,
-    onRemoteForget: () -> Unit,
-    onRemoteRetry: () -> Unit,
-    onRemoteDiscard: () -> Unit,
     onSaveDirective: (io.github.pintofi.beanbook.core.domain.DirectiveDraft) -> Unit,
     saveTargets: io.github.pintofi.beanbook.app.ui.SaveTargets? = null,
     entryFiles: io.github.pintofi.beanbook.app.ui.EntryFilesSettings? = null,
@@ -677,13 +666,7 @@ internal fun LedgerApp(
                 fileForDocument = fileForDocument,
                 backup = backup,
                 mirror = mirror,
-                remoteStatus = remoteStatus,
-                remoteCapabilities = remoteCapabilities,
-                savedRemoteAddress = savedRemoteAddress,
-                savedRemoteUsername = savedRemoteUsername,
-                remotePendingRetry = remotePendingRetry,
-                remoteMessage = remoteMessage,
-                remoteReports = remoteReports,
+                remote = remote,
                 themeChoice = themeChoice,
                 dynamicColour = dynamicColour,
                 onThemeChoice = onThemeChoice,
@@ -728,11 +711,6 @@ internal fun LedgerApp(
                 onSetPluginEnabled = onSetPluginEnabled,
                 onRemovePlugin = onRemovePlugin,
                 onSetPluginSafeMode = onSetPluginSafeMode,
-                onRemoteConnect = onRemoteConnect,
-                onRemoteDisconnect = onRemoteDisconnect,
-                onRemoteForget = onRemoteForget,
-                onRemoteRetry = onRemoteRetry,
-                onRemoteDiscard = onRemoteDiscard,
                 onSaveEntry = onSaveEntry,
                 templates = templates,
                 onSaveTemplate = onSaveTemplate,
@@ -742,8 +720,8 @@ internal fun LedgerApp(
                 entryFiles = entryFiles,
                 entryDraft = entryDraft,
                 sharedInto = (
-                    if (remoteStatus is EngineStatus.Serving) {
-                        "the ledger on ${savedRemoteAddress ?: "your server"}"
+                    if (remote.status is EngineStatus.Serving) {
+                        "the ledger on ${remote.savedAddress ?: "your server"}"
                     } else {
                         projects.firstOrNull { it.id == activeProjectId }?.title ?: ledger?.title
                     }
