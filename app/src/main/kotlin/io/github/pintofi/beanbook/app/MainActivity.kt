@@ -617,12 +617,7 @@ class MainActivity : ComponentActivity() {
                         fileForDocument = { path -> documentFile(app, activeId, path) },
                         backup = backupUi(app, activeId, pendingRestore, passphraseNeeded, backupMessage),
                         mirror = mirrorUi(app, activeId, mirrorConflicts, mirrorStatus, mirrorMessage),
-                        remoteStatus = remoteStatus,
-                        remoteCapabilities = remoteCapabilities,
-                        savedRemoteAddress = app.remoteState.savedAddress,
-                        savedRemoteUsername = app.remoteState.savedUsername,
-                        remotePendingRetry = remotePending != null,
-                        remoteMessage = remoteMessage,
+                        remote = remoteUi(app, remoteStatus, remoteCapabilities, remotePending != null, remoteMessage),
                         themeChoice = themeChoice,
                         dynamicColour = dynamicColour,
                         // The widgets are drawn in these colours too, and nothing else
@@ -658,27 +653,6 @@ class MainActivity : ComponentActivity() {
                         onSetPluginSafeMode = { app.pluginsState.setSafeMode(it) },
                         recoveryNotice = recoveryMessage,
                         onDismissRecovery = { recoveryMessage = null },
-                        remoteReports = (remoteStatus as? EngineStatus.Serving)?.let {
-                            val url = app.remoteState.reportUrl(ReportPath.INCOME_STATEMENT)
-                            val origins = app.remoteState.allowedOrigins()
-                            if (url == null || origins.isEmpty()) {
-                                null
-                            } else {
-                                RemoteReports(url, origins) {
-                                    app.remoteState.httpAuth()?.let { (user, secret) ->
-                                        AllowlistWebViewClient.HttpAuth(user, secret)
-                                    }
-                                }
-                            }
-                        },
-                        onRemoteConnect = { address, username, secret ->
-                            app.remoteState.connect(address, username, secret)
-                            secret?.fill(' ')
-                        },
-                        onRemoteDisconnect = { app.remoteState.disconnect() },
-                        onRemoteForget = { app.remoteState.forget() },
-                        onRemoteRetry = { app.remoteState.retryPending() },
-                        onRemoteDiscard = { app.remoteState.discardPending() },
                         templates = templates,
                         onSaveTemplate = { app.templatesState.save(it) },
                         onDeleteTemplate = { app.templatesState.delete(it) },

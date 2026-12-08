@@ -78,13 +78,7 @@ internal fun SurfaceContent(
     fileForDocument: (String) -> java.io.File,
     backup: io.github.pintofi.beanbook.app.ui.BackupUi,
     mirror: io.github.pintofi.beanbook.app.ui.MirrorUi,
-    remoteStatus: EngineStatus,
-    remoteCapabilities: io.github.pintofi.beanbook.engine.remote.ServerCapabilities?,
-    savedRemoteAddress: String?,
-    savedRemoteUsername: String?,
-    remotePendingRetry: Boolean,
-    remoteMessage: String?,
-    remoteReports: RemoteReports?,
+    remote: io.github.pintofi.beanbook.app.ui.RemoteUi,
     moreSection: MoreSection?,
     onMoreSection: (MoreSection?) -> Unit,
     /** Moving to another destination from inside one, which is what Home's rows do. */
@@ -120,11 +114,6 @@ internal fun SurfaceContent(
     onRemovePlugin: (String) -> Unit,
     onSetPluginSafeMode: (Boolean) -> Unit,
     /** Modules the open ledger names, and the way to add or remove one. */
-    onRemoteConnect: (String, String?, CharArray?) -> Unit,
-    onRemoteDisconnect: () -> Unit,
-    onRemoteForget: () -> Unit,
-    onRemoteRetry: () -> Unit,
-    onRemoteDiscard: () -> Unit,
     onSaveEntry: (TransactionDraft) -> Unit,
     templates: List<EntryTemplate>,
     onSaveTemplate: (EntryTemplate) -> Unit,
@@ -463,17 +452,17 @@ QuickAddScreen(
 
                         MoreSection.REMOTE ->
                             RemoteScreen(
-                                status = remoteStatus,
-                                capabilities = remoteCapabilities,
-                                savedAddress = savedRemoteAddress,
-                                savedUsername = savedRemoteUsername,
-                                pendingRetry = remotePendingRetry,
-                                onConnect = onRemoteConnect,
-                                onDisconnect = onRemoteDisconnect,
-                                onForget = onRemoteForget,
-                                onRetryPending = onRemoteRetry,
-                                onDiscardPending = onRemoteDiscard,
-                                message = remoteMessage,
+                                status = remote.status,
+                                capabilities = remote.capabilities,
+                                savedAddress = remote.savedAddress,
+                                savedUsername = remote.savedUsername,
+                                pendingRetry = remote.pendingRetry,
+                                onConnect = remote.onConnect,
+                                onDisconnect = remote.onDisconnect,
+                                onForget = remote.onForget,
+                                onRetryPending = remote.onRetry,
+                                onDiscardPending = remote.onDiscard,
+                                message = remote.message,
                             )
 
 
@@ -601,6 +590,7 @@ QuickAddScreen(
 
             Surface.REPORTS -> {
                 val serving = engineStatus as? EngineStatus.Serving
+                val remoteReports = remote.reports
                 if (remoteReports != null) {
                     // Remote mode wins when it is connected: the user pointed the app at
                     // their own server, and showing the local ledger's reports instead
