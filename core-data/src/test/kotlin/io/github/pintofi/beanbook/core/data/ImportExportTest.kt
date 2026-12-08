@@ -284,6 +284,24 @@ class ImportExportTest {
     }
 
     @Test
+    fun `a failure after some files were written says how many`() {
+        workspace.createProject("partial", title = "Partial")
+        workspace.projectDir("partial").resolve("z.beancount").writeText("; second file\n")
+        var opened = 0
+        val target = object : ExportTarget {
+            override fun openOutput(relativePath: String): OutputStream {
+                if (++opened > 1) throw java.io.IOException("storage full")
+                return java.io.ByteArrayOutputStream()
+            }
+        }
+
+        val error = runCatching { ProjectExporter(workspace).exportFolder("partial", target) }.exceptionOrNull()
+
+        assertIs<ProjectExporter.Stopped>(error)
+        assertEquals(1, error.written)
+    }
+
+    @Test
     fun `every file is imported, not only what the root includes`() {
         // taking only what the root reaches would lose a document a `document`
         // directive points at, and any ledger not yet included.
