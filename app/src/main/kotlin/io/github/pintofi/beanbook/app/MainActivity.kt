@@ -191,7 +191,7 @@ class MainActivity : ComponentActivity() {
      * app standing access to wherever the user keeps their files, and installing a plugin
      * needs one read of one thing.
      */
-    private val pluginPicker = registerForActivityResult(
+    internal val pluginPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
         val app = application as BeancountApplication
@@ -199,7 +199,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** One read of one script, for the same reason the plugin picker is not a tree grant. */
-    private val scriptPicker = registerForActivityResult(
+    internal val scriptPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
         val app = application as BeancountApplication
@@ -635,22 +635,10 @@ class MainActivity : ComponentActivity() {
                             hideWidgetAmounts = hide
                             io.github.pintofi.beanbook.app.widget.WidgetRefresh.refreshAll(this@MainActivity)
                         },
-                        pluginRows = pluginRows,
-                        pluginSafeMode = pluginSafeMode,
-                        pluginMessage = pluginMessage,
-                        packages = packages,
-                        onInstallPlugin = { pluginPicker.launch(arrayOf("*/*")) },
-                        scriptRunning = scriptRunning,
-                        scriptOutcome = scriptOutcome,
-                        scriptMessage = scriptMessage,
-                        onPickScript = { scriptPicker.launch(arrayOf("*/*")) },
-                        savedScripts = savedScripts,
-                        onRunSavedScript = { app.scriptRunner.runSaved(it) },
-                        onForgetSavedScript = { app.scriptRunner.forget(it) },
-                        onCancelScript = { app.scriptRunner.cancel() },
-                        onSetPluginEnabled = { id, on -> app.pluginsState.setEnabled(id, on) },
-                        onRemovePlugin = { app.pluginsState.remove(it) },
-                        onSetPluginSafeMode = { app.pluginsState.setSafeMode(it) },
+                        plugins = pluginsUi(
+                            app, pluginRows, pluginSafeMode, pluginMessage, packages,
+                            scriptRunning, scriptOutcome, scriptMessage, savedScripts,
+                        ),
                         recoveryNotice = recoveryMessage,
                         onDismissRecovery = { recoveryMessage = null },
                         templates = templates,
