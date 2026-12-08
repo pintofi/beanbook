@@ -339,6 +339,8 @@ internal fun LedgerApp(
     var adding by remember { mutableStateOf(addRequest > 0) }
     // Asking for another page still closes the form, as it did; asking for the form never closes or resets it.
     androidx.compose.runtime.LaunchedEffect(openOn) { adding = false }
+    // A file chosen in the form is for that entry only, not for the next one of another kind.
+    androidx.compose.runtime.LaunchedEffect(adding) { if (!adding) saveTargets?.onSelect(null) }
     androidx.compose.runtime.LaunchedEffect(addRequest) { if (addRequest > 0) adding = true }
 
     // Whether anything has been typed into the open form, and what to do once the user has
@@ -743,7 +745,16 @@ internal fun LedgerApp(
                     onSharedApplied()
                 },
                 onEnterAgain = { entry ->
-                    pendingClone = TransactionDraft.cloneOf(entry, LocalDate.now().toString())
+                    if (entryDraft?.restored != null) {
+                        // The form would start from this entry and the kept one would be written over unseen.
+                        android.widget.Toast.makeText(
+                            context,
+                            "An entry you kept is waiting. Finish or discard it, then enter this one again.",
+                            android.widget.Toast.LENGTH_LONG,
+                        ).show()
+                    } else {
+                        pendingClone = TransactionDraft.cloneOf(entry, LocalDate.now().toString())
+                    }
                     adding = true
                 },
                 onEditEntry = onEditEntry,

@@ -580,6 +580,7 @@ class MainActivity : ComponentActivity() {
                             // somewhere the user is not looking and cannot see it.
                             if (remoteStatus is EngineStatus.Serving) {
                                 app.remoteState.submit(draft)
+                                clearEntryDraft(app, activeId!!) // the server's pending store keeps it now
                             } else {
                                 saveEntryDraft(app, activeId!!, ledger, draft)
                             }
