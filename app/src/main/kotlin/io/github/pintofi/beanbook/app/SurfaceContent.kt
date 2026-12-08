@@ -96,23 +96,7 @@ internal fun SurfaceContent(
     onEditEntry: (JournalEntry) -> Unit = {},
     onDeleteEntry: (JournalEntry) -> Unit = {},
     onHideWidgetAmounts: (Boolean) -> Unit,
-    pluginRows: List<io.github.pintofi.beanbook.app.plugins.PluginRow>,
-    pluginSafeMode: Boolean,
-    pluginMessage: String?,
-    packages: io.github.pintofi.beanbook.app.packages.PackagesUi,
-    /** The period Balances is showing, and the way to change it. */
-    onInstallPlugin: () -> Unit,
-    scriptRunning: String?,
-    scriptOutcome: io.github.pintofi.beanbook.app.plugins.ScriptOutcome?,
-    scriptMessage: String?,
-    onPickScript: () -> Unit,
-    savedScripts: List<io.github.pintofi.beanbook.app.plugins.SavedScript>,
-    onRunSavedScript: (String) -> Unit,
-    onForgetSavedScript: (String) -> Unit,
-    onCancelScript: () -> Unit,
-    onSetPluginEnabled: (String, Boolean) -> Unit,
-    onRemovePlugin: (String) -> Unit,
-    onSetPluginSafeMode: (Boolean) -> Unit,
+    plugins: io.github.pintofi.beanbook.app.ui.PluginsUi,
     /** Modules the open ledger names, and the way to add or remove one. */
     onSaveEntry: (TransactionDraft) -> Unit,
     templates: List<EntryTemplate>,
@@ -403,29 +387,29 @@ QuickAddScreen(
 
                         MoreSection.SCRIPTS ->
                             io.github.pintofi.beanbook.app.ui.ScriptRunnerScreen(
-                                running = scriptRunning,
-                                outcome = scriptOutcome,
-                                message = scriptMessage,
+                                running = plugins.scriptRunning,
+                                outcome = plugins.scriptOutcome,
+                                message = plugins.scriptMessage,
                                 bridgeAvailable = currentPluginPolicy().allowsAndroidBridge,
-                                onPick = onPickScript,
-                                onCancel = onCancelScript,
-                                saved = savedScripts,
-                                onRunSaved = onRunSavedScript,
-                                onForgetSaved = onForgetSavedScript,
+                                onPick = plugins.onPickScript,
+                                onCancel = plugins.onCancelScript,
+                                saved = plugins.savedScripts,
+                                onRunSaved = plugins.onRunSavedScript,
+                                onForgetSaved = plugins.onForgetSavedScript,
                             )
 
 
                         MoreSection.PLUGINS ->
                             PluginsScreen(
-                                rows = pluginRows,
-                                safeMode = pluginSafeMode,
+                                rows = plugins.rows,
+                                safeMode = plugins.safeMode,
                                 policy = currentPluginPolicy(),
-                                onInstall = onInstallPlugin,
-                                onSetEnabled = onSetPluginEnabled,
-                                onRemove = onRemovePlugin,
-                                onSetSafeMode = onSetPluginSafeMode,
-                                packages = packages,
-                                message = pluginMessage,
+                                onInstall = plugins.onInstall,
+                                onSetEnabled = plugins.onSetEnabled,
+                                onRemove = plugins.onRemove,
+                                onSetSafeMode = plugins.onSetSafeMode,
+                                packages = plugins.packages,
+                                message = plugins.message,
                                 // What the last load said about each catalogue plugin's
                                 // modules: extension imports and plugin import errors.
                                 status = { id ->
@@ -437,14 +421,14 @@ QuickAddScreen(
                                     if (reloading) {
                                         return@PluginsScreen io.github.pintofi.beanbook.app.ui.PluginStatus.Checking
                                     }
-                                    val modules = packages.catalogue.entries
+                                    val modules = plugins.packages.catalogue.entries
                                         .firstOrNull { it.id == id }?.install?.modules.orEmpty()
                                     io.github.pintofi.beanbook.app.ui.pluginStatusFor(
                                         modules = modules,
                                         extensionHealth = ledger?.extensionHealth.orEmpty(),
                                         ledgerPlugins = ledger?.plugins.orEmpty().map { it.name },
                                         errors = ledger?.errors.orEmpty().map { it.message },
-                                        safeMode = pluginSafeMode,
+                                        safeMode = plugins.safeMode,
                                     )
                                 },
                             )
