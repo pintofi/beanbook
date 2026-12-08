@@ -27,7 +27,8 @@ class ProjectFileWritesTest {
     private val reviewed = mapOf(
         "app/BeancountApplication.kt" to 2, // app state under filesDir, not a project file
         "app/DocumentActions.kt" to 1, // the diagnostics report, in the cache folder
-        "app/MainActivity.kt" to 3, // debug-only test hooks, behind BuildConfig.DEBUG
+        "app/MainActivity.kt" to 2, // debug-only test hooks, behind BuildConfig.DEBUG
+        "app/ScreenWiring.kt" to 1, // the raw editor save reloads the main file; the write is EditorController's
         "app/mirror/MirrorController.kt" to 11, // Mirror's own state; ledger files go through the writer
         "app/onboarding/NewLedgerSetup.kt" to 6, // the setup draft, outside the project tree
         "app/storage/SafBridge.kt" to 1, // copies out to a folder the person chose
