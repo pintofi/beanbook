@@ -362,6 +362,9 @@ class DirectoryExportTarget(private val root: File) : ExportTarget {
  */
 class ProjectExporter(private val workspace: ProjectWorkspace) {
 
+    /** The export stopped at a file it could not write; [written] files before it are already in the target. */
+    class Stopped(val written: Int, cause: Throwable) : java.io.IOException(cause.message, cause)
+
     fun exportFolder(projectId: String, target: ExportTarget): Int {
         val projectDir = workspace.projectDir(projectId)
         var count = 0
@@ -369,7 +372,11 @@ class ProjectExporter(private val workspace: ProjectWorkspace) {
             val relative = file.relativeTo(projectDir).path.replace(File.separatorChar, '/')
             // The same runtime files a backup leaves out: load caches, temporary files, a crash marker.
             if (BackupArchive.isExcluded(relative)) return@forEach
-            target.openOutput(relative).use { output -> file.inputStream().use { it.copyTo(output) } }
+            try {
+                target.openOutput(relative).use { output -> file.inputStream().use { it.copyTo(output) } }
+            } catch (e: java.io.IOException) {
+                throw Stopped(count, e)
+            }
             count++
         }
         target.finish()

@@ -269,7 +269,13 @@ class ProjectsState(
                 onFailure = {
                     // Named rather than generic: SAF providers fail for reasons the user can
                     // usually act on, and "export failed" tells them nothing.
-                    "Nothing was exported: ${it.message ?: it::class.simpleName}"
+                    val why = it.message ?: it::class.simpleName
+                    val written = (it as? io.github.pintofi.beanbook.core.data.ProjectExporter.Stopped)?.written ?: 0
+                    if (written > 0) {
+                        "Export stopped after $written file(s): $why. The folder holds a partial copy."
+                    } else {
+                        "Nothing was exported: $why"
+                    }
                 },
             )
         }
