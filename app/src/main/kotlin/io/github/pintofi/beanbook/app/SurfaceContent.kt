@@ -64,18 +64,9 @@ internal fun SurfaceContent(
     onAddDirtyChange: (Boolean) -> Unit = {},
     documentCapture: DocumentCaptureHandle,
     documents: List<DocumentRow>,
-    documentMessage: String?,
-    onSaveDocument: (account: String, label: String?) -> Unit,
-    onDiscardPages: () -> Unit,
-    onRefileDocument: (String, String, String?) -> Unit,
-    onUnlinkDocument: (String, String?) -> Unit,
-    onDeleteDocumentFile: (String) -> Unit,
-    documentTrash: io.github.pintofi.beanbook.app.ui.DocumentTrash = io.github.pintofi.beanbook.app.ui.DocumentTrash(),
-    onShareDocument: (String) -> Unit,
     /** The app's own record of what it did, and what a person can do with it. */
     diagnostics: io.github.pintofi.beanbook.app.ui.DiagnosticsUi,
     /** A document's file inside the open project, for reading it in the app. */
-    fileForDocument: (String) -> java.io.File,
     backup: io.github.pintofi.beanbook.app.ui.BackupUi,
     mirror: io.github.pintofi.beanbook.app.ui.MirrorUi,
     remote: io.github.pintofi.beanbook.app.ui.RemoteUi,
@@ -96,23 +87,7 @@ internal fun SurfaceContent(
     onEditEntry: (JournalEntry) -> Unit = {},
     onDeleteEntry: (JournalEntry) -> Unit = {},
     onHideWidgetAmounts: (Boolean) -> Unit,
-    pluginRows: List<io.github.pintofi.beanbook.app.plugins.PluginRow>,
-    pluginSafeMode: Boolean,
-    pluginMessage: String?,
-    packages: io.github.pintofi.beanbook.app.packages.PackagesUi,
-    /** The period Balances is showing, and the way to change it. */
-    onInstallPlugin: () -> Unit,
-    scriptRunning: String?,
-    scriptOutcome: io.github.pintofi.beanbook.app.plugins.ScriptOutcome?,
-    scriptMessage: String?,
-    onPickScript: () -> Unit,
-    savedScripts: List<io.github.pintofi.beanbook.app.plugins.SavedScript>,
-    onRunSavedScript: (String) -> Unit,
-    onForgetSavedScript: (String) -> Unit,
-    onCancelScript: () -> Unit,
-    onSetPluginEnabled: (String, Boolean) -> Unit,
-    onRemovePlugin: (String) -> Unit,
-    onSetPluginSafeMode: (Boolean) -> Unit,
+    plugins: io.github.pintofi.beanbook.app.ui.PluginsUi,
     /** Modules the open ledger names, and the way to add or remove one. */
     onSaveEntry: (TransactionDraft) -> Unit,
     templates: List<EntryTemplate>,
@@ -133,29 +108,15 @@ internal fun SurfaceContent(
     /** An entry already in the file, open in the form. */
     editSession: EntryEditSession? = null,
     projects: List<ProjectSummary>,
+    projectsUi: io.github.pintofi.beanbook.app.ui.ProjectsUi,
+    editor: io.github.pintofi.beanbook.app.ui.EditorUi,
+    documentsUi: io.github.pintofi.beanbook.app.ui.DocumentsUi,
     activeProjectId: String?,
-    projectMessage: String?,
-    onOpenProject: (String) -> Unit,
-    onCreateProject: (String) -> Unit,
-    onExportProject: () -> Unit,
-    onImportFolder: () -> Unit,
-    onImportArchive: () -> Unit,
-    onDeleteProject: (String) -> Unit,
-    onRenameProject: (String, String) -> Unit,
-    projectTrash: io.github.pintofi.beanbook.app.ui.ProjectTrash = io.github.pintofi.beanbook.app.ui.ProjectTrash(),
     engineStatus: EngineStatus,
     ledger: LedgerSnapshot?,
     token: String?,
     debuggingAllowed: Boolean,
     onOpenExternally: (Uri) -> Unit,
-    editorState: io.github.pintofi.beanbook.app.ui.EditorState,
-    editorMessage: String?,
-    editorFiles: List<EditableFile>,
-    onOpenFile: (EditableFile) -> Unit,
-    onCloseFile: () -> Unit,
-    onEditorTextChanged: (String) -> Unit,
-    onSaveFile: () -> Unit,
-    onDiscardDraft: () -> Unit,
     refreshing: Boolean,
     onRefresh: () -> Unit,
     onRestartApp: () -> Unit = {},
@@ -332,15 +293,15 @@ QuickAddScreen(
                         MoreSection.PROJECTS -> ProjectPickerScreen(
                             projects = projects,
                             activeId = activeProjectId,
-                            onOpen = onOpenProject,
-                            onCreateNew = onCreateProject,
-                            onOpenFolder = onImportFolder,
-                            onOpenArchive = onImportArchive,
-                            onExport = onExportProject,
-                            onDelete = onDeleteProject,
-                            onRename = onRenameProject,
-                            trash = projectTrash,
-                            busyMessage = projectMessage,
+                            onOpen = projectsUi.onOpen,
+                            onCreateNew = projectsUi.onCreate,
+                            onOpenFolder = projectsUi.onImportFolder,
+                            onOpenArchive = projectsUi.onImportArchive,
+                            onExport = projectsUi.onExport,
+                            onDelete = projectsUi.onDelete,
+                            onRename = projectsUi.onRename,
+                            trash = projectsUi.trash,
+                            busyMessage = projectsUi.message,
                         )
 
                         MoreSection.ABOUT -> io.github.pintofi.beanbook.app.about.AboutSection(
@@ -371,15 +332,15 @@ QuickAddScreen(
 
                         MoreSection.FILES -> RawEditorScreen(
                             twoPane = twoPane,
-                            files = editorFiles,
-                            state = editorState,
+                            files = editor.files,
+                            state = editor.state,
                             errors = ledger?.errors.orEmpty(),
-                            message = editorMessage,
-                            onOpen = onOpenFile,
-                            onClose = onCloseFile,
-                            onTextChanged = onEditorTextChanged,
-                            onSave = onSaveFile,
-                            onDiscardDraft = onDiscardDraft,
+                            message = editor.message,
+                            onOpen = editor.onOpenFile,
+                            onClose = editor.onCloseFile,
+                            onTextChanged = editor.onTextChanged,
+                            onSave = editor.onSaveFile,
+                            onDiscardDraft = editor.onDiscardDraft,
                         )
 
                         MoreSection.ENTRY_FILES ->
@@ -403,29 +364,29 @@ QuickAddScreen(
 
                         MoreSection.SCRIPTS ->
                             io.github.pintofi.beanbook.app.ui.ScriptRunnerScreen(
-                                running = scriptRunning,
-                                outcome = scriptOutcome,
-                                message = scriptMessage,
+                                running = plugins.scriptRunning,
+                                outcome = plugins.scriptOutcome,
+                                message = plugins.scriptMessage,
                                 bridgeAvailable = currentPluginPolicy().allowsAndroidBridge,
-                                onPick = onPickScript,
-                                onCancel = onCancelScript,
-                                saved = savedScripts,
-                                onRunSaved = onRunSavedScript,
-                                onForgetSaved = onForgetSavedScript,
+                                onPick = plugins.onPickScript,
+                                onCancel = plugins.onCancelScript,
+                                saved = plugins.savedScripts,
+                                onRunSaved = plugins.onRunSavedScript,
+                                onForgetSaved = plugins.onForgetSavedScript,
                             )
 
 
                         MoreSection.PLUGINS ->
                             PluginsScreen(
-                                rows = pluginRows,
-                                safeMode = pluginSafeMode,
+                                rows = plugins.rows,
+                                safeMode = plugins.safeMode,
                                 policy = currentPluginPolicy(),
-                                onInstall = onInstallPlugin,
-                                onSetEnabled = onSetPluginEnabled,
-                                onRemove = onRemovePlugin,
-                                onSetSafeMode = onSetPluginSafeMode,
-                                packages = packages,
-                                message = pluginMessage,
+                                onInstall = plugins.onInstall,
+                                onSetEnabled = plugins.onSetEnabled,
+                                onRemove = plugins.onRemove,
+                                onSetSafeMode = plugins.onSetSafeMode,
+                                packages = plugins.packages,
+                                message = plugins.message,
                                 // What the last load said about each catalogue plugin's
                                 // modules: extension imports and plugin import errors.
                                 status = { id ->
@@ -437,14 +398,14 @@ QuickAddScreen(
                                     if (reloading) {
                                         return@PluginsScreen io.github.pintofi.beanbook.app.ui.PluginStatus.Checking
                                     }
-                                    val modules = packages.catalogue.entries
+                                    val modules = plugins.packages.catalogue.entries
                                         .firstOrNull { it.id == id }?.install?.modules.orEmpty()
                                     io.github.pintofi.beanbook.app.ui.pluginStatusFor(
                                         modules = modules,
                                         extensionHealth = ledger?.extensionHealth.orEmpty(),
                                         ledgerPlugins = ledger?.plugins.orEmpty().map { it.name },
                                         errors = ledger?.errors.orEmpty().map { it.message },
-                                        safeMode = pluginSafeMode,
+                                        safeMode = plugins.safeMode,
                                     )
                                 },
                             )
@@ -521,15 +482,15 @@ QuickAddScreen(
                                         currencies = emptyList(),
                                         tags = emptyList(),
                                     ),
-                                onSave = onSaveDocument,
-                                onDiscard = onDiscardPages,
-                                onRefile = onRefileDocument,
-                                onUnlink = onUnlinkDocument,
-                                onDeleteFile = onDeleteDocumentFile,
-                                trash = documentTrash,
-                                onShare = onShareDocument,
-                                fileForDocument = fileForDocument,
-                                message = documentMessage,
+                                onSave = documentsUi.onSave,
+                                onDiscard = documentsUi.onDiscardPages,
+                                onRefile = documentsUi.onRefile,
+                                onUnlink = documentsUi.onUnlink,
+                                onDeleteFile = documentsUi.onDeleteFile,
+                                trash = documentsUi.trash,
+                                onShare = documentsUi.onShare,
+                                fileForDocument = documentsUi.fileFor,
+                                message = documentsUi.message,
                                 mode = documentsTabState.tab,
                                 onModeChange = { documentsTabState.tab = it },
                             )
@@ -565,8 +526,8 @@ QuickAddScreen(
                             onClose = { openEntry = null },
                             onEdit = { onEditEntry(entry); openEntry = null },
                             onDelete = { onDeleteEntry(entry); openEntry = null },
-                            onOpenDocument = onShareDocument,
-                            fileForDocument = fileForDocument,
+                            onOpenDocument = documentsUi.onShare,
+                            fileForDocument = documentsUi.fileFor,
                             format = ledger.format,
                             // What Beancount said about this entry, so the message is where
                             // the entry is rather than only in the list at the top.

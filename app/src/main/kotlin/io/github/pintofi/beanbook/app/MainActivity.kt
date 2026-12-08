@@ -147,7 +147,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-    private val exportPicker = treePicker(
+    internal val exportPicker = treePicker(
         android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
     ) { app, uri ->
         app.projectsState.exportFolder(contentResolver, uri)
@@ -191,7 +191,7 @@ class MainActivity : ComponentActivity() {
      * app standing access to wherever the user keeps their files, and installing a plugin
      * needs one read of one thing.
      */
-    private val pluginPicker = registerForActivityResult(
+    internal val pluginPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
         val app = application as BeancountApplication
@@ -199,7 +199,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** One read of one script, for the same reason the plugin picker is not a tree grant. */
-    private val scriptPicker = registerForActivityResult(
+    internal val scriptPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
         val app = application as BeancountApplication
@@ -605,16 +605,8 @@ class MainActivity : ComponentActivity() {
                             directives = ledger?.documents.orEmpty(),
                             attachments = documentAttachments(ledger),
                         ),
-                        documentMessage = documentMessage,
-                        onSaveDocument = { account, label -> attachDocument(app, activeId!!, account, label) },
-                        onDiscardPages = { app.documentCapture.reset(discardCaptures = true) },
-                        onRefileDocument = { path, to, from -> refileDocument(app, activeId!!, path, to, from) },
-                        onUnlinkDocument = { path, from -> unlinkDocument(app, activeId!!, path, from) },
-                        onDeleteDocumentFile = { path -> deleteDocumentFile(app, activeId!!, path) },
-                        documentTrash = documentTrashUi(app, activeId),
-                        onShareDocument = { path -> shareDocument(app, activeId!!, path) },
+                        documentsUi = documentsUi(app, activeId, documentMessage),
                         diagnostics = diagnosticsUi(),
-                        fileForDocument = { path -> documentFile(app, activeId, path) },
                         backup = backupUi(app, activeId, pendingRestore, passphraseNeeded, backupMessage),
                         mirror = mirrorUi(app, activeId, mirrorConflicts, mirrorStatus, mirrorMessage),
                         remote = remoteUi(app, remoteStatus, remoteCapabilities, remotePending != null, remoteMessage),
@@ -635,22 +627,10 @@ class MainActivity : ComponentActivity() {
                             hideWidgetAmounts = hide
                             io.github.pintofi.beanbook.app.widget.WidgetRefresh.refreshAll(this@MainActivity)
                         },
-                        pluginRows = pluginRows,
-                        pluginSafeMode = pluginSafeMode,
-                        pluginMessage = pluginMessage,
-                        packages = packages,
-                        onInstallPlugin = { pluginPicker.launch(arrayOf("*/*")) },
-                        scriptRunning = scriptRunning,
-                        scriptOutcome = scriptOutcome,
-                        scriptMessage = scriptMessage,
-                        onPickScript = { scriptPicker.launch(arrayOf("*/*")) },
-                        savedScripts = savedScripts,
-                        onRunSavedScript = { app.scriptRunner.runSaved(it) },
-                        onForgetSavedScript = { app.scriptRunner.forget(it) },
-                        onCancelScript = { app.scriptRunner.cancel() },
-                        onSetPluginEnabled = { id, on -> app.pluginsState.setEnabled(id, on) },
-                        onRemovePlugin = { app.pluginsState.remove(it) },
-                        onSetPluginSafeMode = { app.pluginsState.setSafeMode(it) },
+                        plugins = pluginsUi(
+                            app, pluginRows, pluginSafeMode, pluginMessage, packages,
+                            scriptRunning, scriptOutcome, scriptMessage, savedScripts,
+                        ),
                         recoveryNotice = recoveryMessage,
                         onDismissRecovery = { recoveryMessage = null },
                         templates = templates,
@@ -693,32 +673,8 @@ class MainActivity : ComponentActivity() {
                         },
                         projects = projects,
                         activeProjectId = activeId,
-                        projectMessage = projectMessage,
-                        onOpenProject = { id -> openProject(app, id) },
-                        onCreateProject = { title -> startNewLedger(app, title) },
-                        onExportProject = { exportPicker.launch(null) },
-                        onImportFolder = { app.importController.chooseFile() },
-                        onImportArchive = { archivePicker.launch(arrayOf("*/*")) },
-                        onDeleteProject = { id -> app.projectsState.delete(id) { openProject(app, it) } },
-                        onRenameProject = { id, title -> renameProject(app, id, title) },
-                        projectTrash = app.projectsState.trashUi(trashedProjects),
-                        editorState = editorState,
-                        editorMessage = editorMessage,
-                        editorFiles = app.editorController.filesFor(
-                            activeId!!,
-                            ledger?.includedFiles.orEmpty(),
-                        ),
-                        onOpenFile = { file -> app.editorController.open(activeId!!, file) },
-                        onCloseFile = { app.editorController.close(activeId!!) },
-                        onEditorTextChanged = { text ->
-                            app.editorController.updateText(activeId!!, text)
-                        },
-                        onSaveFile = {
-                            app.editorController.save(activeId!!) {
-                                app.ledgerState.load(app.workspace.mainFile(activeId!!).absolutePath)
-                            }
-                        },
-                        onDiscardDraft = { app.editorController.discardDraft(activeId!!) },
+                        projectsUi = projectsUi(app, projectMessage, trashedProjects),
+                        editor = editorUi(app, activeId!!, editorState, editorMessage, ledger),
                         refreshing = ledgerLoading,
                         onRefresh = {
                             app.ledgerState.reload()
