@@ -66,8 +66,8 @@ project is:
 │  └───────────────┬───────────────────────────┬───────────────┘           │
 │                  │                           │                            │
 │        ┌─────────▼─────────┐       ┌─────────▼──────────┐                │
-│        │  LedgerRepository │       │  Hardened WebView  │                │
-│        │  (domain layer)   │       │  origin allowlist  │                │
+│        │  Ledger (domain)  │       │  Hardened WebView  │                │
+│        │  core-domain      │       │  origin allowlist  │                │
 │        └─────────┬─────────┘       └─────────┬──────────┘                │
 │                  │                           │ http://127.0.0.1:<port>   │
 │        ┌─────────▼───────────────────────────▼──────────┐                │
@@ -162,14 +162,21 @@ Detailed adversary analysis: [threat-model.md](threat-model.md).
 ## 6. Dependency direction
 
 ```
-:app-play  :app-expert          ← flavors, thin; no business logic
-        └──> :feature-*         ← Compose UI per feature area
-                └──> :core-domain      ← entities, use cases, invariants (pure Kotlin)
-                        ├──> :core-data      ← workspace, SAF, journal, backup
-                        └──> :core-engine    ← EngineClient interface
-                        │       ├──> :engine-local   (Chaquopy, Python assets)
-                        │       └──> :engine-remote  (platform HTTPS, strict TLS)
+:app                            ← Compose shell; the play and expert editions are product
+  │                               flavors of this one module (app/build.gradle.kts), thin
+  │                               and with no business logic of their own
+  ├──> :core-data               ← workspace, project files, backup, drafts
+  │       └──> :core-domain     ← entities, parsing, invariants (pure Kotlin)
+  ├──> :core-engine             ← EngineClient interface, edition policy types
+  │       └──> :core-domain
+  ├──> :engine-local            ← Chaquopy, Python assets; depends on :core-data, :core-engine
+  ├──> :engine-remote           ← platform HTTPS, strict TLS; depends on :core-domain, :core-engine
+  ├──> :scanner                 ← OpenCV document detection and page pipeline; depends on :core-domain
+  └──> :core-domain
 ```
+
+There are no `:app-play`, `:app-expert` or `:feature-*` modules; the screens live in `:app`
+(source of truth: `settings.gradle.kts` and each module's `build.gradle.kts`).
 
 Rules:
 - `:core-domain` depends on nothing Android-specific and holds every invariant.
