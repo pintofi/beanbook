@@ -157,6 +157,7 @@ internal fun SurfaceContent(
     saveTargets: io.github.pintofi.beanbook.app.ui.SaveTargets? = null,
     entryFiles: io.github.pintofi.beanbook.app.ui.EntryFilesSettings? = null,
     entryDraft: io.github.pintofi.beanbook.app.ui.EntryDraftHandle? = null,
+    sharedInto: String? = null,
     onOpenAccount: ((io.github.pintofi.beanbook.core.domain.DirectiveDraft) -> Unit)? = null,
     entryAsWritten: (suspend (io.github.pintofi.beanbook.core.domain.JournalEntry) ->
         io.github.pintofi.beanbook.core.domain.TransactionDraft?)? = null,
@@ -328,6 +329,7 @@ internal fun SurfaceContent(
                                 onSave = onSaveEntry,
                                 saveTargets = saveTargets,
                                 entryDraft = entryDraft,
+                                sharedInto = sharedInto,
                                 saveState = saveState,
                                 committed = entryCommits,
                                 prefill = prefill,

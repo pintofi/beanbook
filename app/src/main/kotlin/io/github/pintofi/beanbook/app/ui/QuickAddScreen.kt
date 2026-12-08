@@ -55,7 +55,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
@@ -130,6 +132,8 @@ fun QuickAddScreen(
     saveTargets: SaveTargets? = null,
     /** Keeps the entry being typed while the app may be killed; null leaves it out. Not for an entry being edited. */
     entryDraft: EntryDraftHandle? = null,
+    /** The project a shared text will be added to, while the form holds that text; null otherwise. */
+    sharedInto: String? = null,
     templates: List<EntryTemplate> = emptyList(),
     onSaveTemplate: (EntryTemplate) -> Unit = {},
     onDeleteTemplate: (String) -> Unit = {},
@@ -436,6 +440,16 @@ fun QuickAddScreen(
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
+        }
+
+        // Taken once: the prefill is reported as applied at once, and the note stays while the text is edited.
+        val sharedNote = remember { sharedInto }
+        if (sharedNote != null) {
+            Text(
+                "Shared text. This entry will be added to $sharedNote.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            )
         }
 
         if (pickedUp && entryDraft != null) {
