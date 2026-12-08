@@ -37,6 +37,23 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Sync
 
 /**
+ * What the Mirror page and Home's conflict count need, handed down as one thing: the state, and what each button
+ * does. Built in [io.github.pintofi.beanbook.app.MainActivity], where the mirror lives.
+ */
+data class MirrorUi(
+    val enabled: Boolean,
+    val folder: String?,
+    val conflicts: List<MirrorAction.Conflict>,
+    val status: MirrorStatus,
+    val message: String?,
+    val onChooseFolder: () -> Unit,
+    val onEnabledChanged: (Boolean) -> Unit,
+    val onSyncNow: () -> Unit,
+    val onKeepMine: (String) -> Unit,
+    val onKeepTheirs: (String) -> Unit,
+)
+
+/**
  * Auto-mirror (docs/storage-and-backup.md §6).
  *
  * The screen exists mostly to make conflicts unmissable and their resolution deliberate.
