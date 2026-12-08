@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Sharing plain text from another app to Beanbook opens a new entry with the text as its description, and fills in the date or the amount when the text names exactly one and the currency is clear, and asks which project when you have more than one, and says which project the entry will be added to ([#493], [#496], [#497], [#498], [#499]). Asking for a new entry from the launcher shortcut or a share no longer resets a form that is open.
 - Long-pressing the Beanbook icon on the home screen offers "Add a new entry", which opens the entry form ([#492]).
-- An entry you are typing is kept, so switching to another app and having Android end Beanbook does not lose it; the form opens again with "Picked up where you left off" and a Discard button. ([#491])
+- An entry you are typing is kept, so switching to another app and having Android end Beanbook does not lose it; the form opens again with "Picked up where you left off" and a Discard button. ([#491], [#500])
 - The entry forms have a "Save to" choice: any file your ledger reads, or a new file you name, which Beanbook includes from the main file after you approve the line. ([#489])
 - More has an Entry files page, where each kind of entry (transaction, balance, note and the rest) gets the file it is saved to by default, per project. The choice comes back with a backup. ([#490])
 
@@ -477,3 +477,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#497]: https://github.com/pintofi/beanbook/issues/497
 [#498]: https://github.com/pintofi/beanbook/issues/498
 [#499]: https://github.com/pintofi/beanbook/issues/499
+[#500]: https://github.com/pintofi/beanbook/issues/500

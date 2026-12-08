@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
@@ -188,10 +189,15 @@ fun QuickAddScreen(
     if (entryDraft != null && editing == null) {
         // A moment after typing stops, so each key is not a write. The form's own state goes unchanged when
         // the screen goes away; only a save or Discard forgets it.
+        // What was last saved from this form is not kept again by a write that was still waiting when it saved.
+        var savedAs by remember { mutableStateOf<io.github.pintofi.beanbook.core.data.EntryDraft?>(null) }
+        val commits by rememberUpdatedState(committed)
+        val commitsAtStart = remember { committed }
+        LaunchedEffect(committed) { if (committed > commitsAtStart) savedAs = form.snapshot() }
         LaunchedEffect(form) {
             snapshotFlow { form.snapshot() }.collectLatest { now ->
                 kotlinx.coroutines.delay(DRAFT_WAIT_MS)
-                entryDraft.onChange(now.takeIf { it.hasContent })
+                if (commits <= commitsAtStart || now != savedAs) entryDraft.onChange(now.takeIf { it.hasContent })
             }
         }
     }
