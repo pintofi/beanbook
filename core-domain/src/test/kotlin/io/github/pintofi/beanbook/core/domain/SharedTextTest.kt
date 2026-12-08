@@ -58,4 +58,21 @@ class SharedTextTest {
         assertTrue(SharedText.read("a".repeat(SharedText.MAX_CHARS + 1)) is SharedText.Result.Refused)
         assertTrue(SharedText.read("ab\u0000cd") is SharedText.Result.Refused)
     }
+
+    @Test fun `grouped or signed numbers are not guessed`() {
+        listOf(
+            "EUR 1 234,50", "\u20AC 2 500", "1 234 EUR", "EUR 1\u00A0234.50", "CHF 1'234.50", "1'234.50 CHF",
+            "CHF 1\u2019234.50", "Refund -20.00 EUR", "refund \u221220 EUR", "-\u20AC20", "(20.00 EUR)", "EUR 10-20",
+        ).forEach { assertNull(it, ok(it).amount) }
+    }
+
+    @Test fun `a plain amount next to a date is still taken`() {
+        assertEquals(BigDecimal("12.50"), ok("EUR 12.50 on 2026-09-12").amount)
+        assertEquals(BigDecimal("30"), ok("USD 30 for 3 items").amount)
+    }
+
+    @Test fun `invisible format characters are refused`() {
+        assertTrue(SharedText.read("pay \u202Eevil").let { it is SharedText.Result.Refused })
+        assertTrue(SharedText.read("a\u200Bb").let { it is SharedText.Result.Refused })
+    }
 }

@@ -56,7 +56,13 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
     /** Opens the form now, or after the person picks a project when there is more than one. */
     fun take(intent: Intent?) {
         val draft = sharedEntryFrom(context, intent) ?: return
-        val several = (context.applicationContext as BeancountApplication).projectsState.projects.value.size > 1
+        val projects = (context.applicationContext as BeancountApplication).projectsState.projects.value.size
+        if (projects == 0) {
+            val say = "Open or create a project first, then share the text again."
+            Toast.makeText(context, say, Toast.LENGTH_LONG).show()
+            return
+        }
+        val several = projects > 1
         if (several) pending = draft else entry = draft
         if (!several) openForm()
     }

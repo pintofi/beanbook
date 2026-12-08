@@ -28,18 +28,24 @@ object SharedText {
     // Codes only from this list: a bare three-capital word before a number ("THE 5") is not a currency.
     private const val CODES = "EUR|USD|GBP|CHF|JPY|CAD|AUD|NZD|SEK|NOK|DKK|PLN|CZK|HUF|INR|CNY|BRL|MXN|ZAR"
     private const val NUMBER = "\\d+(?:\\.\\d{1,2})?"
-    private const val EDGE_BEFORE = "(?<![\\d.,])"
-    private const val EDGE_AFTER = "(?![\\d]|[.,]\\d)"
+
+    // A number is only taken whole. Another digit, a separator (. , ' or a space) before or after, or a
+    // minus or bracket in front, means it may be part of "1 234,50", "1'234.50" or "-20.00": left alone.
+    private const val SPACES = " \\u00A0\\u202F"
+    private const val EDGE_BEFORE = "(?<![\\d.,'\u2019\\-\u2212(])" +
+        "(?:(?<!\\d[$SPACES])|(?!\\d{3}(?!\\d)))"
+    private const val EDGE_AFTER = "(?!\\d|[.,'\u2019]\\d|[$SPACES]\\d{3}(?!\\d)|[-\u2212\u2013]\\d)"
     private val AMOUNT_AFTER = Regex("$EDGE_BEFORE($NUMBER)$EDGE_AFTER\\s?($CODES)\\b")
-    private val AMOUNT_BEFORE = Regex("\\b($CODES)\\s?($NUMBER)$EDGE_AFTER")
-    private val SYMBOL = Regex("([€£])\\s?($NUMBER)$EDGE_AFTER")
+    private val AMOUNT_BEFORE = Regex("\\b($CODES)\\s?$EDGE_BEFORE($NUMBER)$EDGE_AFTER")
+    private val SYMBOL = Regex("(?<![-\u2212(])([\u20AC\u00A3])\\s?$EDGE_BEFORE($NUMBER)$EDGE_AFTER")
     private val DATE = Regex("(?<!\\d)(\\d{4})-(\\d{2})-(\\d{2})(?!\\d)")
 
     fun read(text: CharSequence?): Result {
         val raw = text?.toString().orEmpty()
         if (raw.isBlank()) return Result.Refused("There was no text to make an entry from.")
         if (raw.length > MAX_CHARS) return Result.Refused("That text is too long to be one entry.")
-        if (raw.any { it.isISOControl() && it !in "\n\r\t" }) {
+        // Control and invisible format characters (bidi overrides, zero-width) would reach the ledger file.
+        if (raw.any { (it.isISOControl() && it !in "\n\r\t") || Character.getType(it) == Character.FORMAT.toInt() }) {
             return Result.Refused("That is not plain text, so it was not used.")
         }
         val description = raw.trim().replace(Regex("\\s+"), " ").take(MAX_DESCRIPTION)
