@@ -595,10 +595,9 @@ the Android SDK, a host CPython 3.13 for Chaquopy's pip, and the cross-built `be
 `watchfiles` wheels. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it.
 
 ```bash
-. spikes/env.sh                                       # JDK, SDK and Gradle paths on the build machine
-tools/build-wheels.sh --out ~/tools/wheels            # pinned sdists, pinned build backends
+tools/build-wheels.sh --out ~/tools/wheels            # once: the two Android wheels, from pinned sources
 
-./gradlew :core-domain:test :core-data:test :core-engine:test :app:testPlayDebugUnitTest
+./gradlew :core-domain:test :core-data:test :core-engine:test :engine-remote:test :app:testPlayDebugUnitTest
 ./gradlew :app:assemblePlayDebug :app:assembleExpertDebug
 ./gradlew :app:verifyPlayFlavorBoundaries             # the Play edition's build gate
 ./gradlew detekt                                      # gates CI; run it before pushing
@@ -612,12 +611,12 @@ tools/build-wheels.sh --out ~/tools/wheels            # pinned sdists, pinned bu
 ./gradlew :app:assemblePlayRelease :app:assembleExpertRelease
 ./gradlew :app:lintPlayDebug :app:lintExpertDebug
 
-# Python layer: the interpreter must have beancount importable
-~/tools/bc-desktop/bin/python3 -m unittest discover -s engine-local/src/test/python
+# Python layer: needs Beancount and Fava installed (pip install "beancount==3.2.3" "fava==1.30.15")
+python -m unittest discover -s engine-local/src/test/python
 
-# Golden corpus: generate fixtures, then record or verify against upstream Beancount
-~/tools/bc-desktop/bin/python3 tools/corpus/generate.py --out corpus
-~/tools/bc-desktop/bin/python3 tools/corpus/differential.py verify
+# Golden corpus: generate fixtures, then verify against upstream Beancount
+python tools/corpus/generate.py --out corpus
+python tools/corpus/differential.py verify
 
 # Instrumentation, on a device or emulator
 ./gradlew :app:connectedExpertDebugAndroidTest
