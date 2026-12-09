@@ -277,8 +277,10 @@
               change, which runs to tens of seconds at that size. Opening the
               app again is quick, because the figures the native screens need
               are cached and re-checked against the contents of your files.
-              Fava reports and BQL queries still do a full load every time, so
-              those stay slow on a large ledger.
+              Fava, which draws the reports, loads the ledger in its own process
+              each time the app starts: on a mid-range phone that took 2 seconds
+              at 1,000 transactions and 8 seconds at 25,000. Opening a report
+              took about 10 seconds once Fava was ready, whatever the size.
             </p>
           </div>
         </div>
