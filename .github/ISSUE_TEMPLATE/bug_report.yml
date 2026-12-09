@@ -29,7 +29,7 @@ body:
     attributes:
       label: App version and edition
       description: More › About shows both.
-      placeholder: 1.0.0, Expert
+      placeholder: 1.0.7, Expert (or Play, closed test)
     validations:
       required: true
   - type: input

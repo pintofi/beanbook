@@ -29,7 +29,8 @@ without it; see the quick start.
 - **Suggest a feature.** Use the feature request form, and say what you were trying to do, not only what
   to build.
 - **Try it on your phone.** A report of what worked or broke on your phone, Android version and edition is
-  useful, particularly on vendor builds of Android and with a screen reader.
+  useful, particularly on vendor builds of Android and with a screen reader. The Google Play test needs 12
+  people for 14 days; see the [Play test](https://github.com/pintofi/beanbook/discussions/categories/play-test).
 - **Report a plugin or Fava extension result.** [docs/plugin-compatibility.md](docs/plugin-compatibility.md)
   describes what a useful report contains.
 - **Improve the documentation or the website.** Edits to the README, `docs/` and `site/` are pull requests
