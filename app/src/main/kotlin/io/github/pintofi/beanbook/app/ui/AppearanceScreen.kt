@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -101,7 +105,7 @@ fun AppearanceScreen(
             item {
                 if (dynamicColourSupported) {
                     FolioSwitchRow(
-                        title = "Dynamic colour",
+                        title = stringResource(R.string.dynamic_colour),
                         detail = "Take this project's accent colours from your wallpaper.",
                         checked = dynamicColour,
                         onCheckedChange = onDynamicColour,
@@ -110,7 +114,7 @@ fun AppearanceScreen(
                     )
                 } else {
                     FolioRow(
-                        title = "Dynamic colour",
+                        title = stringResource(R.string.dynamic_colour),
                         detail = "Dynamic colour needs Android 12 or newer. Choose an accent below.",
                         icon = Icons.Outlined.Palette,
                     )
@@ -130,7 +134,7 @@ fun AppearanceScreen(
         FolioGroup {
             item {
                 FolioSwitchRow(
-                    title = "Hide amounts in widgets",
+                    title = stringResource(R.string.hide_amounts_in_widgets),
                     detail = "Widgets show a label and a time but no figures. They are hidden on the " +
                         "lock screen regardless, where anyone who picks up your phone can read them.",
                     checked = hideWidgetAmounts,
@@ -212,7 +216,7 @@ private fun ReadingSection() {
     FolioGroup {
         item {
             FolioSwitchRow(
-                title = "Higher contrast",
+                title = stringResource(R.string.higher_contrast),
                 detail = "Stronger text and rules than the app's own.",
                 checked = comfort.highContrast,
                 onCheckedChange = { change(comfort.copy(highContrast = it)) },
@@ -222,7 +226,7 @@ private fun ReadingSection() {
         }
         item {
             FolioSwitchRow(
-                title = "Larger figures",
+                title = stringResource(R.string.larger_figures),
                 detail = "Amounts a size larger than the system text size gives them.",
                 checked = comfort.largeFigures,
                 onCheckedChange = { change(comfort.copy(largeFigures = it)) },
@@ -232,7 +236,7 @@ private fun ReadingSection() {
         }
         item {
             FolioSwitchRow(
-                title = "Compact rows",
+                title = stringResource(R.string.compact_rows),
                 detail = "Shorter rows, so more fit on a screen. Taps stay at least 48dp tall.",
                 checked = comfort.compactRows,
                 onCheckedChange = { change(comfort.copy(compactRows = it)) },
@@ -242,7 +246,7 @@ private fun ReadingSection() {
         }
         item {
             FolioSwitchRow(
-                title = "Reduce motion",
+                title = stringResource(R.string.reduce_motion),
                 detail = "No animation in the app, whatever the system's animation setting is.",
                 checked = comfort.reduceMotion,
                 onCheckedChange = { change(comfort.copy(reduceMotion = it)) },
@@ -252,7 +256,7 @@ private fun ReadingSection() {
         }
         item {
             FolioBody {
-                Text("Marking changes", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.marking_changes), style = MaterialTheme.typography.titleSmall)
                 androidx.compose.foundation.layout.FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(Measure.snug),
                     modifier = Modifier.selectableGroup(),

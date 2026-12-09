@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.about
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -113,7 +117,7 @@ fun AboutSection(onOpenLicences: () -> Unit, modifier: Modifier = Modifier) {
                 // The mark in the theme's own colours: it was fixed teal
                 // while the rest of the app wore the wallpaper's colour (device audit 2026-10-10).
                 io.github.pintofi.beanbook.app.ui.BeanbookMark(size = 72.dp)
-                Text("Beanbook", style = MaterialTheme.typography.headlineSmallEmphasized)
+                Text(stringResource(R.string.beanbook), style = MaterialTheme.typography.headlineSmallEmphasized)
                 Text(
                     "$version  ·  ${EditionFacts.NAME} edition",
                     style = MaterialTheme.typography.bodySmall,
@@ -133,7 +137,7 @@ fun AboutSection(onOpenLicences: () -> Unit, modifier: Modifier = Modifier) {
             io.github.pintofi.beanbook.app.ui.FolioGroup {
                 item {
                     io.github.pintofi.beanbook.app.ui.FolioRow(
-                        title = "What's new",
+                        title = stringResource(R.string.what_s_new),
                         detail = "Changes in each version",
                         icon = Icons.Filled.Info,
                         onClick = { whatsNew = true },
@@ -142,7 +146,7 @@ fun AboutSection(onOpenLicences: () -> Unit, modifier: Modifier = Modifier) {
                 }
                 item {
                     io.github.pintofi.beanbook.app.ui.FolioRow(
-                        title = "Beancount and Fava",
+                        title = stringResource(R.string.beancount_and_fava),
                         detail = "What they are and how Beanbook uses them",
                         icon = Icons.Filled.Info,
                         onClick = { introduction = true },
@@ -151,7 +155,7 @@ fun AboutSection(onOpenLicences: () -> Unit, modifier: Modifier = Modifier) {
                 }
                 item {
                     io.github.pintofi.beanbook.app.ui.FolioRow(
-                        title = "Source",
+                        title = stringResource(R.string.source),
                         detail = "The code on GitHub, in your browser",
                         // On a badge like every row beside it: the GitHub mark trailing
                         // on its own left this one row without the column of badges.
@@ -163,7 +167,7 @@ fun AboutSection(onOpenLicences: () -> Unit, modifier: Modifier = Modifier) {
                 }
                 item {
                     io.github.pintofi.beanbook.app.ui.FolioRow(
-                        title = "Email",
+                        title = stringResource(R.string.email),
                         detail = "Write to the author",
                         icon = Icons.Filled.MailOutline,
                         onClick = { open("mailto:$CONTACT_EMAIL") },
@@ -194,17 +198,23 @@ fun AboutSection(onOpenLicences: () -> Unit, modifier: Modifier = Modifier) {
 
             io.github.pintofi.beanbook.app.ui.FolioHeading("This app")
             io.github.pintofi.beanbook.app.ui.FolioGroup {
-                item { io.github.pintofi.beanbook.app.ui.FolioRow(title = "Author", detail = "PintoFi") }
+                item { io.github.pintofi.beanbook.app.ui.FolioRow(
+                    title = stringResource(R.string.author),
+                    detail = "PintoFi",
+                ) }
                 item {
                     io.github.pintofi.beanbook.app.ui.FolioRow(
-                        title = "Licence",
+                        title = stringResource(R.string.licence),
                         detail = "GPL-2.0-only",
                         onClick = onOpenLicences,
                         describe = "Licence: GPL-2.0-only. Opens the full licence texts.",
                         opens = true,
                     )
                 }
-                builtOn?.let { item { io.github.pintofi.beanbook.app.ui.FolioRow(title = "Built on", detail = it) } }
+                builtOn?.let { item { io.github.pintofi.beanbook.app.ui.FolioRow(
+                    title = stringResource(R.string.built_on),
+                    detail = it,
+                ) } }
             }
             // Said plainly rather than left to the licence text (GPL-2.0, sections 11-12).
             io.github.pintofi.beanbook.app.ui.FolioNote(

@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -169,7 +173,7 @@ private fun RollingColumns(text: String, style: TextStyle, color: Color, rollInF
                         }
                     },
                     modifier = Modifier.clipToBounds(),
-                    label = "digit",
+                    label = stringResource(R.string.digit),
                 ) { digit ->
                     Text(digit.toString(), style = style, color = color, maxLines = 1)
                 }

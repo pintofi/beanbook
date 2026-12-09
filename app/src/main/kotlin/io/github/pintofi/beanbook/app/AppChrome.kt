@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.material3.OutlinedButton
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
@@ -171,7 +173,7 @@ internal fun LedgerTopBar(
                             sectionTitle != null -> sectionTitle
                             else -> projectName
                         },
-                        label = "title",
+                        label = stringResource(R.string.title),
                         move = { _, _ ->
                             io.github.pintofi.beanbook.app.ui.Move.label(deeper = !switchable)
                         },
@@ -185,7 +187,7 @@ internal fun LedgerTopBar(
                     }
                     io.github.pintofi.beanbook.app.ui.LedgerReveal(
                         visible = switchable && health != null,
-                        label = "health",
+                        label = stringResource(R.string.health),
                     ) {
                         val shown = remember(health) { health }
                         // Ends in an ellipsis rather than a cut word at large text: "1 error
@@ -221,7 +223,7 @@ internal fun LedgerTopBar(
                     sectionTitle != null -> NavigationAffordance.BACK
                     else -> NavigationAffordance.NONE
                 },
-                label = "navigationIcon",
+                label = stringResource(R.string.navigationicon),
                 move = { _, _ -> io.github.pintofi.beanbook.app.ui.Move.none },
             ) { affordance ->
                 when (affordance) {
@@ -426,7 +428,7 @@ internal fun MoreMenu(
             io.github.pintofi.beanbook.app.ui.FolioGroup {
                 item {
                     io.github.pintofi.beanbook.app.ui.FolioRow(
-                        title = "Restart the app",
+                        title = stringResource(R.string.restart_the_app),
                         detail = "Close Beanbook and open it again, reading your files afresh",
                         icon = Icons.Filled.RestartAlt,
                         onClick = { confirmingRestart = true },
@@ -441,7 +443,7 @@ internal fun MoreMenu(
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmingRestart = false },
             icon = { androidx.compose.material3.Icon(Icons.Filled.RestartAlt, contentDescription = null) },
-            title = { Text("Restart the app?") },
+            title = { Text(stringResource(R.string.restart_the_app_2)) },
             text = {
                 Text(
                     "Beanbook closes and opens again. Your ledger is unchanged; " +
@@ -455,11 +457,11 @@ internal fun MoreMenu(
                         onRestartApp()
                     },
                     modifier = Modifier.semantics { contentDescription = "Restart the app now" },
-                ) { Text("Restart") }
+                ) { Text(stringResource(R.string.restart)) }
             },
             dismissButton = {
                 OutlinedButton(onClick = { confirmingRestart = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             },
         )
@@ -492,7 +494,7 @@ internal fun RecoveryBanner(message: String, onDismiss: () -> Unit) {
         OutlinedButton(
             onClick = onDismiss,
             modifier = Modifier.semantics { contentDescription = "Dismiss this notice" },
-        ) { Text("Dismiss") }
+        ) { Text(stringResource(R.string.dismiss)) }
     }
 }
 
@@ -515,7 +517,7 @@ internal fun LoadingOrError(
                     Text(headline, style = MaterialTheme.typography.titleSmall)
                     Text(detail, style = MaterialTheme.typography.bodyMedium)
                 }
-                androidx.compose.material3.Button(onClick = onRetry) { Text("Try again") }
+                androidx.compose.material3.Button(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
             }
             else -> {
                 // A rule filling, rather than a spinner: the mark the rest of the app uses to

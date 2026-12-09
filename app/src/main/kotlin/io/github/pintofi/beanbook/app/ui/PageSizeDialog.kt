@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,7 +59,7 @@ internal fun PageSizeDialog(
     var picked by rememberSaveable { mutableStateOf(current) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Page size") },
+        title = { Text(stringResource(R.string.page_size)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
                 PageLayout.choices(localPaper).forEach { size ->
@@ -77,7 +81,7 @@ internal fun PageSizeDialog(
                 }
             }
         },
-        confirmButton = { Button(onClick = { onUse(picked) }) { Text("Use") } },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { Button(onClick = { onUse(picked) }) { Text(stringResource(R.string.use)) } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

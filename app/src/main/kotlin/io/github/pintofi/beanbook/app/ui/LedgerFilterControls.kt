@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -203,7 +207,7 @@ internal fun FiltersSheet(
             FilterField(
                 value = draft.time,
                 onValueChange = { draft = draft.copy(time = it) },
-                label = "Time",
+                label = stringResource(R.string.time),
                 describe = "Filter by period",
                 placeholder = "2020-03",
             )
@@ -215,18 +219,18 @@ internal fun FiltersSheet(
             FilterField(
                 value = draft.text,
                 onValueChange = { draft = draft.copy(text = it) },
-                label = "Text",
+                label = stringResource(R.string.text),
                 describe = "Filter by text",
-                placeholder = "grocer",
+                placeholder = stringResource(R.string.grocer),
             )
             FolioNote("Searches payees, descriptions and notes. A comma means or.")
             SuggestingField(
                 value = draft.tags,
                 onValueChange = { draft = draft.copy(tags = it) },
-                label = "Tags and links",
+                label = stringResource(R.string.tags_and_links),
                 suggestions = tagSuggestions,
                 describe = "Filter by tags or links",
-                placeholder = "#trip -#reimbursed, ^invoice-4411",
+                placeholder = stringResource(R.string.trip_reimbursed_invoice_4411),
                 modifier = Modifier.fillMaxWidth(),
             )
             FolioNote(
@@ -236,7 +240,7 @@ internal fun FiltersSheet(
             FilterField(
                 value = draft.amount,
                 onValueChange = { draft = draft.copy(amount = it) },
-                label = "Amount",
+                label = stringResource(R.string.amount),
                 describe = "Filter by amount",
                 placeholder = ">=100 <500",
             )
@@ -249,10 +253,10 @@ internal fun FiltersSheet(
             SuggestingField(
                 value = accountDraft,
                 onValueChange = { accountDraft = it },
-                label = "Account",
+                label = stringResource(R.string.account),
                 suggestions = accountSuggestions,
                 describe = "Filter by account",
-                placeholder = "Expenses:Food",
+                placeholder = stringResource(R.string.expenses_food),
                 matcher = AccountSuggestions::matching,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -264,9 +268,9 @@ internal fun FiltersSheet(
             FilterField(
                 value = query,
                 onValueChange = onQuery,
-                label = "Search entries",
+                label = stringResource(R.string.search_entries),
                 describe = "Search entries in the sheet",
-                placeholder = "date, payee, account, amount",
+                placeholder = stringResource(R.string.date_payee_account_amount),
             )
             FolioNote(
                 "Narrows the entries listed by any word. Then figures are worked out again " +
@@ -276,7 +280,7 @@ internal fun FiltersSheet(
                 modifier = Modifier.fillMaxWidth().padding(top = Measure.gap),
                 horizontalArrangement = Arrangement.End,
             ) {
-                androidx.compose.material3.Button(onClick = close) { Text("Done") }
+                androidx.compose.material3.Button(onClick = close) { Text(stringResource(R.string.done)) }
             }
         }
     }

@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.heightIn
@@ -70,7 +74,10 @@ fun ScriptRunnerScreen(
         // always on screen, so it should read as a statement, not an alarm.
         Notice(NoticeTone.ATTENTION) {
             run {
-                Text("What running a script means", style = MaterialTheme.typography.titleSmallEmphasized)
+                Text(
+                    stringResource(R.string.what_running_a_script_means),
+                    style = MaterialTheme.typography.titleSmallEmphasized,
+                )
                 Text(
                     "It runs with this app's permissions and is not sandboxed. It can read " +
                         "and change your ledger and anything else the app can reach" +
@@ -102,7 +109,7 @@ fun ScriptRunnerScreen(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .semantics { contentDescription = "Cancel the running script" },
-            ) { Text("Cancel") }
+            ) { Text(stringResource(R.string.cancel)) }
         } else {
             Button(
                 onClick = onPick,
@@ -110,7 +117,7 @@ fun ScriptRunnerScreen(
                     .fillMaxWidth()
                     .heightIn(min = 52.dp)
                     .semantics { contentDescription = "Choose a script file and run it" },
-            ) { Text("Choose a script…") }
+            ) { Text(stringResource(R.string.choose_a_script)) }
         }
 
         // The result directly under the button that produced it. It used to come last,
@@ -185,13 +192,13 @@ private fun SavedScriptCard(
                 modifier = Modifier.semantics {
                     contentDescription = "Run the saved script ${script.name}"
                 },
-            ) { Text("Run") }
+            ) { Text(stringResource(R.string.run)) }
             OutlinedButton(
                 onClick = { confirming = true },
                 modifier = Modifier.semantics {
                     contentDescription = "Remove the saved script ${script.name}"
                 },
-            ) { Text("Remove") }
+            ) { Text(stringResource(R.string.remove)) }
         }
     }
 }
@@ -260,7 +267,7 @@ private fun ScriptTerminal(outcome: ScriptOutcome) {
                     Text("${outcome.errorType}: ${outcome.error}", style = mono, color = fault)
                 }
                 if (lines.isEmpty() && outcome.ok) {
-                    Text("(nothing printed)", style = mono, color = dim)
+                    Text(stringResource(R.string.nothing_printed), style = mono, color = dim)
                 }
             }
         }

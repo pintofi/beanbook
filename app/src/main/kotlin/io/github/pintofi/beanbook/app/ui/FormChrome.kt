@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -60,7 +64,10 @@ fun FormSaveBar(
                 FormProblems(problems, problemActions)
                 val haptics = rememberOutcomeHaptics()
                 LaunchedEffect(message) { if (message?.startsWith("Not saved") == true) haptics.reject() }
-                LedgerReveal(visible = message != null && problems.isEmpty(), label = "formMessage") {
+                LedgerReveal(
+                    visible = message != null && problems.isEmpty(),
+                    label = stringResource(R.string.formmessage),
+                ) {
                     val shown = remember(message) { message }.orEmpty()
                     StatusLine(shown)
                 }
@@ -81,7 +88,7 @@ fun FormProblems(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
-        LedgerReveal(visible = problems.isNotEmpty(), label = "formProblems") {
+        LedgerReveal(visible = problems.isNotEmpty(), label = stringResource(R.string.formproblems)) {
             // Held while it collapses, so the words do not vanish a frame before the room.
             val shown = remember(problems) { problems }
             // As sentences: the checks are written for logs ("a transaction needs at

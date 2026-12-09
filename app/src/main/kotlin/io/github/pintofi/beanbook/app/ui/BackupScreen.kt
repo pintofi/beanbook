@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import io.github.pintofi.beanbook.app.backup.RestoreStatus
 import io.github.pintofi.beanbook.app.backup.RestoreItem
 import io.github.pintofi.beanbook.app.backup.Clash
@@ -133,7 +137,7 @@ fun BackupScreen(
         FolioGroup {
             item {
                 FolioSwitchRow(
-                    title = "Encrypt with a passphrase",
+                    title = stringResource(R.string.encrypt_with_a_passphrase),
                     checked = encrypt,
                     onCheckedChange = { encrypt = it },
                     icon = Icons.Outlined.Lock,
@@ -156,7 +160,7 @@ fun BackupScreen(
                         PasswordField(
                             value = passphrase,
                             onValueChange = { passphrase = it },
-                            label = "Passphrase",
+                            label = stringResource(R.string.passphrase),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .semantics { contentDescription = "Passphrase" },
@@ -164,7 +168,7 @@ fun BackupScreen(
                         PasswordField(
                             value = confirmation,
                             onValueChange = { confirmation = it },
-                            label = "Passphrase again",
+                            label = stringResource(R.string.passphrase_again),
                             isError = confirmation.isNotEmpty() && !passphrasesMatch,
                             supportingText = if (confirmation.isNotEmpty() && !passphrasesMatch) {
                                 "The two passphrases are different."
@@ -183,7 +187,7 @@ fun BackupScreen(
             FolioGroup {
                 item {
                     FolioSwitchRow(
-                        title = "Also include app data",
+                        title = stringResource(R.string.also_include_app_data),
                         checked = includeAppData,
                         onCheckedChange = { includeAppData = it },
                         icon = Icons.Outlined.Tune,
@@ -239,7 +243,7 @@ fun BackupScreen(
             if (pendingRestore == null) {
                 item {
                     FolioRow(
-                        title = "Choose a backup file",
+                        title = stringResource(R.string.choose_a_backup_file),
                         detail = "Nothing is overwritten until you confirm. You see what would change first.",
                         icon = Icons.Outlined.SettingsBackupRestore,
                         onClick = onChooseRestoreFile,
@@ -252,7 +256,7 @@ fun BackupScreen(
                             PasswordField(
                                 value = unlockPassphrase,
                                 onValueChange = { unlockPassphrase = it },
-                                label = "Passphrase for this backup",
+                                label = stringResource(R.string.passphrase_for_this_backup),
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .semantics { contentDescription = "Passphrase for this backup" },
@@ -261,7 +265,7 @@ fun BackupScreen(
                                 onClick = { onUnlockRestore(unlockPassphrase.toCharArray()) },
                                 enabled = unlockPassphrase.isNotEmpty(),
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Text("Open this backup") }
+                            ) { Text(stringResource(R.string.open_this_backup)) }
                         }
                     }
                 }
@@ -287,8 +291,8 @@ fun BackupScreen(
                     modifier = Modifier.semantics {
                         contentDescription = "Restore this backup over the current project"
                     },
-                ) { Text("Restore") }
-                OutlinedButton(onClick = onDiscardRestore) { Text("Cancel") }
+                ) { Text(stringResource(R.string.restore)) }
+                OutlinedButton(onClick = onDiscardRestore) { Text(stringResource(R.string.cancel)) }
             }
         }
         val installAgain = appData.installAgain
@@ -337,7 +341,7 @@ fun BackupScreen(
             }
             item {
                 FolioSwitchRow(
-                    title = "Back up automatically",
+                    title = stringResource(R.string.back_up_automatically),
                     checked = scheduleEnabled,
                     onCheckedChange = onScheduleChanged,
                     enabled = scheduleFolder != null,
@@ -353,7 +357,7 @@ fun BackupScreen(
             }
             item {
                 FolioSwitchRow(
-                    title = "Encrypt scheduled backups",
+                    title = stringResource(R.string.encrypt_scheduled_backups),
                     checked = scheduleEncryption.enabled || askingSchedulePassphrase,
                     onCheckedChange = { on ->
                         if (on) {
@@ -391,7 +395,7 @@ fun BackupScreen(
                         PasswordField(
                             value = schedulePassphrase,
                             onValueChange = { schedulePassphrase = it },
-                            label = "Passphrase for scheduled backups",
+                            label = stringResource(R.string.passphrase_for_scheduled_backups),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .semantics { contentDescription = "Passphrase for scheduled backups" },
@@ -399,7 +403,7 @@ fun BackupScreen(
                         PasswordField(
                             value = scheduleConfirmation,
                             onValueChange = { scheduleConfirmation = it },
-                            label = "Passphrase again",
+                            label = stringResource(R.string.passphrase_again),
                             isError = scheduleConfirmation.isNotEmpty() && !schedulePassphrasesMatch,
                             supportingText = if (scheduleConfirmation.isNotEmpty() && !schedulePassphrasesMatch) {
                                 "The two passphrases are different."
@@ -421,7 +425,7 @@ fun BackupScreen(
                             },
                             enabled = schedulePassphrasesMatch,
                             modifier = Modifier.fillMaxWidth(),
-                        ) { Text("Encrypt scheduled backups") }
+                        ) { Text(stringResource(R.string.encrypt_scheduled_backups)) }
                     }
                 }
             }
@@ -465,7 +469,7 @@ private fun RestoreSummary(staged: RestoreStaged.Ready) {
                 }
             }
             if (staged.diff.changed.isNotEmpty()) {
-                Text("Replaced:", style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.replaced), style = MaterialTheme.typography.bodySmall)
                 staged.diff.changed.take(REMOVED_SHOWN).forEach {
                     Text("· $it", style = MaterialTheme.typography.bodySmall)
                 }

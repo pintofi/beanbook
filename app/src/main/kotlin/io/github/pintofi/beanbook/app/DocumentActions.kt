@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.Intent
@@ -1148,12 +1150,12 @@ internal fun MainActivity.LedgerEditDialog() {
                     pendingLedgerEdit = null
                     run()
                 },
-            ) { androidx.compose.material3.Text("Add the line") }
+            ) { androidx.compose.material3.Text(stringResource(R.string.add_the_line)) }
         },
         dismissButton = {
             OutlinedButton(
                 onClick = { pendingLedgerEdit = null },
-            ) { androidx.compose.material3.Text("Cancel") }
+            ) { androidx.compose.material3.Text(stringResource(R.string.cancel)) }
         },
     )
 }

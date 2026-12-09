@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -103,7 +107,7 @@ fun PluginsScreen(
                     .fillMaxWidth()
                     .heightIn(min = 52.dp)
                     .semantics { contentDescription = "Install a plugin from a file" },
-            ) { Text("Install from a file") }
+            ) { Text(stringResource(R.string.install_from_a_file)) }
         }
 
         message?.let {
@@ -153,7 +157,7 @@ fun PluginsScreen(
         FolioGroup {
             item {
                 FolioSwitchRow(
-                    title = "Safe mode",
+                    title = stringResource(R.string.safe_mode),
                     detail = "Load the ledger with no plugins, for when one stops it from opening.",
                     checked = safeMode,
                     onCheckedChange = onSetSafeMode,
@@ -180,7 +184,10 @@ private fun UnsandboxedWarning(policy: PluginPolicy) {
         NoticeTone.ATTENTION,
         modifier = Modifier.semantics { contentDescription = "What running a plugin means" },
     ) {
-        Text("A plugin is a program you are trusting", style = MaterialTheme.typography.titleSmallEmphasized)
+        Text(
+            stringResource(R.string.a_plugin_is_a_program_you_are_trusting),
+            style = MaterialTheme.typography.titleSmallEmphasized,
+        )
         Text(
             "It runs with this app's permissions: it can read and change your whole " +
                 "ledger, and use the network. Install plugins only from a source you trust.",
@@ -248,7 +255,10 @@ private fun PluginCard(
         FolioBody(modifier = Modifier.padding(top = 0.dp)) {
             PluginStatusLine(status)
             if (dimmed && plugin.enabled) {
-                Text("Held back while safe mode is on.", style = MaterialTheme.typography.bodySmall)
+                Text(
+                    stringResource(R.string.held_back_while_safe_mode_is_on),
+                    style = MaterialTheme.typography.bodySmall,
+                )
             }
             when (row.integrity) {
                 PluginIntegrity.Unchanged -> Unit
@@ -266,8 +276,8 @@ private fun PluginCard(
                     Button(
                         onClick = { confirming = false; onRemove(plugin.id) },
                         modifier = Modifier.semantics { contentDescription = "Confirm removing ${plugin.name}" },
-                    ) { Text("Remove") }
-                    OutlinedButton(onClick = { confirming = false }) { Text("Cancel") }
+                    ) { Text(stringResource(R.string.remove)) }
+                    OutlinedButton(onClick = { confirming = false }) { Text(stringResource(R.string.cancel)) }
                 }
             } else if (replacing) {
                 Text(
@@ -281,19 +291,19 @@ private fun PluginCard(
                         modifier = Modifier.semantics {
                             contentDescription = "Choose the file to replace ${plugin.name}"
                         },
-                    ) { Text("Choose file") }
-                    OutlinedButton(onClick = { replacing = false }) { Text("Cancel") }
+                    ) { Text(stringResource(R.string.choose_file)) }
+                    OutlinedButton(onClick = { replacing = false }) { Text(stringResource(R.string.cancel)) }
                 }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         onClick = { replacing = true },
                         modifier = Modifier.semantics { contentDescription = "Replace ${plugin.name} with a file" },
-                    ) { Text("Replace with a file") }
+                    ) { Text(stringResource(R.string.replace_with_a_file)) }
                     OutlinedButton(
                         onClick = { confirming = true },
                         modifier = Modifier.semantics { contentDescription = "Remove ${plugin.name}" },
-                    ) { Text("Remove") }
+                    ) { Text(stringResource(R.string.remove)) }
                 }
                 if (source?.available == true) PluginSource(plugin, source)
                 if (row.previous != null) {
@@ -302,7 +312,7 @@ private fun PluginCard(
                         modifier = Modifier.semantics {
                             contentDescription = "Go back to the earlier copy of ${plugin.name}"
                         },
-                    ) { Text("Go back to the earlier copy") }
+                    ) { Text(stringResource(R.string.go_back_to_the_earlier_copy)) }
                 }
             }
         }
@@ -407,8 +417,8 @@ private fun PackagesSection(
                                     modifier = Modifier.semantics {
                                         contentDescription = "Download these packages"
                                     },
-                                ) { Text("Download") }
-                                OutlinedButton(onClick = onCancel) { Text("Not now") }
+                                ) { Text(stringResource(R.string.download)) }
+                                OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.not_now)) }
                             }
                         }
                     }
@@ -417,8 +427,8 @@ private fun PackagesSection(
                         OutlinedTextField(
                             value = wanted,
                             onValueChange = { wanted = it },
-                            label = { Text("Package name") },
-                            placeholder = { Text("beangrow") },
+                            label = { Text(stringResource(R.string.package_name)) },
+                            placeholder = { Text(stringResource(R.string.beangrow)) },
                             singleLine = true,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -430,7 +440,7 @@ private fun PackagesSection(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .semantics { contentDescription = "See what this would download" },
-                        ) { Text("See what it needs") }
+                        ) { Text(stringResource(R.string.see_what_it_needs)) }
                     }
                 }
                 message?.let {
@@ -480,7 +490,7 @@ private fun PackagesSection(
         var confirmingRemoval by remember { mutableStateOf(false) }
         if (confirmingRemoval) {
             ConfirmRemoval(
-                title = "Remove every fetched package?",
+                title = stringResource(R.string.remove_every_fetched_package),
                 body = "All ${grouped.size} package(s) fetched for plugins are deleted from this " +
                     "device. Plugins that need them stop working until you fetch them again, " +
                     "which downloads them again. Your ledger and the plugins themselves are not touched.",
@@ -494,7 +504,7 @@ private fun PackagesSection(
             modifier = Modifier.semantics {
                 contentDescription = "Remove every fetched package"
             },
-        ) { Text("Remove fetched packages") }
+        ) { Text(stringResource(R.string.remove_fetched_packages)) }
     }
 }
 
@@ -540,7 +550,7 @@ internal fun CatalogueSection(
     OutlinedTextField(
         value = query,
         onValueChange = { query = it },
-        label = { Text("Search plugins") },
+        label = { Text(stringResource(R.string.search_plugins)) },
         singleLine = true,
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         modifier = Modifier.fillMaxWidth(),
@@ -586,7 +596,7 @@ internal fun CatalogueSection(
         OutlinedButton(
             onClick = { expanded = false },
             modifier = Modifier.semantics { contentDescription = "Show fewer plugins" },
-        ) { Text("Show fewer") }
+        ) { Text(stringResource(R.string.show_fewer)) }
     }
 }
 
@@ -667,7 +677,7 @@ private fun CatalogueRow(
                         onClick = { catalogue.onUpdate(entry.id) },
                         enabled = working is io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Idle,
                         modifier = Modifier.semantics { contentDescription = "Update ${entry.name}" },
-                    ) { Text("Update") }
+                    ) { Text(stringResource(R.string.update)) }
                 }
                 catalogue.previous[entry.id]?.let { earlier ->
                     OutlinedButton(
@@ -681,13 +691,13 @@ private fun CatalogueRow(
                 OutlinedButton(
                     onClick = { catalogue.onRemove(entry.id) },
                     modifier = Modifier.semantics { contentDescription = "Remove ${entry.name}" },
-                ) { Text("Remove") }
+                ) { Text(stringResource(R.string.remove)) }
             }
             catalogue.canInstall && entry.install != null && entry.status != "unsupported" -> Button(
                 onClick = { catalogue.onInstall(entry.id) },
                 enabled = working is io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Idle,
                 modifier = Modifier.semantics { contentDescription = "Install ${entry.name}" },
-            ) { Text("Install") }
+            ) { Text(stringResource(R.string.install)) }
             else -> Unit
         }
     }
@@ -718,7 +728,7 @@ private fun PluginSource(plugin: io.github.pintofi.beanbook.core.data.InstalledP
         OutlinedTextField(
             value = project,
             onValueChange = { project = it },
-            label = { Text("Name of the project on PyPI") },
+            label = { Text(stringResource(R.string.name_of_the_project_on_pypi)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -727,8 +737,8 @@ private fun PluginSource(plugin: io.github.pintofi.beanbook.core.data.InstalledP
                 onClick = { editing = false; source.onAttach(project) },
                 enabled = project.isNotBlank(),
                 modifier = Modifier.semantics { contentDescription = "Save the source of ${plugin.name}" },
-            ) { Text("Save") }
-            OutlinedButton(onClick = { editing = false }) { Text("Cancel") }
+            ) { Text(stringResource(R.string.save)) }
+            OutlinedButton(onClick = { editing = false }) { Text(stringResource(R.string.cancel)) }
         }
         return
     }
@@ -737,7 +747,7 @@ private fun PluginSource(plugin: io.github.pintofi.beanbook.core.data.InstalledP
         OutlinedButton(
             onClick = { editing = true },
             modifier = Modifier.semantics { contentDescription = "Set where ${plugin.name} comes from" },
-        ) { Text("Set where it comes from") }
+        ) { Text(stringResource(R.string.set_where_it_comes_from)) }
         return
     }
     Text(
@@ -753,7 +763,7 @@ private fun PluginSource(plugin: io.github.pintofi.beanbook.core.data.InstalledP
         OutlinedButton(
             onClick = source.onForget,
             modifier = Modifier.semantics { contentDescription = "Forget the source of ${plugin.name}" },
-        ) { Text("Forget source") }
+        ) { Text(stringResource(R.string.forget_source)) }
     }
     source.found?.let { version ->
         Button(
@@ -813,8 +823,8 @@ private fun PackageUpdates(packages: PackagesUi) {
                     onClick = packages.onUpdate,
                     enabled = idle,
                     modifier = Modifier.semantics { contentDescription = "Update the fetched packages" },
-                ) { Text("Update packages") }
-                OutlinedButton(onClick = packages.onDismissUpdates) { Text("Not now") }
+                ) { Text(stringResource(R.string.update_packages)) }
+                OutlinedButton(onClick = packages.onDismissUpdates) { Text(stringResource(R.string.not_now)) }
             }
         }
         if (packages.canGoBack) {
@@ -822,7 +832,7 @@ private fun PackageUpdates(packages: PackagesUi) {
                 onClick = packages.onGoBack,
                 enabled = idle,
                 modifier = Modifier.semantics { contentDescription = "Go back to the earlier packages" },
-            ) { Text("Go back to the earlier packages") }
+            ) { Text(stringResource(R.string.go_back_to_the_earlier_packages)) }
         }
     }
 }

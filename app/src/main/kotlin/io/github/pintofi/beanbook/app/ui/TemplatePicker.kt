@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -114,7 +118,7 @@ private fun TemplateSheet(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text("Search templates") },
+                    label = { Text(stringResource(R.string.search_templates)) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -172,11 +176,13 @@ private fun TemplateSheet(
         AlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text("Delete the template ${template.name}?") },
-            text = { Text("Entries you have already saved are not changed.") },
+            text = { Text(stringResource(R.string.entries_you_have_already_saved_are_not_c)) },
             confirmButton = {
-                Button(onClick = { onDelete(template.name); deleting = null }) { Text("Delete") }
+                Button(onClick = { onDelete(template.name); deleting = null }) { Text(stringResource(R.string.delete)) }
             },
-            dismissButton = { OutlinedButton(onClick = { deleting = null }) { Text("Keep it") } },
+            dismissButton = { OutlinedButton(onClick = { deleting = null }) { Text(
+                stringResource(R.string.keep_it),
+            ) } },
         )
     }
 }
@@ -206,11 +212,11 @@ private fun RenameTemplateDialog(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Template name") },
+                label = { Text(stringResource(R.string.template_name)) },
                 singleLine = true,
                 isError = clash,
                 supportingText = if (clash) {
-                    { Text("Another template already has this name.") }
+                    { Text(stringResource(R.string.another_template_already_has_this_name)) }
                 } else {
                     null
                 },
@@ -218,8 +224,10 @@ private fun RenameTemplateDialog(
             )
         },
         confirmButton = {
-            Button(onClick = { onRename(trimmed) }, enabled = trimmed.isNotEmpty() && !clash) { Text("Rename") }
+            Button(onClick = { onRename(trimmed) }, enabled = trimmed.isNotEmpty() && !clash) { Text(
+                stringResource(R.string.rename),
+            ) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

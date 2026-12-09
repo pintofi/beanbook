@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
@@ -59,12 +63,12 @@ fun KeepWithErrorsDialog(offer: HeldOffer, onKeep: () -> Unit, onDiscard: () -> 
         },
         confirmButton = {
             if (offer.problem != null) {
-                Button(onClick = onClose) { Text("Close") }
+                Button(onClick = onClose) { Text(stringResource(R.string.close)) }
             } else {
                 Button(
                     onClick = onDiscard,
                     modifier = Modifier.semantics { contentDescription = "Don't save the change" },
-                ) { Text("Don't save") }
+                ) { Text(stringResource(R.string.don_t_save)) }
             }
         },
         dismissButton = {

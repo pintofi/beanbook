@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -166,8 +168,8 @@ fun ProjectPickerScreen(
                         OutlinedTextField(
                             value = newTitle,
                             onValueChange = { newTitle = it },
-                            label = { Text("Name") },
-                            placeholder = { Text("Household") },
+                            label = { Text(stringResource(R.string.name)) },
+                            placeholder = { Text(stringResource(R.string.household)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -175,7 +177,7 @@ fun ProjectPickerScreen(
                             onClick = { onCreateNew(newTitle); newTitle = "" },
                             enabled = newTitle.isNotBlank(),
                             modifier = Modifier.semantics { contentDescription = "Set up a new project" },
-                        ) { Text("Set it up") }
+                        ) { Text(stringResource(R.string.set_it_up)) }
                     }
                 }
             }
@@ -188,7 +190,7 @@ fun ProjectPickerScreen(
             FolioGroup {
                 item {
                     FolioRow(
-                        title = "Select your Beancount file",
+                        title = stringResource(R.string.select_your_beancount_file),
                         detail = "Any file name. The files it links to come with it, in the same folders",
                         icon = Icons.Outlined.DriveFolderUpload,
                         onClick = onOpenFolder,
@@ -197,7 +199,7 @@ fun ProjectPickerScreen(
                 }
                 item {
                     FolioRow(
-                        title = "Restore a backup (.bcaz)",
+                        title = stringResource(R.string.restore_a_backup_bcaz),
                         detail = "A Beanbook backup you made earlier",
                         icon = Icons.Outlined.FolderZip,
                         onClick = onOpenArchive,
@@ -213,7 +215,7 @@ fun ProjectPickerScreen(
                 FolioGroup {
                     item {
                         FolioRow(
-                            title = "Export a copy",
+                            title = stringResource(R.string.export_a_copy),
                             detail = "The ledger, everything it includes, and its documents, written " +
                                 "into a folder you choose. A copy taken now; Mirror is the one that " +
                                 "stays in step.",
@@ -265,10 +267,10 @@ fun ProjectPickerScreen(
                     colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
-                ) { Text("Move to trash") }
+                ) { Text(stringResource(R.string.move_to_trash)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { pendingDelete = null }) { Text("Keep it") }
+                OutlinedButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.keep_it)) }
             },
         )
     }
@@ -288,7 +290,7 @@ private fun RenameDialog(project: ProjectSummary, onRename: (String) -> Unit, on
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.name)) },
                     singleLine = true,
                     isError = problem != null && title.isNotEmpty(),
                     supportingText = { problem?.takeIf { title.isNotEmpty() }?.let { Text(it) } },
@@ -303,9 +305,9 @@ private fun RenameDialog(project: ProjectSummary, onRename: (String) -> Unit, on
             }
         },
         confirmButton = {
-            Button(onClick = { onRename(title) }, enabled = problem == null) { Text("Rename") }
+            Button(onClick = { onRename(title) }, enabled = problem == null) { Text(stringResource(R.string.rename)) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -328,7 +330,7 @@ internal fun WelcomeHeader(mark: @Composable () -> Unit = { BeanbookMark(size = 
         // In the theme's colours, so the first thing the app shows is in the palette of
         // everything after it.
         mark()
-        Text("Beanbook", style = MaterialTheme.typography.displaySmall)
+        Text(stringResource(R.string.beanbook), style = MaterialTheme.typography.displaySmall)
         Text(
             "Plain-text double-entry accounting, on your device.",
             style = MaterialTheme.typography.bodyLarge,
@@ -453,7 +455,7 @@ internal fun TrashSection(trash: ProjectTrash) {
             }
             item {
                 FolioRow(
-                    title = "Empty the trash",
+                    title = stringResource(R.string.empty_the_trash),
                     detail = "${trash.items.size} project${if (trash.items.size == 1) "" else "s"}, " +
                         "${describeBytes(total)}, deleted for good",
                     icon = Icons.Outlined.Delete,
@@ -486,9 +488,11 @@ internal fun TrashSection(trash: ProjectTrash) {
                     colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
-                ) { Text("Delete for good") }
+                ) { Text(stringResource(R.string.delete_for_good)) }
             },
-            dismissButton = { OutlinedButton(onClick = { pendingForever = null }) { Text("Keep it") } },
+            dismissButton = { OutlinedButton(onClick = { pendingForever = null }) { Text(
+                stringResource(R.string.keep_it),
+            ) } },
         )
     }
 
@@ -496,7 +500,7 @@ internal fun TrashSection(trash: ProjectTrash) {
         val names = trash.items.joinToString(", ") { "\"${it.title}\"" }
         AlertDialog(
             onDismissRequest = { confirmEmpty = false },
-            title = { Text("Empty the trash?") },
+            title = { Text(stringResource(R.string.empty_the_trash_2)) },
             text = {
                 Text(
                     "This deletes $names for good: ${trash.items.sumOf { it.fileCount }} file(s), " +
@@ -510,9 +514,11 @@ internal fun TrashSection(trash: ProjectTrash) {
                     colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
-                ) { Text("Empty the trash") }
+                ) { Text(stringResource(R.string.empty_the_trash)) }
             },
-            dismissButton = { OutlinedButton(onClick = { confirmEmpty = false }) { Text("Keep them") } },
+            dismissButton = { OutlinedButton(onClick = { confirmEmpty = false }) { Text(
+                stringResource(R.string.keep_them),
+            ) } },
         )
     }
 }

@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -284,10 +288,12 @@ private fun EmptyReview(onDone: () -> Unit, onAddPage: (() -> Unit)?) {
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         onAddPage?.let {
-            OutlinedButton(onClick = it, modifier = Modifier.padding(top = 16.dp)) { Text("Add page") }
+            OutlinedButton(onClick = it, modifier = Modifier.padding(top = 16.dp)) { Text(
+                stringResource(R.string.add_page),
+            ) }
         }
         Button(onClick = onDone, enabled = false, modifier = Modifier.padding(top = 16.dp)) {
-            Text("Finish with 0 pages")
+            Text(stringResource(R.string.finish_with_0_pages))
         }
     }
 }
@@ -333,7 +339,7 @@ private fun ReviewBody(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
-            onAddPage?.let { OutlinedButton(onClick = it) { Text("Add page") } }
+            onAddPage?.let { OutlinedButton(onClick = it) { Text(stringResource(R.string.add_page)) } }
             Button(onClick = onDone) {
                 Text(if (pages.size == 1) "Finish with 1 page" else "Finish with ${pages.size} pages")
             }

@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,7 +47,7 @@ fun EntryEditDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Edit this entry") },
+        title = { Text(stringResource(R.string.edit_this_entry)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -67,8 +71,10 @@ fun EntryEditDialog(
             }
         },
         confirmButton = {
-            androidx.compose.material3.Button(onClick = { onSave(text) }, enabled = text.isNotBlank()) { Text("Save") }
+            androidx.compose.material3.Button(onClick = { onSave(text) }, enabled = text.isNotBlank()) { Text(
+                stringResource(R.string.save),
+            ) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

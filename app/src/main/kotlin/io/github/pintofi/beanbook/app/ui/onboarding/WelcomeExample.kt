@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -75,7 +79,10 @@ internal fun WelcomeExample(modifier: Modifier = Modifier) {
             },
         verticalArrangement = Arrangement.spacedBy(Measure.tight),
     ) {
-        Text("A ledger is a list of entries like this one", style = MaterialTheme.typography.labelLarge)
+        Text(
+            stringResource(R.string.a_ledger_is_a_list_of_entries_like_this),
+            style = MaterialTheme.typography.labelLarge,
+        )
         // The same box the entry form shows under "Will be written as": the lines in the source face on the
         // raised surface, so the example looks like the file it stands for.
         Column(
@@ -95,7 +102,7 @@ internal fun WelcomeExample(modifier: Modifier = Modifier) {
             }
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Text("  Assets:Cash", style = mono)
-                Text("-4.50 USD", style = mono)
+                Text(stringResource(R.string.s_4_50_usd), style = mono)
             }
         }
         Row(

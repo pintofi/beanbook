@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -489,7 +493,7 @@ fun QuickAddScreen(
             SuggestingField(
                 value = payee,
                 onValueChange = { payee = it },
-                label = "Payee",
+                label = stringResource(R.string.payee),
                 suggestions = vocabulary.payees,
                 modifier = Modifier.fillMaxWidth().focusRequester(payeeFocus)
                     .focusProperties { next = narrationFocus },
@@ -585,7 +589,7 @@ fun QuickAddScreen(
             SuggestingField(
                 value = narration,
                 onValueChange = { narration = it },
-                label = "Description",
+                label = stringResource(R.string.description),
                 suggestions = vocabulary.narrations,
                 modifier = Modifier.fillMaxWidth().focusRequester(narrationFocus)
                     .focusProperties { next = rows.firstOrNull()?.accountFocus ?: FocusRequester.Default },
@@ -629,7 +633,7 @@ fun QuickAddScreen(
                 }
                 if (capture != null && capture.pages.isEmpty) {
                     SmallAction(
-                        text = "Scan document",
+                        text = stringResource(R.string.scan_document),
                         describe = "Scan a document for this transaction",
                         onClick = {
                             if (cameraAllowed) {
@@ -659,7 +663,7 @@ fun QuickAddScreen(
             }
             MetadataEditor(
                 rows = metaRows,
-                label = "These details are about the whole transaction.",
+                label = stringResource(R.string.these_details_are_about_the_whole_transa),
                 describe = { "transaction" },
             )
             if (capture != null && hasDocuments) {
@@ -693,7 +697,7 @@ fun QuickAddScreen(
                 )
             }
             SmallAction(
-                text = "Add posting",
+                text = stringResource(R.string.add_posting),
                 describe = "Add another posting",
                 onClick = { rows.add(PostingRow()) },
             )
@@ -702,7 +706,7 @@ fun QuickAddScreen(
         // A posting left blank is the normal way to let Beancount finish the arithmetic, so this says what it
         // will write, quietly. An entry that does not balance is a problem, and the box below says so once.
         val inferredBlank = draft.postings.count { it.isElided } == 1
-        LedgerReveal(visible = inferredBlank && residuals.isNotEmpty(), label = "residual") {
+        LedgerReveal(visible = inferredBlank && residuals.isNotEmpty(), label = stringResource(R.string.residual)) {
             // What Beancount writes, which is the leftover rounded by the ledger's own tolerance.
             val inferred = remember(draft, format) { draft.inferredForBlank(format) }
             Notice(NoticeTone.QUIET, modifier = Modifier.padding(top = Measure.gap)) {
@@ -804,7 +808,7 @@ fun QuickAddScreen(
                 // hide the only way to remove a template from an empty form.
                 enabled = rows.any { it.account.isNotBlank() } || templates.isNotEmpty(),
                 modifier = Modifier.semantics { contentDescription = "Save this entry as a template" },
-            ) { Text("Save as template") }
+            ) { Text(stringResource(R.string.save_as_template)) }
 
             // The text editor is still there for an entry being edited: for a layout of one's
             // own, or a change the fields cannot make.
@@ -812,7 +816,7 @@ fun QuickAddScreen(
                 OutlinedButton(
                     onClick = session.onEditAsText,
                     modifier = Modifier.semantics { contentDescription = "Edit this entry as text instead" },
-                ) { Text("Edit as text instead") }
+                ) { Text(stringResource(R.string.edit_as_text_instead)) }
             }
         }
 
@@ -1062,7 +1066,7 @@ private fun PostingEditor(
             SuggestingField(
                 value = row.commodity,
                 onValueChange = { row.commodity = it },
-                label = "Commodity",
+                label = stringResource(R.string.commodity),
                 suggestions = vocabulary.currencies,
                 describe = "Commodity for posting ${index + 1}",
                 transform = { it.uppercase().filterNot(Char::isWhitespace) },
@@ -1079,8 +1083,8 @@ private fun PostingEditor(
                     OutlinedTextField(
                         value = row.details,
                         onValueChange = { row.details = it },
-                        label = { Text("Commodity details") },
-                        placeholder = { Text("{400.00 PKR} @ 120.05 PKR") },
+                        label = { Text(stringResource(R.string.commodity_details)) },
+                        placeholder = { Text(stringResource(R.string.s_400_00_pkr_120_05_pkr)) },
                         singleLine = true,
                         textStyle = LedgerType.source,
                         modifier = Modifier
@@ -1101,7 +1105,7 @@ private fun PostingEditor(
         }
         MetadataEditor(
             rows = row.metadata,
-            label = "These details are about this posting only.",
+            label = stringResource(R.string.these_details_are_about_this_posting_onl),
             describe = { "posting ${index + 1}" },
             showAddButton = false,
         )
@@ -1110,7 +1114,7 @@ private fun PostingEditor(
         ) {
             if (!row.showDetails) {
                 SmallAction(
-                    text = "Commodity details",
+                    text = stringResource(R.string.commodity_details),
                     describe = "Add commodity details to posting ${index + 1}",
                     onClick = { row.showDetails = true },
                 )
@@ -1250,7 +1254,7 @@ private fun TemplateDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Save as template") },
+        title = { Text(stringResource(R.string.save_as_template)) },
         text = {
             Column(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1264,7 +1268,7 @@ private fun TemplateDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Template name") },
+                    label = { Text(stringResource(R.string.template_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -1281,7 +1285,7 @@ private fun TemplateDialog(
                 }
                 if (existing.isNotEmpty()) {
                     HorizontalDivider()
-                    Text("Saved templates", style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.saved_templates), style = MaterialTheme.typography.titleSmall)
                     existing.forEach { template ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -1294,7 +1298,7 @@ private fun TemplateDialog(
                                 modifier = Modifier.semantics {
                                     contentDescription = "Delete the template ${template.name}"
                                 },
-                            ) { Text("Delete") }
+                            ) { Text(stringResource(R.string.delete)) }
                         }
                     }
                 }
@@ -1304,9 +1308,9 @@ private fun TemplateDialog(
             androidx.compose.material3.Button(
                 onClick = { onSave(candidate) },
                 enabled = problems.isEmpty(),
-            ) { Text("Save template") }
+            ) { Text(stringResource(R.string.save_template)) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -1332,7 +1336,7 @@ private fun MetadataEditor(
     if (rows.isEmpty()) {
         if (showAddButton) {
             SmallAction(
-                text = "Detail",
+                text = stringResource(R.string.detail),
                 describe = "Add a detail to ${describe()}",
                 onClick = { rows.add(MetadataRow()) },
             )
@@ -1348,7 +1352,7 @@ private fun MetadataEditor(
             OutlinedTextField(
                 value = meta.key,
                 onValueChange = { meta.key = it },
-                label = { Text("Key") },
+                label = { Text(stringResource(R.string.key)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f).semantics {
                     contentDescription = "Detail ${index + 1} key for ${describe()}"
@@ -1357,7 +1361,7 @@ private fun MetadataEditor(
             OutlinedTextField(
                 value = meta.value,
                 onValueChange = { meta.value = it },
-                label = { Text("Value") },
+                label = { Text(stringResource(R.string.value)) },
                 singleLine = true,
                 modifier = Modifier.weight(1f).semantics {
                     contentDescription = "Detail ${index + 1} value for ${describe()}"
@@ -1430,7 +1434,7 @@ private fun AttachDocumentSection(
                 contentDescription = null,
                 modifier = Modifier.padding(end = 8.dp),
             )
-            Text("Scan a document")
+            Text(stringResource(R.string.scan_a_document))
         }
 
         // Attached files, each with its own way out.
@@ -1484,8 +1488,8 @@ private fun AttachDocumentSection(
                 OutlinedTextField(
                     value = documentName,
                     onValueChange = { documentName = it },
-                    label = { Text("Name (optional)") },
-                    placeholder = { Text("grocery-receipt") },
+                    label = { Text(stringResource(R.string.name_optional)) },
+                    placeholder = { Text(stringResource(R.string.grocery_receipt)) },
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()

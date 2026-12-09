@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.about
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -48,7 +52,7 @@ internal fun EditionNotice(
             modifier = Modifier.semantics {
                 contentDescription = "Read how the ${edition.name} edition differs, opens in your browser"
             },
-        ) { Text("How the editions differ") }
+        ) { Text(stringResource(R.string.how_the_editions_differ)) }
     }
 }
 
@@ -68,7 +72,7 @@ internal fun SupportNotice(
     val link = url ?: return
     val context = LocalContext.current
     Notice(NoticeTone.QUIET, modifier = modifier) {
-        Text("Beanbook is free", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.beanbook_is_free), style = MaterialTheme.typography.titleMedium)
         Text(
             "It has no trial, no paid features and no ads, and it never will. If it has been " +
                 "useful this week and you would like to help it along, you can support the " +
@@ -84,11 +88,11 @@ internal fun SupportNotice(
                 modifier = Modifier.semantics {
                     contentDescription = "Support Beanbook on Ko-fi, opens in your browser"
                 },
-            ) { Text("Support on Ko-fi") }
+            ) { Text(stringResource(R.string.support_on_ko_fi)) }
             OutlinedButton(
                 onClick = onAnswered,
                 modifier = Modifier.semantics { contentDescription = "Close this and do not show it again" },
-            ) { Text("No thanks") }
+            ) { Text(stringResource(R.string.no_thanks)) }
         }
     }
 }

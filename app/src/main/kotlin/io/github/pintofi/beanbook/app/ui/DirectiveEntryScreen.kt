@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -179,7 +183,7 @@ fun DirectiveEntryScreen(
             SuggestingField(
                 value = second,
                 onValueChange = { second = it },
-                label = "Padded from",
+                label = stringResource(R.string.padded_from),
                 suggestions = vocabulary.accounts,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -195,7 +199,7 @@ fun DirectiveEntryScreen(
                 SuggestingField(
                     value = currency,
                     onValueChange = { currency = it.uppercase() },
-                    label = "Commodity",
+                    label = stringResource(R.string.commodity),
                     suggestions = vocabulary.currencies,
                     modifier = Modifier.weight(1f),
                 )

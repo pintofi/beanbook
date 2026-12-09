@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Canvas
@@ -75,7 +77,7 @@ internal fun DestinationMark(icon: ImageVector, selected: Boolean) {
         // The expressive control spring: the mark is the bar's selection indicator, a control
         // and not a figure, so it may land with the scheme's small overshoot.
         animationSpec = if (animate) MotionRole.control() else snap(),
-        label = "destination",
+        label = stringResource(R.string.destination),
     )
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Canvas(
@@ -195,7 +197,7 @@ internal fun LedgerNavigationRail(
                     elevation = FloatingActionButtonDefaults.loweredElevation(),
                     modifier = Modifier.padding(vertical = 4.dp),
                 ) {
-                    Icon(Icons.Outlined.Add, contentDescription = "Add an entry")
+                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.add_an_entry))
                 }
             }
         },
@@ -289,7 +291,7 @@ internal fun AddEntryButton(onClick: () -> Unit) {
         onClick = onClick,
         expanded = roomForWords,
         icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-        text = { Text("New entry", maxLines = 1) },
+        text = { Text(stringResource(R.string.new_entry), maxLines = 1) },
         containerColor = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         // The description is on the button because the label is not always shown; without it

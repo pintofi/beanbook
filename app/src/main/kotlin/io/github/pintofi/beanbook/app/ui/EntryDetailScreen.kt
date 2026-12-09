@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -170,7 +174,7 @@ fun EntryDetailScreen(
                                 modifier = Modifier.semantics {
                                     contentDescription = "View ${path.substringAfterLast('/')}"
                                 },
-                            ) { Text("View") }
+                            ) { Text(stringResource(R.string.view)) }
                         }
                         if (onOpenDocument != null) {
                             OutlinedButton(
@@ -178,7 +182,7 @@ fun EntryDetailScreen(
                                 modifier = Modifier.semantics {
                                     contentDescription = "Share ${path.substringAfterLast('/')}"
                                 },
-                            ) { Text("Share") }
+                            ) { Text(stringResource(R.string.share)) }
                         }
                     }
                 }
@@ -209,7 +213,7 @@ fun EntryDetailScreen(
                 modifier = Modifier.semantics {
                     contentDescription = "Clone this transaction into a new entry"
                 },
-            ) { Text("Clone") }
+            ) { Text(stringResource(R.string.clone)) }
             // An entry with no file (the opening balances Fava makes up for a period) is nowhere to edit or delete.
             if (onEdit != null && entry.file != null && !confirmingDelete) {
                 OutlinedButton(
@@ -217,7 +221,7 @@ fun EntryDetailScreen(
                     modifier = Modifier.semantics {
                         contentDescription = "Edit this transaction"
                     },
-                ) { Text("Edit") }
+                ) { Text(stringResource(R.string.edit)) }
             }
             if (onDelete != null && entry.file != null && !confirmingDelete) {
                 OutlinedButton(
@@ -225,9 +229,9 @@ fun EntryDetailScreen(
                     modifier = Modifier.semantics {
                         contentDescription = "Delete this transaction"
                     },
-                ) { Text("Delete") }
+                ) { Text(stringResource(R.string.delete)) }
             }
-            OutlinedButton(onClick = onClose) { Text("Close") }
+            OutlinedButton(onClick = onClose) { Text(stringResource(R.string.close)) }
         }
 
         // Invariant 7: a destructive action names its scope and is confirmable. It says
@@ -240,7 +244,7 @@ fun EntryDetailScreen(
                     contentDescription = "Confirm deleting this transaction"
                 },
             ) {
-                Text("Delete this transaction?", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.delete_this_transaction), style = MaterialTheme.typography.titleSmall)
                 Text(
                     "\"${entrySummary(entry, format)}\" will be removed from " +
                         "${entry.file?.substringAfterLast('/') ?: "the ledger"}. Any document " +
@@ -257,8 +261,8 @@ fun EntryDetailScreen(
                         modifier = Modifier.semantics {
                             contentDescription = "Delete this transaction"
                         },
-                    ) { Text("Delete it") }
-                    OutlinedButton(onClick = { confirmingDelete = false }) { Text("Keep it") }
+                    ) { Text(stringResource(R.string.delete_it)) }
+                    OutlinedButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.keep_it)) }
                 }
             }
         }

@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -176,7 +180,7 @@ fun DocumentsScreen(
         }
 
         if (shownMode == DocumentsMode.ADD) {
-        Text("Attach a document", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.attach_a_document), style = MaterialTheme.typography.titleMedium)
 
         if (!granted) {
             // Asked for at the moment it is needed, with the reason, rather than at first
@@ -187,7 +191,7 @@ fun DocumentsScreen(
                 style = MaterialTheme.typography.bodySmall,
             )
             Button(onClick = { askForCamera.launch(Manifest.permission.CAMERA) }) {
-                Text("Allow the camera")
+                Text(stringResource(R.string.allow_the_camera))
             }
         } else {
             // Opens the fullscreen scanner rather than embedding a viewfinder in the form.
@@ -203,7 +207,7 @@ fun DocumentsScreen(
         OutlinedButton(
             onClick = { pickFile.launch(arrayOf("application/pdf", "image/*")) },
             modifier = Modifier.semantics { contentDescription = "Attach a file from this phone" },
-        ) { Text("Attach a file") }
+        ) { Text(stringResource(R.string.attach_a_file)) }
 
         attachedFiles.forEachIndexed { index, name ->
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -217,7 +221,7 @@ fun DocumentsScreen(
                 OutlinedButton(
                     onClick = { capture.onRemoveFile(index) },
                     modifier = Modifier.semantics { contentDescription = "Remove the attached file $name" },
-                ) { Text("Remove") }
+                ) { Text(stringResource(R.string.remove)) }
             }
         }
 
@@ -254,7 +258,7 @@ fun DocumentsScreen(
             SuggestingField(
                 value = account,
                 onValueChange = { account = it },
-                label = "File under account",
+                label = stringResource(R.string.file_under_account),
                 suggestions = vocabulary.accounts,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -263,8 +267,8 @@ fun DocumentsScreen(
             OutlinedTextField(
                 value = label,
                 onValueChange = { label = it },
-                label = { Text("Name (optional)") },
-                placeholder = { Text("car-insurance") },
+                label = { Text(stringResource(R.string.name_optional)) },
+                placeholder = { Text(stringResource(R.string.car_insurance)) },
                 singleLine = true,
                 supportingText = {
                     Text(
@@ -293,7 +297,7 @@ fun DocumentsScreen(
 
         if (shownMode == DocumentsMode.ORGANIZE && documents.isEmpty()) {
             EmptyState(
-                title = "No documents yet",
+                title = stringResource(R.string.no_documents_yet),
                 detail = "Scan a receipt or attach a file on the Add tab to file it under an account.",
                 art = EmptyArt.RECEIPT,
             )
@@ -358,7 +362,7 @@ fun DocumentsScreen(
                                 } else {
                                     androidx.compose.animation.core.snap()
                                 },
-                                label = "documentChevron",
+                                label = stringResource(R.string.documentchevron),
                             )
                             Icon(
                                 imageVector = Icons.Filled.ExpandMore,
@@ -374,7 +378,7 @@ fun DocumentsScreen(
                         )
                         // The detail pushes the rows below it down rather than appearing in a
                         // gap that was already there.
-                        LedgerReveal(visible = open, label = "documentDetail") {
+                        LedgerReveal(visible = open, label = stringResource(R.string.documentdetail)) {
                             Column {
                                 Text(path, style = LedgerType.small)
                                 row.date?.let {
@@ -392,14 +396,14 @@ fun DocumentsScreen(
                                     modifier = Modifier.semantics {
                                         contentDescription = "View $path"
                                     },
-                                ) { Text("View") }
+                                ) { Text(stringResource(R.string.view)) }
                             }
                             OutlinedButton(
                                 onClick = { onShare(path) },
                                 modifier = Modifier.semantics {
                                     contentDescription = "Share $path"
                                 },
-                            ) { Text("Share") }
+                            ) { Text(stringResource(R.string.share)) }
                             // Two separate actions, deliberately worded differently: one
                             // removes the reference, the other removes the file.
                             // "File" and "Refile" are different acts: one gives a document
@@ -429,7 +433,7 @@ fun DocumentsScreen(
                                     modifier = Modifier.semantics {
                                         contentDescription = "Unlink $path from its entry"
                                     },
-                                ) { Text("Unlink") }
+                                ) { Text(stringResource(R.string.unlink)) }
                             }
                             if (row.status != DocumentStatus.MISSING) {
                                 OutlinedButton(
@@ -437,7 +441,7 @@ fun DocumentsScreen(
                                     modifier = Modifier.semantics {
                                         contentDescription = "Delete the file $path"
                                     },
-                                ) { Text("Delete file") }
+                                ) { Text(stringResource(R.string.delete_file)) }
                             }
                         }
                     }
@@ -525,7 +529,7 @@ fun DocumentsScreen(
                     SuggestingField(
                         value = target,
                         onValueChange = { target = it },
-                        label = "File under account",
+                        label = stringResource(R.string.file_under_account),
                         suggestions = vocabulary.accounts,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -546,7 +550,7 @@ fun DocumentsScreen(
                     enabled = BeancountText.ACCOUNT.matches(target.trim()),
                 ) { Text(if (row.linked) "Refile" else "File") }
             },
-            dismissButton = { OutlinedButton(onClick = { refiling = null }) { Text("Cancel") } },
+            dismissButton = { OutlinedButton(onClick = { refiling = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 
@@ -595,7 +599,7 @@ fun DocumentsScreen(
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { pendingRemoval = null }) { Text("Cancel") }
+                OutlinedButton(onClick = { pendingRemoval = null }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -672,7 +676,7 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
         }
         item {
             FolioRow(
-                title = "Empty the trash",
+                title = stringResource(R.string.empty_the_trash),
                 detail = "${trash.items.size} document${if (trash.items.size == 1) "" else "s"}, deleted for good",
                 icon = Icons.Outlined.Delete,
                 onClick = { confirmEmpty = true },
@@ -684,25 +688,31 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
     pendingForever?.let { item ->
         AlertDialog(
             onDismissRequest = { pendingForever = null },
-            title = { Text("Delete this document for good?") },
+            title = { Text(stringResource(R.string.delete_this_document_for_good)) },
             text = { Text("${item.trashed.relativePath} will be deleted and cannot be brought back.") },
             confirmButton = {
                 Button(onClick = { trash.onDeleteForever(item.trashed); pendingForever = null }) {
-                    Text("Delete for good")
+                    Text(stringResource(R.string.delete_for_good))
                 }
             },
-            dismissButton = { OutlinedButton(onClick = { pendingForever = null }) { Text("Keep it") } },
+            dismissButton = { OutlinedButton(onClick = { pendingForever = null }) { Text(
+                stringResource(R.string.keep_it),
+            ) } },
         )
     }
     if (confirmEmpty) {
         AlertDialog(
             onDismissRequest = { confirmEmpty = false },
-            title = { Text("Empty the trash?") },
+            title = { Text(stringResource(R.string.empty_the_trash_2)) },
             text = { Text("This deletes ${trash.items.size} document(s) for good. It cannot be undone.") },
             confirmButton = {
-                Button(onClick = { trash.onEmpty(); confirmEmpty = false }) { Text("Empty the trash") }
+                Button(onClick = { trash.onEmpty(); confirmEmpty = false }) { Text(
+                    stringResource(R.string.empty_the_trash),
+                ) }
             },
-            dismissButton = { OutlinedButton(onClick = { confirmEmpty = false }) { Text("Keep them") } },
+            dismissButton = { OutlinedButton(onClick = { confirmEmpty = false }) { Text(
+                stringResource(R.string.keep_them),
+            ) } },
         )
     }
 }

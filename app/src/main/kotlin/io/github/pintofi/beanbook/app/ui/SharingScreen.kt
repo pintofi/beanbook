@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -140,14 +144,14 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                         OutlinedTextField(
                             value = username,
                             onValueChange = { username = it },
-                            label = { Text("Username") },
+                            label = { Text(stringResource(R.string.username)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         PasswordField(
                             value = password,
                             onValueChange = { password = it },
-                            label = "Password",
+                            label = stringResource(R.string.password),
                             supportingText = "At least $MIN_PASSWORD characters. Kept on this phone only as a hash.",
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -169,7 +173,9 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                             modifier = Modifier.fillMaxWidth(),
                         ) { Text(if (saving) "Saving…" else "Save sign-in") }
                         if (savedName != null) {
-                            OutlinedButton(onClick = { editing = false; password = "" }) { Text("Cancel") }
+                            OutlinedButton(onClick = { editing = false; password = "" }) { Text(
+                                stringResource(R.string.cancel),
+                            ) }
                         }
                     }
                 } else {
@@ -184,7 +190,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                                 editing = true
                             },
                             modifier = Modifier.semantics { contentDescription = "Change the username and password" },
-                        ) { Text("Change") }
+                        ) { Text(stringResource(R.string.change)) }
                     }
                 }
             }
@@ -196,7 +202,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                 item {
                     AccessChoice(
                         selected = access == ShareAccess.READ_ONLY,
-                        title = "Read only",
+                        title = stringResource(R.string.read_only),
                         detail = "The other device can look and search. Nothing can be changed from it.",
                         onSelect = { access = ShareAccess.READ_ONLY },
                     )
@@ -204,7 +210,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                 item {
                     AccessChoice(
                         selected = access == ShareAccess.CAN_EDIT,
-                        title = "Can edit",
+                        title = stringResource(R.string.can_edit),
                         detail = "The other device can also change your ledger in Fava's editor. " +
                             "Each change is saved the way the app saves, with Undo.",
                         onSelect = { access = ShareAccess.CAN_EDIT },
@@ -217,7 +223,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
             is SharingStatus.On -> OutlinedButton(
                 onClick = { sharing.stop() },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-            ) { Text("Stop sharing") }
+            ) { Text(stringResource(R.string.stop_sharing)) }
             SharingStatus.Starting ->
                 StatusLine("Starting to share…", modifier = Modifier.padding(horizontal = Measure.indent))
             is SharingStatus.Failed -> {
@@ -226,20 +232,20 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                     onClick = { start() },
                     enabled = !editing,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                ) { Text("Try again") }
+                ) { Text(stringResource(R.string.try_again)) }
             }
             SharingStatus.Off -> Button(
                 onClick = { start() },
                 enabled = !editing,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(top = 4.dp),
-            ) { Text("Start sharing") }
+            ) { Text(stringResource(R.string.start_sharing)) }
         }
     }
     }
     if (confirmEdit) {
         AlertDialog(
             onDismissRequest = { confirmEdit = false },
-            title = { Text("Allow editing from another device?") },
+            title = { Text(stringResource(R.string.allow_editing_from_another_device)) },
             text = {
                 Text(
                     "Anyone signed in on the other device can change your ledger until you stop " +
@@ -250,10 +256,12 @@ fun SharingScreen(modifier: Modifier = Modifier) {
             },
             confirmButton = {
                 Button(onClick = { confirmEdit = false; sharing.start(ShareAccess.CAN_EDIT) }) {
-                    Text("Allow editing")
+                    Text(stringResource(R.string.allow_editing))
                 }
             },
-            dismissButton = { OutlinedButton(onClick = { confirmEdit = false }) { Text("Cancel") } },
+            dismissButton = { OutlinedButton(onClick = { confirmEdit = false }) { Text(
+                stringResource(R.string.cancel),
+            ) } },
         )
     }
 }

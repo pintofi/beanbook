@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -43,21 +47,21 @@ internal fun JournalFilterChips(
         horizontalArrangement = Arrangement.spacedBy(Measure.snug),
     ) {
         JournalFilterChip(
-            label = "Errors",
+            label = stringResource(R.string.errors),
             on = chosen == JournalFilter.ERRORS,
             onChange = { onChoose(if (it) JournalFilter.ERRORS else null) },
             describeOn = "Showing only entries with errors. Tap to show every entry",
             describeOff = "Show only entries with errors",
         )
         JournalFilterChip(
-            label = "Pending",
+            label = stringResource(R.string.pending),
             on = chosen == JournalFilter.PENDING,
             onChange = { onChoose(if (it) JournalFilter.PENDING else null) },
             describeOn = "Showing pending entries. Tap to show every entry",
             describeOff = "Show only pending entries, the ones with the flag !",
         )
         JournalFilterChip(
-            label = "Other flags",
+            label = stringResource(R.string.other_flags),
             on = chosen == JournalFilter.OTHER_FLAGS,
             onChange = { onChoose(if (it) JournalFilter.OTHER_FLAGS else null) },
             describeOn = "Showing entries with another flag. Tap to show every entry",

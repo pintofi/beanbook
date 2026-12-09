@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -49,7 +53,7 @@ private fun CleartextWarning(hasPassword: Boolean) {
         },
     ) {
         run {
-            Text("This address is not encrypted", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.this_address_is_not_encrypted), style = MaterialTheme.typography.titleSmall)
             Text(
                 "With http://, everything between this device and your server can be read " +
                     "and changed by anything on the way: your whole ledger, and any entry " +
@@ -164,7 +168,10 @@ fun RemoteScreen(
         if (pendingRetry) {
             Notice(NoticeTone.PROBLEM) {
                 run {
-                    Text("An entry may not have got through", style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        stringResource(R.string.an_entry_may_not_have_got_through),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
                     Text(
                         "It is kept here. Retrying asks the server whether it arrived before " +
                             "sending anything, so trying again cannot enter it twice.",
@@ -176,8 +183,8 @@ fun RemoteScreen(
                             modifier = Modifier.semantics {
                                 contentDescription = "Retry the entry that did not get through"
                             },
-                        ) { Text("Try again") }
-                        OutlinedButton(onClick = onDiscardPending) { Text("Discard it") }
+                        ) { Text(stringResource(R.string.try_again)) }
+                        OutlinedButton(onClick = onDiscardPending) { Text(stringResource(R.string.discard_it)) }
                     }
                 }
             }
@@ -190,8 +197,8 @@ fun RemoteScreen(
                     OutlinedTextField(
                         value = address,
                         onValueChange = { address = it },
-                        label = { Text("Address") },
-                        placeholder = { Text("https://fava.example.com") },
+                        label = { Text(stringResource(R.string.address)) },
+                        placeholder = { Text(stringResource(R.string.https_fava_example_com)) },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -216,7 +223,7 @@ fun RemoteScreen(
                     OutlinedTextField(
                         value = username,
                         onValueChange = { username = it },
-                        label = { Text("Username (optional)") },
+                        label = { Text(stringResource(R.string.username_optional)) },
                         singleLine = true,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -225,7 +232,7 @@ fun RemoteScreen(
                     PasswordField(
                         value = secret,
                         onValueChange = { secret = it },
-                        label = "Password (optional)",
+                        label = stringResource(R.string.password_optional),
                         modifier = Modifier
                             .fillMaxWidth()
                             .semantics { contentDescription = "Password" },
@@ -256,7 +263,7 @@ fun RemoteScreen(
             FolioGroup {
                 item {
                     FolioRow(
-                        title = "Disconnect",
+                        title = stringResource(R.string.disconnect),
                         detail = "Go back to the ledger on this device. The server is remembered.",
                         icon = Icons.Outlined.LinkOff,
                         onClick = onDisconnect,
@@ -264,7 +271,7 @@ fun RemoteScreen(
                 }
                 item {
                     FolioRow(
-                        title = "Forget this server",
+                        title = stringResource(R.string.forget_this_server),
                         detail = "Removes its address and password from this device.",
                         icon = Icons.Outlined.Delete,
                         tone = FolioTone.PROBLEM,

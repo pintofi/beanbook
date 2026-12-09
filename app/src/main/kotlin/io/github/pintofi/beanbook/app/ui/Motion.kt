@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
@@ -288,7 +292,7 @@ fun Modifier.pressResponse(
     val scale by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (pressed && animate) pressedScale else 1f,
         animationSpec = MotionRole.press(),
-        label = "press",
+        label = stringResource(R.string.press),
     )
     return graphicsLayer {
         scaleX = scale
@@ -370,7 +374,7 @@ fun Modifier.arrivesFrom(origin: TransformOrigin, visible: Boolean = true): Modi
     val progress by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
         animationSpec = if (animate) MotionRole.hierarchy() else androidx.compose.animation.core.snap(),
-        label = "arrive",
+        label = stringResource(R.string.arrive),
     )
     if (progress >= 1f) return this
     return graphicsLayer {
@@ -404,7 +408,7 @@ fun LedgerAction(
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
-        label = "action",
+        label = stringResource(R.string.action),
         enter = if (animate) {
             scaleIn(MotionRole.control(), initialScale = 0.8f, transformOrigin = Move.action) +
                 fadeIn(MotionRole.fade())

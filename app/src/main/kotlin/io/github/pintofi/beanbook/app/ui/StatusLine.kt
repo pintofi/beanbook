@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,7 +51,7 @@ fun StatusLine(
         animationSpec = androidx.compose.animation.core.tween(
             if (io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled.current) FADE_MS else 0,
         ),
-        label = "statusLine",
+        label = stringResource(R.string.statusline),
     ) { shown -> MessageBox(shown, modifier = modifier) }
 }
 

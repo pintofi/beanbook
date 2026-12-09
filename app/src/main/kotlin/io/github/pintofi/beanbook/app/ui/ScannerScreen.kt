@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.graphics.BitmapFactory
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
@@ -551,7 +555,7 @@ fun ScannerScreen(
         val hold by androidx.compose.animation.core.animateFloatAsState(
             targetValue = holdProgress,
             animationSpec = androidx.compose.animation.core.tween(AUTO_SAMPLE_MILLIS.toInt()),
-            label = "auto-capture hold",
+            label = stringResource(R.string.auto_capture_hold),
         )
         liveQuad?.let { quad ->
             androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {

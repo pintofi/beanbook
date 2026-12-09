@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -133,7 +137,7 @@ fun OnboardingFlow(
             remoteNote = remoteNote,
         )
         SetupStep.BASICS -> SetupPage(
-            step = 1, title = "The basics",
+            step = 1, title = stringResource(R.string.the_basics),
             onBack = { setup.go(SetupStep.WAYS_IN) },
             primaryLabel = "Next",
             onPrimary = { setup.go(SetupStep.ACCOUNTS) },
@@ -141,7 +145,7 @@ fun OnboardingFlow(
             modifier = modifier,
         ) { BasicsStep(draft, update) }
         SetupStep.ACCOUNTS -> SetupPage(
-            step = 2, title = "Accounts",
+            step = 2, title = stringResource(R.string.accounts),
             onBack = { setup.go(SetupStep.BASICS) },
             primaryLabel = "Next",
             onPrimary = { setup.go(SetupStep.GET_SET) },
@@ -149,7 +153,7 @@ fun OnboardingFlow(
             modifier = modifier,
         ) { AccountsStep(draft, update) }
         SetupStep.GET_SET -> SetupPage(
-            step = 3, title = "Get set",
+            step = 3, title = stringResource(R.string.get_set),
             onBack = { setup.go(SetupStep.ACCOUNTS) },
             primaryLabel = "Create my ledger",
             onPrimary = { setup.go(SetupStep.FINISH); actions.onCreate() },
@@ -214,7 +218,7 @@ private fun WelcomePage(
                 androidx.compose.material3.OutlinedButton(
                     onClick = onAlreadyKeepOne,
                     modifier = Modifier.semantics { contentDescription = "I already keep a Beancount ledger" },
-                ) { Text("I already keep a Beancount ledger") }
+                ) { Text(stringResource(R.string.i_already_keep_a_beancount_ledger)) }
             }
             Text(
                 "Nothing leaves this phone unless you set up a copy yourself.",
@@ -249,7 +253,7 @@ private fun WaysInPage(
                 onClick = onBack,
                 modifier = Modifier.semantics { contentDescription = backLabel },
             ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
-            Text("Add a ledger", style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.add_a_ledger), style = MaterialTheme.typography.titleLarge)
         }
         Column(
             modifier = Modifier
@@ -267,7 +271,7 @@ private fun WaysInPage(
                             OutlinedTextField(
                                 value = draft.name,
                                 onValueChange = onName,
-                                label = { Text("Name") },
+                                label = { Text(stringResource(R.string.name)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -279,13 +283,13 @@ private fun WaysInPage(
                                 onClick = onSetUp,
                                 enabled = draft.name.isNotBlank(),
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Text("Set it up") }
+                            ) { Text(stringResource(R.string.set_it_up)) }
                             // Both start the same setup; the plain one skips the questions.
                             OutlinedButton(
                                 onClick = actions.onCreateWithDefaults,
                                 enabled = draft.name.isNotBlank(),
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Text("Create with defaults") }
+                            ) { Text(stringResource(R.string.create_with_defaults)) }
                         }
                     }
                 }
@@ -295,7 +299,7 @@ private fun WaysInPage(
                 FolioGroup {
                     item {
                         FolioRow(
-                            title = "Select your Beancount file",
+                            title = stringResource(R.string.select_your_beancount_file),
                             detail = "Any file name. The files it links to come with it, in the same folders",
                             icon = androidx.compose.material.icons.Icons.Outlined.DriveFolderUpload,
                             onClick = actions.onOpenFolder,
@@ -304,7 +308,7 @@ private fun WaysInPage(
                     }
                     item {
                         FolioRow(
-                            title = "Restore a backup (.bcaz)",
+                            title = stringResource(R.string.restore_a_backup_bcaz),
                             detail = "A Beanbook backup you made earlier",
                             icon = androidx.compose.material.icons.Icons.Outlined.FolderZip,
                             onClick = actions.onOpenArchive,

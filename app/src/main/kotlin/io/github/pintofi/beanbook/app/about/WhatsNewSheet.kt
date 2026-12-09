@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.about
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.content.Context
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
@@ -153,7 +157,7 @@ internal fun WhatsNewSheet(onDismiss: () -> Unit, releases: List<WhatsNewRelease
                     }
                 }
             }
-            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Close") }
+            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.close)) }
         }
     }
 }
@@ -165,7 +169,7 @@ private fun NewestHeader(release: WhatsNewRelease, lastSeen: String?) {
     var entered by remember { mutableStateOf(!animate) }
     LaunchedEffect(Unit) { entered = true }
     val spring = spring<Float>(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow)
-    val scale by animateFloatAsState(if (entered) 1f else 0.7f, spring, label = "badge scale")
+    val scale by animateFloatAsState(if (entered) 1f else 0.7f, spring, label = stringResource(R.string.badge_scale))
     Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

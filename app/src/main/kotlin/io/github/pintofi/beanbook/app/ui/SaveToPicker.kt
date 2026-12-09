@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -72,7 +76,9 @@ fun SaveToPicker(targets: SaveTargets, kind: String, modifier: Modifier = Modifi
             targets.files.forEach { file ->
                 DropdownMenuItem(text = { Text(file) }, onClick = { open = false; targets.onSelect(file) })
             }
-            DropdownMenuItem(text = { Text("New file…") }, onClick = { open = false; naming = true })
+            DropdownMenuItem(text = { Text(
+                stringResource(R.string.new_file),
+            ) }, onClick = { open = false; naming = true })
         }
     }
     if (naming) {
@@ -90,13 +96,13 @@ private fun NewFileDialog(targets: SaveTargets, onDismiss: () -> Unit, onChosen:
     val problem = (result as? NewLedgerFile.Result.Problem)?.message?.takeIf { name.isNotBlank() }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Save to a new file") },
+        title = { Text(stringResource(R.string.save_to_a_new_file)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("File name") },
+                    label = { Text(stringResource(R.string.file_name)) },
                     supportingText = {
                         Text(problem ?: "Relative to the folder of ${targets.mainFile}, such as files/2027.beancount")
                     },
@@ -116,8 +122,8 @@ private fun NewFileDialog(targets: SaveTargets, onDismiss: () -> Unit, onChosen:
             Button(
                 onClick = { (result as? NewLedgerFile.Result.Ok)?.let { onChosen(it.path) } },
                 enabled = result is NewLedgerFile.Result.Ok,
-            ) { Text("Use this file") }
+            ) { Text(stringResource(R.string.use_this_file)) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
