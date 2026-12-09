@@ -1,3 +1,6 @@
+> [!NOTE]
+> **Help get Beanbook onto Google Play.** Google requires 12 people to test the Play edition for 14 days in a row before it can be published. If you keep a Beancount ledger and have an Android 10 or later phone, [join the Play test](https://github.com/pintofi/beanbook/discussions/categories/play-test).
+
 <div align="center">
 
 <picture>
@@ -354,7 +357,7 @@ ledger in reach. The Play edition tells you the Expert edition exists and what i
 [docs/editions.md](docs/editions.md) explains which to pick.
 
 > [!NOTE]
-> The Play edition is planned but not published yet. Google requires 12 people to test it for 14 days first. If you keep a Beancount ledger and have an Android 10 or later phone, you can [help test it](https://github.com/pintofi/beanbook/discussions/categories/play-test).
+> The Play edition is planned but not published yet.
 
 ## Privacy and network use
 
