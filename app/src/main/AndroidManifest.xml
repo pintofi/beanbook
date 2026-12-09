@@ -84,8 +84,8 @@
         -->
         <!--
           Exported, because a launcher in another process is what starts a widget's
-          configuration screen; there is no way to offer one otherwise. It is the second
-          exported component this app has, after the launcher activity, so the
+          configuration screen; there is no way to offer one otherwise. It is one of
+          the few exported components this app has, so the
           app-widget id it is handed is validated against our own provider before anything
           is written; the activity says how.
 
@@ -149,5 +149,20 @@
             android:name=".widget.WidgetRowsService"
             android:permission="android.permission.BIND_REMOTEVIEWS"
             android:exported="false" />
+
+        <!--
+          The Quick Settings tile that opens the entry form. Exported, with the permission only the system holds, so
+          System UI can bind it and nothing else can. It takes no input (docs/threat-model.md 3.8a).
+        -->
+        <service
+            android:name=".NewEntryTile"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_new_entry"
+            android:label="@string/shortcut_new_entry_short"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

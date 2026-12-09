@@ -208,7 +208,7 @@ when the text holds exactly one ISO date or exactly one amount with an unambiguo
 choose a project, a file or an account (with more than one project the person is asked which, before the form opens), and nothing is written until the person presses Save. Text arrives at a small activity with no screen
 (`ShareActivity`), which forwards only the text to the main activity in Beanbook's own task; a share replayed from Recents is ignored. The share is never
 used to replace an entry being typed or edited. The page name the
-shortcut sends is checked against the app's own list, as for notifications.
+shortcut sends is checked against the app's own list, as for notifications. The Quick Settings tile can be bound only by the system (`BIND_QUICK_SETTINGS_TILE`), takes no input, and opens the form through the same checked page name; on the lock screen it asks for unlock first.
 
 ### 3.9 Our own bugs (T10)
 
