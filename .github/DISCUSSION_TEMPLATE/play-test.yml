@@ -1,0 +1,22 @@
+title: "Play test: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for testing. Please do not paste your own ledger or any email address: this page is public.
+        A few invented lines that show the problem are enough.
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+      placeholder: Pixel 8, Android 15
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What did you try?
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What went wrong, or felt slow or confusing?

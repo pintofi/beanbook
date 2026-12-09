@@ -354,7 +354,7 @@ ledger in reach. The Play edition tells you the Expert edition exists and what i
 [docs/editions.md](docs/editions.md) explains which to pick.
 
 > [!NOTE]
-> The Play edition is planned but not published yet.
+> The Play edition is planned but not published yet. Google requires 12 people to test it for 14 days first. If you keep a Beancount ledger and have an Android 10 or later phone, you can [help test it](https://github.com/pintofi/beanbook/discussions/categories/play-test).
 
 ## Privacy and network use
 
