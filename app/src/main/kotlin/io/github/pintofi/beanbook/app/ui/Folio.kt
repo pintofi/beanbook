@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -106,7 +110,7 @@ fun FolioToggleHeading(
     val turn by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = androidx.compose.animation.core.tween(if (LocalMotionEnabled.current) 200 else 0),
-        label = "group arrow",
+        label = stringResource(R.string.group_arrow),
     )
     Row(
         modifier = modifier

@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.ui.res.stringResource
+
 import io.github.pintofi.beanbook.app.ui.AppDataUi
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -562,7 +564,7 @@ internal fun LedgerApp(
             // something that was always there.
             io.github.pintofi.beanbook.app.ui.LedgerReveal(
                 visible = recoveryNotice != null,
-                label = "recovery",
+                label = stringResource(R.string.recovery),
             ) {
                 // Held while it collapses, so the text does not vanish a frame before the
                 // space it occupied does.
@@ -595,7 +597,7 @@ internal fun LedgerApp(
             }
             io.github.pintofi.beanbook.app.ui.LedgerContent(
                 targetState = Triple(selected, adding, moreSection),
-                label = "destination",
+                label = stringResource(R.string.destination),
                 move = { from, to -> surfaceMove(from, to) },
             ) { (shownSurface, shownAdding, shownSection) ->
             // Painted on the app's own paper. Without a background the page being left shows
@@ -743,10 +745,10 @@ internal fun LedgerApp(
                             "Discard the entry and leave the form"
                         }
                     },
-                ) { Text("Discard") }
+                ) { Text(stringResource(R.string.discard)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { confirmingLeave = null }) { Text("Keep editing") }
+                OutlinedButton(onClick = { confirmingLeave = null }) { Text(stringResource(R.string.keep_editing)) }
             },
         )
     }

@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -157,7 +161,7 @@ fun LicencesScreen(modifier: Modifier = Modifier) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    label = { Text("Find a package") },
+                    label = { Text(stringResource(R.string.find_a_package)) },
                     singleLine = true,
                     leadingIcon = { androidx.compose.material3.Icon(Icons.Filled.Search, contentDescription = null) },
                     modifier = Modifier
@@ -204,7 +208,7 @@ private fun LicenceText(entry: LicenceEntry, onBack: () -> Unit, modifier: Modif
         OutlinedButton(
             onClick = onBack,
             modifier = Modifier.semantics { contentDescription = "Back to the list of licences" },
-        ) { Text("← All licences") }
+        ) { Text(stringResource(R.string.all_licences)) }
 
         Text(
             "${entry.name} ${entry.version}",

@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -172,7 +176,7 @@ fun AccountsScreen(
                     expanded = shown,
                     onToggle = { toggle(CLOSED_GROUP) },
                 )
-                LedgerReveal(visible = shown, label = "group closed") {
+                LedgerReveal(visible = shown, label = stringResource(R.string.group_closed)) {
                     Column {
                         FolioGroup {
                             closed.forEach { account ->
@@ -218,8 +222,10 @@ fun AccountsScreen(
                         OutlinedTextField(
                             value = editCurrencies,
                             onValueChange = { editCurrencies = it },
-                            label = { Text("Currencies it allows") },
-                            supportingText = { Text("Separate with commas. Leave empty to allow any currency.") },
+                            label = { Text(stringResource(R.string.currencies_it_allows)) },
+                            supportingText = { Text(
+                                stringResource(R.string.separate_with_commas_leave_empty_to_allo),
+                            ) },
                             singleLine = true,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -238,9 +244,11 @@ fun AccountsScreen(
                             editing = null
                         },
                         enabled = badKey == null && badCurrency == null,
-                    ) { Text("Save details") }
+                    ) { Text(stringResource(R.string.save_details)) }
                 },
-                dismissButton = { OutlinedButton(onClick = { editing = null }) { Text("Cancel") } },
+                dismissButton = { OutlinedButton(onClick = { editing = null }) { Text(
+                    stringResource(R.string.cancel),
+                ) } },
             )
         }
     }
@@ -252,11 +260,11 @@ fun AccountsScreen(
             title = { Text("Close $name?") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Beancount will refuse new entries to it from this date. Its old entries stay.")
+                    Text(stringResource(R.string.beancount_will_refuse_new_entries_to_it))
                     DateField(
                         value = closeDate,
                         onValueChange = { closeDate = it },
-                        label = "Close on",
+                        label = stringResource(R.string.close_on),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     closeProblems.firstOrNull()?.let { Hint(it.describe()) }
@@ -269,9 +277,11 @@ fun AccountsScreen(
                         closing = null
                     },
                     enabled = closeProblems.isEmpty(),
-                ) { Text("Close it") }
+                ) { Text(stringResource(R.string.close_it)) }
             },
-            dismissButton = { OutlinedButton(onClick = { closing = null }) { Text("Keep it open") } },
+            dismissButton = { OutlinedButton(onClick = { closing = null }) { Text(
+                stringResource(R.string.keep_it_open),
+            ) } },
         )
     }
 }
@@ -282,7 +292,7 @@ private fun AccountSearchField(query: String, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = query,
         onValueChange = onChange,
-        label = { Text("Search accounts") },
+        label = { Text(stringResource(R.string.search_accounts)) },
         singleLine = true,
         leadingIcon = { androidx.compose.material3.Icon(Icons.Filled.Search, null) },
         trailingIcon = {
@@ -326,7 +336,7 @@ private fun AccountRow(
             OutlinedButton(
                 onClick = onClose,
                 modifier = Modifier.semantics { contentDescription = "Close the account ${account.name}" },
-            ) { Text("Close") }
+            ) { Text(stringResource(R.string.close)) }
         }
     }
 }
@@ -379,13 +389,18 @@ private fun OpenAccountForm(
     OutlinedTextField(
         value = currencies,
         onValueChange = { currencies = it },
-        label = { Text("Currencies (optional)") },
+        label = { Text(stringResource(R.string.currencies_optional)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
     )
     Hint("Leave empty to accept any. Otherwise Beancount refuses other currencies in this account.")
-    DateField(value = date, onValueChange = { date = it }, label = "Open from", modifier = Modifier.fillMaxWidth())
-    Text("Details (optional)", style = MaterialTheme.typography.titleSmall)
+    DateField(
+        value = date,
+        onValueChange = { date = it },
+        label = stringResource(R.string.open_from),
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Text(stringResource(R.string.details_optional), style = MaterialTheme.typography.titleSmall)
     Hint("Anything you want to keep with the account, such as the bank or the last digits of its number.")
     DetailsFields(details) { details = it }
     val codes = currencies.split(',', ' ', ';').map { it.trim().uppercase() }.filter { it.isNotEmpty() }
@@ -404,7 +419,7 @@ private fun OpenAccountForm(
         },
         enabled = typed.isNotBlank() && problems.isEmpty() && invalid.isEmpty(),
         modifier = Modifier.fillMaxWidth(),
-    ) { Text("Open account") }
+    ) { Text(stringResource(R.string.open_account)) }
     if (opening) message?.let { StatusLine(it) }
 }
 
@@ -442,14 +457,14 @@ private fun DetailsFields(details: String, onChange: (String) -> Unit) {
                 OutlinedTextField(
                     value = key,
                     onValueChange = { onChange(DetailRows.encode(rows.replaced(index, it to value))) },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.name)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f).semantics { contentDescription = "Detail name ${index + 1}" },
                 )
                 OutlinedTextField(
                     value = value,
                     onValueChange = { onChange(DetailRows.encode(rows.replaced(index, key to it))) },
-                    label = { Text("Value") },
+                    label = { Text(stringResource(R.string.value)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f).semantics { contentDescription = "Detail value ${index + 1}" },
                 )
@@ -459,10 +474,12 @@ private fun DetailsFields(details: String, onChange: (String) -> Unit) {
                 modifier = Modifier
                     .align(Alignment.End)
                     .semantics { contentDescription = "Remove detail ${index + 1}" },
-            ) { Text("Remove") }
+            ) { Text(stringResource(R.string.remove)) }
         }
     }
-    OutlinedButton(onClick = { onChange(DetailRows.encode(rows + ("" to ""))) }) { Text("Add a detail") }
+    OutlinedButton(onClick = { onChange(DetailRows.encode(rows + ("" to ""))) }) { Text(
+        stringResource(R.string.add_a_detail),
+    ) }
     val repeated = rows.map { it.first.trim() }.filter { it.isNotEmpty() }
         .groupBy { it }.filterValues { it.size > 1 }.keys
     if (repeated.isNotEmpty()) Hint("\"${repeated.first()}\" is used twice. Only the last value is kept.")

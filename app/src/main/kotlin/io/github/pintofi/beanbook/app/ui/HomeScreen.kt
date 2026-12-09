@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.clickable
@@ -166,7 +170,7 @@ fun HomeScreen(
             EntryFilterBar(ledger, inset = 0.dp)
             if (ledger == null) {
                 EmptyState(
-                    title = "No ledger open",
+                    title = stringResource(R.string.no_ledger_open),
                     detail = "Open a project to see where it stands.",
                     art = EmptyArt.SHEET,
                 )
@@ -201,7 +205,7 @@ fun HomeScreen(
                 modifier = Modifier.semantics { contentDescription = "Choose what Home shows" },
             ) {
                 Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
-                Text("Customise Home")
+                Text(stringResource(R.string.customise_home))
             }
         }
     }
@@ -247,7 +251,7 @@ private fun FiguresCard(
         val introduce = HomeIntro.claim()
         if (headline.shown.size <= 1 && headline.more == 0) {
             KeyFigure(
-                label = "Net worth",
+                label = stringResource(R.string.net_worth),
                 value = shown(summary.netWorth, hideAmounts),
                 emphasis = true,
                 introduce = introduce,
@@ -483,7 +487,7 @@ private fun SpendingCard(
             modifier = Modifier
                 .padding(top = Measure.tight)
                 .semantics { contentDescription = "Open the Journal" },
-        ) { Text("See the entries") }
+        ) { Text(stringResource(R.string.see_the_entries)) }
     }
 }
 
@@ -584,7 +588,7 @@ private fun AttentionCard(
     // replacing each other between frames.
     io.github.pintofi.beanbook.app.ui.LedgerContent(
         targetState = items,
-        label = "attention",
+        label = stringResource(R.string.attention),
         contentKey = { it.isEmpty() },
         move = { _, _ -> io.github.pintofi.beanbook.app.ui.Move.none },
     ) { shown ->
@@ -843,7 +847,7 @@ private fun CustomiseHomeSheet(
                     }
                     item {
                         FolioSwitchRow(
-                            title = "Compare with the period before",
+                            title = stringResource(R.string.compare_with_the_period_before),
                             checked = compare,
                             onCheckedChange = { compare = it },
                         )
@@ -857,7 +861,7 @@ private fun CustomiseHomeSheet(
                     .padding(top = Measure.gap),
                 horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
             ) {
-                OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+                OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
                 androidx.compose.material3.Button(
                     onClick = {
                         onApply(
@@ -871,7 +875,7 @@ private fun CustomiseHomeSheet(
                         onDismiss()
                     },
                     modifier = Modifier.semantics { contentDescription = "Save what Home shows" },
-                ) { Text("Save") }
+                ) { Text(stringResource(R.string.save)) }
             }
         }
     }

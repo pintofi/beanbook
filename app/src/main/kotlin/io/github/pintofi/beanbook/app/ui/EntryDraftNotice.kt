@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,6 +46,6 @@ internal fun PickedUpNotice(onDiscard: () -> Unit, modifier: Modifier = Modifier
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
         )
-        OutlinedButton(onClick = onDiscard) { Text("Discard") }
+        OutlinedButton(onClick = onDiscard) { Text(stringResource(R.string.discard)) }
     }
 }

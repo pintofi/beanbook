@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -206,7 +210,7 @@ private fun Editor(
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(top = 14.dp),
             )
-            Button(onClick = onSave) { Text("Save") }
+            Button(onClick = onSave) { Text(stringResource(R.string.save)) }
         }
 
         if (state.restoredDraft) {
@@ -224,7 +228,7 @@ private fun Editor(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
-            OutlinedButton(onClick = onDiscardDraft) { Text("Discard restored changes") }
+            OutlinedButton(onClick = onDiscardDraft) { Text(stringResource(R.string.discard_restored_changes)) }
         }
 
         message?.let { StatusLine(it, Modifier.padding(horizontal = 12.dp)) }

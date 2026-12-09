@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.ui.res.stringResource
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.material3.AlertDialog
@@ -42,7 +44,7 @@ internal fun MainActivity.ExternalLinkDialog() {
     val link = pendingExternalLink ?: return
     AlertDialog(
         onDismissRequest = { pendingExternalLink = null },
-        title = { Text("Open this link in your browser?") },
+        title = { Text(stringResource(R.string.open_this_link_in_your_browser)) },
         text = { Text(link.toString(), style = LedgerType.source) },
         confirmButton = {
             androidx.compose.material3.Button(
@@ -50,10 +52,10 @@ internal fun MainActivity.ExternalLinkDialog() {
                     pendingExternalLink = null
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, link)) }
                 },
-            ) { Text("Open") }
+            ) { Text(stringResource(R.string.open)) }
         },
         dismissButton = {
-            OutlinedButton(onClick = { pendingExternalLink = null }) { Text("Cancel") }
+            OutlinedButton(onClick = { pendingExternalLink = null }) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

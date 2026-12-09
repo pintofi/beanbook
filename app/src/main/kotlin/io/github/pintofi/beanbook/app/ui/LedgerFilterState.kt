@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -160,7 +164,7 @@ fun LedgerFilterBar(modifier: Modifier = Modifier, inset: androidx.compose.ui.un
             OutlinedButton(
                 onClick = state::clear,
                 modifier = Modifier.semantics { contentDescription = "Remove every filter" },
-            ) { Text("Clear all") }
+            ) { Text(stringResource(R.string.clear_all)) }
         }
         // Why nothing is shown, in Fava's own words when it refused the filter. Never left to look like
         // an empty ledger.

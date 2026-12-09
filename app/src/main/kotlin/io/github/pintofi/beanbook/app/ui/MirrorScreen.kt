@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -110,7 +114,7 @@ fun MirrorScreen(
                 }
                 item {
                     FolioSwitchRow(
-                        title = "Mirror after every change",
+                        title = stringResource(R.string.mirror_after_every_change),
                         checked = enabled,
                         onCheckedChange = onEnabledChanged,
                         enabled = folder != null,
@@ -136,7 +140,7 @@ fun MirrorScreen(
                     .fillMaxWidth()
                     .heightIn(min = 52.dp)
                     .semantics { contentDescription = "Mirror now" },
-            ) { Text("Mirror now") }
+            ) { Text(stringResource(R.string.mirror_now)) }
 
             message?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
 
@@ -295,7 +299,7 @@ private fun MirrorStatusCard(status: MirrorStatus) {
         // words dissolve into each other instead.
         io.github.pintofi.beanbook.app.ui.LedgerContent(
             targetState = headline to detail,
-            label = "mirrorStatus",
+            label = stringResource(R.string.mirrorstatus),
             move = { _, _ -> io.github.pintofi.beanbook.app.ui.Move.none },
         ) { (shownHeadline, shownDetail) ->
             Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {

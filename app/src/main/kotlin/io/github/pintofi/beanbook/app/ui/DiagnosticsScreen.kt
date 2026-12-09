@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -88,17 +92,17 @@ fun DiagnosticsScreen(
                         modifier = Modifier.semantics {
                             contentDescription = "Share the diagnostic report"
                         },
-                    ) { Text("Share report") }
+                    ) { Text(stringResource(R.string.share_report)) }
                     androidx.compose.material3.OutlinedButton(
                         onClick = onCopy,
                         modifier = Modifier.semantics {
                             contentDescription = "Copy the diagnostic report"
                         },
-                    ) { Text("Copy") }
+                    ) { Text(stringResource(R.string.copy)) }
                     OutlinedButton(
                         onClick = { confirmingClear = true },
                         modifier = Modifier.semantics { contentDescription = "Clear the recorded log" },
-                    ) { Text("Clear") }
+                    ) { Text(stringResource(R.string.clear)) }
                 }
                 message?.let {
                     Notice(NoticeTone.QUIET) {
@@ -134,7 +138,7 @@ fun DiagnosticsScreen(
     if (confirmingClear) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmingClear = false },
-            title = { Text("Clear the log?") },
+            title = { Text(stringResource(R.string.clear_the_log)) },
             text = {
                 Text(
                     "This removes what has been recorded so far. Your ledger, documents and " +
@@ -149,10 +153,10 @@ fun DiagnosticsScreen(
                         reads++
                     },
                     modifier = Modifier.semantics { contentDescription = "Confirm clearing the log" },
-                ) { Text("Clear it") }
+                ) { Text(stringResource(R.string.clear_it)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { confirmingClear = false }) { Text("Keep it") }
+                OutlinedButton(onClick = { confirmingClear = false }) { Text(stringResource(R.string.keep_it)) }
             },
         )
     }

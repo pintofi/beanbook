@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -76,7 +80,7 @@ internal fun ReviewPager(
             if (shown == PageRender.Working) {
                 LedgerLoadingIndicator()
             } else if (bitmap == null) {
-                Text("This page could not be opened.")
+                Text(stringResource(R.string.this_page_could_not_be_opened))
             } else {
                 // Pinch to check the small print before filing it. Telephoto hands a horizontal
                 // drag to the pager at the page's edge, so swiping is how you turn pages.
@@ -161,7 +165,7 @@ internal fun StyleSection(
         enabled = pages.size > 1 && differs,
         modifier = Modifier.padding(horizontal = 16.dp)
             .semantics { contentDescription = "Render every page in ${style.label()}" },
-    ) { Text("Use for all pages") }
+    ) { Text(stringResource(R.string.use_for_all_pages)) }
 }
 
 /** Turn and crop, on one floating toolbar. */

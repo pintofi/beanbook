@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -134,7 +138,7 @@ private fun PageHeading(title: String, lead: String) {
 @Composable
 private fun BeancountContent() {
     PageHeading(
-        title = "Beancount",
+        title = stringResource(R.string.beancount),
         lead = "Free, open-source accounting software that reads a ledger written as plain text.",
     )
     WelcomeExample()
@@ -176,7 +180,7 @@ private fun BeancountContent() {
 @Composable
 private fun FavaContent() {
     PageHeading(
-        title = "Fava",
+        title = stringResource(R.string.fava),
         lead = "The web interface made for Beancount. Beanbook runs it on this phone and shows it under " +
             "Reports, with no internet needed.",
     )
@@ -213,7 +217,7 @@ private fun IncomeStatementSketch() {
                     "Not your figures."
             },
     ) {
-        Text("Income statement", style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.income_statement), style = MaterialTheme.typography.labelLarge)
         val rows = listOf(Triple("Income", "2,000.00 USD", 1f), Triple("Expenses", "1,240.50 USD", 0.62f))
         rows.forEach { (name, amount, share) ->
             Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {

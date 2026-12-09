@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -319,7 +323,7 @@ fun JournalScreen(
             OutlinedButton(
                 onClick = { confirmingDelete = true },
                 modifier = Modifier.semantics { contentDescription = "Delete the selected entries" },
-            ) { Text("Delete") }
+            ) { Text(stringResource(R.string.delete)) }
         }
     } else {
     EntryFilterBar(snapshot)
@@ -373,10 +377,10 @@ fun JournalScreen(
                     modifier = Modifier.semantics {
                         contentDescription = if (count == 1) "Delete this entry" else "Delete these $count entries"
                     },
-                ) { Text("Delete") }
+                ) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { confirmingDelete = false }) { Text("Cancel") }
+                OutlinedButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -414,7 +418,7 @@ fun JournalScreen(
         if (found.isEmpty() && filtering && query.isBlank()) {
             item {
                 EmptyState(
-                    title = "No entries match these filters",
+                    title = stringResource(R.string.no_entries_match_these_filters),
                     detail = "Turn a filter off to see more.",
                     art = EmptyArt.SEARCH,
                     modifier = Modifier.padding(horizontal = Measure.gutter),
@@ -445,7 +449,7 @@ fun JournalScreen(
                     verticalArrangement = Arrangement.Center,
                 ) {
                     EmptyState(
-                        title = "No transactions yet",
+                        title = stringResource(R.string.no_transactions_yet),
                         detail = "Tap + to write your first one.",
                         art = EmptyArt.SHEET,
                     )
@@ -794,7 +798,7 @@ fun ErrorBanner(errors: List<LedgerError>, modifier: Modifier = Modifier) {
         }
         // The messages push the banner open rather than appearing inside a box that was
         // already the right size: what a tap did is then visible as the page making room.
-        LedgerReveal(visible = expanded, label = "errorDetail") {
+        LedgerReveal(visible = expanded, label = stringResource(R.string.errordetail)) {
             Column {
             errors.take(5).forEach { error ->
                 Text(
@@ -838,7 +842,7 @@ internal fun DisclosureChevron(
         } else {
             androidx.compose.animation.core.snap()
         },
-        label = "chevron",
+        label = stringResource(R.string.chevron),
     )
     Icon(
         imageVector = Icons.Filled.ExpandMore,

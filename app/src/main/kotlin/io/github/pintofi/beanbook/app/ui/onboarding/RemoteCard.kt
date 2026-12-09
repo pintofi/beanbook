@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import io.github.pintofi.beanbook.app.ui.PasswordField
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,7 +53,7 @@ internal fun RemoteCard(
                     OutlinedTextField(
                         value = address,
                         onValueChange = { address = it },
-                        label = { Text("Server address") },
+                        label = { Text(stringResource(R.string.server_address)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         modifier = Modifier.fillMaxWidth(),
@@ -58,14 +62,14 @@ internal fun RemoteCard(
                     OutlinedTextField(
                         value = user,
                         onValueChange = { user = it },
-                        label = { Text("User name (optional)") },
+                        label = { Text(stringResource(R.string.user_name_optional)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     PasswordField(
                         value = secret,
                         onValueChange = { secret = it },
-                        label = "Password (optional)",
+                        label = stringResource(R.string.password_optional),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedButton(
@@ -75,7 +79,7 @@ internal fun RemoteCard(
                             secret = ""
                         },
                         enabled = address.isNotBlank(),
-                    ) { Text("Connect") }
+                    ) { Text(stringResource(R.string.connect)) }
                 }
             }
         }

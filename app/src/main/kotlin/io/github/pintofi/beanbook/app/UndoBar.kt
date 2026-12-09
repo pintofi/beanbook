@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -85,7 +87,7 @@ private fun UndoBar(undo: UndoController, onUndone: () -> Unit, modifier: Modifi
         modifier = modifier.padding(horizontal = Measure.gutter, vertical = Measure.snug),
         verticalArrangement = Arrangement.spacedBy(Measure.snug),
     ) {
-        LedgerReveal(visible = offer != null, label = "undoOffer") {
+        LedgerReveal(visible = offer != null, label = stringResource(R.string.undooffer)) {
             // Held while it leaves, so the words do not vanish a frame before the bar.
             val shown = remember(offer) { offer } ?: return@LedgerReveal
             val words = shown.what.replaceFirstChar { it.uppercase() } + "."
@@ -99,14 +101,14 @@ private fun UndoBar(undo: UndoController, onUndone: () -> Unit, modifier: Modifi
                         onClick = { undo.undo(onUndone) },
                         modifier = Modifier.semantics { contentDescription = "Undo: ${shown.what}" },
                     ) {
-                        Text("Undo", color = MaterialTheme.colorScheme.inversePrimary)
+                        Text(stringResource(R.string.undo), color = MaterialTheme.colorScheme.inversePrimary)
                     }
                 },
             ) {
                 Text(words, style = MaterialTheme.typography.bodyMedium)
             }
         }
-        LedgerReveal(visible = message != null && offer == null, label = "undoMessage") {
+        LedgerReveal(visible = message != null && offer == null, label = stringResource(R.string.undomessage)) {
             val shown = remember(message) { message }.orEmpty()
             Snackbar(
                 shape = BeanbookShape.notice,

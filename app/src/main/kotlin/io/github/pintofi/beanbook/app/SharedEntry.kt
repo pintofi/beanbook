@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.ui.res.stringResource
+
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -137,7 +139,7 @@ internal fun SharedProjectChoice(
 ) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text("Add this to which project?") },
+        title = { Text(stringResource(R.string.add_this_to_which_project)) },
         text = {
             Column {
                 projects.sortedByDescending { it.id == activeId }.forEach { project ->
@@ -151,6 +153,6 @@ internal fun SharedProjectChoice(
                 }
             }
         },
-        confirmButton = { OutlinedButton(onClick = onCancel) { Text("Cancel") } },
+        confirmButton = { OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )
 }

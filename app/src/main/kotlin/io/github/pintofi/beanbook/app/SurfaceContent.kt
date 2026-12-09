@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.ui.res.stringResource
+
 import io.github.pintofi.beanbook.app.ui.AppDataUi
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -347,7 +349,9 @@ QuickAddScreen(
                             if (entryFiles != null) {
                                 io.github.pintofi.beanbook.app.ui.EntryFilesScreen(entryFiles)
                             } else {
-                                androidx.compose.material3.Text("Open a ledger to choose where its entries are saved.")
+                                androidx.compose.material3.Text(
+                                    stringResource(R.string.open_a_ledger_to_choose_where_its_entrie),
+                                )
                             }
 
                         MoreSection.APPEARANCE ->

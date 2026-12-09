@@ -69,7 +69,7 @@
                     android:gravity="center"
                     android:text="+"
                     android:textSize="22sp"
-                    android:contentDescription="Add an entry"
+                    android:contentDescription="@string/add_an_entry"
                     android:textColor="@color/widget_rule" />
             </LinearLayout>
 
@@ -133,8 +133,8 @@
                         android:autoSizeTextType="uniform"
                         android:autoSizeMinTextSize="8sp"
                         android:autoSizeMaxTextSize="12sp"
-                        android:text="Units"
-                        android:contentDescription="Show units"
+                        android:text="@string/units"
+                        android:contentDescription="@string/show_units"
                         android:textColor="@color/widget_footnote" />
                 </FrameLayout>
                 <FrameLayout
@@ -164,8 +164,8 @@
                         android:autoSizeTextType="uniform"
                         android:autoSizeMinTextSize="8sp"
                         android:autoSizeMaxTextSize="12sp"
-                        android:text="At cost"
-                        android:contentDescription="Show at cost"
+                        android:text="@string/at_cost"
+                        android:contentDescription="@string/show_at_cost"
                         android:textColor="@color/widget_footnote" />
                 </FrameLayout>
                 <FrameLayout
@@ -195,8 +195,8 @@
                         android:autoSizeTextType="uniform"
                         android:autoSizeMinTextSize="8sp"
                         android:autoSizeMaxTextSize="12sp"
-                        android:text="Market value"
-                        android:contentDescription="Show market value"
+                        android:text="@string/market_value_w"
+                        android:contentDescription="@string/show_market_value"
                         android:textColor="@color/widget_footnote" />
                 </FrameLayout>
             </LinearLayout>

@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.web
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.annotation.SuppressLint
 import android.net.Uri
 import android.util.Log
@@ -535,7 +539,7 @@ fun FavaWebView(
                 androidx.compose.animation.core.snap()
             },
         ),
-        label = "report",
+        label = stringResource(R.string.report),
     ) {
         ReportLoading()
     }
@@ -617,7 +621,7 @@ private fun androidx.compose.foundation.layout.BoxScope.ReportWorking(busy: Bool
     }
     io.github.pintofi.beanbook.app.ui.LedgerReveal(
         visible = showWords,
-        label = "reportWorking",
+        label = stringResource(R.string.reportworking),
         modifier = androidx.compose.ui.Modifier
             .align(androidx.compose.ui.Alignment.BottomCenter)
             .padding(bottom = 24.dp),

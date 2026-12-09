@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
@@ -106,9 +110,9 @@ fun DateField(
                         }
                         picking = false
                     },
-                ) { Text("Use this date") }
+                ) { Text(stringResource(R.string.use_this_date)) }
             },
-            dismissButton = { OutlinedButton(onClick = { picking = false }) { Text("Cancel") } },
+            dismissButton = { OutlinedButton(onClick = { picking = false }) { Text(stringResource(R.string.cancel)) } },
         ) {
             // No pencil: the field the picker belongs to is already a text box, and the toggle
             // between calendar and text input resized the whole dialog on every press.

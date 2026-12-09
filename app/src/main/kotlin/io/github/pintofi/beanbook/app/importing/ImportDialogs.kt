@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.importing
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -92,9 +96,9 @@ fun ImportDialogs(
         is ImportState.Preview -> PreviewDialog(state, onImport, onCancel)
         is ImportState.Failed -> AlertDialog(
             onDismissRequest = onCancel,
-            title = { Text("Not imported") },
+            title = { Text(stringResource(R.string.not_imported)) },
             text = { MessageBox(state.message, kind = NoticeKind.ERROR) },
-            confirmButton = { Button(onClick = onCancel) { Text("Close") } },
+            confirmButton = { Button(onClick = onCancel) { Text(stringResource(R.string.close)) } },
         )
         else -> Unit
     }
@@ -136,14 +140,14 @@ private fun NeedsFolderDialog(
                 OutlinedButton(
                     onClick = onImportAlone,
                     modifier = Modifier.semantics { contentDescription = "Import ${state.name} on its own" },
-                ) { Text("On its own") }
+                ) { Text(stringResource(R.string.on_its_own)) }
                 Button(
                     onClick = onChooseFolder,
                     modifier = Modifier.semantics { contentDescription = "Choose the folder to allow" },
-                ) { Text("Choose folder") }
+                ) { Text(stringResource(R.string.choose_folder)) }
             }
         },
-        dismissButton = { OutlinedButton(onClick = onCancel) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -183,10 +187,10 @@ private fun PreviewDialog(state: ImportState.Preview, onImport: () -> Unit, onCa
         },
         confirmButton = {
             Button(onClick = onImport, modifier = Modifier.semantics { contentDescription = "Import these files" }) {
-                Text("Import")
+                Text(stringResource(R.string.import_label))
             }
         },
-        dismissButton = { OutlinedButton(onClick = onCancel) { Text("Cancel") } },
+        dismissButton = { OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

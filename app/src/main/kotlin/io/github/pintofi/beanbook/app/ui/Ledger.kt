@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -75,7 +79,7 @@ fun RuledColumn(
     val extent by animateFloatAsState(
         targetValue = if (arrived) 1f else 0f,
         animationSpec = Motion.arriving(),
-        label = "rule",
+        label = stringResource(R.string.rule),
     )
     androidx.compose.runtime.LaunchedEffect(animate) { if (animate) arrived = true }
 

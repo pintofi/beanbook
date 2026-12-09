@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -28,12 +30,12 @@ internal fun MainActivity.BackupPassphraseDialog() {
     var passphrase by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = { app.projectsState.cancelBackup() },
-        title = { Text("This backup is encrypted") },
+        title = { Text(stringResource(R.string.this_backup_is_encrypted)) },
         text = {
             PasswordField(
                 value = passphrase,
                 onValueChange = { passphrase = it },
-                label = "Passphrase",
+                label = stringResource(R.string.passphrase),
                 modifier = Modifier.fillMaxWidth(),
             )
         },
@@ -45,10 +47,10 @@ internal fun MainActivity.BackupPassphraseDialog() {
                     app.projectsState.unlockBackup(typed) { id -> afterImport(app, id) }
                 },
                 enabled = passphrase.isNotEmpty(),
-            ) { Text("Restore") }
+            ) { Text(stringResource(R.string.restore)) }
         },
         dismissButton = {
-            OutlinedButton(onClick = { app.projectsState.cancelBackup() }) { Text("Cancel") }
+            OutlinedButton(onClick = { app.projectsState.cancelBackup() }) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -83,7 +87,7 @@ private fun OtherFlagField(choice: FlagChoice, onChoice: (FlagChoice) -> Unit) {
     OutlinedTextField(
         value = choice.otherText,
         onValueChange = { onChoice(choice.withOther(it.take(MAX_TYPED))) },
-        label = { Text("Other flag") },
+        label = { Text(stringResource(R.string.other_flag)) },
         placeholder = { Text("P") },
         singleLine = true,
         isError = showProblem,

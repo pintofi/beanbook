@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +39,6 @@ internal fun ConfirmRemoval(
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) { Text(action) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Keep it") } },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.keep_it)) } },
     )
 }

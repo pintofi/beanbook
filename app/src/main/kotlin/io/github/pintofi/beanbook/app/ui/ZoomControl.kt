@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -121,7 +125,7 @@ internal fun ZoomControl(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current.density
     var springBack by remember { mutableStateOf<Job?>(null) }
-    val grow by animateFloatAsState(if (pressed) PRESSED_SCALE else 1f, label = "zoom-pressed")
+    val grow by animateFloatAsState(if (pressed) PRESSED_SCALE else 1f, label = stringResource(R.string.zoom_pressed))
 
     // While the finger is down the zoom moves every frame at the speed the offset asks for.
     LaunchedEffect(pressed, min, max) {

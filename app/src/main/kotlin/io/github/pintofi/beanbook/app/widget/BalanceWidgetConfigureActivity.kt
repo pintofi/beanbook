@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.widget
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.Intent
@@ -166,7 +170,7 @@ internal fun ChooseAccounts(
         OutlinedTextField(
             value = filter,
             onValueChange = { filter = it },
-            label = { Text("Filter accounts") },
+            label = { Text(stringResource(R.string.filter_accounts)) },
             singleLine = true,
             modifier = Modifier
                 .fillMaxWidth()

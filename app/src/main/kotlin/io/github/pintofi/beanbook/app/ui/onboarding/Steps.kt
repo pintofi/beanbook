@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import io.github.pintofi.beanbook.app.R
+
+import androidx.compose.ui.res.stringResource
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -93,14 +97,14 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
                 OutlinedTextField(
                     value = draft.name,
                     onValueChange = { v -> update { it.copy(name = v) } },
-                    label = { Text("Ledger name") },
+                    label = { Text(stringResource(R.string.ledger_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 SuggestingField(
                     value = draft.mainCurrency,
                     onValueChange = { v -> update { it.copy(mainCurrency = v.uppercase(Locale.ROOT)) } },
-                    label = "Main currency",
+                    label = stringResource(R.string.main_currency),
                     suggestions = currencyCodes,
                 )
                 val mainBad = draft.mainCurrency.isNotBlank() && !CommodityName.isValid(draft.mainCurrency.trim())
@@ -121,7 +125,7 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
                 SuggestingField(
                     value = extra,
                     onValueChange = { extra = it.uppercase(Locale.ROOT) },
-                    label = "Other currencies",
+                    label = stringResource(R.string.other_currencies),
                     suggestions = currencyCodes - draft.currencies.toSet(),
                 )
                 val extraBad = extra.isNotBlank() && !CommodityName.isValid(extra.trim())
@@ -142,7 +146,7 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
                         extra = ""
                     },
                     enabled = CommodityName.isValid(extra.trim()),
-                ) { Text("Add currency") }
+                ) { Text(stringResource(R.string.add_currency)) }
                 if (draft.otherCurrencies.isNotEmpty()) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         draft.otherCurrencies.forEach { code ->
@@ -172,7 +176,7 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
                 DateField(
                     value = draft.start,
                     onValueChange = { v -> update { it.copy(start = v) } },
-                    label = "Books begin on",
+                    label = stringResource(R.string.books_begin_on),
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Hint("Entries before this date are not expected. Opening balances are dated the day before.")
@@ -238,7 +242,7 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
                 OutlinedTextField(
                     value = draft.fiscalYearEnd.orEmpty(),
                     onValueChange = { v -> update { it.copy(fiscalYearEnd = v.trim().ifEmpty { null }) } },
-                    label = { Text("Financial year ends (MM-DD)") },
+                    label = { Text(stringResource(R.string.financial_year_ends_mm_dd)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -438,7 +442,7 @@ private fun AddAccount(draft: SetupDraft, update: Update) {
             typed = ""
         },
         enabled = typed.isNotBlank() && problems.isEmpty(),
-    ) { Text("Add account") }
+    ) { Text(stringResource(R.string.add_account)) }
 }
 
 @Composable
@@ -544,28 +548,33 @@ internal fun FinishPage(
     ) {
         when (creation) {
             is Creation.Idle, is Creation.Working -> {
-                Text("Making your ledger", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.making_your_ledger), style = MaterialTheme.typography.headlineSmall)
                 StatusLine((creation as? Creation.Working)?.what ?: "Starting")
             }
             is Creation.Done -> {
-                Text("Your ledger is ready", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.your_ledger_is_ready), style = MaterialTheme.typography.headlineSmall)
                 Text(creation.summary, style = MaterialTheme.typography.bodyMedium)
                 Button(onClick = { onFinish(creation.projectId, true) }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (creation.imported) "Add an entry" else "Add your first entry")
                 }
                 OutlinedButton(onClick = { onFinish(creation.projectId, false) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Go to Home")
+                    Text(stringResource(R.string.go_to_home))
                 }
             }
             is Creation.Failed -> {
-                Text("That did not work", style = MaterialTheme.typography.headlineSmall)
+                Text(stringResource(R.string.that_did_not_work), style = MaterialTheme.typography.headlineSmall)
                 Text(creation.message, style = MaterialTheme.typography.bodyMedium)
-                Text("Nothing was kept. Your answers are still here.", style = MaterialTheme.typography.bodySmall)
-                Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text("Try again") }
+                Text(
+                    stringResource(R.string.nothing_was_kept_your_answers_are_still),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(
+                    stringResource(R.string.try_again),
+                ) }
                 OutlinedButton(onClick = onDefaults, modifier = Modifier.fillMaxWidth()) {
-                    Text("Create with defaults instead")
+                    Text(stringResource(R.string.create_with_defaults_instead))
                 }
-                OutlinedButton(onClick = onBack) { Text("Back to my answers") }
+                OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back_to_my_answers)) }
             }
         }
     }
