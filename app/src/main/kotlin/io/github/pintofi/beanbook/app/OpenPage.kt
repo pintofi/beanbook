@@ -61,11 +61,12 @@ internal object OpenPage {
     fun pending(context: Context, page: String): PendingIntent = PendingIntent.getActivity(
         context,
         page.hashCode(),
-        Intent(context, MainActivity::class.java)
-            .putExtra(EXTRA, page)
-            .addFlags(
-                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP,
-            ),
+        intent(context, page),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
+
+    /** The intent [pending] wraps, for the callers that cannot send a PendingIntent. */
+    fun intent(context: Context, page: String): Intent = Intent(context, MainActivity::class.java)
+        .putExtra(EXTRA, page)
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
 }
