@@ -127,6 +127,9 @@ jobs:
       - name: The README's tour animation is drawn from its screens
         run: python3 tools/build-tour.py --check
 
+      - name: The README's speed chart and table are drawn from the measured figures
+        run: python3 tools/speed-figures.py --check
+
       - name: Every site page has its own title, description and canonical link, and the sitemap lists them
         # What search engines read about each page. See tools/site-seo.py for the rules.
         run: python3 tools/site-seo.py check

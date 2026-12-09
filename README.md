@@ -445,10 +445,65 @@ edges are today:
 - **Plugins.** The Expert edition offers a catalogue of tested plugins; the Play edition loads plugin
   files you provide.
 - **English.** The interface is in English.
-- **Large ledgers.** It is designed and measured around ledgers of about 25,000 transactions; bigger
+- **Large ledgers.** It is designed and measured around ledgers of about 25,000 transactions (figures below); bigger
   ones work, with a longer first load after a change.
 
 [docs/known-limitations.md](docs/known-limitations.md) has the full list.
+
+### How fast it is
+
+Times in seconds: median, with the fastest and slowest run in brackets. They come from a release build of
+Beanbook 1.0.7 (Expert), run five times after one warm-up run. The ledgers are generated, with
+1,000, 5,000 and 25,000 transactions, and each is one file. The phone is a Samsung Galaxy A16
+(SM-A165F) on Android 17. The emulator is a Pixel 6 profile with Google APIs, Android 16 and 4 GB of RAM.
+The computer column is Beancount 3.2.3, the version the app bundles, run as `bean-check` on the same file.
+
+<!-- speed:begin -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/speed-dark.svg">
+  <img src="docs/assets/speed-light.svg" width="640" alt="Bar chart of the speed figures on the phone, a Samsung Galaxy A16, in seconds, with one bar for each ledger of 1,000, 5,000 and 25,000 transactions and a line from the fastest to the slowest run. Cold start to the first screen: 0.86, 0.77 and 0.80. Engine start: 2.2, 3.3 and 7.8. Load, first time, nothing cached: 1.5, 3.4 and 13.6. Load again, from the saved copy: 0.04, 0.16 and 0.83. Save an entry: 0.62, 2.0 and 11.4. Open Reports, an upper bound: at most 9.5, 9.6 and 10.3. The table below has every figure, with the emulator and the computer.">
+</picture>
+
+<table>
+<thead><tr><th>Ledger</th><th>What</th><th>Phone</th><th>Emulator</th><th>Computer</th></tr></thead>
+<tbody>
+<tr><td rowspan="7">1,000</td><td>Cold start to the first screen</td><td>0.86 (0.85–0.88)</td><td>0.62 (0.62–0.76)</td><td></td></tr>
+<tr><td>Engine start (its own process)</td><td>2.2 (2.2–2.3)</td><td>1.0 (0.95–1.1)</td><td></td></tr>
+<tr><td>Load, first time, nothing cached</td><td>1.5 (1.5–1.7)</td><td>0.60 (0.58–0.62)</td><td></td></tr>
+<tr><td>Load again, from the saved copy</td><td>0.04 (0.04–0.06)</td><td>0.02 (0.01–0.03)</td><td></td></tr>
+<tr><td>Save an entry</td><td>0.62 (0.60–0.68)</td><td>0.16 (0.14–0.18)</td><td></td></tr>
+<tr><td>Open Reports</td><td>9.5 (9.3–12.5)</td><td>7.1 (7.0–7.1)</td><td></td></tr>
+<tr><td>Check the file with <code>bean-check</code></td><td></td><td></td><td>0.09 (0.09–0.09)</td></tr>
+<tr><td rowspan="7">5,000</td><td>Cold start to the first screen</td><td>0.77 (0.73–0.80)</td><td>0.57 (0.55–0.58)</td><td></td></tr>
+<tr><td>Engine start (its own process)</td><td>3.3 (3.1–3.9)</td><td>1.2 (1.2–1.2)</td><td></td></tr>
+<tr><td>Load, first time, nothing cached</td><td>3.4 (3.3–3.4)</td><td>1.0 (0.92–1.1)</td><td></td></tr>
+<tr><td>Load again, from the saved copy</td><td>0.16 (0.16–0.18)</td><td>0.07 (0.07–0.09)</td><td></td></tr>
+<tr><td>Save an entry</td><td>2.0 (1.9–2.1)</td><td>0.57 (0.55–0.60)</td><td></td></tr>
+<tr><td>Open Reports</td><td>9.6 (9.5–9.6)</td><td>7.1 (7.1–7.1)</td><td></td></tr>
+<tr><td>Check the file with <code>bean-check</code></td><td></td><td></td><td>0.23 (0.22–0.23)</td></tr>
+<tr><td rowspan="7">25,000</td><td>Cold start to the first screen</td><td>0.80 (0.77–0.82)</td><td>0.65 (0.60–0.66)</td><td></td></tr>
+<tr><td>Engine start (its own process)</td><td>7.8 (7.7–8.2)</td><td>2.5 (2.4–2.5)</td><td></td></tr>
+<tr><td>Load, first time, nothing cached</td><td>13.6 (13.3–15.3)</td><td>3.4 (3.4–3.5)</td><td></td></tr>
+<tr><td>Load again, from the saved copy</td><td>0.83 (0.79–1.1)</td><td>0.39 (0.37–0.41)</td><td></td></tr>
+<tr><td>Save an entry</td><td>11.4 (10.8–11.6)</td><td>3.6 (3.2–4.6)</td><td></td></tr>
+<tr><td>Open Reports</td><td>10.3 (10.1–10.8)</td><td>7.2 (7.1–7.3)</td><td></td></tr>
+<tr><td>Check the file with <code>bean-check</code></td><td></td><td></td><td>0.95 (0.92–0.95)</td></tr>
+</tbody>
+</table>
+<!-- speed:end -->
+
+Some notes on reading these.
+
+- **Loading** is the cost of the first open after a change. Opening the same ledger again reads a saved copy,
+  which is the "again" row. A save writes the file, reads it back and checks it, so it tracks the first load.
+- **Open Reports** is the time from the tap until the report is on screen, read from the screen by a
+  script, which takes one to two seconds a look, so treat it as an upper bound. It barely changes with
+  the ledger, which suggests most of it is fixed cost on the first report in a fresh process.
+- **Cold start** is the time to the first frame. The engine starts in its own process and finishes after that.
+- One device of each kind, one run of the method. Other phones will differ, and a slow one will differ a lot.
+
+The method is in the header of [`tools/measure-release.py`](tools/measure-release.py).
+
 
 ## How it's made
 

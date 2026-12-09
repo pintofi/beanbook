@@ -21,8 +21,10 @@ cannot be shown, only reported on with a file, line and column.
 several files. Larger ledgers are not refused: a ledger of a little over 100,000 entries loads
 correctly. What it costs is the first load after a change, which runs to tens of seconds at
 that size. Opening the app again is quick, because the figures the native screens need are
-cached and re-checked against the contents of your files. Fava reports and BQL queries still do
-a full load every time, so those stay slow on a large ledger.
+cached and re-checked against the contents of your files. Fava, which draws the reports, loads
+the ledger in its own process each time the app starts: on a mid-range phone that took 2 seconds
+at 1,000 transactions and 8 seconds at 25,000. Opening a report took about 10 seconds once Fava
+was ready, whatever the size. The README's "How fast it is" has the figures.
 
 **Unknown directives are preserved, not understood.** Anything the app does not have an
 editor for, including directives from plugins it has never heard of, survives editing,
