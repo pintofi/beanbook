@@ -10,7 +10,7 @@
 # of an undocumented pairing is a subtle packaging bug in an accounting app rather than a
 # red build. Raise this when Chaquopy documents the wider range.
 agp = "9.2.0"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 # Current AndroidX and Compose require compileSdk 37.1. The SDK package is named
 # "platforms;android-37.1", not "platforms;android-37". targetSdk stays where it is.
 composeBom = "2026.11.01"
