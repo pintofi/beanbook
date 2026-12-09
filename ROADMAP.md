@@ -34,8 +34,8 @@ What is left from 1.0.7:
 | Item | Status | Why |
 |---|---|---|
 | A TalkBack pass on a device ([#18](https://github.com/pintofi/beanbook/issues/18)) | accepted, on hold | Automated checks do not cover screen-reader order |
-| User-facing strings moved into resources ([#21](https://github.com/pintofi/beanbook/issues/21), [#76](https://github.com/pintofi/beanbook/issues/76)) | accepted, with no visible change | Groundwork for translations |
-| Hand-passed parameters grouped into state holders ([#67](https://github.com/pintofi/beanbook/issues/67)) | accepted | Every new screen needs a parameter threaded through three files |
+| User-facing strings moved into resources ([#21](https://github.com/pintofi/beanbook/issues/21), [#76](https://github.com/pintofi/beanbook/issues/76)) | done, with no visible change | Groundwork for translations; about 224 literals stay in code, counted by a test that only lets the number fall |
+| Hand-passed parameters grouped into state holders ([#67](https://github.com/pintofi/beanbook/issues/67)) | done | Mirror, Backup, Remote, Plugins, Projects, the editor and Documents each travel as one holder |
 | Measured speed figures for the README ([#363](https://github.com/pintofi/beanbook/issues/363)) | accepted | A one-off benchmark on a phone and the emulator |
 
 ## Next: 1.1.0 Capture
@@ -45,7 +45,7 @@ Get an entry into the ledger faster, from anywhere on the phone.
 | Item | Status | Why |
 |---|---|---|
 | Add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)) | proposed | A bank SMS or receipt should become a draft in two taps |
-| A Quick Settings tile and launcher shortcut for a new entry ([#24](https://github.com/pintofi/beanbook/issues/24)) | proposed | The form is the most used screen |
+| A Quick Settings tile and launcher shortcut for a new entry ([#24](https://github.com/pintofi/beanbook/issues/24)) | built, in the next release | The form is the most used screen |
 | Entry templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)) | proposed | Rent and subscriptions are the same entry every month |
 | Rules that suggest the account for a shared message ([#283](https://github.com/pintofi/beanbook/issues/283)) | proposed | "Zomato" should land in Expenses:Food without choosing it each time |
 | Settle an entry: a refund, pay-back or reimbursement linked to the original ([#242](https://github.com/pintofi/beanbook/issues/242)) | proposed | Shows what was really spent when a friend or employer pays you back |
