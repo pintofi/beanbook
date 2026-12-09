@@ -138,6 +138,13 @@ export ANDROID_SERIAL=<serial from adb devices>
 ./gradlew :app:connectedExpertDebugAndroidTest
 ```
 
+Use the emulator the weekly run uses: a Pixel 6 profile with Google APIs, 4 GB of RAM and animations off
+(`adb shell settings put global window_animation_scale 0`, and the same for `transition_animation_scale` and
+`animator_duration_scale`). A smaller screen or less memory has hung or crashed the run on a developer machine.
+The weekly run skips three tests that need what a fresh emulator lacks, a folder grant, a pushed script and a
+download (`SafExportTest`, `ScriptWithMissingModuleTest`, `ZakatExtensionTest`; see
+`tools/weekly-instrumentation.sh`), so they fail locally unless you set those up.
+
 `ScreenshotTest` draws the main screens (Home, Journal, Balances, Documents, More, Add entry) in
 light and dark at normal and double text size and compares them with the pictures in
 `app/src/androidTest/assets/screenshots`. It only runs on API 36, where the pictures are drawn, and
