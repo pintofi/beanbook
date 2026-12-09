@@ -62,7 +62,9 @@ class AccountSuggestionsFormTest {
         compose.waitForIdle()
     }
 
-    private fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top
+    // Not boundsInRoot: that is empty (top 0) for a row the keyboard or the window edge hides, which says nothing
+    // about where the list put it.
+    private fun top(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().positionInRoot.y
 
     private fun openFirstAccountField() {
         compose.onNodeWithContentDescription("Account for posting 1").performClick()
