@@ -19,7 +19,7 @@ Verified against upstream on **2026-08-16**.
 | simplejson | 3.20.2 | MIT/AFL-2.1 | ✅ `any` wheel (pure fallback) |
 | protobuf | not pinned | BSD-3 | ✅ `any` wheel. Only the Expert edition fetches it from PyPI, on demand, for beangrow reports; it is not shipped |
 | numpy / pandas / scipy / matplotlib | Chaquopy repo | BSD-family | ✅ prebuilt Android wheels |
-| beangrow | — | GPL-2.0 | **Not shipped in either edition.** It needs `scipy`, and no scipy build exists for CPython 3.13 on Android (m14-part22.md) |
+| beangrow | — | GPL-2.0 | **Not shipped in either edition; Expert installs it on demand.** It imports `scipy` for one call and no scipy build exists for CPython 3.13 on Android, so a patched copy is used ([on-demand-packages.md](on-demand-packages.md)) |
 
 Sources: [Chaquopy versions](https://chaquo.com/chaquopy/doc/current/versions.html),
 [Chaquopy wheel index](https://chaquo.com/pypi-13.1/), PyPI JSON API,
@@ -43,7 +43,7 @@ project is:
 
 1. **Beancount's C++ parser**: meson-python build backend, bison/flex-generated sources,
    cross-compiled for `aarch64-linux-android21+` and `x86_64-linux-android21+` via
-   Chaquopy's `build-wheel` tool. This is Spike 2 and it is architecture-defining.
+   Chaquopy's `build-wheel` tool. This is the part that shapes the architecture.
 2. **watchfiles' Rust extension**: cross-compiled with maturin against the NDK.
    *Mitigation already identified:* `fava.core.watcher` provides a pure-Python polling
    `Watcher`, selected by `FavaLedger(poll_watcher=True)`. `watchfiles` is only imported
@@ -263,5 +263,4 @@ execution logs, safe mode, and a plugin-free relaunch, and we never call it secu
 ### 7.3 Size
 
 Two ABIs × (CPython + numpy-class wheels for Expert) is large. Play AAB splits deliver
-one ABI per device; the Expert APK is a universal or per-ABI download. Real numbers come
-from Spike 10 and will be published, not estimated.
+one ABI per device; the Expert APK is a universal or per-ABI download.
