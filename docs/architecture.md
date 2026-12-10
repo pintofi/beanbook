@@ -57,30 +57,30 @@ project is:
 ## 2. Component map
 
 ```
-┌──────────────────────────── Android process ─────────────────────────────┐
-│                                                                          │
-│  ┌────────────── Kotlin / Compose (Material 3) ──────────────┐           │
-│  │ Onboarding · Project picker · Guided entry · Raw editor   │           │
-│  │ Documents · Backup/Restore · Settings · Safe mode         │           │
-│  │ Widgets · Diagnostics · Support notice                    │           │
-│  └───────────────┬───────────────────────────┬───────────────┘           │
+┌──────────────────────────── Android process ──────────────────────────────┐
+│                                                                           │
+│  ┌────────────── Kotlin / Compose (Material 3) ──────────────┐            │
+│  │ Onboarding · Project picker · Guided entry   · Raw editor │            │
+│  │ Documents  · Backup/Restore · Settings       · Safe mode  │            │
+│  │ Widgets    · Diagnostics    · Support notice              │            │
+│  └───────────────┬───────────────────────────┬───────────────┘            │
 │                  │                           │                            │
-│        ┌─────────▼─────────┐       ┌─────────▼──────────┐                │
-│        │  Ledger (domain)  │       │  Hardened WebView  │                │
-│        │  core-domain      │       │  origin allowlist  │                │
-│        └─────────┬─────────┘       └─────────┬──────────┘                │
-│                  │                           │ http://127.0.0.1:<port>   │
-│        ┌─────────▼───────────────────────────▼──────────┐                │
-│        │            EngineClient (interface)            │                │
-│        │   LocalEngineClient  │  RemoteEngineClient     │                │
-│        └─────────┬────────────┴───────────┬─────────────┘                │
-│                  │ Chaquopy JNI            │ Platform HTTPS, strict TLS   │
-│  ┌───────────────▼──────────────┐          │                             │
-│  │  CPython 3.13 (Chaquopy)     │          │                             │
-│  │  Fava (cheroot, loopback)    │          │                             │
-│  │  Beancount · Beanquery       │          │                             │
-│  │  [expert] user plugins       │          │                             │
-│  └───────────────┬──────────────┘          │                             │
+│        ┌─────────▼─────────┐       ┌─────────▼──────────┐                 │
+│        │  Ledger (domain)  │       │  Hardened WebView  │                 │
+│        │  core-domain      │       │  origin allowlist  │                 │
+│        └─────────┬─────────┘       └─────────┬──────────┘                 │
+│                  │                           │ http://127.0.0.1:<port>    │
+│        ┌─────────▼───────────────────────────▼────────────┐               │
+│        │            EngineClient (interface)              │               │
+│        │   LocalEngineClient  │  RemoteEngineClient       │               │
+│        └─────────┬────────────┴─────────────┬─────────────┘               │
+│                  │ Chaquopy JNI             │ Platform HTTPS, strict TLS  │
+│  ┌───────────────▼──────────────┐           │                             │
+│  │  CPython 3.13 (Chaquopy)     │           │                             │
+│  │  Fava (cheroot, loopback)    │           │                             │
+│  │  Beancount · Beanquery       │           │                             │
+│  │  [expert] user plugins       │           │                             │
+│  └───────────────┬──────────────┘           │                             │
 └──────────────────┼──────────────────────────┼─────────────────────────────┘
                    │ POSIX paths              │ HTTPS
       ┌────────────▼─────────────┐   ┌────────▼──────────┐
@@ -88,9 +88,9 @@ project is:
       │ (canonical ledger)       │   └───────────────────┘
       └────────────┬─────────────┘
                    │ explicit import/export/mirror
-            ┌──────▼───────┐
+            ┌──────▼───────────────────────┐
             │ SAF (content://) user folder │
-            └──────────────┘
+            └──────────────────────────────┘
 ```
 
 The diagram draws the Compose UI and CPython in one box. The engine runs in its own `:engine` process (§5, §7.1).
