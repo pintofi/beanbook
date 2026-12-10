@@ -11,7 +11,7 @@
     <string name="a_plugin_is_a_program_you_are_trusting">A plugin is a program you are trusting</string>
     <string name="account">Account</string>
     <string name="accounts">Accounts</string>
-    <string name="action">action</string>
+    <string name="action" translatable="false">action</string>
     <string name="add_a_detail">Add a detail</string>
     <string name="add_a_ledger">Add a ledger</string>
     <string name="add_account">Add account</string>
@@ -30,15 +30,15 @@
     <string name="amount">Amount</string>
     <string name="an_entry_may_not_have_got_through">An entry may not have got through</string>
     <string name="another_template_already_has_this_name">Another template already has this name.</string>
-    <string name="arrive">arrive</string>
+    <string name="arrive" translatable="false">arrive</string>
     <string name="attach_a_document">Attach a document</string>
     <string name="attach_a_file">Attach a file</string>
-    <string name="attention">attention</string>
+    <string name="attention" translatable="false">attention</string>
     <string name="author">Author</string>
-    <string name="auto_capture_hold">auto-capture hold</string>
+    <string name="auto_capture_hold" translatable="false">auto-capture hold</string>
     <string name="back_to_my_answers">Back to my answers</string>
     <string name="back_up_automatically">Back up automatically</string>
-    <string name="badge_scale">badge scale</string>
+    <string name="badge_scale" translatable="false">badge scale</string>
     <string name="beanbook">Beanbook</string>
     <string name="beanbook_is_free">Beanbook is free</string>
     <string name="beancount">Beancount</string>
@@ -51,7 +51,7 @@
     <string name="cancel">Cancel</string>
     <string name="car_insurance">car-insurance</string>
     <string name="change">Change</string>
-    <string name="chevron">chevron</string>
+    <string name="chevron" translatable="false">chevron</string>
     <string name="choose_a_backup_file">Choose a backup file</string>
     <string name="choose_a_script">Choose a script…</string>
     <string name="choose_file">Choose file</string>
@@ -83,17 +83,17 @@
     <string name="delete_this_document_for_good">Delete this document for good?</string>
     <string name="delete_this_transaction">Delete this transaction?</string>
     <string name="description">Description</string>
-    <string name="destination">destination</string>
+    <string name="destination" translatable="false">destination</string>
     <string name="detail">Detail</string>
     <string name="details_optional">Details (optional)</string>
-    <string name="digit">digit</string>
+    <string name="digit" translatable="false">digit</string>
     <string name="discard">Discard</string>
     <string name="discard_it">Discard it</string>
     <string name="discard_restored_changes">Discard restored changes</string>
     <string name="disconnect">Disconnect</string>
     <string name="dismiss">Dismiss</string>
-    <string name="documentchevron">documentChevron</string>
-    <string name="documentdetail">documentDetail</string>
+    <string name="documentchevron" translatable="false">documentChevron</string>
+    <string name="documentdetail" translatable="false">documentDetail</string>
     <string name="don_t_save">Don\'t save</string>
     <string name="done">Done</string>
     <string name="download">Download</string>
@@ -107,7 +107,7 @@
     <string name="encrypt_scheduled_backups">Encrypt scheduled backups</string>
     <string name="encrypt_with_a_passphrase">Encrypt with a passphrase</string>
     <string name="entries_you_have_already_saved_are_not_c">Entries you have already saved are not changed.</string>
-    <string name="errordetail">errorDetail</string>
+    <string name="errordetail" translatable="false">errorDetail</string>
     <string name="errors">Errors</string>
     <string name="expenses_food">Expenses:Food</string>
     <string name="export_a_copy">Export a copy</string>
@@ -120,17 +120,17 @@
     <string name="finish_with_0_pages">Finish with 0 pages</string>
     <string name="forget_source">Forget source</string>
     <string name="forget_this_server">Forget this server</string>
-    <string name="formmessage">formMessage</string>
-    <string name="formproblems">formProblems</string>
+    <string name="formmessage" translatable="false">formMessage</string>
+    <string name="formproblems" translatable="false">formProblems</string>
     <string name="get_set">Get set</string>
     <string name="go_back_to_the_earlier_copy">Go back to the earlier copy</string>
     <string name="go_back_to_the_earlier_packages">Go back to the earlier packages</string>
     <string name="go_to_home">Go to Home</string>
     <string name="grocer">grocer</string>
     <string name="grocery_receipt">grocery-receipt</string>
-    <string name="group_arrow">group arrow</string>
-    <string name="group_closed">group closed</string>
-    <string name="health">health</string>
+    <string name="group_arrow" translatable="false">group arrow</string>
+    <string name="group_closed" translatable="false">group closed</string>
+    <string name="health" translatable="false">health</string>
     <string name="held_back_while_safe_mode_is_on">Held back while safe mode is on.</string>
     <string name="hide_amounts_in_widgets">Hide amounts in widgets</string>
     <string name="higher_contrast">Higher contrast</string>
@@ -155,12 +155,12 @@
     <string name="marking_changes">Marking changes</string>
     <string name="mirror_after_every_change">Mirror after every change</string>
     <string name="mirror_now">Mirror now</string>
-    <string name="mirrorstatus">mirrorStatus</string>
+    <string name="mirrorstatus" translatable="false">mirrorStatus</string>
     <string name="move_to_trash">Move to trash</string>
     <string name="name">Name</string>
     <string name="name_of_the_project_on_pypi">Name of the project on PyPI</string>
     <string name="name_optional">Name (optional)</string>
-    <string name="navigationicon">navigationIcon</string>
+    <string name="navigationicon" translatable="false">navigationIcon</string>
     <string name="net_worth">Net worth</string>
     <string name="new_entry">New entry</string>
     <string name="new_file">New file…</string>
@@ -194,9 +194,9 @@
     <string name="password_optional">Password (optional)</string>
     <string name="payee">Payee</string>
     <string name="pending">Pending</string>
-    <string name="press">press</string>
+    <string name="press" translatable="false">press</string>
     <string name="read_only">Read only</string>
-    <string name="recovery">recovery</string>
+    <string name="recovery" translatable="false">recovery</string>
     <string name="reduce_motion">Reduce motion</string>
     <string name="remove">Remove</string>
     <string name="remove_every_fetched_package">Remove every fetched package?</string>
@@ -204,15 +204,15 @@
     <string name="rename">Rename</string>
     <string name="replace_with_a_file">Replace with a file</string>
     <string name="replaced">Replaced:</string>
-    <string name="report">report</string>
-    <string name="reportworking">reportWorking</string>
-    <string name="residual">residual</string>
+    <string name="report" translatable="false">report</string>
+    <string name="reportworking" translatable="false">reportWorking</string>
+    <string name="residual" translatable="false">residual</string>
     <string name="restart">Restart</string>
     <string name="restart_the_app">Restart the app</string>
     <string name="restart_the_app_2">Restart the app?</string>
     <string name="restore">Restore</string>
     <string name="restore_a_backup_bcaz">Restore a backup (.bcaz)</string>
-    <string name="rule">rule</string>
+    <string name="rule" translatable="false">rule</string>
     <string name="run">Run</string>
     <string name="s_400_00_pkr_120_05_pkr">{400.00 PKR} @ 120.05 PKR</string>
     <string name="s_4_50_usd">-4.50 USD</string>
@@ -241,7 +241,7 @@
     <string name="show_fewer">Show fewer</string>
     <string name="source">Source</string>
     <string name="start_sharing">Start sharing</string>
-    <string name="statusline">statusLine</string>
+    <string name="statusline" translatable="false">statusLine</string>
     <string name="stop_sharing">Stop sharing</string>
     <string name="support_on_ko_fi">Support on Ko-fi</string>
     <string name="tags_and_links">Tags and links</string>
@@ -255,12 +255,12 @@
     <string name="this_backup_is_encrypted">This backup is encrypted</string>
     <string name="this_page_could_not_be_opened">This page could not be opened.</string>
     <string name="time">Time</string>
-    <string name="title">title</string>
+    <string name="title" translatable="false">title</string>
     <string name="trip_reimbursed_invoice_4411">#trip -#reimbursed, ^invoice-4411</string>
     <string name="try_again">Try again</string>
     <string name="undo">Undo</string>
-    <string name="undomessage">undoMessage</string>
-    <string name="undooffer">undoOffer</string>
+    <string name="undomessage" translatable="false">undoMessage</string>
+    <string name="undooffer" translatable="false">undoOffer</string>
     <string name="unlink">Unlink</string>
     <string name="update">Update</string>
     <string name="update_packages">Update packages</string>
@@ -276,7 +276,7 @@
     <string name="what_running_a_script_means">What running a script means</string>
     <string name="what_s_new">What\'s new</string>
     <string name="your_ledger_is_ready">Your ledger is ready</string>
-    <string name="zoom_pressed">zoom-pressed</string>
+    <string name="zoom_pressed" translatable="false">zoom-pressed</string>
     <string name="units">Units</string>
     <string name="at_cost">At cost</string>
     <string name="market_value">✓ Market value</string>
