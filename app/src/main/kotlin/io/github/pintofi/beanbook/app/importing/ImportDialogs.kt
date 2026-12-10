@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.font.FontWeight
 import io.github.pintofi.beanbook.app.ui.MessageBox
 import io.github.pintofi.beanbook.app.ui.NoticeKind
+import io.github.pintofi.beanbook.app.ui.WorkingBanner
 import io.github.pintofi.beanbook.core.data.PreviewLine
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -87,9 +88,10 @@ fun ImportDialogs(
     onCancel: () -> Unit,
 ) {
     when (state) {
+        // The same moving banner as the copy that follows, where a bare line of text looked stuck.
         is ImportState.Reading -> AlertDialog(
             onDismissRequest = {},
-            title = { Text("Reading ${state.name}…") },
+            text = { WorkingBanner("Reading ${state.name}…") },
             confirmButton = {},
         )
         is ImportState.NeedsFolder -> NeedsFolderDialog(state, onChooseFolder, onImportAlone, onCancel)

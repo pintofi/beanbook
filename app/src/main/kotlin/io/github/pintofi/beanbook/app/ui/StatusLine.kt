@@ -59,7 +59,7 @@ fun StatusLine(
  * the words at reading size, a larger indicator, and a bar that keeps moving along its foot.
  */
 @Composable
-private fun WorkingBanner(text: String, modifier: Modifier) {
+fun WorkingBanner(text: String, modifier: Modifier = Modifier) {
     Surface(
         modifier = modifier
             .fillMaxWidth()
