@@ -455,10 +455,10 @@ fun QuickAddScreen(
         // Taken once: the prefill is reported as applied at once, and the note stays while the text is edited.
         val sharedNote = remember { sharedInto }
         if (sharedNote != null) {
-            Text(
+            MessageBox(
                 "Shared text. This entry will be added to $sharedNote.",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                modifier = Modifier.padding(bottom = 8.dp),
+                kind = NoticeKind.INFO,
             )
         }
 

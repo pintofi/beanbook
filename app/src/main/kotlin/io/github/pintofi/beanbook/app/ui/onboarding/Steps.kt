@@ -562,7 +562,8 @@ internal fun FinishPage(
                     Highlight(if (creation.imported) "Copied as they are" else "Your new ledger", creation.summary)
                     if (creation.facts != null || creation.factsPending) LedgerHairline()
                     when {
-                        creation.facts != null -> Highlight("What Beancount found", factsLine(creation.facts))
+                        creation.facts != null ->
+                            Highlight("What Beancount found", factsLine(creation.facts, creation.imported))
                         creation.factsPending -> WorkingBanner("Having Beancount read it…")
                     }
                 }
@@ -592,10 +593,13 @@ internal fun FinishPage(
     }
 }
 
-private fun plural(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one else many}"
+private fun plural(n: Int, one: String, many: String = one + "s") =
+    "${"%,d".format(n)} ${if (n == 1) one else many}"
 
-private fun factsLine(f: LedgerFacts): String {
+private fun factsLine(f: LedgerFacts, imported: Boolean): String {
     val errors = if (f.errors == 0) "no errors" else plural(f.errors, "error") + ", which the app lists"
+    // A new ledger's first row already counts its files and accounts.
+    if (!imported) return "${plural(f.entries, "entry", "entries")}, with $errors."
     return "${plural(f.files, "file")}, ${plural(f.entries, "entry", "entries")} and " +
         "${plural(f.accounts, "account")}, with $errors."
 }
