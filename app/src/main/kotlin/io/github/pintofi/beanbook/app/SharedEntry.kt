@@ -64,6 +64,9 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
     var pending: TransactionDraft? by mutableStateOf(null)
     private var pendingText: String? = null
 
+    /** An add-entry request from the tile or the launcher shortcut, waiting for a project to be picked. */
+    var pendingAdd: Boolean by mutableStateOf(false)
+
     private companion object {
         const val KEY = "shared_text_pending"
     }
@@ -90,6 +93,17 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
         if (!several) openForm()
     }
 
+    /**
+     * The entry form asked for from outside (the Quick Settings tile, the launcher shortcut): opens now, or after
+     * the person picks a project when there is more than one, as for shared text.
+     */
+    fun takeAdd() {
+        val app = context.applicationContext as BeancountApplication
+        val several = app.projectsState.projects.value.size > 1 &&
+            app.remoteState.status.value !is EngineStatus.Serving
+        if (several) pendingAdd = true else openForm()
+    }
+
     fun choose() {
         entry = pending
         cancel()
@@ -98,6 +112,7 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
     fun cancel() {
         pending = null
         pendingText = null
+        pendingAdd = false
     }
 
     /** Kept across the activity being recreated or its process ending while the question is open. */
@@ -117,8 +132,8 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
     /** The question, while there is one; [onChosen] gets the project the person picked. */
     @Composable
     fun AskProject(projects: List<ProjectSummary>, activeId: String?, onChosen: (String) -> Unit) {
-        if (pending == null) return
-        SharedProjectChoice(projects, activeId, onCancel = ::cancel) { id ->
+        if (pending == null && !pendingAdd) return
+        SharedProjectChoice(projects, activeId, onCancel = ::cancel, forAdd = pendingAdd) { id ->
             onChosen(id)
             choose()
             openForm()
@@ -135,11 +150,15 @@ internal fun SharedProjectChoice(
     projects: List<ProjectSummary>,
     activeId: String?,
     onCancel: () -> Unit,
+    forAdd: Boolean = false,
     onChoose: (String) -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onCancel,
-        title = { Text(stringResource(R.string.add_this_to_which_project)) },
+        title = {
+            val title = if (forAdd) R.string.add_an_entry_to_which_project else R.string.add_this_to_which_project
+            Text(stringResource(title))
+        },
         text = {
             Column {
                 projects.sortedByDescending { it.id == activeId }.forEach { project ->

@@ -428,7 +428,10 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        route(widgetTarget(app)?.surface ?: OpenPage.from(intent))
+        val widget = widgetTarget(app)?.surface
+        // A recreated activity (rotation) must not ask again for a request already answered.
+        if (widget != null || savedInstanceState != null) route(widget ?: OpenPage.from(intent))
+        else routeFromOutside(OpenPage.from(intent))
         if (savedInstanceState == null) share.take(intent) else share.restore(savedInstanceState)
 
         setContent {

@@ -290,4 +290,5 @@
     <string name="read_more_about_fava">Read more about Fava</string>
     <string name="pick_up_where_i_left_off">Pick up where I left off</string>
     <string name="pick_up_where_i_left_off_description">Pick up where I left off. Goes back to the setup you started.</string>
+    <string name="add_an_entry_to_which_project">Add an entry to which project?</string>
 </resources>
