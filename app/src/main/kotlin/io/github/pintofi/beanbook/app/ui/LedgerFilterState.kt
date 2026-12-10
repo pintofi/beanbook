@@ -92,7 +92,7 @@ class LedgerFilterState {
             val result = matcher?.invoke(request)
             answer = result?.getOrNull()
             unavailable = when {
-                result == null -> "This ledger has no engine to apply a filter with."
+                result == null -> "Filters are not available for this ledger right now."
                 result.isFailure -> "The filter could not be applied: ${result.exceptionOrNull()?.message}"
                 else -> null
             }
