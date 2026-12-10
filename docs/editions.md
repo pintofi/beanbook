@@ -11,7 +11,7 @@ opens unchanged in the other, and in desktop Beancount.
 | Local Beancount and Fava | Included | Included |
 | User plugins and extensions | Pure Python only | Pure Python and compatible native packages |
 | Android bridge in user Python | Withheld | Available |
-| Optional package downloads | None | User-confirmed |
+| Optional package downloads | None; a plugin can be added from a file | User-confirmed; the in-app list installs plugins instead |
 | App updates | Google Play | Signed package, confirmed by you |
 
 Everything not in that table is shared: reports, editing, documents, backups, remote mode,
