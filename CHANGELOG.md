@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - More has an Entry files page, where each kind of entry (transaction, balance, note and the rest) and the accounts you open or close get the file they are saved to by default, per project. The choice comes back with a backup. ([#490])
 
 ### Fixed
+- Reading a ledger file to import shows the same moving banner as the import that follows, and the banner says Importing while files are copied. With animation off its bar holds still. ([#539])
 - Exporting a copy of a project that stops part-way now says how many files were written, instead of "Nothing was exported" ([#503]).
 - A file that a Fava extension's config names, such as `files/beangrow.pbtxt`, is now mirrored and imported with the ledger. ([#488])
 
@@ -482,3 +483,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#499]: https://github.com/pintofi/beanbook/issues/499
 [#500]: https://github.com/pintofi/beanbook/issues/500
 [#503]: https://github.com/pintofi/beanbook/issues/503
+[#539]: https://github.com/pintofi/beanbook/issues/539

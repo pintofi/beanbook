@@ -183,7 +183,7 @@ class ProjectsState(
         val archive = heldBackup ?: return
         val firstRun = activeId.value == null || onboarding.value
         if (!importing.compareAndSet(false, true)) {
-            _message.value = "Still reading the last one. Wait for it to finish."
+            _message.value = "Still importing the last one. Wait for it to finish."
             return
         }
         val own = passphrase?.copyOf()
@@ -306,12 +306,12 @@ class ProjectsState(
         // setup's last page says what came in and asks what to do next.
         val firstRun = activeId.value == null || onboarding.value
         if (!importing.compareAndSet(false, true)) {
-            _message.value = "Still reading the last one. Wait for it to finish."
+            _message.value = "Still importing the last one. Wait for it to finish."
             return
         }
         scope.launch {
             try {
-                _message.value = "Reading…"
+                _message.value = "Importing…"
                 val outcome = withContext(Dispatchers.IO) {
                     runCatching {
                         try {
