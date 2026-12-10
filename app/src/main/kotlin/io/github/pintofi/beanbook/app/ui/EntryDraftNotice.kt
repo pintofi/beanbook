@@ -36,16 +36,18 @@ class EntryDraftHandle(
 /** Says the form was filled in from what was kept, and lets the person start again. */
 @Composable
 internal fun PickedUpNotice(onDiscard: () -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth().padding(bottom = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            "Picked up where you left off.",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        OutlinedButton(onClick = onDiscard) { Text(stringResource(R.string.discard)) }
+    Notice(NoticeTone.QUIET, modifier = modifier.padding(bottom = 8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                "Picked up where you left off.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            OutlinedButton(onClick = onDiscard) { Text(stringResource(R.string.discard)) }
+        }
     }
 }

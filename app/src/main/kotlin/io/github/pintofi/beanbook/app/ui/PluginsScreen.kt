@@ -444,11 +444,7 @@ private fun PackagesSection(
                     }
                 }
                 message?.let {
-                    Text(
-                        it,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                    MessageBox(it)
                 }
             }
         }
