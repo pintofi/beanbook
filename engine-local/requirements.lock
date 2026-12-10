@@ -4,13 +4,13 @@
 #
 # Only fava and beancount were pinned before this file existed; every transitive
 # dependency floated, and two clean builds of the same commit resolved click 8.4.2
-# and click 8.5.0 (docs/milestones/m14-part5.md).
+# and click 8.5.0.
 #
 # A hash on any line puts pip into --require-hashes mode for the whole file, so
 # every requirement must carry one and nothing can be installed that was not
 # written down here. Digests come from PyPI's API where it publishes them, and are
 # computed by downloading the file where it does not — Chaquopy's index publishes
-# none (docs/milestones/m14-part9.md).
+# none.
 #
 # beancount and watchfiles are not here: they are cross-built, not reproducible
 # byte for byte, and a hash recorded on one machine cannot match a wheel built on
