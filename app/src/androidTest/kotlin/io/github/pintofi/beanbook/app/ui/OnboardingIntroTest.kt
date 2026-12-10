@@ -75,10 +75,10 @@ class OnboardingIntroTest {
     @Test fun eachPageEndsWithAReadMoreLink() {
         flow(newSetup())
         compose.onNodeWithContentDescription("Get started", substring = true).performClick()
-        compose.onNodeWithContentDescription("Read more about Beancount (opens your browser)")
+        compose.onNodeWithContentDescription("Read more about Beancount")
             .performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("Next").performClick()
-        compose.onNodeWithContentDescription("Read more about Fava (opens your browser)")
+        compose.onNodeWithContentDescription("Read more about Fava")
             .performScrollTo().assertIsDisplayed()
     }
 

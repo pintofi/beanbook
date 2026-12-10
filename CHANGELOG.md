@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- The Beancount and Fava introduction pages explain more and each ends with a Read more button that opens the project's own pages in your browser. ([#540])
+- The Beancount and Fava introduction pages explain more and each ends with a Read more button that opens the project's own pages in your browser. ([#540], [#543])
 - Sharing plain text from another app to Beanbook opens a new entry with the text as its description, and fills in the date or the amount when the text names exactly one and the currency is clear, and asks which project when you have more than one, and says which project the entry will be added to ([#493], [#496], [#497], [#498], [#499]). Asking for a new entry from the launcher shortcut or a share no longer resets a form that is open.
 - A Quick Settings tile, "New entry", opens the entry form; add it from the Quick Settings edit panel ([#24]).
 - Long-pressing the Beanbook icon on the home screen offers "Add a new entry", which opens the entry form ([#492]).
@@ -486,3 +486,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#503]: https://github.com/pintofi/beanbook/issues/503
 [#539]: https://github.com/pintofi/beanbook/issues/539
 [#540]: https://github.com/pintofi/beanbook/issues/540
+[#543]: https://github.com/pintofi/beanbook/issues/543
