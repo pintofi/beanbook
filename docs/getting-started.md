@@ -5,6 +5,8 @@ what to do when something goes wrong. It assumes you already know Beancount synt
 
 Get Beanbook from [F-Droid](https://f-droid.org/en/packages/io.github.pintofi.beanbook.expert/) or
 the [GitHub releases page](https://github.com/pintofi/beanbook/releases/latest).
+[Installing, checking a download and updating](install-and-updates.md) covers which file to take and how to
+check it.
 
 ## Your first project
 
