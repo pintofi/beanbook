@@ -9,7 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - The Beancount and Fava introduction pages explain more and each ends with a Read more button that opens the project's own pages in your browser. ([#540], [#543])
-- The Beancount and Fava introduction pages explain more and each ends with a Read more button that opens the project's own pages in your browser. ([#540])
 - The page after creating or importing a ledger says what Beancount found: files, entries, accounts and errors. ([#541])
 - Sharing plain text from another app to Beanbook opens a new entry with the text as its description, and fills in the date or the amount when the text names exactly one and the currency is clear, and asks which project when you have more than one, and says which project the entry will be added to ([#493], [#496], [#497], [#498], [#499]). Asking for a new entry from the launcher shortcut or a share no longer resets a form that is open.
 - A Quick Settings tile, "New entry", opens the entry form; add it from the Quick Settings edit panel ([#24]).
@@ -17,6 +16,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An entry you are typing is kept, so switching to another app and having Android end Beanbook does not lose it; the form opens again with "Picked up where you left off" and a Discard button. ([#491], [#500])
 - The entry forms have a "Save to" choice: any file your ledger reads, or a new file you name, which Beanbook includes from the main file after you approve the line. ([#489])
 - More has an Entry files page, where each kind of entry (transaction, balance, note and the rest) and the accounts you open or close get the file they are saved to by default, per project. The choice comes back with a backup. ([#490])
+
+### Changed
+- The add-entry tile and launcher shortcut ask which project the entry goes to when you have more than one. ([#546])
+- The Shared text line, the Picked up where you left off line and the message under a plugin's actions now sit in boxes like the app's other messages. ([#545])
+- The welcome page offers three ways in as rows: new to plain-text accounting, already keeping a ledger, and running Fava on a server. ([#542])
 
 ### Fixed
 - Reading a ledger file to import shows the same moving banner as the import that follows, and the banner says Importing while files are copied. With animation off its bar holds still. ([#539])
@@ -31,8 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The first run has two short pages on Beancount and Fava before setup, with Skip to setup, and they can be reopened from About. ([#461])
 
 ### Changed
-- The Shared text line, the Picked up where you left off line and the message under a plugin's actions now sit in boxes like the app's other messages. ([#545])
-- The welcome page offers three ways in as rows: new to plain-text accounting, already keeping a ledger, and running Fava on a server. ([#542])
 - On the entry form, what is wrong is listed among the boxes instead of in the pinned bar, and a refused Save scrolls to it and reads it out; only the Save button stays pinned. ([#480])
 - On the entry form the keyboard's Next key now walks from the date through payee and description to each posting's account and amount, and choosing an account suggestion moves on to its amount. ([#479])
 - The entry form no longer says a field is wrong while you are still typing in it or before you reach it; pressing Save says everything that is wrong and writes nothing. ([#478])
@@ -494,3 +496,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#542]: https://github.com/pintofi/beanbook/issues/542
 [#543]: https://github.com/pintofi/beanbook/issues/543
 [#545]: https://github.com/pintofi/beanbook/issues/545
+[#546]: https://github.com/pintofi/beanbook/issues/546
