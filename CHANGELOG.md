@@ -7,10 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.8] - 2026-12-10
+
 ### Added
 - The Beancount and Fava introduction pages explain more and each ends with a Read more button that opens the project's own pages in your browser. ([#540], [#543])
 - The page after creating or importing a ledger says what Beancount found: files, entries, accounts and errors. ([#541])
-- Sharing plain text from another app to Beanbook opens a new entry with the text as its description, and fills in the date or the amount when the text names exactly one and the currency is clear, and asks which project when you have more than one, and says which project the entry will be added to ([#493], [#496], [#497], [#498], [#499]). Asking for a new entry from the launcher shortcut or a share no longer resets a form that is open.
+- Sharing plain text from another app opens a new entry with the text as its description, fills in a date or amount only when the text names exactly one, and asks which project when you have more than one. ([#493], [#496], [#497], [#498], [#499])
 - A Quick Settings tile, "New entry", opens the entry form; add it from the Quick Settings edit panel ([#24]).
 - Long-pressing the Beanbook icon on the home screen offers "Add a new entry", which opens the entry form ([#492]).
 - An entry you are typing is kept, so switching to another app and having Android end Beanbook does not lose it; the form opens again with "Picked up where you left off" and a Discard button. ([#491], [#500])
@@ -23,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The welcome page offers three ways in as rows: new to plain-text accounting, already keeping a ledger, and running Fava on a server. ([#542])
 
 ### Fixed
+- Asking for a new entry from the launcher shortcut or a share no longer resets a form that is open. ([#493])
 - Reading a ledger file to import shows the same moving banner as the import that follows, and the banner says Importing while files are copied. With animation off its bar holds still. ([#539])
 - Exporting a copy of a project that stops part-way now says how many files were written, instead of "Nothing was exported" ([#503]).
 - A file that a Fava extension's config names, such as `files/beangrow.pbtxt`, is now mirrored and imported with the ledger. ([#488])
@@ -300,7 +303,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A refused save names the errors it would add; accounts the ledger has not opened are refused.
 - Widgets keep each project's figures.
 
-[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.0.7...HEAD
+[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.0.8...HEAD
+[1.0.8]: https://github.com/pintofi/beanbook/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/pintofi/beanbook/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/pintofi/beanbook/compare/v1.0.5...v1.0.6
 [1.0.5]: https://github.com/pintofi/beanbook/compare/v1.0.4...v1.0.5
