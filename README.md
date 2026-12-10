@@ -535,44 +535,42 @@ that need an emulator run once a week instead, and their failures do not block a
 
 ## Roadmap
 
-What is planned, as a checklist. Each line is an issue; [ROADMAP.md](ROADMAP.md) has the reasoning
-and the status of every item.
+What is planned, as a checklist. Each item is an issue; [ROADMAP.md](ROADMAP.md) has the reasoning
+and the status of every item, and the [changelog](CHANGELOG.md) lists what each release changed.
+
+<details>
+<summary><b>Shipped: 1.0 to 1.0.7</b></summary>
 
 - [x] **1.0**: local Beancount and Fava on the phone, entry forms, documents and scanning, backup,
-      mirror, remote Fava, plugins and extensions, Share on Wi-Fi
 - [x] **1.0.1**: one APK per processor type, Trash for deleted projects, and fixes from the repository review
 - [x] **1.0.2 Trust and polish**: the scanner reworked, account details, encrypted scheduled backups, a document trash, and many fixes
-  - [x] Review every file in the repository: 15 of 15 areas done ([#16](https://github.com/pintofi/beanbook/issues/16))
-  - [x] A guided first run and an Accounts page, merged for 1.0.2 ([#128](https://github.com/pintofi/beanbook/issues/128), [#130](https://github.com/pintofi/beanbook/issues/130))
-  - [x] Fixes from daily use: filter, widgets, amounts, documents, buttons, merged for 1.0.2 ([#138](https://github.com/pintofi/beanbook/pull/138), [#141](https://github.com/pintofi/beanbook/pull/141))
-  - [x] Safety fixes from a second look: remote retry, backups, PDF pages, plugin list, import, templates, merged for 1.0.2 ([#156](https://github.com/pintofi/beanbook/issues/156), [#157](https://github.com/pintofi/beanbook/issues/157), [#158](https://github.com/pintofi/beanbook/issues/158))
-  - [x] The document scanner reworked: auto-capture, review screen, styles, crop, detection, page size, merged for 1.0.2 ([#179](https://github.com/pintofi/beanbook/issues/179) to [#184](https://github.com/pintofi/beanbook/issues/184))
-  - [x] A smaller OpenCV build, measured and deferred for its small gain ([#185](https://github.com/pintofi/beanbook/issues/185))
-  - [x] The rest of the 1.0.2 bugs and tidy-ups ([milestone](https://github.com/pintofi/beanbook/milestone/1))
-  - [x] Fava's own editor stays Fava's: it saves as Fava does, and the limitation is documented ([#17](https://github.com/pintofi/beanbook/issues/17))
 - [x] **1.0.3 Trust and polish**: the scanner's zoom slider, one Filters button for Home, Journal and Balances, the basis choice on the Journal and the widgets, a notice for an old WebView, and many fixes
-  - [x] Screenshot tests, light and dark, 200% text ([#20](https://github.com/pintofi/beanbook/issues/20))
-  - [x] Reproducible wheels and APK checked in CI ([#22](https://github.com/pintofi/beanbook/issues/22))
 - [x] **1.0.4 Trust and polish, continued**: the flag is Cleared, Pending or any other flag, a backup can be restored from the first-run setup, one Journal filter at a time, widgets that follow the system colours, and many fixes
 - [x] **1.0.5 Trust and polish, continued**: plugin and package updates, Share on Wi-Fi editing, importing by selecting your Beancount file, Save anyway, renaming a project, colour for each project, and many fixes
-  - [x] Updating and going back for plugins and packages: check upstream, update, keep it only if it loads, go back ([#343](https://github.com/pintofi/beanbook/issues/343)), merged for 1.0.5
-  - [x] Share on Wi-Fi opens by a private network name and can allow editing, and Fava's own editor saves through the write protocol ([#387](https://github.com/pintofi/beanbook/issues/387), [#388](https://github.com/pintofi/beanbook/issues/388)), merged for 1.0.5
-  - [x] The Accounts page starts with the form to open an account, and its groups open and close ([#410](https://github.com/pintofi/beanbook/issues/410)), merged for 1.0.5
-  - [x] Save anyway: a change you typed that adds an error asks instead of only refusing ([#411](https://github.com/pintofi/beanbook/issues/411)), merged for 1.0.5
-  - [x] Importing a ledger by selecting its file: any name, the files it links to come with it in the same folders, after a preview; the mirror covers exactly those files ([#369](https://github.com/pintofi/beanbook/issues/369)), merged for 1.0.5
-  - [x] Renaming a project ([#368](https://github.com/pintofi/beanbook/issues/368)), merged for 1.0.5
 - [x] **1.0.6 Trust and polish, continued**: one Filters sheet, a backup that can carry app data, plugins turned off on restore, and approval before a new ledger file or line
-  - [x] One Filters sheet on Home, Journal and Balances, with an amount box and account suggestions ([#442](https://github.com/pintofi/beanbook/issues/442)), merged for 1.0.6
-  - [x] Backup of the app's own data, chosen item by item ([#455](https://github.com/pintofi/beanbook/issues/455)), merged for 1.0.6
 - [x] **1.0.7 Trust and polish, continued**: an entry form you can finish from the keyboard, a What's new sheet, and Undo for account changes
-  - [x] Instrumentation tests in CI, weekly ([#19](https://github.com/pintofi/beanbook/issues/19)), merged for 1.0.7
-  - [x] A click-through walkthrough of the app on the site ([#160](https://github.com/pintofi/beanbook/issues/160)), merged for 1.0.7
+
+</details>
+
 - [ ] **1.0.8 Trust and polish, continued** (now)
   - [x] User-facing strings moved into resources ([#21](https://github.com/pintofi/beanbook/issues/21), [#76](https://github.com/pintofi/beanbook/issues/76))
   - [x] Hand-passed parameters grouped into state holders ([#67](https://github.com/pintofi/beanbook/issues/67))
-- [ ] **1.1.0 Capture**: add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)); a Quick Settings tile and shortcut ([#24](https://github.com/pintofi/beanbook/issues/24)); templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)); rules that suggest the account for a shared message ([#283](https://github.com/pintofi/beanbook/issues/283)); settling an entry with a linked refund or pay-back ([#242](https://github.com/pintofi/beanbook/issues/242))
-- [ ] **1.2.0 Reconcile and import**: a reconcile screen ([#26](https://github.com/pintofi/beanbook/issues/26)); bank statements on the phone ([#27](https://github.com/pintofi/beanbook/issues/27)); Syncthing conflict files ([#28](https://github.com/pintofi/beanbook/issues/28))
-- [ ] **1.3.0 Reach**: a send queue for a remote Fava ([#29](https://github.com/pintofi/beanbook/issues/29)); price updates on request ([#30](https://github.com/pintofi/beanbook/issues/30)); translations ([#31](https://github.com/pintofi/beanbook/issues/31)); Git sync that never merges for you ([#154](https://github.com/pintofi/beanbook/issues/154))
+  - [x] Measured speed figures for the README ([#363](https://github.com/pintofi/beanbook/issues/363))
+- [ ] **1.1.0 Capture**: get an entry into the ledger faster, from anywhere on the phone
+  - [ ] Add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)): a bank SMS or a receipt becomes a draft in two taps
+  - [ ] A Quick Settings tile and launcher shortcut ([#24](https://github.com/pintofi/beanbook/issues/24)): built, ships in the next release
+  - [ ] Templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)): rent and subscriptions are the same entry every month
+  - [ ] Rules that suggest the account for a shared message ([#283](https://github.com/pintofi/beanbook/issues/283)): "Zomato" lands in Expenses:Food without choosing it each time
+  - [ ] Settle an entry ([#242](https://github.com/pintofi/beanbook/issues/242)): a refund, pay-back or reimbursement linked to the original, so the real spend shows
+- [ ] **1.2.0 Reconcile and import**: check the ledger against the bank
+  - [ ] A reconcile screen ([#26](https://github.com/pintofi/beanbook/issues/26)): compare the ledger with a bank statement, line by line
+  - [ ] Import bank statements on the phone ([#27](https://github.com/pintofi/beanbook/issues/27)): the Beancount importers are already bundled
+  - [ ] Syncthing conflict files in Mirror ([#28](https://github.com/pintofi/beanbook/issues/28)): a common way to sync a ledger folder, and it leaves conflict copies
+- [ ] **1.3.0 Reach**: use it with less setup and more of the world
+  - [ ] A send queue for a remote Fava ([#29](https://github.com/pintofi/beanbook/issues/29)): add entries when the server is not reachable
+  - [ ] Price updates on request, Expert edition ([#30](https://github.com/pintofi/beanbook/issues/30)): opt-in, never automatic
+  - [ ] Translations ([#31](https://github.com/pintofi/beanbook/issues/31)): Beancount has a large non-English community
+  - [ ] Git sync for a project ([#154](https://github.com/pintofi/beanbook/issues/154)): pull and push, never an automatic merge; a conflict stops and asks
 
 Not planned: merging conflicting edits for you, cloud OCR or text AI, accounts, analytics and ads.
 
