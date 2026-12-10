@@ -4,6 +4,8 @@ import io.github.pintofi.beanbook.app.R
 
 import androidx.compose.ui.res.stringResource
 
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -144,6 +146,12 @@ private fun BeancountContent() {
     WelcomeExample()
     RuledColumn {
         Highlight(
+            "Every entry adds up to zero",
+            "In the example, 4.50 leaves Cash and lands under Food, so the two figures cancel. Beancount checks " +
+                "that every entry balances, which is how a typo shows up.",
+        )
+        LedgerHairline()
+        Highlight(
             "Five kinds of account",
             "Every account starts with one of five names: Assets, Liabilities, Equity, Income and Expenses.",
         )
@@ -174,7 +182,14 @@ private fun BeancountContent() {
             "They stay in the app's storage on this phone until you export a copy, keep a mirror in a folder " +
                 "you choose, or make a backup.",
         )
+        LedgerHairline()
+        Highlight(
+            "Beancount checks it",
+            "You can state what an account should hold on a date. If the ledger disagrees, Beancount reports an " +
+                "error and the app shows it.",
+        )
     }
+    ReadMore(stringResource(R.string.read_more_about_beancount), BEANCOUNT_URL)
 }
 
 @Composable
@@ -201,7 +216,27 @@ private fun FavaContent() {
             "Your own server",
             "If you run Fava on your own server, Beanbook can show that instead. Set it up under More, then Remote.",
         )
+        LedgerHairline()
+        Highlight(
+            "What you can ask it",
+            "The query page answers questions about your entries, such as what you spent by account, using " +
+                "Beancount's query language.",
+        )
     }
+    ReadMore(stringResource(R.string.read_more_about_fava), FAVA_URL)
+}
+
+private const val BEANCOUNT_URL = "https://beancount.github.io/docs/the_double_entry_counting_method/"
+private const val FAVA_URL = "https://beancount.github.io/fava/"
+
+/** A link to the project's own pages. It opens the browser when tapped and fetches nothing before that. */
+@Composable
+private fun ReadMore(label: String, url: String) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    OutlinedButton(
+        onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } },
+        modifier = Modifier.semantics { contentDescription = label },
+    ) { Text(label) }
 }
 
 /** A drawing of what Reports looks like: two rows, each with a bar. Not the person's figures, and says so. */
