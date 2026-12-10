@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.onboarding.AccountChoice
 import io.github.pintofi.beanbook.app.onboarding.Creation
+import io.github.pintofi.beanbook.app.onboarding.LedgerFacts
 import io.github.pintofi.beanbook.app.onboarding.SetupDraft
 import io.github.pintofi.beanbook.app.ui.AmountField
 import io.github.pintofi.beanbook.app.ui.DateField
@@ -49,6 +50,10 @@ import io.github.pintofi.beanbook.app.ui.FolioHeading
 import io.github.pintofi.beanbook.app.ui.FolioNote
 import io.github.pintofi.beanbook.app.ui.FolioRow
 import io.github.pintofi.beanbook.app.ui.FolioSwitchRow
+import io.github.pintofi.beanbook.app.ui.Highlight
+import io.github.pintofi.beanbook.app.ui.LedgerHairline
+import io.github.pintofi.beanbook.app.ui.RuledColumn
+import io.github.pintofi.beanbook.app.ui.WorkingBanner
 import io.github.pintofi.beanbook.app.ui.NumberField
 import io.github.pintofi.beanbook.app.ui.StatusLine
 import io.github.pintofi.beanbook.app.ui.SquircleCheckbox
@@ -553,7 +558,14 @@ internal fun FinishPage(
             }
             is Creation.Done -> {
                 Text(stringResource(R.string.your_ledger_is_ready), style = MaterialTheme.typography.headlineSmall)
-                Text(creation.summary, style = MaterialTheme.typography.bodyMedium)
+                RuledColumn {
+                    Highlight(if (creation.imported) "Copied as they are" else "Your new ledger", creation.summary)
+                    if (creation.facts != null || creation.factsPending) LedgerHairline()
+                    when {
+                        creation.facts != null -> Highlight("What Beancount found", factsLine(creation.facts))
+                        creation.factsPending -> WorkingBanner("Having Beancount read it…")
+                    }
+                }
                 Button(onClick = { onFinish(creation.projectId, true) }, modifier = Modifier.fillMaxWidth()) {
                     Text(if (creation.imported) "Add an entry" else "Add your first entry")
                 }
@@ -578,6 +590,14 @@ internal fun FinishPage(
             }
         }
     }
+}
+
+private fun plural(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one else many}"
+
+private fun factsLine(f: LedgerFacts): String {
+    val errors = if (f.errors == 0) "no errors" else plural(f.errors, "error") + ", which the app lists"
+    return "${plural(f.files, "file")}, ${plural(f.entries, "entry", "entries")} and " +
+        "${plural(f.accounts, "account")}, with $errors."
 }
 
 private fun Modifier.fillMaxSize(): Modifier = this.then(Modifier.fillMaxWidth())
