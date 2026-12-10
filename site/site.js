@@ -214,31 +214,31 @@
         "notes": [
           {
             "x": 24.0,
-            "y": 6.6,
+            "y": 8.6,
             "label": "Switch projects",
             "text": "The ledger you are in, its number of transactions and whether Beancount found errors. Tap to open another."
           },
           {
             "x": 53.5,
-            "y": 18.6,
+            "y": 20.7,
             "label": "Filters",
             "text": "Narrow what Home, the Journal and Balances add up by period, text, tags, amount or account."
           },
           {
             "x": 35.5,
-            "y": 29.6,
+            "y": 31.6,
             "label": "Totals from your entries",
             "text": "Net worth, income and expenses, worked out by Beancount and double-ruled like a closed column."
           },
           {
             "x": 84.3,
-            "y": 41.1,
+            "y": 43.2,
             "label": "Units, At cost or Market value",
             "text": "The same switch Fava has: the figures on Home, Balances and the widgets follow it."
           },
           {
             "x": 43.7,
-            "y": 60.3,
+            "y": 62.3,
             "label": "Where the money went",
             "text": "This month's spending by category, compared with the month before."
           },
@@ -256,31 +256,31 @@
         "notes": [
           {
             "x": 53.5,
-            "y": 17.0,
+            "y": 19.0,
             "label": "Filters",
             "text": "Find transactions by period, text, tags, amount or account."
           },
           {
             "x": 83.7,
-            "y": 25.7,
+            "y": 27.8,
             "label": "Units, At cost or Market value",
             "text": "Show the amounts as held, at what they cost, or at market value."
           },
           {
             "x": 35.0,
-            "y": 34.6,
+            "y": 36.6,
             "label": "Errors, Pending, Other flags",
             "text": "Choose one to narrow the list to entries with errors, pending entries, or entries with another flag."
           },
           {
             "x": 36.2,
-            "y": 75.3,
+            "y": 77.3,
             "label": "Open an entry",
             "text": "Tap to see a transaction and clone, edit or delete it. Hold to select several."
           },
           {
             "x": 44.6,
-            "y": 78.2,
+            "y": 80.2,
             "label": "Linked receipts",
             "text": "A transaction with a document says so, and its page opens the file."
           }
@@ -292,31 +292,31 @@
         "notes": [
           {
             "x": 37.3,
-            "y": 18.8,
+            "y": 20.8,
             "label": "The entry itself",
             "text": "Its flag, payee and description, and the date it happened."
           },
           {
             "x": 85.6,
-            "y": 31.9,
+            "y": 33.9,
             "label": "Postings",
             "text": "Each account the entry touches and the amount, as written in the file."
           },
           {
             "x": 64.2,
-            "y": 49.1,
+            "y": 51.1,
             "label": "Its receipt",
             "text": "A document filed against this entry. View it or share it from here."
           },
           {
             "x": 31.9,
-            "y": 60.0,
+            "y": 62.0,
             "label": "Where it lives",
             "text": "The file and line the entry is on, so you can find it in your own text."
           },
           {
             "x": 36.7,
-            "y": 67.6,
+            "y": 69.7,
             "label": "Clone, edit or delete",
             "text": "Clone starts a new entry from this one. Edit and delete change the file, and delete can be undone."
           }
@@ -328,31 +328,31 @@
         "notes": [
           {
             "x": 73.2,
-            "y": 15.9,
+            "y": 17.9,
             "label": "Transactions and more",
             "text": "Switch to other Beancount entries: balance checks, prices, notes, documents."
           },
           {
             "x": 20.6,
-            "y": 34.2,
+            "y": 36.2,
             "label": "Flag",
             "text": "Cleared, pending or another flag, as Beancount writes it."
           },
           {
             "x": 24.1,
-            "y": 51.9,
+            "y": 53.9,
             "label": "Reuse the last entry",
             "text": "Fills in the accounts used the last time for this payee."
           },
           {
             "x": 42.5,
-            "y": 69.6,
+            "y": 71.6,
             "label": "Tags, links and details",
             "text": "Everything that belongs to the whole transaction."
           },
           {
             "x": 50.0,
-            "y": 60.7,
+            "y": 62.8,
             "label": "Payee and description",
             "text": "Suggestions come from what your ledger already uses, so names stay the same from one entry to the next."
           }
@@ -364,25 +364,25 @@
         "notes": [
           {
             "x": 73.2,
-            "y": 15.8,
+            "y": 17.9,
             "label": "Transactions and more",
             "text": "Switch to other Beancount entries: balance checks, prices, notes, documents."
           },
           {
             "x": 24.9,
-            "y": 38.2,
+            "y": 27.5,
             "label": "Postings",
             "text": "Each posting is an account and an amount. The form says what does not balance before you save."
           },
           {
             "x": 51.9,
-            "y": 57.1,
+            "y": 46.4,
             "label": "Will be written as",
             "text": "The exact lines, in the source face. What you see is what lands in the file."
           },
           {
             "x": 24.7,
-            "y": 68.8,
+            "y": 58.2,
             "label": "Save as a template",
             "text": "Keep this entry's shape, without its date, to start from next time."
           },
@@ -400,25 +400,25 @@
         "notes": [
           {
             "x": 53.5,
-            "y": 17.0,
+            "y": 19.0,
             "label": "Filters",
             "text": "Narrow the accounts by period, text, tags, amount or account."
           },
           {
             "x": 83.7,
-            "y": 25.7,
+            "y": 27.8,
             "label": "Units, At cost or Market value",
             "text": "The same switch as on Home: how holdings in other commodities are shown."
           },
           {
             "x": 79.5,
-            "y": 34.0,
+            "y": 36.0,
             "label": "Totals per branch",
             "text": "Each branch of the account tree adds up its children, double-ruled."
           },
           {
             "x": 22.4,
-            "y": 41.8,
+            "y": 43.8,
             "label": "Open or close a branch",
             "text": "Tap a branch to see the accounts beneath it, or fold them away."
           }
@@ -460,19 +460,19 @@
         "notes": [
           {
             "x": 72.5,
-            "y": 17.0,
+            "y": 19.0,
             "label": "Add and organize",
             "text": "Scan or attach on Add; Organize lists every document in the project."
           },
           {
             "x": 41.5,
-            "y": 32.9,
+            "y": 34.9,
             "label": "Filed where it belongs",
             "text": "Each document with the account it is filed under, or the entry it is attached to."
           },
           {
             "x": 36.9,
-            "y": 37.8,
+            "y": 39.9,
             "label": "Actions on the file",
             "text": "View it, share it, move it to another account, unlink it, or delete the file."
           }
@@ -484,21 +484,21 @@
         "notes": [
           {
             "x": 29.7,
-            "y": 22.2,
+            "y": 24.2,
             "label": "Your ledger",
             "text": "Projects, accounts, the ledger files themselves, and documents."
           },
           {
             "x": 30.6,
-            "y": 34.0,
+            "y": 36.1,
             "label": "Accounts",
             "text": "Open an account, or close one you no longer use."
           },
           {
-            "x": 28.9,
-            "y": 76.6,
-            "label": "Backup",
-            "text": "Write a backup, restore one, or schedule it."
+            "x": 31.2,
+            "y": 47.9,
+            "label": "Entry files",
+            "text": "Choose which file each kind of entry is saved to."
           }
         ]
       }
