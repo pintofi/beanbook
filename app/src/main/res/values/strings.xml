@@ -286,6 +286,6 @@
     <string name="market_value_w">Market value</string>
     <string name="show_market_value">Show market value</string>
     <string name="balances">Balances</string>
-    <string name="read_more_about_beancount">Read more about Beancount (opens your browser)</string>
-    <string name="read_more_about_fava">Read more about Fava (opens your browser)</string>
+    <string name="read_more_about_beancount">Read more about Beancount</string>
+    <string name="read_more_about_fava">Read more about Fava</string>
 </resources>
