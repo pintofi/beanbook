@@ -4,7 +4,6 @@
 # `beancount` (C++) and `watchfiles` (Rust) have no upstream Android wheels. Until this
 # script existed they were built by hand on one laptop and read out of ~/tools/wheels,
 # which meant no other machine — including a CI runner — could build the app at all
-# (docs/pending-verification.md N16).
 #
 # Everything here is fetched from the network with a pinned hash. Nothing is taken from
 # the developer's machine.
