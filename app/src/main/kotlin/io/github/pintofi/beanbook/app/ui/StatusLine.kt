@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -81,7 +80,8 @@ private fun WorkingBanner(text: String, modifier: Modifier) {
                 LedgerLoadingIndicator(size = 28.dp, color = BeancountTheme.ledger.rule)
                 Text(text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             }
-            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            // Still when animations are off, like the other rules (LedgerProgressRule).
+            LedgerProgressRule()
         }
     }
 }

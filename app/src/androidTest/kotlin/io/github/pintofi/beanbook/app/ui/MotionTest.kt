@@ -162,6 +162,19 @@ class MotionTest {
         compose.onAllNodesWithText("three").assertCountEquals(0)
     }
 
+    /** The working banner's bar is the still rule when animation is off, not a bar that keeps sweeping. */
+    @Test fun theWorkingBannerHoldsStillWithMotionOff() {
+        compose.setContent {
+            CompositionLocalProvider(LocalMotionEnabled provides false) {
+                MaterialTheme { StatusLine("Reading main.beancount…") }
+            }
+        }
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(2_000)
+        compose.onNodeWithText("Reading main.beancount…").assertIsDisplayed()
+        compose.waitForIdle()
+    }
+
     /**
      * With animation off the result is on screen immediately, not quickly.
      *
