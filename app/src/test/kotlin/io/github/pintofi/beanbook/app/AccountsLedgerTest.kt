@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app
 
 import java.io.File
 import java.nio.file.Files
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,6 +12,13 @@ class AccountsLedgerTest {
 
     private val project = Files.createTempDirectory("accounts-ledger").toFile()
     private val target = File(project, ACCOUNTS_FILE)
+
+    @Test fun `open and close go to the accounts file unless another file is chosen`() {
+        val main = File(project, "main.bean")
+        assertEquals(File(project, ACCOUNTS_FILE), accountsTarget(project, project, null))
+        assertEquals(File(project, "accounts/main.bean"), accountsTarget(project, project, "accounts/main.bean"))
+        assertEquals(main, accountsTarget(project, project, "main.bean"))
+    }
 
     @Test fun `a file the engine read last time is included`() {
         target.parentFile.mkdirs()

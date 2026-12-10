@@ -51,6 +51,9 @@ data class SaveTargets(
 /** The kind name the transaction form asks [SaveTargets.defaultFor] about. */
 const val TRANSACTION_KIND = "TRANSACTION"
 
+/** The kind name for `open` and `close`, which the Add page does not offer but the settings page does. */
+const val ACCOUNT_KIND = "ACCOUNT"
+
 /** "Save to", with the files the ledger reads, the app's own choice, and a new file. */
 @Composable
 fun SaveToPicker(targets: SaveTargets, kind: String, modifier: Modifier = Modifier, label: String = "Save to") {

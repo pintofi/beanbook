@@ -100,7 +100,7 @@ back, with "Picked up where you left off" and a Discard button. An entry being e
 photographed pages are not kept. A file this version cannot read is treated as no draft.
 
 **Default file per kind.** More → Entry files sets the file for each kind of entry (transaction, balance,
-pad, note, price, document, event, commodity, query, custom), per project. It is kept outside the project, in
+pad, note, price, document, event, commodity, query, custom) and for accounts you open or close, per project. It is kept outside the project, in
 `<app files>/entry-files/<id>`, one `KIND<TAB>path` line per kind, written durably, so an export and the
 mirror carry nothing of it. It follows the project to the trash and back and is deleted with it, comes back
 from a backup as the app data item "Where entries are saved", and is brought back automatically when a

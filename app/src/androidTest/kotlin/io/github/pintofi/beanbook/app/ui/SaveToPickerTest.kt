@@ -118,6 +118,7 @@ class EntryFilesScreenTest {
         compose.setContent { MaterialTheme { EntryFilesScreen(settings) } }
 
         compose.onNodeWithText("Transaction").performScrollTo()
+        compose.onNodeWithText("Accounts (open and close)").performScrollTo()
         compose.onNodeWithText("ledger.bean").performScrollTo().performClick()
         compose.onAllNodesWithText("books/2026.bean").onFirst().performClick()
 
