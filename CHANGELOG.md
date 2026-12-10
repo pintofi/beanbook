@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The first run has two short pages on Beancount and Fava before setup, with Skip to setup, and they can be reopened from About. ([#461])
 
 ### Changed
+- The welcome page offers three ways in as rows: new to plain-text accounting, already keeping a ledger, and running Fava on a server. ([#542])
 - On the entry form, what is wrong is listed among the boxes instead of in the pinned bar, and a refused Save scrolls to it and reads it out; only the Save button stays pinned. ([#480])
 - On the entry form the keyboard's Next key now walks from the date through payee and description to each posting's account and amount, and choosing an account suggestion moves on to its amount. ([#479])
 - The entry form no longer says a field is wrong while you are still typing in it or before you reach it; pressing Save says everything that is wrong and writes nothing. ([#478])
@@ -489,4 +490,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#539]: https://github.com/pintofi/beanbook/issues/539
 [#540]: https://github.com/pintofi/beanbook/issues/540
 [#541]: https://github.com/pintofi/beanbook/issues/541
+[#542]: https://github.com/pintofi/beanbook/issues/542
 [#543]: https://github.com/pintofi/beanbook/issues/543
