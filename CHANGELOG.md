@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The first run has two short pages on Beancount and Fava before setup, with Skip to setup, and they can be reopened from About. ([#461])
 
 ### Changed
+- The add-entry tile and launcher shortcut ask which project the entry goes to when you have more than one. ([#546])
 - The Shared text line, the Picked up where you left off line and the message under a plugin's actions now sit in boxes like the app's other messages. ([#545])
 - The welcome page offers three ways in as rows: new to plain-text accounting, already keeping a ledger, and running Fava on a server. ([#542])
 - On the entry form, what is wrong is listed among the boxes instead of in the pinned bar, and a refused Save scrolls to it and reads it out; only the Save button stays pinned. ([#480])
@@ -494,3 +495,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#542]: https://github.com/pintofi/beanbook/issues/542
 [#543]: https://github.com/pintofi/beanbook/issues/543
 [#545]: https://github.com/pintofi/beanbook/issues/545
+[#546]: https://github.com/pintofi/beanbook/issues/546
