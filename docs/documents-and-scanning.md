@@ -1,0 +1,58 @@
+# Documents and the scanner
+
+A document is a receipt, an invoice or a statement kept with your ledger and linked from a Beancount
+`document` directive, so it travels with the project in backups and exports.
+
+## Where to find it
+
+**More, Documents** has two tabs:
+
+- **Add** files a new document.
+- **Organize** lists the documents in the project, lets you refile, unlink or delete one, and holds the
+  Trash.
+
+## Filing a document
+
+On the **Add** tab:
+
+1. Get the pages in one of three ways: **Scan pages** opens the scanner, **Attach a file from this phone**
+   takes a PDF or image you already have, and **Add pages from photos on this phone** takes photos from
+   the gallery.
+2. Enter the account to file it under, for example `Expenses:Groceries`.
+3. Give it a short name if you like (letters, numbers and dashes). It is added to the file name so you
+   can tell documents apart.
+4. Tap **Save as PDF and file** for scanned pages, or **File under this account** for an attached file.
+
+A document that is in the project but not yet linked to an account appears on the **Organize** tab with
+**File document**.
+
+The first time you file a document, Beanbook asks you to approve one line, `include
+"files/documents.beancount"`, added to your main file. Documents are linked from that file. Nothing is
+written until you approve it, and the save carries on once you do.
+
+The file itself goes into `documents/<account path>/` inside the project. A document attached to an entry
+from the entry form goes to `documents/attached/` instead.
+
+## The scanner
+
+The scanner is the only part of Beanbook that uses the camera. Android asks for permission the first time
+you photograph a page. If you refuse, attach files instead.
+
+- **Shooting.** By default the scanner shoots a page as soon as it is in frame. You can switch automatic
+  shooting off and tap the shutter yourself.
+- **Light and zoom.** The flash button cycles automatic, on and off. A zoom control sits above the shutter.
+- **Cropping.** The scanner finds the page and crops to it. Turn that off to keep the whole photo.
+- **Style.** Automatic picks one for you. Document, Greyscale and Black and white are there to choose.
+- **Review.** Tapping the tick opens the pages you took. Tap a page to rotate it, crop it or change how it
+  is rendered, move it earlier or later, retake it, or add another page. **Page size** lays every page on A4
+  or Letter paper instead of the shape it was photographed.
+
+## Removing a document
+
+Beanbook says which of two things you are doing:
+
+- **Unlink** removes the `document` line, or the `document:` metadata on an entry, and keeps the file.
+- **Delete the file** moves the file to the Trash.
+
+The Trash is on the **Organize** tab. Tap a deleted document there to put it back where it was. Anything
+in the Trash is deleted for good after 30 days.
