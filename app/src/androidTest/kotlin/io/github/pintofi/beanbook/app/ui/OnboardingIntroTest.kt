@@ -72,6 +72,16 @@ class OnboardingIntroTest {
         compose.onNodeWithText("Select your Beancount file").performScrollTo().assertIsDisplayed()
     }
 
+    @Test fun eachPageEndsWithAReadMoreLink() {
+        flow(newSetup())
+        compose.onNodeWithContentDescription("Get started", substring = true).performClick()
+        compose.onNodeWithContentDescription("Read more about Beancount (opens your browser)")
+            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Next").performClick()
+        compose.onNodeWithContentDescription("Read more about Fava (opens your browser)")
+            .performScrollTo().assertIsDisplayed()
+    }
+
     @Test fun aPersonWhoKeepsALedgerIsOneTapFromTheWaysIn() {
         flow(newSetup())
         compose.onNodeWithContentDescription("I already keep a Beancount ledger").performScrollTo().performClick()
