@@ -23,6 +23,21 @@ packages or Android APIs.
 **Choose Expert** if your plugins need compatible native packages or the Android bridge, you
 want packages fetched on demand, and you are comfortable installing a signed build directly.
 
+## Using both editions, or moving between them
+
+The two editions are separate apps with different application IDs (`io.github.pintofi.beanbook` for
+Play, `io.github.pintofi.beanbook.expert` for Expert), so they install side by side. Each keeps its own
+projects and settings, and installing one never changes the other.
+
+To move a project, make a backup in one and restore it in the other:
+
+1. In the edition that has the project, open **More, Backup** and make a backup. Tick **Also include
+   app data** to carry things like entry templates, where entries are saved, and the theme. You choose
+   each item. Your passwords and the Share on Wi-Fi sign-in are never included.
+2. Copy the `.bcaz` file to the phone if it is not there already, then open the other edition and choose
+   **Restore a backup** from **Projects** or the first screen.
+3. The project comes back as a new project. Nothing is overwritten.
+
 ### What the Play restrictions are, and are not
 
 They are compliance with Google Play's rules about shipping executable code, not a security
