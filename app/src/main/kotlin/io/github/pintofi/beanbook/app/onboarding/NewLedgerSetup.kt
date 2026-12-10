@@ -13,9 +13,19 @@ import kotlinx.coroutines.flow.asStateFlow
 sealed interface Creation {
     data object Idle : Creation
     data class Working(val what: String) : Creation
-    data class Done(val projectId: String, val summary: String, val imported: Boolean = false) : Creation
+    data class Done(
+        val projectId: String,
+        val summary: String,
+        val imported: Boolean = false,
+        /** What Beancount made of the ledger; null until the background read answers, and if it never does. */
+        val facts: LedgerFacts? = null,
+        val factsPending: Boolean = false,
+    ) : Creation
     data class Failed(val message: String) : Creation
 }
+
+/** What a first read of a ledger found, for the Finish page. */
+data class LedgerFacts(val files: Int, val entries: Int, val accounts: Int, val errors: Int)
 
 /**
  * The first-run setup: its answers, which page it is on, and the creation it ends in.
@@ -63,8 +73,16 @@ class NewLedgerSetup(private val file: File) {
 
     /** The ledger exists: the saved answers (opening balances among them) are deleted, the page stays. */
     fun finished(projectId: String, summary: String, imported: Boolean = false) {
-        _creation.value = Creation.Done(projectId, summary, imported)
+        _creation.value = Creation.Done(projectId, summary, imported, factsPending = true)
         runCatching { file.delete() }
+    }
+
+    /** The background read finished (or failed: [facts] null). Ignored if the page has moved on. */
+    fun factsRead(projectId: String, facts: LedgerFacts?) {
+        val now = _creation.value
+        if (now is Creation.Done && now.projectId == projectId) {
+            _creation.value = now.copy(facts = facts, factsPending = false)
+        }
     }
 
     /** Forgets every answer and the file they were saved in. */

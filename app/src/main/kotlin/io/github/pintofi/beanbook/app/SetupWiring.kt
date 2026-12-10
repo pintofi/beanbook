@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app
 
 import androidx.lifecycle.lifecycleScope
 import io.github.pintofi.beanbook.app.onboarding.Creation
+import io.github.pintofi.beanbook.app.onboarding.LedgerFacts
 import io.github.pintofi.beanbook.app.onboarding.NewLedgerSetup
 import io.github.pintofi.beanbook.app.onboarding.SetupDraft
 import io.github.pintofi.beanbook.app.onboarding.SetupFailure
@@ -27,6 +28,7 @@ private fun MainActivity.createLedger(app: BeancountApplication, draft: SetupDra
                     app.mirror.setEnabled(true)
                 }
                 setup.finished(id, NewLedgerSetup.summary(blueprint))
+                readFacts(app, id)
             }
             .onFailure { setup.creating(Creation.Failed(failureWords(it))) }
     }
@@ -77,8 +79,26 @@ internal fun MainActivity.afterImport(app: BeancountApplication, id: String) {
     val setup = app.newLedgerSetup
     val title = app.projectsState.projects.value.firstOrNull { it.id == id }?.title ?: id
     setup.go(SetupStep.FINISH)
-    val summary = "Imported $title. Your files were copied as they are; nothing in them was changed."
+    val summary = "Imported $title. Nothing in the files was changed, and your originals are untouched."
     setup.finished(id, summary, imported = true)
+    readFacts(app, id)
+}
+
+/**
+ * Has Beancount read the new ledger once, for the Finish page's counts. A failure, or a read that takes more
+ * than a minute, only means the page shows no counts: opening the ledger afterwards reports the same trouble.
+ */
+internal fun MainActivity.readFacts(app: BeancountApplication, id: String) {
+    lifecycleScope.launch {
+        val main = app.workspace.mainFile(id)
+        val facts = runCatching {
+            kotlinx.coroutines.withTimeout(60_000) { app.ledgerState.peek(main.absolutePath).getOrThrow() }
+        }.getOrNull()?.let {
+            val files = (it.includedFiles + main.absolutePath).distinct().size
+            LedgerFacts(files, it.entryCount, it.accounts.size, it.errors.size)
+        }
+        app.newLedgerSetup.factsRead(id, facts)
+    }
 }
 
 /** Shows the setup for one more ledger, with the name typed on the projects page already in. */

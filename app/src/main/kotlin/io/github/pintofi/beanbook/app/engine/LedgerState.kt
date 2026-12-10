@@ -88,6 +88,13 @@ class LedgerState(
         return reader.view(path, request, pluginContext.directories(), allowBridge)
     }
 
+    /**
+     * One read of a ledger that is not open, for its counts. It touches no state, and uses the same plugin
+     * answer a fresh ledger gets when opened, so the cached result serves that load too.
+     */
+    suspend fun peek(ledgerPath: String): Result<LedgerSnapshot> =
+        reader.read(ledgerPath, pluginDirs = "", allowBridge = allowBridge)
+
     fun load(ledgerPath: String) {
         // Another ledger: the last one's figures and accounts are not this one's, and a form built on them would
         // save with the wrong accounts and layout.
