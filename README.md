@@ -200,7 +200,6 @@ your records out is not a paid feature.
 </td>
 </tr>
 </table>
-- [x] **1.0.8 Trust and polish, continued**: add an entry from shared text, a Quick Settings tile or a launcher shortcut, a Save to choice, and longer first-run pages
 
 </details>
 
@@ -550,6 +549,7 @@ and the status of every item, and the [changelog](CHANGELOG.md) lists what each 
 - [x] **1.0.5 Trust and polish, continued**: plugin and package updates, Share on Wi-Fi editing, importing by selecting your Beancount file, Save anyway, renaming a project, colour for each project, and many fixes
 - [x] **1.0.6 Trust and polish, continued**: one Filters sheet, a backup that can carry app data, plugins turned off on restore, and approval before a new ledger file or line
 - [x] **1.0.7 Trust and polish, continued**: an entry form you can finish from the keyboard, a What's new sheet, and Undo for account changes
+- [x] **1.0.8 Trust and polish, continued**: add an entry from shared text, a Quick Settings tile or a launcher shortcut, a Save to choice, and longer first-run pages
 
 </details>
 
