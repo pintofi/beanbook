@@ -593,7 +593,8 @@ internal fun FinishPage(
     }
 }
 
-private fun plural(n: Int, one: String, many: String = one + "s") = "$n ${if (n == 1) one else many}"
+private fun plural(n: Int, one: String, many: String = one + "s") =
+    "${"%,d".format(n)} ${if (n == 1) one else many}"
 
 private fun factsLine(f: LedgerFacts, imported: Boolean): String {
     val errors = if (f.errors == 0) "no errors" else plural(f.errors, "error") + ", which the app lists"
