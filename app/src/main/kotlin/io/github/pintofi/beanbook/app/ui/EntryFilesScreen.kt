@@ -12,7 +12,7 @@ import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
  *
  * @property targets the files the ledger reads and the file the app would use for a kind without a setting;
  * its `selected` and `onSelect` are not used here.
- * @property defaults the saved choice for each kind (`TRANSACTION`, or a `DirectiveKind` name).
+ * @property defaults the saved choice for each kind (`TRANSACTION`, a `DirectiveKind` name, or `ACCOUNT`).
  * @property onSet saves the choice for a kind, or with null clears it.
  */
 data class EntryFilesSettings(
@@ -23,7 +23,7 @@ data class EntryFilesSettings(
 
 /** Every kind of entry that can be saved from the Add page, in the order the page offers them. */
 private val KIND_LABELS = listOf(TRANSACTION_KIND to "Transaction") +
-    DirectiveKind.entries.map { it.name to it.label }
+    DirectiveKind.entries.map { it.name to it.label } + (ACCOUNT_KIND to "Accounts (open and close)")
 
 /** The settings page: one choice of file per kind of entry. */
 @Composable
@@ -34,7 +34,8 @@ fun EntryFilesScreen(settings: EntryFilesSettings, modifier: Modifier = Modifier
                 "Choose the file each kind of entry is saved to. Any file your ledger reads works, whatever it " +
                     "is called, and the Add page can still pick another file for one entry. A file your ledger " +
                     "does not read yet is included from ${settings.targets.mainFile} the first time you save to " +
-                    "it, after you have seen the line.",
+                    "it, after you have seen the line. Accounts covers opening and closing an account; changes to an " +
+                    "account's details stay in the file its open line is in.",
             )
             FolioHeading("Save each kind to")
             FolioGroup {

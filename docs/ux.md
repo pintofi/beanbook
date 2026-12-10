@@ -239,8 +239,8 @@ for the project while the app runs (not as a setting), and a search shows every 
 without forgetting which the person closed. A new account can carry
 any number of details (name and value pairs, written as metadata under the `open` line; a value
 that starts with a zero stays text, so an account number is not changed). An empty account can be
-closed, on a date the person picks, after a confirmation. Both write to `files/accounts.beancount`
-(or the main file when the ledger does not read that one). Tapping an account opens its details to
+closed, on a date the person picks, after a confirmation. Both write to the file chosen for accounts under More → Entry files (`files/accounts.beancount` by default),
+after the include line is approved if the ledger does not read it yet. Tapping an account opens its details to
 change, add or remove; only the lines that changed are rewritten in the `open` directive, so its
 spacing and comments stay as written. The entry form's Directives tab does not open or close
 accounts.

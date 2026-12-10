@@ -32,6 +32,18 @@ class EntryFileDefaultsTest {
         assertEquals(mapOf("TRANSACTION" to "ledgers/2027.bean"), defaults.load("books"))
     }
 
+    @Test
+    fun `the accounts kind is kept, and a kind from a newer build is skipped`() {
+        workspace.createProject("books", title = "books")
+        defaults.set("books", "ACCOUNT", "accounts/main.bean")
+        assertEquals(mapOf("ACCOUNT" to "accounts/main.bean"), defaults.load("books"))
+        assertEquals("ACCOUNT\taccounts/main.bean\n", defaults.encode(defaults.load("books")))
+        assertEquals(
+            mapOf("ACCOUNT" to "a.bean"),
+            defaults.decode("ACCOUNT\ta.bean\nFUTURE\tx.bean\n"),
+        )
+    }
+
     private fun File.readTextOrEmpty() = if (isFile) readText() else ""
 
     @Test

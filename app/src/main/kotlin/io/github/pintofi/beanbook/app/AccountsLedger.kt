@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app
 
 import androidx.lifecycle.lifecycleScope
+import io.github.pintofi.beanbook.app.ui.ACCOUNT_KIND
 import io.github.pintofi.beanbook.core.domain.DirectiveDraft
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import java.io.File
@@ -10,6 +11,10 @@ import kotlinx.coroutines.withContext
 
 /** The file an account is opened or closed in, relative to the project. */
 internal const val ACCOUNTS_FILE = "files/accounts.beancount"
+
+/** The file for `open` and `close`: the saved choice, relative to the main file's folder, or the default. */
+internal fun accountsTarget(projectDir: File, mainDir: File?, saved: String?): File =
+    saved?.let { File(mainDir ?: projectDir, it) } ?: File(projectDir, ACCOUNTS_FILE)
 
 /** What a freshly created accounts file starts with. */
 internal const val ACCOUNTS_FILE_HEADER = "; Accounts opened and closed, written by Beanbook.\n"
@@ -27,8 +32,8 @@ internal fun isIncluded(target: File, include: String, readFiles: List<String>, 
 }
 
 /**
- * Where an `open` or `close` goes: files/accounts.beancount, created, and included from the main file the
- * first time.
+ * Where an `open` or `close` goes: the file chosen for accounts under More > Entry files, files/accounts.beancount
+ * by default, created, and included from the main file the first time.
  *
  * An account whose `open` line is in another file keeps being edited there; only a new `open` or a `close`
  * is written here. Nothing already in the ledger is moved.
@@ -43,7 +48,10 @@ internal suspend fun MainActivity.accountsLedger(
     then: () -> Unit = {},
 ): File? {
     val main = app.workspace.mainFile(projectId)
-    val target = File(app.workspace.projectDir(projectId), ACCOUNTS_FILE)
+    val saved = entryDefaults(app, projectId)[ACCOUNT_KIND]
+    val target = accountsTarget(app.workspace.projectDir(projectId), main.parentFile, saved)
+    // The main file already reads itself; offering to include it from itself would be wrong.
+    if (runCatching { target.canonicalFile == main.canonicalFile }.getOrDefault(false)) return target
     val include = target.relativeTo(main.parentFile ?: target.parentFile).path.replace(File.separatorChar, '/')
     // Nothing is created here. A new file in the ledger's folder, even with only a comment in it, is a
     // change to the ledger, so it is made only after the person has approved it (below), or by the

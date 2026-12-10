@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app
 
 import androidx.lifecycle.lifecycleScope
+import io.github.pintofi.beanbook.app.ui.ACCOUNT_KIND
 import io.github.pintofi.beanbook.app.ui.SaveTargets
 import io.github.pintofi.beanbook.core.domain.DirectiveDraft
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
@@ -54,6 +55,10 @@ private fun builtinDefault(
     dir: File,
     kind: String,
 ): String? {
+    if (kind == ACCOUNT_KIND) {
+        val target = accountsTarget(app.workspace.projectDir(projectId), dir, null)
+        return runCatching { target.relativeToDir(dir) }.getOrNull()
+    }
     val target = if (kind == "COMMODITY") {
         directiveTarget(app, projectId, ledger, DirectiveDraft.Commodity("1970-01-01", "X"))
     } else {

@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Long-pressing the Beanbook icon on the home screen offers "Add a new entry", which opens the entry form ([#492]).
 - An entry you are typing is kept, so switching to another app and having Android end Beanbook does not lose it; the form opens again with "Picked up where you left off" and a Discard button. ([#491], [#500])
 - The entry forms have a "Save to" choice: any file your ledger reads, or a new file you name, which Beanbook includes from the main file after you approve the line. ([#489])
-- More has an Entry files page, where each kind of entry (transaction, balance, note and the rest) gets the file it is saved to by default, per project. The choice comes back with a backup. ([#490])
+- More has an Entry files page, where each kind of entry (transaction, balance, note and the rest) and the accounts you open or close get the file they are saved to by default, per project. The choice comes back with a backup. ([#490])
 
 ### Fixed
 - Exporting a copy of a project that stops part-way now says how many files were written, instead of "Nothing was exported" ([#503]).

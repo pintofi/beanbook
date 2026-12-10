@@ -62,9 +62,11 @@ class EntryFileDefaults(private val workspace: ProjectWorkspace) {
         (NewLedgerFile.check(path, emptyList()) as? NewLedgerFile.Result.Ok)?.path
 
     companion object {
-        /** The kinds of entry, in the order the settings list them: a transaction and the nine other directives. */
+        /** The kinds of entry, in the order the settings list them: a transaction, the nine other directives, and
+         * ACCOUNT for `open` and `close`. */
         val KINDS = listOf(
             "TRANSACTION", "BALANCE", "PAD", "NOTE", "PRICE", "DOCUMENT", "EVENT", "COMMODITY", "QUERY", "CUSTOM",
+            "ACCOUNT",
         )
     }
 }
