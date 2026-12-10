@@ -200,6 +200,7 @@ your records out is not a paid feature.
 </td>
 </tr>
 </table>
+- [x] **1.0.8 Trust and polish, continued**: add an entry from shared text, a Quick Settings tile or a launcher shortcut, a Save to choice, and longer first-run pages
 
 </details>
 
@@ -539,7 +540,7 @@ What is planned, as a checklist. Each item is an issue; [ROADMAP.md](ROADMAP.md)
 and the status of every item, and the [changelog](CHANGELOG.md) lists what each release changed.
 
 <details>
-<summary><b>Shipped: 1.0 to 1.0.7</b></summary>
+<summary><b>Shipped: 1.0 to 1.0.8</b></summary>
 
 - [x] **1.0**: local Beancount and Fava on the phone, entry forms, documents and scanning, backup,
 - [x] **1.0.1**: one APK per processor type, Trash for deleted projects, and fixes from the repository review
@@ -552,13 +553,9 @@ and the status of every item, and the [changelog](CHANGELOG.md) lists what each 
 
 </details>
 
-- [ ] **1.0.8 Trust and polish, continued** (now)
-  - [x] User-facing strings moved into resources ([#21](https://github.com/pintofi/beanbook/issues/21), [#76](https://github.com/pintofi/beanbook/issues/76))
-  - [x] Hand-passed parameters grouped into state holders ([#67](https://github.com/pintofi/beanbook/issues/67))
-  - [x] Measured speed figures for the README ([#363](https://github.com/pintofi/beanbook/issues/363))
-- [ ] **1.1.0 Capture**: get an entry into the ledger faster, from anywhere on the phone
+- [ ] **1.1.0 Capture** (now): get an entry into the ledger faster, from anywhere on the phone
   - [ ] Add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)): a bank SMS or a receipt becomes a draft in two taps
-  - [ ] A Quick Settings tile and launcher shortcut ([#24](https://github.com/pintofi/beanbook/issues/24)): built, ships in the next release
+  - [x] A Quick Settings tile and launcher shortcut ([#24](https://github.com/pintofi/beanbook/issues/24)): shipped in 1.0.8
   - [ ] Templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)): rent and subscriptions are the same entry every month
   - [ ] Rules that suggest the account for a shared message ([#283](https://github.com/pintofi/beanbook/issues/283)): "Zomato" lands in Expenses:Food without choosing it each time
   - [ ] Settle an entry ([#242](https://github.com/pintofi/beanbook/issues/242)): a refund, pay-back or reimbursement linked to the original, so the real spend shows

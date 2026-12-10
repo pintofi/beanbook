@@ -1,0 +1,5 @@
+Add an entry from anywhere on the phone.
+• Share text from another app to start an entry, and pick the project when you have more than one.
+• A Quick Settings tile and a long-press shortcut for a new entry, with the same project question.
+• An entry you are typing is kept if Android ends the app, and a form can save to a file you choose.
+• Entry files sets where each kind of entry is saved, and the first-run pages explain Beancount and Fava in more detail.

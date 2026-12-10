@@ -17,6 +17,7 @@ are named that way.
 
 ## Shipped
 
+- **1.0.8** (2026-12-10): add an entry from shared text, a Quick Settings tile or a launcher shortcut, each asking which project when there is more than one; an entry you are typing is kept; a Save to choice and an Entry files page; longer first-run pages with Read more links, a welcome page of three ways in, and a ready page that says what Beancount found. See the [changelog](CHANGELOG.md).
 - **1.0.7** (2026-12-05): an entry form you can finish from the keyboard (Next walks the boxes, a problem is said once its field is left, Save lists everything), a What's new sheet after each update, two short first-run pages on Beancount and Fava, and Undo for opening or closing an account
 - **1.0.6** (2026-11-24): one Filters sheet for Home, Journal and Balances with an amount box and account suggestions, a backup that can carry templates, plugins, scripts and preferences, a restore that turns plugins off, and a new file or line in your ledger made only after you approve it. See the [changelog](CHANGELOG.md).
 - **1.0.5** (2026-11-16): importing starts from the Beancount file you select, a project can be renamed and given its own colour, a change that adds an error asks before it is refused, Share on Wi-Fi can allow editing, plugins and packages can be updated and rolled back (Expert), and Appearance has reading options. See the [changelog](CHANGELOG.md).
@@ -26,25 +27,14 @@ are named that way.
 - **1.0.1** (2026-10-18): one APK per processor type for F-Droid, a Trash list for deleted projects, receipt-photo cleanup, a safer document Unlink, a more careful balance check, and many other fixes from the repository review. See the [changelog](CHANGELOG.md).
 - **1.0.0** (2026-10-15): local Beancount and Fava on the phone, entry forms and editors, documents and scanning, backup and restore, mirror, remote Fava, plugins and Fava extensions (Expert), Share on Wi-Fi. See the [changelog](CHANGELOG.md).
 
-## Now: 1.0.8 Trust and polish, continued
-
-1.0.8 is a patch release: fixes and tidy-ups, with new features in the 1.x.0 releases that follow.
-What is left from 1.0.7:
-
-| Item | Status | Why |
-|---|---|---|
-| User-facing strings moved into resources ([#21](https://github.com/pintofi/beanbook/issues/21), [#76](https://github.com/pintofi/beanbook/issues/76)) | done, with no visible change | Groundwork for translations; about 224 literals stay in code, counted by a test that only lets the number fall |
-| Hand-passed parameters grouped into state holders ([#67](https://github.com/pintofi/beanbook/issues/67)) | done | Mirror, Backup, Remote, Plugins, Projects, the editor and Documents each travel as one holder |
-| Measured speed figures for the README ([#363](https://github.com/pintofi/beanbook/issues/363)) | done | A one-off benchmark on a phone and the emulator |
-
-## Next: 1.1.0 Capture
+## Now: 1.1.0 Capture
 
 Get an entry into the ledger faster, from anywhere on the phone.
 
 | Item | Status | Why |
 |---|---|---|
-| Add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)) | proposed | A bank SMS or receipt should become a draft in two taps |
-| A Quick Settings tile and launcher shortcut for a new entry ([#24](https://github.com/pintofi/beanbook/issues/24)) | built, in the next release | The form is the most used screen |
+| Add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)) | in progress: shared text shipped in 1.0.8, photos and PDFs remain | A bank SMS or receipt should become a draft in two taps |
+| A Quick Settings tile and launcher shortcut for a new entry ([#24](https://github.com/pintofi/beanbook/issues/24)) | shipped in 1.0.8 | The form is the most used screen |
 | Entry templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)) | proposed | Rent and subscriptions are the same entry every month |
 | Rules that suggest the account for a shared message ([#283](https://github.com/pintofi/beanbook/issues/283)) | proposed | "Zomato" should land in Expenses:Food without choosing it each time |
 | Settle an entry: a refund, pay-back or reimbursement linked to the original ([#242](https://github.com/pintofi/beanbook/issues/242)) | proposed | Shows what was really spent when a friend or employer pays you back |
@@ -82,4 +72,4 @@ when a milestone takes it. A bug is not a roadmap item: use the
 [bug form](https://github.com/pintofi/beanbook/issues/new?template=bug_report.yml). Security
 problems go through [SECURITY.md](SECURITY.md).
 
-Last reviewed: 2026-12-05. The README carries a shorter checklist of the same plan; this page is the detail.
+Last reviewed: 2026-12-10. The README carries a shorter checklist of the same plan; this page is the detail.
