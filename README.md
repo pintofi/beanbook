@@ -636,7 +636,12 @@ accessibility checks. [CONTRIBUTING.md](CONTRIBUTING.md) lists the commands and 
 | Document | Contents |
 |---|---|
 | [docs/getting-started.md](docs/getting-started.md) | First project, importing an existing ledger, moving data, troubleshooting |
-| [docs/editions.md](docs/editions.md) | Play against Expert, and supporting the project |
+| [docs/install-and-updates.md](docs/install-and-updates.md) | Which APK to take, checking a download, updating and uninstalling |
+| [docs/editions.md](docs/editions.md) | Play against Expert, moving between them, and supporting the project |
+| [docs/documents-and-scanning.md](docs/documents-and-scanning.md) | Filing receipts and other documents, and the scanner |
+| [docs/widgets.md](docs/widgets.md) | The Balances and Net worth widgets |
+| [docs/share-on-wifi.md](docs/share-on-wifi.md) | Opening Reports from another device on your Wi-Fi |
+| [docs/plugins.md](docs/plugins.md) | Adding plugins, and safe mode |
 | [docs/privacy.md](docs/privacy.md) | What stays on the device and when the network is used |
 | [docs/known-limitations.md](docs/known-limitations.md) | What the app cannot do, and why |
 | [docs/on-demand-packages.md](docs/on-demand-packages.md) | Fetching extra Python packages, Expert only |
