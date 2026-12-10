@@ -178,6 +178,34 @@ private fun SetupDraft.basicsReady() = name.isNotBlank() && fiscalYearEndReadabl
 
 private fun SetupDraft.accountsReady() = accounts.any { it.on && it.name.startsWith("Assets:") }
 
+/** One way into the app: a title, a line under it, and an arrow. The whole row is the button. */
+@Composable
+private fun WelcomeRow(title: String, detail: String, description: String, onClick: () -> Unit) {
+    androidx.compose.material3.Surface(
+        onClick = onClick,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = description },
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    detail,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null)
+        }
+    }
+}
+
 @Composable
 private fun WelcomePage(
     resumable: Boolean,
@@ -188,18 +216,16 @@ private fun WelcomePage(
     Scaffold(
         modifier = modifier,
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onContinue,
-                icon = { Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null) },
-                text = { Text(if (resumable) "Pick up where I left off" else "Get started") },
-                modifier = Modifier.semantics {
-                    contentDescription = if (resumable) {
-                        "Pick up where I left off. Goes back to the setup you started."
-                    } else {
-                        "Get started. Opens a short introduction to Beancount and Fava."
-                    }
-                },
-            )
+            // Only for a setup left part way; a new person chooses one of the rows below.
+            if (resumable) {
+                val pickUpDescription = stringResource(R.string.pick_up_where_i_left_off_description)
+                ExtendedFloatingActionButton(
+                    onClick = onContinue,
+                    icon = { Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null) },
+                    text = { Text(stringResource(R.string.pick_up_where_i_left_off)) },
+                    modifier = Modifier.semantics { contentDescription = pickUpDescription },
+                )
+            }
         },
     ) { padding ->
         Column(
@@ -213,12 +239,25 @@ private fun WelcomePage(
         ) {
             WelcomeHeader(mark = { ArrivingMark() })
             WhatThisIs()
-            // For somebody who keeps a ledger already: straight to the ways to add one, no introduction.
             if (!resumable) {
-                androidx.compose.material3.OutlinedButton(
-                    onClick = onAlreadyKeepOne,
-                    modifier = Modifier.semantics { contentDescription = "I already keep a Beancount ledger" },
-                ) { Text(stringResource(R.string.i_already_keep_a_beancount_ledger)) }
+                WelcomeRow(
+                    "New to plain-text accounting",
+                    "Learn how Beancount works, then set up your first ledger.",
+                    "Get started. Opens a short introduction to Beancount and Fava.",
+                    onContinue,
+                )
+                WelcomeRow(
+                    stringResource(R.string.i_already_keep_a_beancount_ledger),
+                    "Bring your files in. They are copied as they are.",
+                    "I already keep a Beancount ledger",
+                    onAlreadyKeepOne,
+                )
+                WelcomeRow(
+                    "I run Fava on a server",
+                    "Connect to it on the next page.",
+                    "I run Fava on a server",
+                    onAlreadyKeepOne,
+                )
             }
             Text(
                 "Nothing leaves this phone unless you set up a copy yourself.",
