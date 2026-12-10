@@ -22,11 +22,12 @@ keystore.properties
 # Python
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
 .venv/
 venv/
 
-# Spike + build artifacts (evidence belongs in docs/feasibility/, not here)
-spikes/**/build/
+# Build artifacts
 wheels/
 dist/
 
@@ -34,10 +35,6 @@ dist/
 *.pem
 *.key
 secrets.properties
-
-# Spike-local machine paths
-spikes/**/local.properties
-spikes/**/.gradle/
 
 # Build outputs and local machine config
 /build/
@@ -59,3 +56,4 @@ engine-local/requirements-local.lock
 
 # Scratch directories written by local audit tooling; per-run output, not versioned.
 .scratch/
+*.out
