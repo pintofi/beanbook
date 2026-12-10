@@ -46,7 +46,7 @@ UPSTREAM = (
 # one — it names no user, no machine and no project, and it is gone before the build
 # finishes. `patchelf --remove-rpath` drops the entry but leaves the string in `.dynstr`,
 # so the only way to clear the text is to overwrite bytes in a shipped binary, which is a
-# worse trade than a meaningless path. Recorded in docs/pending-verification.md.
+# worse trade than a meaningless path.
 
 
 def entries(data, name):

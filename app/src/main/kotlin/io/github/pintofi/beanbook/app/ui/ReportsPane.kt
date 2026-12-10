@@ -101,7 +101,7 @@ fun ReportsPane(
                         .semantics {
                             // `selected` rather than folding "selected" into the label: a
                             // screen reader announces state itself, and putting it in the
-                            // text makes it part of the name instead (m14-part6.md).
+                            // text makes it part of the name instead.
                             this.selected = isSelected
                             contentDescription = "$label report"
                         },
