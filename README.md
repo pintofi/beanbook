@@ -568,7 +568,6 @@ and the status of every item.
   - [x] Instrumentation tests in CI, weekly ([#19](https://github.com/pintofi/beanbook/issues/19)), merged for 1.0.7
   - [x] A click-through walkthrough of the app on the site ([#160](https://github.com/pintofi/beanbook/issues/160)), merged for 1.0.7
 - [ ] **1.0.8 Trust and polish, continued** (now)
-  - [ ] TalkBack pass on a device ([#18](https://github.com/pintofi/beanbook/issues/18))
   - [x] User-facing strings moved into resources ([#21](https://github.com/pintofi/beanbook/issues/21), [#76](https://github.com/pintofi/beanbook/issues/76))
   - [x] Hand-passed parameters grouped into state holders ([#67](https://github.com/pintofi/beanbook/issues/67))
 - [ ] **1.1.0 Capture**: add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)); a Quick Settings tile and shortcut ([#24](https://github.com/pintofi/beanbook/issues/24)); templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)); rules that suggest the account for a shared message ([#283](https://github.com/pintofi/beanbook/issues/283)); settling an entry with a linked refund or pay-back ([#242](https://github.com/pintofi/beanbook/issues/242))
