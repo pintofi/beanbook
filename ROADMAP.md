@@ -36,7 +36,7 @@ What is left from 1.0.7:
 | A TalkBack pass on a device ([#18](https://github.com/pintofi/beanbook/issues/18)) | accepted, on hold | Automated checks do not cover screen-reader order |
 | User-facing strings moved into resources ([#21](https://github.com/pintofi/beanbook/issues/21), [#76](https://github.com/pintofi/beanbook/issues/76)) | done, with no visible change | Groundwork for translations; about 224 literals stay in code, counted by a test that only lets the number fall |
 | Hand-passed parameters grouped into state holders ([#67](https://github.com/pintofi/beanbook/issues/67)) | done | Mirror, Backup, Remote, Plugins, Projects, the editor and Documents each travel as one holder |
-| Measured speed figures for the README ([#363](https://github.com/pintofi/beanbook/issues/363)) | accepted | A one-off benchmark on a phone and the emulator |
+| Measured speed figures for the README ([#363](https://github.com/pintofi/beanbook/issues/363)) | done | A one-off benchmark on a phone and the emulator |
 
 ## Next: 1.1.0 Capture
 

@@ -1,6 +1,6 @@
 # The app icon
 
-**Balanced Columns**, chosen from the design lab's finalists.
+**Balanced Columns**: two brackets facing each other across a pair of equal rules.
 
 ![the icon](store/play-icon-512.png)
 
@@ -22,21 +22,18 @@ generic: at 48 px it read as a to-do app.
 | `app/src/main/res/mipmap-anydpi-v26/ic_launcher{,_round}.xml` | the adaptive icon binding the three |
 | `docs/store/play-icon-512.png` | the Play listing icon, 512×512, fully opaque |
 
-The design sources live outside the repository, in the lab that produced them.
-
-**No raster launcher icons ship.** They would be needed only below API 26, and minSdk is 29,
-one of the few things the API 28 finding made simpler rather than harder.
+**No raster launcher icons ship.** They would be needed only below API 26, and minSdk is 29.
 
 ## The one correction worth knowing about
 
-The designer's geometry is for a finished 512 tile, where the mark spans **50.8%** of the
+The original geometry is for a finished 512 tile, where the mark spans **50.8%** of the
 square. An adaptive foreground is not a finished tile: a launcher shows only the inner 72 of
 the 108 viewport, so the same coordinates used directly come out **exactly 1.5× too large**.
 
 That version passed every check (it was well inside the safe zone and nothing was cropped),
 and it was visibly zoomed in against the design it was chosen from. It is corrected by a group
 transform of 72/108 about the centre, rather than by rewriting the path data, so the numbers
-stay the designer's and the correction stays legible as a correction.
+stay the original ones and the correction stays legible as a correction.
 
 The lesson generalises: "inside the safe zone" and "matches the design" are different
 questions, and only the first one is automatable.

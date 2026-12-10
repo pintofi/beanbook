@@ -3,7 +3,7 @@
 The short version: your ledger is a folder of text files on your device, and Beanbook
 never sends it anywhere.
 
-This describes the app's behaviour. The privacy policy published with a release will say the
+This describes the app's behaviour. The [privacy policy on the website](https://pintofi.github.io/beanbook/privacy.html) says the
 same things; if the two ever disagree, the code is the authority and this file is the bug.
 
 ## What the project collects

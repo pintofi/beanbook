@@ -1,7 +1,7 @@
 # Distribution, editions, and support
 
-Policy positions below were verified against Google's published policies on 2026-08-16
-and are re-verified before each release. Sources are cited inline.
+Policy positions below were verified against Google's published policies on 2026-08-16.
+Check them again before relying on one for a release. Sources are cited inline.
 
 ---
 

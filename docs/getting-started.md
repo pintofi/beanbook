@@ -3,8 +3,8 @@
 This covers setting up a project, moving an existing ledger in, getting copies back out, and
 what to do when something goes wrong. It assumes you already know Beancount syntax.
 
-The app is not released yet, so there is nothing to download at the moment. Everything below
-describes how it behaves once you have a build.
+Get Beanbook from [F-Droid](https://f-droid.org/en/packages/io.github.pintofi.beanbook.expert/) or
+the [GitHub releases page](https://github.com/pintofi/beanbook/releases/latest).
 
 ## Your first project
 
@@ -25,7 +25,7 @@ not opened has an *Open* button beside the message about it.
 ## Importing an existing ledger
 
 Choose **Select your Beancount file** and pick your ledger's main file. Its name does not matter
-(`main.beancount`, `hmw.bean`, or just `hmw`); it only has to be text. The app follows what that file
+(`main.beancount`, `household.bean`, or just `household`); it only has to be text. The app follows what that file
 links to (its `include` lines, `document` links and `option "documents"` folder, and the like) and
 brings exactly those files, with their names and folders as they are. It shows you the list of files
 first, with **Import** and **Cancel**; nothing is copied until you tap Import, and nothing else in your
@@ -89,7 +89,8 @@ Import, export, backup, and restore are free in both editions, like everything e
 Restore is staged, never in place. The app verifies the manifest and every checksum first,
 extracts into a staging project, parses it, and shows you a summary and a diff against what you
 have now. Only when you confirm does it activate the restored copy, and the previous project is
-kept as a rollback point until you remove it.
+kept as a rollback point until you remove it. A backup chosen from **Projects** or the first screen
+comes back as a new project and never overwrites an existing one.
 
 ## Remote mode
 
@@ -112,8 +113,8 @@ editor and fix it there.
 last-write-wins and shows you a conflict view instead of discarding one of the versions.
 
 **A plugin breaks startup.** Turn on **safe mode**, which disables all third-party code and
-opens the ledger read-only. If the engine already failed to start, **recovery mode** is still
-reachable and is the way back in.
+opens the ledger read-only. It is under **More, Plugins** and stays reachable even if the engine
+failed to start.
 
 **An Expert package will not install.** Not every dependency has a build that runs on Android.
 The resolver tells you what it found, and what it could not, before anything is downloaded. See

@@ -177,7 +177,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - First-run setup uses the same cards as the rest of the app: Add a ledger, and each of the three setup steps, are a heading and a card for each group, with choices as rows and switches as switch rows. It works as before. ([#197])
 - Every button is now either filled (a page's main action) or outlined (everything else), in Material's own size. The outlined ones are no longer taller and tighter than the filled ones beside them. ([#192])
 - The Accounts page uses the same cards as the other pages under More: a heading and a card for each type of account, the form to open an account in a card, and closed accounts in a card. ([#189])
-- The document scanner uses OpenCV 5.0.0.1 (was 4.12.0). Five geometry functions it calls moved to a new `Geometry` class; page detection and straightening are unchanged, and the scanner's tests pass on a device. The native library is larger, so each APK grows by about 4.5 MB. ([#176])
+- The document scanner uses a newer OpenCV (5.0.0.1, was 4.12.0); page detection and straightening are unchanged. Each APK grows by about 4.5 MB. ([#176])
 - Edit opens entries that have comments, metadata on a posting or several currencies in the entry form instead of the text editor. ([#138], fixes [#124])
 - Editing and deleting read an entry's text from the file instead of loading the ledger again. ([#138], fixes [#125])
 - Every field explanation sits under its field, in one style. ([#138], fixes [#126])
@@ -226,7 +226,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The bundled Python runtime is 3.13.16 (Chaquopy 17.1.0). ([#98])
-- Gradle dependencies are checked against recorded checksums, so a changed artifact fails the build. ([#95], fixes [#82])
+- Downloaded build dependencies are checked against recorded checksums, so a changed file fails the build. ([#95], fixes [#82])
 - Each processor type (arm64-v8a, x86_64) has its own APK with its own version code, so F-Droid and the phone choose the matching one. The universal APK stays on the release page. ([#90], [#97])
 
 ### Fixed
