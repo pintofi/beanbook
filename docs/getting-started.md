@@ -44,7 +44,7 @@ amount if it holds exactly one amount with a currency it can tell: a currency co
 
 **Shared photos and PDFs.** A JPEG, PNG or PDF (up to ten at a time, each at most 25 MiB) opens the form with the
 files attached as they are, the same as **Attach file** in the form. They are filed with the entry when you save.
-They do not go through the scanner, so a photo is not cropped or turned black and white. Other file types are not
+A photo can be tidied with **Tidy as a scan** beside its name: it becomes a scanner page, cropped to the page found in it, with the style that suits it, and opens in the page editor to check. A PDF is never turned into a picture, because it would lose its text. Other file types are not
 offered. A file share is refused while documents are being worked on and while the app is connected to a
 server, because the server save carries no documents. Any share is refused while you have an entry open, so it
 cannot replace what you are typing.

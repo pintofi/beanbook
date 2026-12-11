@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- An attached photo has a Tidy as a scan button that crops it to the page and lets you pick how it is drawn. ([#556])
 - Sharing a photo or PDF from another app opens a new entry with the file attached, and asks which project when you have more than one. ([#553])
 
 ### Changed
@@ -516,3 +517,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#552]: https://github.com/pintofi/beanbook/issues/552
 [#553]: https://github.com/pintofi/beanbook/issues/553
 [#554]: https://github.com/pintofi/beanbook/issues/554
+[#556]: https://github.com/pintofi/beanbook/issues/556

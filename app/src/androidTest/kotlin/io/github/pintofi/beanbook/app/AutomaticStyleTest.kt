@@ -9,6 +9,7 @@ import io.github.pintofi.beanbook.core.domain.CropQuad
 import io.github.pintofi.beanbook.core.domain.PageStyle
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,8 +35,11 @@ class AutomaticStyleTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val quad = CropQuad.whole(100f, 100f)
 
+    private val shared = mutableListOf<android.net.Uri>()
+
     @After fun clean() {
         root.deleteRecursively()
+        shared.forEach { context.contentResolver.delete(it, null, null) }
     }
 
     private fun capture(choose: suspend (File, CropQuad?) -> PageStyle?): DocumentCapture {
@@ -81,5 +85,41 @@ class AutomaticStyleTest {
         runBlocking { kotlinx.coroutines.delay(300) }
         assertEquals(PageStyle.BLACK_AND_WHITE, capture.styleOfFirst())
         assertFalse(capture.pages.value.pages.first().automaticStyle)
+    }
+
+    /** A PNG in the shared Downloads collection, reachable by a content link like a file from another app. */
+    private fun sharedPicture(name: String, mime: String, bytes: ByteArray): android.net.Uri {
+        val values = android.content.ContentValues().apply {
+            put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime)
+        }
+        val uri = context.contentResolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)!!
+        context.contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
+        shared += uri
+        return uri
+    }
+
+    @Test fun anAttachedPictureBecomesACroppedPageAndAPdfStaysAFile() = runBlocking {
+        val picked = CompletableDeferred<File>()
+        val capture = DocumentCapture(
+            context, DocumentStore(ProjectWorkspace(root)), scope,
+            chooseStyle = { file, _ -> picked.complete(file); PageStyle.GREYSCALE },
+            detectPage = { quad },
+        )
+        val png = sharedPicture("receipt-${System.nanoTime()}.png", "image/png", byteArrayOf(1, 2, 3))
+        val pdf = sharedPicture("invoice-${System.nanoTime()}.pdf", "application/pdf", byteArrayOf(1, 2, 3))
+        capture.attach(context.contentResolver, png)
+        capture.attach(context.contentResolver, pdf)
+        assertEquals(listOf(true, false), capture.picture.first { it.size == 2 })
+
+        assertFalse("a PDF is never turned into a picture", capture.scanFile(1))
+        assertTrue(capture.scanFile(0))
+
+        assertEquals("the picture left the attached files", 1, capture.files.value.size)
+        val page = capture.pages.value.pages.single()
+        assertEquals(quad, page.crop)
+        assertEquals(PageStyle.GREYSCALE, page.style)
+        assertTrue("its style was chosen by the scanner", page.automaticStyle)
+        assertEquals(page.source, withTimeout(5_000) { picked.await() }.name)
     }
 }

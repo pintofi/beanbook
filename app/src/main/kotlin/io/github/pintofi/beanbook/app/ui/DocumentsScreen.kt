@@ -209,6 +209,14 @@ fun DocumentsScreen(
             modifier = Modifier.semantics { contentDescription = "Attach a file from this phone" },
         ) { Text(stringResource(R.string.attach_a_file)) }
 
+        val pictures by capture.attachedPictures.collectAsState()
+        var openLastPage by remember { mutableStateOf(false) }
+        androidx.compose.runtime.LaunchedEffect(openLastPage, capture.pages.size) {
+            if (openLastPage && capture.pages.size > 0) {
+                editingPages = capture.pages.size - 1
+                openLastPage = false
+            }
+        }
         attachedFiles.forEachIndexed { index, name ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -218,6 +226,13 @@ fun DocumentsScreen(
                     overflow = androidx.compose.ui.text.style.TextOverflow.MiddleEllipsis,
                     modifier = Modifier.weight(1f),
                 )
+                if (pictures.getOrNull(index) == true) {
+                    val tidy = stringResource(R.string.tidy_file_description, name)
+                    OutlinedButton(
+                        onClick = { capture.onTidyFile(index) { openLastPage = true } },
+                        modifier = Modifier.padding(end = 4.dp).semantics { contentDescription = tidy },
+                    ) { Text(stringResource(R.string.tidy_as_a_scan)) }
+                }
                 OutlinedButton(
                     onClick = { capture.onRemoveFile(index) },
                     modifier = Modifier.semantics { contentDescription = "Remove the attached file $name" },

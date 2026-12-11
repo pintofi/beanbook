@@ -24,6 +24,9 @@ import io.github.pintofi.beanbook.core.domain.SharedText
 import io.github.pintofi.beanbook.core.domain.TransactionDraft
 import io.github.pintofi.beanbook.core.engine.EngineStatus
 import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * The text another app shared, when [intent] is a share, else null ("" for a share with no text). It is read once:
@@ -88,6 +91,24 @@ internal fun entryFrom(context: Context, text: CharSequence?): TransactionDraft?
         }
     }
 
+/**
+ * Copies files another app shared, then calls [done] on the main thread with how many were attached and, when some
+ * were not, the reason for the first. Copied at once: the sender's grant ends with the share.
+ */
+private fun BeancountApplication.attachShared(
+    resolver: android.content.ContentResolver,
+    uris: List<Uri>,
+    done: (Int, String?) -> Unit,
+) {
+    workScope.launch {
+        documentCapture.clearMessage()
+        uris.forEach { documentCapture.attach(resolver, it, shared = true) }
+        val attached = documentCapture.files.value.size
+        val reason = documentCapture.message.value.takeIf { attached < uris.size }
+        withContext(Dispatchers.Main) { done(attached, reason) }
+    }
+}
+
 /** Shared text on its way to the form: [pending] while a project is picked, then [entry] for the form. */
 internal class ShareInbox(private val context: Context, private val openForm: () -> Unit) {
     var entry: TransactionDraft? by mutableStateOf(null)
@@ -136,7 +157,7 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
             Toast.makeText(context, say, Toast.LENGTH_LONG).show()
             return
         }
-        app.documentCapture.attachShared(context.contentResolver, uris) { attached, reason ->
+        app.attachShared(context.contentResolver, uris) { attached, reason ->
             if (reason != null) Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
             if (attached > 0) {
                 filesPending = true

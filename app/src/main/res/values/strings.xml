@@ -21,6 +21,8 @@
     <string name="add_posting">Add posting</string>
     <string name="add_the_line">Add the line</string>
     <string name="shared_into_project">Shared from another app. This entry will be added to %1$s.</string>
+    <string name="tidy_as_a_scan">Tidy as a scan</string>
+    <string name="tidy_file_description">Tidy %1$s as a scan: crop it to the page and choose how it is drawn</string>
     <string name="share_not_used">Finish or discard the entry you have open first. The share was not used.</string>
     <string name="share_files_none">Nothing in that share could be used.</string>
     <string name="share_files_no_project">Open or create a project first, then share the file again.</string>
