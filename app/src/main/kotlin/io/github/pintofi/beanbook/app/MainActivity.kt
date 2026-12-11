@@ -567,7 +567,7 @@ class MainActivity : ComponentActivity() {
                         openOn = requestedSurface,
                         addRequest = addRequests,
                         sharedEntry = share.entry,
-                        onSharedApplied = { share.entry = null },
+                        onSharedApplied = share::applied,
                         onEditEntry = { entry ->
                             activeId?.let { beginEntryEdit(app, it, entry) }
                         },

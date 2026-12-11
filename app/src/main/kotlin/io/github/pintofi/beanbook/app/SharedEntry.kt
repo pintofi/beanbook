@@ -4,9 +4,11 @@ import androidx.compose.ui.res.stringResource
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
+import androidx.core.content.IntentCompat
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
@@ -33,6 +35,34 @@ internal fun sharedTextOf(intent: Intent?): String? {
     intent.action = null
     if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
     return runCatching { intent.getCharSequenceExtra(Intent.EXTRA_TEXT) }.getOrNull()?.toString().orEmpty()
+}
+
+private const val MAX_SHARED_FILES = 10
+
+/**
+ * The links to the pictures and PDFs another app shared, in a share intent as it arrives from the sender
+ * (`EXTRA_STREAM`) or as [ShareActivity] forwards it (`ClipData`); empty when the intent shares none. At most
+ * [MAX_SHARED_FILES]; only `content://` links are kept.
+ */
+internal fun sharedLinksOf(intent: Intent?): List<Uri> {
+    val action = intent?.action
+    if (action != Intent.ACTION_SEND && action != Intent.ACTION_SEND_MULTIPLE) return emptyList()
+    val found = mutableListOf<Uri>()
+    runCatching {
+        IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { found += it }
+        IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { found += it }
+        intent.clipData?.let { clip -> (0 until clip.itemCount).mapNotNullTo(found) { clip.getItemAt(it).uri } }
+    }
+    return found.filter { it.scheme == "content" }.distinct().take(MAX_SHARED_FILES)
+}
+
+/** The shared files, read once like [sharedTextOf]; null when this intent is not a file share. */
+internal fun sharedFilesOf(intent: Intent?): List<Uri>? {
+    if (intent?.action != Intent.ACTION_SEND_MULTIPLE || intent.type == "text/plain") return null
+    val links = sharedLinksOf(intent)
+    intent.action = null
+    if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
+    return links
 }
 
 /**
@@ -73,6 +103,11 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
 
     /** Opens the form now, or after the person picks a project when there is more than one. */
     fun take(intent: Intent?) {
+        val files = sharedFilesOf(intent)
+        if (files != null) {
+            takeFiles(files)
+            return
+        }
         val text = sharedTextOf(intent) ?: return
         val draft = entryFrom(context, text) ?: return
         val app = context.applicationContext as BeancountApplication
@@ -82,8 +117,39 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
             Toast.makeText(context, say, Toast.LENGTH_LONG).show()
             return
         }
+        deliver(draft, text)
+    }
+
+    /** Pictures and PDFs: copied in first, while the sender's grant lasts, then the form or the question. */
+    private fun takeFiles(uris: List<Uri>) {
+        val app = context.applicationContext as BeancountApplication
+        val say = when {
+            uris.isEmpty() -> R.string.share_files_none
+            app.projectsState.projects.value.isEmpty() -> R.string.share_files_no_project
+            // The remote save carries no documents.
+            app.remoteState.status.value is EngineStatus.Serving -> R.string.share_files_remote
+            // One capture session serves the form and the Documents screen; a share must not join its batch.
+            app.documentCapture.busy -> R.string.share_files_busy
+            else -> null
+        }
+        if (say != null) {
+            Toast.makeText(context, say, Toast.LENGTH_LONG).show()
+            return
+        }
+        app.documentCapture.attachShared(context.contentResolver, uris) { attached, reason ->
+            if (reason != null) Toast.makeText(context, reason, Toast.LENGTH_LONG).show()
+            if (attached > 0) {
+                filesPending = true
+                deliver(TransactionDraft(date = LocalDate.now().toString()), null)
+            }
+        }
+    }
+
+    /** The form now, or the project question first when there is more than one. */
+    private fun deliver(draft: TransactionDraft, text: String?) {
+        val app = context.applicationContext as BeancountApplication
         // Connected to a remote server, the entry goes there whatever local project is open: nothing to choose.
-        val several = projects > 1 && app.remoteState.status.value !is EngineStatus.Serving
+        val several = app.projectsState.projects.value.size > 1 && app.remoteState.status.value !is EngineStatus.Serving
         if (several) {
             pending = draft
             pendingText = text
@@ -91,6 +157,20 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
             entry = draft
         }
         if (!several) openForm()
+    }
+
+    /** Files copied for a share whose entry has not yet been taken by a form; they go if the share does. */
+    private var filesPending = false
+
+    /** The form took the shared entry ([used]) or refused it; refused files are not kept. */
+    fun applied(used: Boolean) {
+        entry = null
+        if (!used && filesPending) discardFiles()
+        filesPending = false
+    }
+
+    private fun discardFiles() {
+        (context.applicationContext as BeancountApplication).documentCapture.reset(discardCaptures = true)
     }
 
     /**
@@ -106,10 +186,16 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
 
     fun choose() {
         entry = pending
-        cancel()
+        pending = null
+        pendingText = null
+        pendingAdd = false
     }
 
     fun cancel() {
+        if (pending != null && filesPending) {
+            discardFiles()
+            filesPending = false
+        }
         pending = null
         pendingText = null
         pendingAdd = false

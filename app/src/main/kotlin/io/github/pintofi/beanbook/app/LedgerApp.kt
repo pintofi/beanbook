@@ -201,7 +201,7 @@ internal fun LedgerApp(
     /** Counts requests to open the entry form; it only ever opens it, so a form already open is left as it is. */
     addRequest: Int = 0,
     sharedEntry: TransactionDraft? = null,
-    onSharedApplied: () -> Unit = {},
+    onSharedApplied: (used: Boolean) -> Unit = {},
     debuggingAllowed: Boolean,
     onOpenExternally: (Uri) -> Unit,
     onSaveEntry: (TransactionDraft) -> Unit,
@@ -330,14 +330,15 @@ internal fun LedgerApp(
     // A share never replaces an entry being typed or one kept from before: it would be lost without a word.
     val shareFits = !addDirty && entryDraft?.restored == null && editSession == null
     val context = androidx.compose.ui.platform.LocalContext.current
+    val shareNotUsed = androidx.compose.ui.res.stringResource(R.string.share_not_used)
     androidx.compose.runtime.LaunchedEffect(sharedEntry) {
         if (sharedEntry != null && !shareFits) {
             android.widget.Toast.makeText(
                 context,
-                "Finish or discard the entry you have open first. The shared text was not used.",
+                shareNotUsed,
                 android.widget.Toast.LENGTH_LONG,
             ).show()
-            onSharedApplied()
+            onSharedApplied(false)
         }
     }
 
@@ -631,7 +632,7 @@ internal fun LedgerApp(
                 prefill = pendingClone ?: sharedEntry.takeIf { shareFits },
                 onPrefillApplied = {
                     pendingClone = null
-                    onSharedApplied()
+                    onSharedApplied(true)
                 },
                 onEnterAgain = { entry ->
                     if (entryDraft?.restored != null) {

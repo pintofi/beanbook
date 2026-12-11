@@ -456,7 +456,7 @@ fun QuickAddScreen(
         val sharedNote = remember { sharedInto }
         if (sharedNote != null) {
             MessageBox(
-                "Shared text. This entry will be added to $sharedNote.",
+                androidx.compose.ui.res.stringResource(R.string.shared_into_project, sharedNote),
                 modifier = Modifier.padding(bottom = 8.dp),
                 kind = NoticeKind.INFO,
             )

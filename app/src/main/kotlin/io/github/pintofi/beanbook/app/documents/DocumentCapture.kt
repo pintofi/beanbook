@@ -163,7 +163,7 @@ class DocumentCapture(
      * activity that received it, and the entry may be saved after that. A file whose extension
      * cannot be a document name's (letters and digits, up to eight) is refused with the reason.
      */
-    suspend fun attach(resolver: android.content.ContentResolver, uri: android.net.Uri) {
+    suspend fun attach(resolver: android.content.ContentResolver, uri: android.net.Uri, shared: Boolean = false) {
         val attached = withContext(Dispatchers.IO) {
             runCatching {
                 val name = resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)
@@ -174,11 +174,17 @@ class DocumentCapture(
                         .getExtensionFromMimeType(resolver.getType(uri))
                         ?.lowercase()?.takeIf { EXTENSION.matches(it) }
                     ?: error("\"$name\" has no file type a document can be filed as")
+                val own = "${context.packageName}.documents"
+                AttachChecks.refusal(uri.scheme, uri.authority, own, resolver.getType(uri), extension, shared)
+                    ?.let { error(it) }
                 captureDir.mkdirs()
-                val target = File(captureDir, "file-${System.currentTimeMillis()}.$extension")
-                resolver.openInputStream(uri)?.use { input -> target.outputStream().use { input.copyTo(it) } }
-                    ?: error("the file could not be opened")
-                check(target.length() > 0) { "the file is empty" }
+                val target = File(captureDir, "file-${System.nanoTime()}.$extension")
+                runCatching {
+                    resolver.openInputStream(uri)?.use { input ->
+                        target.outputStream().use { AttachChecks.copyCapped(input, it) }
+                    } ?: error("the file could not be opened")
+                    check(target.length() > 0) { "the file is empty" }
+                }.onFailure { target.delete() }.getOrThrow()
                 AttachedFile(target.name, name.ifBlank { target.name }, extension)
             }
         }
@@ -191,6 +197,27 @@ class DocumentCapture(
                 Log.w(TAG, "could not attach a file", error)
                 _message.value = "Could not attach that file: ${error.message}"
             }
+    }
+
+    /** True while pages or files wait to be filed with an entry; a share must not join someone else's batch. */
+    val busy: Boolean get() = !_pages.value.isEmpty || _files.value.isNotEmpty()
+
+    /**
+     * Copies files another app shared, then calls [done] on the main thread with how many were attached and,
+     * when some were not, the reason for the first. Copied at once: the sender's grant ends with the share.
+     */
+    fun attachShared(
+        resolver: android.content.ContentResolver,
+        uris: List<android.net.Uri>,
+        done: (Int, String?) -> Unit,
+    ) {
+        scope.launch {
+            _message.value = null
+            uris.forEach { attach(resolver, it, shared = true) }
+            val attached = _files.value.size
+            val reason = _message.value.takeIf { attached < uris.size }
+            withContext(Dispatchers.Main) { done(attached, reason) }
+        }
     }
 
     fun removeFile(index: Int) {
