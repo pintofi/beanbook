@@ -198,7 +198,7 @@ full-disk/file-based encryption and the device lock. The app has no lock of its 
 not block screenshots. Widgets can hide amounts, and always do on the lock screen. Backups
 may be passphrase-encrypted before leaving the device.
 
-### 3.8a Text shared from another app
+### 3.8a Text and files shared from another app
 
 Beanbook accepts plain text shared from another app, and the launcher offers "Add a new entry". Any app can send
 the share, so the text is untrusted. It is refused when it is empty, longer than 10,000 characters or contains
@@ -209,6 +209,15 @@ choose a project, a file or an account (with more than one project the person is
 (`ShareActivity`), which forwards only the text to the main activity in Beanbook's own task; a share replayed from Recents is ignored. The share is never
 used to replace an entry being typed or edited. The page name the
 shortcut sends is checked against the app's own list, as for notifications. The Quick Settings tile can be bound only by the system (`BIND_QUICK_SETTINGS_TILE`), takes no input, and opens the form through the same checked page name; on the lock screen it asks for unlock first.
+
+Photos and PDFs shared from another app (up to ten at a time) are copied into the app's cache before anything is
+asked, because the sender's read grant ends with the share. Only `content://` links are read, and never one of
+Beanbook's own documents provider, so a sender cannot have the app copy its private files. A file must be JPEG, PNG
+or PDF by its declared type and by the extension its copy will have; SVG, HTML and every other type are refused,
+because documents are served to Fava on the loopback origin. A copy stops at 25 MiB (the cap also holds for the
+Attach file buttons). The files are attached to a new entry as they are and filed only when the person presses Save;
+a share is refused while documents are being worked on, while connected to a server, and while an entry is open.
+Nothing is sent anywhere.
 
 ### 3.9 Our own bugs (T10)
 

@@ -47,7 +47,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Plain text shared from another app becomes the description of a new entry. This has no screen: it
+        <!-- Plain text shared from another app becomes the description of a new entry, and a shared photo or PDF is attached to one. This has no screen: it
              forwards only the text to MainActivity in Beanbook's own task (see ShareActivity). Nothing is saved
              until the person presses Save. -->
         <activity
@@ -61,6 +61,16 @@
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- A photo or PDF, up to ten, attached to a new entry as it is. Only these three types: a type that can
+                 carry script (SVG, HTML) never reaches the documents Fava serves. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/jpeg" />
+                <data android:mimeType="image/png" />
+                <data android:mimeType="application/pdf" />
             </intent-filter>
         </activity>
 

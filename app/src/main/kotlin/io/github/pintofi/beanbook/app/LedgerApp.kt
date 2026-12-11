@@ -201,7 +201,7 @@ internal fun LedgerApp(
     /** Counts requests to open the entry form; it only ever opens it, so a form already open is left as it is. */
     addRequest: Int = 0,
     sharedEntry: TransactionDraft? = null,
-    onSharedApplied: () -> Unit = {},
+    onSharedApplied: (used: Boolean) -> Unit = {},
     debuggingAllowed: Boolean,
     onOpenExternally: (Uri) -> Unit,
     onSaveEntry: (TransactionDraft) -> Unit,
@@ -334,10 +334,10 @@ internal fun LedgerApp(
         if (sharedEntry != null && !shareFits) {
             android.widget.Toast.makeText(
                 context,
-                "Finish or discard the entry you have open first. The shared text was not used.",
+                context.getString(R.string.share_not_used),
                 android.widget.Toast.LENGTH_LONG,
             ).show()
-            onSharedApplied()
+            onSharedApplied(false)
         }
     }
 
@@ -631,7 +631,7 @@ internal fun LedgerApp(
                 prefill = pendingClone ?: sharedEntry.takeIf { shareFits },
                 onPrefillApplied = {
                     pendingClone = null
-                    onSharedApplied()
+                    onSharedApplied(true)
                 },
                 onEnterAgain = { entry ->
                     if (entryDraft?.restored != null) {
