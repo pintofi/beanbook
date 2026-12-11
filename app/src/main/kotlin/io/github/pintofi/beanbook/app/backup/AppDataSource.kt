@@ -41,6 +41,7 @@ class AppDataSource(
 
     private val templates = TemplateStore(workspace)
     private val entryFiles = io.github.pintofi.beanbook.core.data.EntryFileDefaults(workspace)
+    private val shareRules = io.github.pintofi.beanbook.core.data.ShareRuleStore(workspace)
     private val scripts = SavedScripts(stateDir)
     private val catalogue = CatalogueInstaller(catalogueRoot)
 
@@ -90,6 +91,18 @@ class AppDataSource(
                     title = "Where entries are saved",
                     detail = if (map.size == 1) "1 kind of entry" else "${map.size} kinds of entry",
                     bytes = entryFiles.encode(map).toByteArray().size.toLong(),
+                    onByDefault = true,
+                ),
+            )
+        }
+        shareRules.load(projectId).takeIf { it.rules.isNotEmpty() }?.let { set ->
+            add(
+                AppDataItem(
+                    key = "share-rules",
+                    group = AppDataGroup.SHARE_RULES,
+                    title = "Rules for shared text",
+                    detail = if (set.rules.size == 1) "1 rule" else "${set.rules.size} rules",
+                    bytes = shareRules.encode(set).toByteArray().size.toLong(),
                     onByDefault = true,
                 ),
             )
@@ -151,6 +164,11 @@ class AppDataSource(
         if ("entry-files" in chosen) {
             entryFiles.load(projectId).takeIf { it.isNotEmpty() }?.let {
                 add(AppDataPayload(AppDataGroup.ENTRY_FILES, "entry-files.txt", entryFiles.encode(it).toByteArray()))
+            }
+        }
+        if ("share-rules" in chosen) {
+            shareRules.load(projectId).takeIf { it.rules.isNotEmpty() }?.let {
+                add(AppDataPayload(AppDataGroup.SHARE_RULES, "share-rules.txt", shareRules.encode(it).toByteArray()))
             }
         }
         val kept = runCatching { catalogue.installed() }.getOrDefault(emptyMap())

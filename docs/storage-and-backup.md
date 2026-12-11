@@ -113,7 +113,8 @@ suggested that account. They are kept per project, since each ledger names its o
 `<app files>/share-rules/<id>`: one `on|off<TAB>text<TAB>account` line per rule and an `ALL<TAB>off` line while every
 rule is off, written durably, so an export and the mirror carry nothing of it. At most 200 rules, with text of up to
 100 characters; a line that is not a usable rule is skipped on reading. The file follows the project to the trash and
-back and is deleted with it.
+back and is deleted with it. A backup carries it as the app data item "Rules for shared text", and it is brought
+back automatically when a backup is restored as a new project.
 
 Preserved on every write: user file layout, comments, whitespace outside the edited
 region, include structure, and relative paths.
@@ -319,11 +320,11 @@ with the reason and cannot be ticked. The password, the Share on Wi-Fi sign-in, 
 passphrase, folder grants, widgets, Mirror state, drafts, held writes, the undo journal, trash and
 diagnostics and the record of which version's changes were shown are never included. Scheduled backups do not include app data.
 
-A backup with app data is `schema_version` 3, with an `app_data` list in the manifest (group, path, size,
+A backup with app data is `schema_version` 3 (4 when it carries share rules), with an `app_data` list in the manifest (group, path, size,
 checksum) and the files under `appdata/`. In a sealed archive the project's files move under `project/` as
 well, so a project file can never collide with an app-data file. Each group may only use fixed paths, a
 manifest naming anything else is refused, every file is checked like a project file, and an unlisted
-`appdata/` file is refused. An older app reads a 3 as "written by a newer version" and refuses it. A
+`appdata/` file is refused. An older app reads a newer number as "written by a newer version" and refuses it, so a backup with share rules is not half-restored by an app that does not know them. A
 backup without app data is still written as before.
 
 Restoring stages the app data apart from the project and shows each item: new, already here, one that
