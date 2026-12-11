@@ -6,6 +6,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
+import io.github.pintofi.beanbook.core.domain.ShareRuleSet
 
 /**
  * Where entries are saved by default, per project.
@@ -19,6 +20,9 @@ data class EntryFilesSettings(
     val targets: SaveTargets,
     val defaults: Map<String, String>,
     val onSet: (kind: String, path: String?) -> Unit,
+    /** The rules that suggest an account for shared text, and how to replace them. */
+    val shareRules: ShareRuleSet = ShareRuleSet(),
+    val onShareRules: (ShareRuleSet) -> Unit = {},
 )
 
 /** Every kind of entry that can be saved from the Add page, in the order the page offers them. */
@@ -54,6 +58,7 @@ fun EntryFilesScreen(settings: EntryFilesSettings, modifier: Modifier = Modifier
                     }
                 }
             }
+            ShareRulesSection(settings.shareRules, settings.onShareRules)
         }
     }
 }

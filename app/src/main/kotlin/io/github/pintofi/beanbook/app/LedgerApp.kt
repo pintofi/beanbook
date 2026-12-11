@@ -200,7 +200,7 @@ internal fun LedgerApp(
     openOn: String? = null,
     /** Counts requests to open the entry form; it only ever opens it, so a form already open is left as it is. */
     addRequest: Int = 0,
-    sharedEntry: TransactionDraft? = null,
+    sharedEntry: SharedPrefill? = null,
     onSharedApplied: (used: Boolean) -> Unit = {},
     debuggingAllowed: Boolean,
     onOpenExternally: (Uri) -> Unit,
@@ -629,7 +629,7 @@ internal fun LedgerApp(
                 hideWidgetAmounts = hideWidgetAmounts,
                 // Shared text is the same kind of prefill a clone is. Passed from the first composition, so a
                 // kept entry is not put back first and announced as picked up.
-                prefill = pendingClone ?: sharedEntry.takeIf { shareFits },
+                prefill = pendingClone ?: sharedEntry?.draft.takeIf { shareFits },
                 onPrefillApplied = {
                     pendingClone = null
                     onSharedApplied(true)
@@ -665,7 +665,8 @@ internal fun LedgerApp(
                     } else {
                         projects.firstOrNull { it.id == activeProjectId }?.title ?: ledger?.title
                     }
-                    ).takeIf { pendingClone == null && sharedEntry != null },
+                    )?.let { io.github.pintofi.beanbook.app.ui.SharedInto(it, sharedEntry?.ruleNote) }
+                    .takeIf { pendingClone == null && sharedEntry != null },
                 onOpenAccount = onOpenAccount,
                 entryAsWritten = entryAsWritten,
                 onEditAccountDetails = onEditAccountDetails,

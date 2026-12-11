@@ -60,4 +60,19 @@ class ShareRulesTest {
         assertNull(ShareRules.cleanAccount("Expenses:Food Out"))
         assertNull(ShareRules.cleanAccount("Expenses:\u0000"))
     }
+
+    @Test fun `a rule fills the account of the shared amount's posting, or adds one, and never overwrites`() {
+        val amount = Amount(java.math.BigDecimal("12.40"), "EUR")
+        val withAmount = TransactionDraft(date = "2026-12-12", postings = listOf(PostingDraft("", amount)))
+        assertEquals(
+            listOf(PostingDraft("Expenses:Food", amount)),
+            ShareRules.apply(withAmount, food).postings,
+        )
+        assertEquals(
+            listOf(PostingDraft("Expenses:Food")),
+            ShareRules.apply(TransactionDraft(date = "2026-12-12"), food).postings,
+        )
+        val chosen = withAmount.copy(postings = listOf(PostingDraft("Expenses:Other", amount)))
+        assertEquals(chosen, ShareRules.apply(chosen, food))
+    }
 }

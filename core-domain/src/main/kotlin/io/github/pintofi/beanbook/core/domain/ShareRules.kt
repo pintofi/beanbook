@@ -40,6 +40,20 @@ object ShareRules {
     }
 
     /**
+     * [draft] with [rule]'s account in the posting that carries the shared amount, or in a new posting when the
+     * share had none. A posting that already has an account is left alone: a rule only fills a gap.
+     */
+    fun apply(draft: TransactionDraft, rule: ShareRule): TransactionDraft {
+        val first = draft.postings.firstOrNull()
+        return when {
+            first == null -> draft.copy(postings = listOf(PostingDraft(rule.account)))
+            first.account.isBlank() ->
+                draft.copy(postings = listOf(first.copy(account = rule.account)) + draft.postings.drop(1))
+            else -> draft
+        }
+    }
+
+    /**
      * The rule that applies to [text], or null. Of the rules that are on and whose text the shared text contains
      * (ignoring case and runs of space), the one with the longest text wins, so "Zomato Gold" beats "Zomato"
      * without a reorder control; a tie goes to the rule earlier in the list.

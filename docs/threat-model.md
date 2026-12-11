@@ -205,7 +205,7 @@ the share, so the text is untrusted. It is refused when it is empty, longer than
 control characters other than line breaks and tabs, and the person is told in one sentence. What is accepted
 becomes only the description (one line, at most 300 characters) of an entry in the form, plus a date or an amount
 when the text holds exactly one ISO date or exactly one amount with an unambiguous currency. The share cannot
-choose a project, a file or an account (with more than one project the person is asked which, before the form opens), and nothing is written until the person presses Save. Text arrives at a small activity with no screen
+choose a project, a file or an account, except through a rule the person wrote for that project (plain text matching, so shared text cannot make the match hang, and the account is used only when the ledger has it open) (with more than one project the person is asked which, before the form opens), and nothing is written until the person presses Save. Text arrives at a small activity with no screen
 (`ShareActivity`), which forwards only the text to the main activity in Beanbook's own task; a share replayed from Recents is ignored. The share is never
 used to replace an entry being typed or edited. The page name the
 shortcut sends is checked against the app's own list, as for notifications. The Quick Settings tile can be bound only by the system (`BIND_QUICK_SETTINGS_TILE`), takes no input, and opens the form through the same checked page name; on the lock screen it asks for unlock first.

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A rule you write, such as text containing "Zomato" going to Expenses:Food, fills in the account of a shared message and is named in the form. Rules are kept per project and can be switched off. ([#283])
 - An attached photo has a Tidy as a scan button that crops it to the page and lets you pick how it is drawn. ([#556])
 - Sharing a photo or PDF from another app opens a new entry with the file attached, and asks which project when you have more than one. ([#553])
 
@@ -424,6 +425,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#275]: https://github.com/pintofi/beanbook/issues/275
 [#277]: https://github.com/pintofi/beanbook/issues/277
 [#280]: https://github.com/pintofi/beanbook/issues/280
+[#283]: https://github.com/pintofi/beanbook/issues/283
 [#285]: https://github.com/pintofi/beanbook/issues/285
 [#286]: https://github.com/pintofi/beanbook/issues/286
 [#289]: https://github.com/pintofi/beanbook/issues/289
