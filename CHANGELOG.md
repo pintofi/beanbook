@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A shared message's form has a Make a rule button, and the entry form's extra buttons each have their own icon. ([#560])
 - A rule you write, such as text containing "Zomato" going to Expenses:Food, fills in the account of a shared message and is named in the form. Rules are kept per project and can be switched off. ([#283])
 - An attached photo has a Tidy as a scan button that crops it to the page and lets you pick how it is drawn. ([#556])
 - Sharing a photo or PDF from another app opens a new entry with the file attached, and asks which project when you have more than one. ([#553])
@@ -520,3 +521,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#553]: https://github.com/pintofi/beanbook/issues/553
 [#554]: https://github.com/pintofi/beanbook/issues/554
 [#556]: https://github.com/pintofi/beanbook/issues/556
+[#560]: https://github.com/pintofi/beanbook/issues/560
