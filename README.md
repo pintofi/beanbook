@@ -554,7 +554,7 @@ and the status of every item, and the [changelog](CHANGELOG.md) lists what each 
 </details>
 
 - [ ] **1.1.0 Capture** (now): get an entry into the ledger faster, from anywhere on the phone
-  - [ ] Add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)): a bank SMS or a receipt becomes a draft in two taps
+  - [x] Add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)): shared text shipped in 1.0.8, photos and PDFs are merged for the next release
   - [x] A Quick Settings tile and launcher shortcut ([#24](https://github.com/pintofi/beanbook/issues/24)): shipped in 1.0.8
   - [ ] Templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)): rent and subscriptions are the same entry every month
   - [ ] Rules that suggest the account for a shared message ([#283](https://github.com/pintofi/beanbook/issues/283)): "Zomato" lands in Expenses:Food without choosing it each time
@@ -629,7 +629,7 @@ accessibility checks. [CONTRIBUTING.md](CONTRIBUTING.md) lists the commands and 
 
 | Document | Contents |
 |---|---|
-| [docs/getting-started.md](docs/getting-started.md) | First project, importing an existing ledger, moving data, troubleshooting |
+| [docs/getting-started.md](docs/getting-started.md) | First project, adding an entry from outside the app, importing an existing ledger, moving data, troubleshooting |
 | [docs/install-and-updates.md](docs/install-and-updates.md) | Which APK to take, checking a download, updating and uninstalling |
 | [docs/editions.md](docs/editions.md) | Play against Expert, moving between them, and supporting the project |
 | [docs/documents-and-scanning.md](docs/documents-and-scanning.md) | Filing receipts and other documents, and the scanner |

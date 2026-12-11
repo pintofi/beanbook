@@ -24,6 +24,31 @@ already had.
 **More, then Accounts** opens and closes accounts. In the entry form, an account the ledger has
 not opened has an *Open* button beside the message about it.
 
+## Adding an entry from outside the app
+
+Three things open a new entry form without going through the app first:
+
+- **The launcher shortcut.** Long-press the Beanbook icon and choose **Add a new entry**.
+- **The Quick Settings tile.** Add **New entry** from the Quick Settings edit panel, then tap it from the
+  notification shade.
+- **Sharing.** Choose Beanbook in another app's Share sheet.
+
+With more than one project, each of these asks which project the entry goes into before the form opens. The
+open project is the first choice, and Cancel drops the share. Nothing is written until you press Save in the form.
+
+**Shared text.** A bank message or a note becomes the description of the entry (one line, at most 300
+characters). Beanbook also fills in the date if the text holds exactly one date written as `2026-12-10`, and the
+amount if it holds exactly one amount with a currency it can tell: a currency code such as `EUR` or `INR`, or the
+`€` or `£` sign. A bare `$` is not read, because it could be several currencies. Text that is empty, longer than
+10,000 characters or holds control characters is refused with a sentence.
+
+**Shared photos and PDFs.** A JPEG, PNG or PDF (up to ten at a time, each at most 25 MiB) opens the form with the
+files attached as they are, the same as **Attach file** in the form. They are filed with the entry when you save.
+They do not go through the scanner, so a photo is not cropped or turned black and white. Other file types are not
+offered. A file share is refused while documents are being worked on and while the app is connected to a
+server, because the server save carries no documents. Any share is refused while you have an entry open, so it
+cannot replace what you are typing.
+
 ## Importing an existing ledger
 
 Tap **Choose your main Beancount file** and pick your ledger's main file. Its name does not matter
