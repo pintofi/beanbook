@@ -4,7 +4,7 @@ LedgerChrome.kt 1
 UndoBar.kt 1
 about/EditionNotices.kt 4
 about/WhatsNewSheet.kt 1
-backup/AppDataSource.kt 1
+backup/AppDataSource.kt 2
 importing/ImportDialogs.kt 1
 sharing/Sharing.kt 1
 ui/AccountsScreen.kt 10

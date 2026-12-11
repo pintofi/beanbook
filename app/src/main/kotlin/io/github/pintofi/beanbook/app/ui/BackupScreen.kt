@@ -528,6 +528,7 @@ private fun RestoreItem.startsTicked() =
 private val SECTIONS = listOf(
     "Entry templates" to setOf(AppDataGroup.TEMPLATES),
     "Where entries are saved" to setOf(AppDataGroup.ENTRY_FILES),
+    "Rules for shared text" to setOf(AppDataGroup.SHARE_RULES),
     "Plugins in this project" to setOf(AppDataGroup.PLUGINS),
     "Catalogue plugins, names only" to setOf(AppDataGroup.CATALOGUE),
     "Saved scripts" to setOf(AppDataGroup.SCRIPTS),

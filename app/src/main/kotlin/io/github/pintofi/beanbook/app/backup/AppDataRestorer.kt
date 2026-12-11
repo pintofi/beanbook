@@ -85,6 +85,7 @@ class AppDataRestorer(
 
     private val templates = TemplateStore(workspace)
     private val entryFiles = io.github.pintofi.beanbook.core.data.EntryFileDefaults(workspace)
+    private val shareRules = io.github.pintofi.beanbook.core.data.ShareRuleStore(workspace)
 
     private fun stateFile(name: String) = File(stateDir, name)
 
@@ -125,6 +126,7 @@ class AppDataRestorer(
                 )
             }
         }
+        shareRulesItem(staging, projectId)?.let { add(it) }
         val here = installedHere()
         catalogued(staging).forEach { (id, version) ->
             val installed = id in here
@@ -187,6 +189,7 @@ class AppDataRestorer(
             }
         count += attempt("Templates") { applyTemplates(staging, projectId, chosen, clash) }
         count += attempt("Where entries are saved") { applyEntryFiles(staging, projectId, chosen) }
+        count += attempt("Rules for shared text") { applyShareRules(staging, projectId, chosen) }
         count += attempt("Scripts") { applyScripts(staging, chosen, clash) }
         changedSettings += attempt("Preferences") { applyPreferences(staging, chosen) }
         changedSettings += attempt("The project colour") { applyColour(staging, projectId, chosen, notes) }
@@ -232,6 +235,25 @@ class AppDataRestorer(
         val found = entryFiles.decode(file.readText())
         if (found.isEmpty()) return 0
         entryFiles.replace(projectId, found)
+        return 1
+    }
+
+    private fun shareRulesItem(staging: File, projectId: String): RestoreItem? {
+        val file = File(staging, "share-rules.txt").takeIf { it.isFile } ?: return null
+        val found = shareRules.decode(file.readText()).rules.takeIf { it.isNotEmpty() } ?: return null
+        return RestoreItem(
+            "share-rules", AppDataGroup.SHARE_RULES, "Rules for shared text",
+            if (found.size == 1) "1 rule" else "${found.size} rules",
+            if (shareRules.load(projectId).rules.isEmpty()) RestoreStatus.NEW else RestoreStatus.REPLACES,
+        )
+    }
+
+    private fun applyShareRules(staging: File, projectId: String, chosen: Set<String>): Int {
+        val file = File(staging, "share-rules.txt")
+        if ("share-rules" !in chosen || !file.isFile) return 0
+        val found = shareRules.decode(file.readText())
+        if (found.rules.isEmpty()) return 0
+        shareRules.save(projectId, found)
         return 1
     }
 

@@ -410,6 +410,7 @@ class ProjectsState(
         private val AUTOMATIC = setOf(
             io.github.pintofi.beanbook.core.data.AppDataGroup.TEMPLATES,
             io.github.pintofi.beanbook.core.data.AppDataGroup.ENTRY_FILES,
+            io.github.pintofi.beanbook.core.data.AppDataGroup.SHARE_RULES,
             io.github.pintofi.beanbook.core.data.AppDataGroup.COLOUR,
         )
 

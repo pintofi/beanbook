@@ -83,13 +83,19 @@ data class BackupManifest(
     companion object {
         /**
          * The newest format this app reads. 2 adds `root_file`; 3 adds `app_data` and puts a sealed archive's
-         * project files under `project/`. A backup that needs neither is still written as 1.
+         * project files under `project/`; 4 adds the `share-rules` app data group, so an older app says
+         * "made by a newer version" instead of failing on a group it does not know. A backup that needs none
+         * of these is written as 1.
          */
-        const val SCHEMA_VERSION = 3
+        const val SCHEMA_VERSION = 4
 
         /** The format a backup is written in: 3 only when it holds app data, else 2 only when it needs `root_file`. */
-        fun schemaFor(rootFile: String?, hasAppData: Boolean = false): Int =
-            if (hasAppData) 3 else if (rootFile == null) 1 else 2
+        fun schemaFor(rootFile: String?, hasAppData: Boolean = false, hasShareRules: Boolean = false): Int = when {
+            hasShareRules -> 4
+            hasAppData -> 3
+            rootFile == null -> 1
+            else -> 2
+        }
         const val MANIFEST_NAME = "manifest.json"
         const val PROJECT_PREFIX = "project/"
 
@@ -132,6 +138,8 @@ data class BackupManifest(
             val appData = if (schema > SCHEMA_VERSION) emptyList() else appDataFrom(root) ?: return null
             // An older format has no such section, so a manifest that claims one is not one of ours.
             if (appData.isNotEmpty() && schema < 3) return null
+            // A group added in format 4 in an older format is not one of ours.
+            if (schema < 4 && appData.any { it.group == AppDataGroup.SHARE_RULES }) return null
 
             return BackupManifest(
                 schemaVersion = schema,
@@ -165,6 +173,9 @@ enum class AppDataGroup(val wire: String) {
     /** Which file each kind of entry is saved to, as `EntryFileDefaults` writes it. */
     ENTRY_FILES("entry-files"),
 
+    /** The rules that suggest an account for shared text, as `ShareRuleStore` writes them. Format 4. */
+    SHARE_RULES("share-rules"),
+
     /** Saved scripts, one `.py` file each. Code: restored as saved, never run. */
     SCRIPTS("scripts"),
 
@@ -193,6 +204,7 @@ enum class AppDataGroup(val wire: String) {
     fun accepts(path: String): Boolean = when (this) {
         TEMPLATES -> path == "templates.templates"
         ENTRY_FILES -> path == "entry-files.txt"
+        SHARE_RULES -> path == "share-rules.txt"
         COLOUR -> path == "colour"
         REMOTE -> path == "remote.json"
         PLUGINS -> false
@@ -387,7 +399,11 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
         val appEntries = appData.sortedBy { it.path }.map {
             AppDataEntry(it.group, it.path, it.bytes.size.toLong(), sha256(it.bytes))
         }
-        val schema = BackupManifest.schemaFor(rootFile, appData.isNotEmpty())
+        val schema = BackupManifest.schemaFor(
+            rootFile,
+            appData.isNotEmpty(),
+            appData.any { it.group == AppDataGroup.SHARE_RULES },
+        )
 
         fun manifestWith(encryption: ArchiveEncryption) = BackupManifest(
             schemaVersion = schema,
