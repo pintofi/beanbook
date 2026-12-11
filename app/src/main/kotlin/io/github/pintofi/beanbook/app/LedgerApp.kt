@@ -330,11 +330,12 @@ internal fun LedgerApp(
     // A share never replaces an entry being typed or one kept from before: it would be lost without a word.
     val shareFits = !addDirty && entryDraft?.restored == null && editSession == null
     val context = androidx.compose.ui.platform.LocalContext.current
+    val shareNotUsed = androidx.compose.ui.res.stringResource(R.string.share_not_used)
     androidx.compose.runtime.LaunchedEffect(sharedEntry) {
         if (sharedEntry != null && !shareFits) {
             android.widget.Toast.makeText(
                 context,
-                context.getString(R.string.share_not_used),
+                shareNotUsed,
                 android.widget.Toast.LENGTH_LONG,
             ).show()
             onSharedApplied(false)
