@@ -53,6 +53,19 @@ class WhatsNewTest {
         assertEquals("A long entry that continues on a second line.", fixed.entries.single())
     }
 
+    @Test fun `a reference in the middle of a sentence leaves no empty brackets`() {
+        val text = """
+            ## [1.0.2] - 2026-10-25
+
+            ### Added
+            - Add it from the edit panel ([#24]). Then use it ([#1], [#2]) at once.
+        """.trimIndent()
+
+        val entry = WhatsNew.parse(text, "1.0.2", expert = true).first().groups.single().entries.single()
+
+        assertEquals("Add it from the edit panel. Then use it at once.", entry)
+    }
+
     @Test fun `a release newer than the installed version is left out`() {
         assertEquals(listOf("1.0.1"), WhatsNew.parse(sample, upTo = "1.0.1", expert = true).map { it.version })
     }
