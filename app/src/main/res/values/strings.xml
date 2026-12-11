@@ -20,6 +20,8 @@
     <string name="add_page">Add page</string>
     <string name="add_posting">Add posting</string>
     <string name="add_the_line">Add the line</string>
+    <string name="share_rule_make">Make a rule</string>
+    <string name="share_rule_made">Rule saved. It applies to the next share.</string>
     <string name="share_rules_heading">Rules for shared text</string>
     <string name="share_rules_note">Shared text that contains a rule\'s words is given that rule\'s account in the new entry. You still see the entry and save it yourself.</string>
     <string name="share_rules_all">Use these rules</string>

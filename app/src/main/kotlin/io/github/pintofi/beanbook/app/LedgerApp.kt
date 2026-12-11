@@ -665,7 +665,9 @@ internal fun LedgerApp(
                     } else {
                         projects.firstOrNull { it.id == activeProjectId }?.title ?: ledger?.title
                     }
-                    )?.let { io.github.pintofi.beanbook.app.ui.SharedInto(it, sharedEntry?.ruleNote) }
+                    )?.let {
+                        io.github.pintofi.beanbook.app.ui.SharedInto(it, sharedEntry?.ruleNote, sharedEntry?.onMakeRule)
+                    }
                     .takeIf { pendingClone == null && sharedEntry != null },
                 onOpenAccount = onOpenAccount,
                 entryAsWritten = entryAsWritten,
