@@ -25,6 +25,8 @@ object WhatsNew {
     private val GROUP = Regex("""^###\s+(.+?)\s*$""")
     private val TRAILING_REFERENCES = Regex("""\s*\([^()]*\[#\d+][^()]*\)\s*$""")
     private val LOOSE_REFERENCE = Regex("""\s*\[#\d+]""")
+    // What a reference in the middle of a sentence leaves behind once it is removed: "()" or "(, )".
+    private val EMPTY_BRACKETS = Regex("""\s*\([\s,]*\)""")
     private val LINK = Regex("""\[([^\]]+)]\([^)]*\)""")
     private val VERSION = Regex("""\d+\.\d+\.\d+""")
 
@@ -44,7 +46,11 @@ object WhatsNew {
 
     /** One entry without its trailing references and without link targets. */
     fun clean(entry: String): String =
-        entry.replace(TRAILING_REFERENCES, "").replace(LOOSE_REFERENCE, "").replace(LINK, "$1").trim()
+        entry.replace(TRAILING_REFERENCES, "")
+            .replace(LOOSE_REFERENCE, "")
+            .replace(EMPTY_BRACKETS, "")
+            .replace(LINK, "$1")
+            .trim()
 
     /**
      * The releases in [changelog] that are [upTo] the installed version or older, newest first. [expert] says
