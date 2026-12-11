@@ -186,6 +186,7 @@ class BeancountApplication : Application() {
             // Chosen again when a page whose style the scanner picked is cropped: the table is no
             // longer in the count. Colour where OpenCV did not load.
             chooseStyle = { file, quad -> io.github.pintofi.beanbook.app.ui.styleFor(file, quad) },
+            detectPage = { file -> io.github.pintofi.beanbook.app.ui.detectPageIn(file) },
         )
     }
 

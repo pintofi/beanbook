@@ -150,6 +150,7 @@ class EntryFormLayoutTest {
                 )
             },
             attachedFiles = kotlinx.coroutines.flow.MutableStateFlow(listOf("invoice.jpg")),
+            attachedPictures = kotlinx.coroutines.flow.MutableStateFlow(listOf(true)),
         )
         compose.setContent {
             MaterialTheme {
@@ -173,6 +174,7 @@ class EntryFormLayoutTest {
         // An attached file is a second link, under its own key, and is listed in the form.
         compose.onNode(hasText("document-2: \"2026-09-13.ba9876543210.jpg\"", substring = true)).assertExists()
         compose.onNodeWithContentDescription("Remove the attached file invoice.jpg").assertExists()
+        compose.onNodeWithText("Tidy as a scan").assertExists()
         // On the sticky save bar: always on screen, and outside the scroll.
         compose.onNodeWithText("Save entry with 1 page and 1 file").assertExists()
     }

@@ -1439,6 +1439,15 @@ private fun AttachDocumentSection(
 
         // Attached files, each with its own way out.
         val files by capture.attachedFiles.collectAsState()
+        val pictures by capture.attachedPictures.collectAsState()
+        // A tidied picture becomes a page; it is opened in the page editor once it is one, to be checked.
+        var openLastPage by remember { mutableStateOf(false) }
+        androidx.compose.runtime.LaunchedEffect(openLastPage, capture.pages.size) {
+            if (openLastPage && capture.pages.size > 0) {
+                editingPages = capture.pages.size - 1
+                openLastPage = false
+            }
+        }
         files.forEachIndexed { index, name ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -1448,6 +1457,13 @@ private fun AttachDocumentSection(
                     overflow = androidx.compose.ui.text.style.TextOverflow.MiddleEllipsis,
                     modifier = Modifier.weight(1f),
                 )
+                if (pictures.getOrNull(index) == true) {
+                    val tidy = stringResource(R.string.tidy_file_description, name)
+                    OutlinedButton(
+                        onClick = { capture.onTidyFile(index) { openLastPage = true } },
+                        modifier = Modifier.padding(end = 4.dp).semantics { contentDescription = tidy },
+                    ) { Text(stringResource(R.string.tidy_as_a_scan)) }
+                }
                 RemoveButton("Remove the attached file $name") { capture.onRemoveFile(index) }
             }
         }

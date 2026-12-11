@@ -71,6 +71,11 @@ data class DocumentCaptureHandle(
     /** Attaches a file the person picked. */
     val onAttachFile: (android.net.Uri) -> Unit = {},
     val onRemoveFile: (Int) -> Unit = {},
+    /** Whether each attached file is a JPEG or PNG, which can be tidied as a scan; a PDF cannot. */
+    val attachedPictures: kotlinx.coroutines.flow.StateFlow<List<Boolean>> =
+        kotlinx.coroutines.flow.MutableStateFlow(emptyList()),
+    /** Turns an attached picture into a scanner page; [onPage] runs once it is one, to open it for checking. */
+    val onTidyFile: (index: Int, onPage: () -> Unit) -> Unit = { _, _ -> },
     /** The capture on disk for a page, so it can be shown for cropping. */
     val fileFor: (String) -> File = { File(it) },
 )

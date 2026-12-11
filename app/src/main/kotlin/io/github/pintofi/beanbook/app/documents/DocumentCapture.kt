@@ -10,6 +10,9 @@ import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -39,6 +42,8 @@ class DocumentCapture(
      */
     private val chooseStyle: suspend (File, io.github.pintofi.beanbook.core.domain.CropQuad?) ->
     io.github.pintofi.beanbook.core.domain.PageStyle? = { _, _ -> null },
+    /** The page the scanner finds in a picture on disk, for [scanFile]; null leaves the whole picture. */
+    private val detectPage: suspend (File) -> io.github.pintofi.beanbook.core.domain.CropQuad? = { null },
 ) {
     private val captureDir = File(context.cacheDir, "captures")
 
@@ -203,21 +208,24 @@ class DocumentCapture(
     val busy: Boolean get() = !_pages.value.isEmpty || _files.value.isNotEmpty()
 
     /**
-     * Copies files another app shared, then calls [done] on the main thread with how many were attached and,
-     * when some were not, the reason for the first. Copied at once: the sender's grant ends with the share.
+     * Turns an attached JPEG or PNG into a scanner page, cropped to the page found in it and given the style that
+     * suits it; the person then checks it in the page editor. False when that file is not such a picture. A PDF
+     * is never turned into a picture: it would lose its text.
      */
-    fun attachShared(
-        resolver: android.content.ContentResolver,
-        uris: List<android.net.Uri>,
-        done: (Int, String?) -> Unit,
-    ) {
-        scope.launch {
-            _message.value = null
-            uris.forEach { attach(resolver, it, shared = true) }
-            val attached = _files.value.size
-            val reason = _message.value.takeIf { attached < uris.size }
-            withContext(Dispatchers.Main) { done(attached, reason) }
-        }
+    suspend fun scanFile(index: Int): Boolean {
+        val attached = _files.value.getOrNull(index)?.takeIf { it.extension in PICTURES } ?: return false
+        val file = fileFor(attached.source)
+        val quad = withContext(Dispatchers.Default) { runCatching { detectPage(file) }.getOrNull() }
+        val style = withContext(Dispatchers.Default) { runCatching { chooseStyle(file, quad) }.getOrNull() }
+        _files.value = _files.value.filterNot { it.source == attached.source }
+        add(file, style ?: io.github.pintofi.beanbook.core.domain.PageStyle.COLOUR, quad, automatic = style != null)
+        return true
+    }
+
+    /** Whether each attached file is a picture [scanFile] can turn into a page. */
+    val picture: StateFlow<List<Boolean>> by lazy {
+        _files.map { files -> files.map { it.extension in PICTURES } }
+            .stateIn(scope, SharingStarted.Eagerly, emptyList())
     }
 
     fun removeFile(index: Int) {
@@ -449,6 +457,9 @@ class DocumentCapture(
 
         /** Enough for a phone screen at full width; the file itself is rendered larger. */
         const val PREVIEW_EDGE = 1600
+
+        /** The attached files the scanner can take: pictures, not PDFs. */
+        val PICTURES = setOf("jpg", "jpeg", "png")
     }
 }
 

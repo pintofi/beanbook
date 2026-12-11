@@ -957,6 +957,10 @@ internal fun MainActivity.captureHandle(
                 lifecycleScope.launch { app.documentCapture.attach(contentResolver, uri) }
             },
             onRemoveFile = { app.documentCapture.removeFile(it) },
+            attachedPictures = app.documentCapture.picture,
+            onTidyFile = { index, onPage ->
+                lifecycleScope.launch { if (app.documentCapture.scanFile(index)) onPage() }
+            },
             onFile = { account, label, onFiled ->
                 // The entry carries the link as its `document:` metadata, so no separate
                 // `document` directive is written for it -- with the documents option,
