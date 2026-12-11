@@ -138,7 +138,7 @@ fun QuickAddScreen(
     /** Keeps the entry being typed while the app may be killed; null leaves it out. Not for an entry being edited. */
     entryDraft: EntryDraftHandle? = null,
     /** The project a shared text will be added to, while the form holds that text; null otherwise. */
-    sharedInto: String? = null,
+    sharedInto: SharedInto? = null,
     templates: List<EntryTemplate> = emptyList(),
     onSaveTemplate: (EntryTemplate) -> Unit = {},
     onDeleteTemplate: (String) -> Unit = {},
@@ -456,7 +456,8 @@ fun QuickAddScreen(
         val sharedNote = remember { sharedInto }
         if (sharedNote != null) {
             MessageBox(
-                androidx.compose.ui.res.stringResource(R.string.shared_into_project, sharedNote),
+                androidx.compose.ui.res.stringResource(R.string.shared_into_project, sharedNote.project) +
+                    sharedNote.ruleNote?.let { " $it" }.orEmpty(),
                 modifier = Modifier.padding(bottom = 8.dp),
                 kind = NoticeKind.INFO,
             )
@@ -896,6 +897,9 @@ fun QuickAddScreen(
  * @property reformats whether saving rewrites the entry's spacing into the app's layout.
  * @property onEditAsText leaves the form for the entry's text.
  */
+/** Where a shared text goes and, when a rule filled in the entry, the line that says which. */
+data class SharedInto(val project: String, val ruleNote: String? = null)
+
 data class EntryEditing(
     val original: TransactionDraft,
     val reformats: Boolean,

@@ -294,6 +294,7 @@ class MainActivity : ComponentActivity() {
         mirrorFolder = app.mirror.folderUri
         mirrorEnabled = app.mirror.enabled
         app.templatesState.open(projectId)
+        app.shareRulesState.open(projectId)
         app.pluginsState.openProject(app.workspace.projectDir(projectId))
         app.packagesState.refresh()   // shared by every ledger; only needs what is on disk
         app.scriptRunner.onProjectOpened(app.workspace.mainFile(projectId))
@@ -500,6 +501,7 @@ class MainActivity : ComponentActivity() {
                     val editorState by app.editorController.state.collectAsStateWithLifecycle()
                     val editorMessage by app.editorController.message.collectAsStateWithLifecycle()
                     val templates by app.templatesState.templates.collectAsStateWithLifecycle()
+                    val shareRules by app.shareRulesState.rules.collectAsStateWithLifecycle()
                     val documentPages by app.documentCapture.pages.collectAsStateWithLifecycle()
                     // Survives rotation: the scanner is a mode, and turning the phone to fit a
                     // wide receipt must not drop you back into the form mid-stack.
@@ -566,7 +568,13 @@ class MainActivity : ComponentActivity() {
                     LedgerApp(
                         openOn = requestedSurface,
                         addRequest = addRequests,
-                        sharedEntry = share.entry,
+                        sharedEntry = share.entry?.let {
+                            if (remoteStatus is EngineStatus.Serving) {
+                                SharedPrefill(it)
+                            } else {
+                                withShareRule(it, shareRules, ledger)
+                            }
+                        },
                         onSharedApplied = share::applied,
                         onEditEntry = { entry ->
                             activeId?.let { beginEntryEdit(app, it, entry) }
@@ -640,7 +648,7 @@ class MainActivity : ComponentActivity() {
                         onSaveTemplate = { app.templatesState.save(it) },
                         onDeleteTemplate = { app.templatesState.delete(it) },
                         onSaveDirective = { draft -> saveDirective(app, activeId!!, ledger, draft) },
-                        entryFiles = entryFilesSettings(app, activeId!!, ledger),
+                        entryFiles = entryFilesSettings(app, activeId!!, ledger, shareRules),
                         entryDraft = entryDraftHandle(app, activeId!!),
                         saveTargets = if (remoteStatus is EngineStatus.Serving) {
                             null

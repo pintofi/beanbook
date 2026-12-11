@@ -150,6 +150,14 @@ class BeancountApplication : Application() {
     }
 
     /** Entry templates for the open project; app state, never part of the ledger. */
+    /** The rules for shared text of the open project. */
+    val shareRulesState: io.github.pintofi.beanbook.app.engine.ShareRulesState by lazy {
+        io.github.pintofi.beanbook.app.engine.ShareRulesState(
+            io.github.pintofi.beanbook.core.data.ShareRuleStore(workspace),
+            appScope,
+        )
+    }
+
     val templatesState: TemplatesState by lazy {
         TemplatesState(TemplateStore(workspace), appScope)
     }

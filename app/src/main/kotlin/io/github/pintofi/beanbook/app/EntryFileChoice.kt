@@ -85,12 +85,15 @@ internal fun MainActivity.entryFilesSettings(
     app: BeancountApplication,
     projectId: String,
     ledger: LedgerSnapshot?,
+    shareRules: io.github.pintofi.beanbook.core.domain.ShareRuleSet,
 ): io.github.pintofi.beanbook.app.ui.EntryFilesSettings? {
     val targets = saveTargets(app, projectId, ledger) ?: return null
     val dir = app.workspace.mainFile(projectId).parentFile ?: return null
     return io.github.pintofi.beanbook.app.ui.EntryFilesSettings(
         targets = targets.copy(defaultFor = { kind -> builtinDefault(app, projectId, ledger!!, dir, kind) }),
         defaults = entryDefaults(app, projectId),
+        shareRules = shareRules,
+        onShareRules = app.shareRulesState::replace,
         onSet = { kind, path ->
             app.workScope.launch {
                 val saved = runCatching {
