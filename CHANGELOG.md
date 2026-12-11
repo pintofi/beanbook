@@ -509,8 +509,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#543]: https://github.com/pintofi/beanbook/issues/543
 [#545]: https://github.com/pintofi/beanbook/issues/545
 [#546]: https://github.com/pintofi/beanbook/issues/546
-<<<<<<< HEAD
 [#552]: https://github.com/pintofi/beanbook/issues/552
-=======
 [#553]: https://github.com/pintofi/beanbook/issues/553
->>>>>>> e4c85c8e (Share: a photo or PDF from another app opens a new entry with the file attached)
