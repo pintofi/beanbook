@@ -33,7 +33,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Notes
+import androidx.compose.material.icons.automirrored.filled.Rule
+import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.CurrencyExchange
+import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -70,6 +76,8 @@ import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.core.domain.BeancountText
 import io.github.pintofi.beanbook.core.domain.AccountSuggestions
 import io.github.pintofi.beanbook.core.domain.Amount
+import io.github.pintofi.beanbook.core.domain.ShareRule
+import io.github.pintofi.beanbook.core.domain.ShareRules
 import io.github.pintofi.beanbook.core.domain.DraftProblem
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
 import io.github.pintofi.beanbook.core.domain.FlagChoice
@@ -454,6 +462,8 @@ fun QuickAddScreen(
 
         // Taken once: the prefill is reported as applied at once, and the note stays while the text is edited.
         val sharedNote = remember { sharedInto }
+        var ruleOpen by rememberSaveable { mutableStateOf(false) }
+        var ruleMade by rememberSaveable { mutableStateOf(false) }
         if (sharedNote != null) {
             MessageBox(
                 androidx.compose.ui.res.stringResource(R.string.shared_into_project, sharedNote.project) +
@@ -608,16 +618,19 @@ fun QuickAddScreen(
             ) {
                 SmallAction(
                     text = if (tagRows.isEmpty()) "Tag" else "Another tag",
+                    icon = Icons.Filled.Tag,
                     describe = "Add a tag to this transaction",
                     onClick = { tagRows.add(WordRow()) },
                 )
                 SmallAction(
                     text = if (linkRows.isEmpty()) "Link" else "Another link",
+                    icon = Icons.Filled.Link,
                     describe = "Add a link to this transaction",
                     onClick = { linkRows.add(WordRow()) },
                 )
                 SmallAction(
                     text = if (metaRows.isEmpty()) "Detail" else "Another detail",
+                    icon = Icons.AutoMirrored.Filled.Notes,
                     describe = if (metaRows.isEmpty()) {
                         "Add a detail to this transaction"
                     } else {
@@ -625,9 +638,18 @@ fun QuickAddScreen(
                     },
                     onClick = { metaRows.add(MetadataRow()) },
                 )
+                if (sharedNote?.onMakeRule != null && !ruleMade) {
+                    SmallAction(
+                        text = stringResource(R.string.share_rule_make),
+                        icon = Icons.AutoMirrored.Filled.Rule,
+                        describe = "Make a rule from this shared message",
+                        onClick = { ruleOpen = true },
+                    )
+                }
                 if (capture != null) {
                     SmallAction(
                         text = if (attachedFiles.isEmpty()) "Attach file" else "Another file",
+                        icon = Icons.Filled.AttachFile,
                         describe = "Attach a file to this transaction",
                         onClick = { pickFile.launch(arrayOf("application/pdf", "image/*")) },
                     )
@@ -635,6 +657,7 @@ fun QuickAddScreen(
                 if (capture != null && capture.pages.isEmpty) {
                     SmallAction(
                         text = stringResource(R.string.scan_document),
+                        icon = Icons.Filled.PhotoCamera,
                         describe = "Scan a document for this transaction",
                         onClick = {
                             if (cameraAllowed) {
@@ -645,6 +668,25 @@ fun QuickAddScreen(
                         },
                     )
                 }
+            }
+            if (ruleMade) {
+                MessageBox(stringResource(R.string.share_rule_made), kind = NoticeKind.SUCCESS)
+            }
+            if (ruleOpen) {
+                RuleDialog(
+                    start = ShareRule(
+                        payee.ifBlank { narration }.take(ShareRules.MAX_TEXT),
+                        rows.firstOrNull()?.account.orEmpty(),
+                    ),
+                    accounts = vocabulary.accounts,
+                    isNew = true,
+                    onDismiss = { ruleOpen = false },
+                    onSave = {
+                        sharedNote?.onMakeRule?.invoke(it)
+                        ruleMade = true
+                        ruleOpen = false
+                    },
+                )
             }
             if (tagRows.isNotEmpty()) {
                 WordEditor(
@@ -898,7 +940,12 @@ fun QuickAddScreen(
  * @property onEditAsText leaves the form for the entry's text.
  */
 /** Where a shared text goes and, when a rule filled in the entry, the line that says which. */
-data class SharedInto(val project: String, val ruleNote: String? = null)
+data class SharedInto(
+    val project: String,
+    val ruleNote: String? = null,
+    /** Keeps a rule made from this form; null where rules do not apply (a remote server). */
+    val onMakeRule: ((io.github.pintofi.beanbook.core.domain.ShareRule) -> Unit)? = null,
+)
 
 data class EntryEditing(
     val original: TransactionDraft,
@@ -938,20 +985,26 @@ private fun FormGap() {
 }
 
 /**
- * An action that adds something to the form: Material's own outlined button with a plus, so it reads
- * as something to press without competing with Save, which is filled. It is the same button as on
- * every other page, in the standard size and with the standard icon padding; several sit on one line,
+ * An action on the form: Material's own outlined button with an icon that says what it adds or does (a plus
+ * only where it adds a row, as Add posting does), so it reads as something to press without competing with
+ * Save, which is filled. It is the same button as on every other page, in the standard size and with the
+ * standard icon padding; several sit on one line,
  * so the row that holds them spaces its lines as well as its items.
  */
 @Composable
-private fun SmallAction(text: String, describe: String, onClick: () -> Unit) {
+private fun SmallAction(
+    text: String,
+    describe: String,
+    onClick: () -> Unit,
+    icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Filled.Add,
+) {
     OutlinedButton(
         onClick = onClick,
         contentPadding = androidx.compose.material3.ButtonDefaults.ButtonWithIconContentPadding,
         modifier = Modifier.semantics { contentDescription = describe },
     ) {
         Icon(
-            androidx.compose.material.icons.Icons.Filled.Add,
+            icon,
             contentDescription = null,
             modifier = Modifier.size(androidx.compose.material3.ButtonDefaults.IconSize),
         )
@@ -1119,12 +1172,14 @@ private fun PostingEditor(
             if (!row.showDetails) {
                 SmallAction(
                     text = stringResource(R.string.commodity_details),
+                    icon = Icons.Filled.CurrencyExchange,
                     describe = "Add commodity details to posting ${index + 1}",
                     onClick = { row.showDetails = true },
                 )
             }
             SmallAction(
                 text = if (row.metadata.isEmpty()) "Detail" else "Another detail",
+                icon = Icons.AutoMirrored.Filled.Notes,
                 describe = if (row.metadata.isEmpty()) {
                     "Add a detail to posting ${index + 1}"
                 } else {
@@ -1341,6 +1396,7 @@ private fun MetadataEditor(
         if (showAddButton) {
             SmallAction(
                 text = stringResource(R.string.detail),
+                icon = Icons.AutoMirrored.Filled.Notes,
                 describe = "Add a detail to ${describe()}",
                 onClick = { rows.add(MetadataRow()) },
             )

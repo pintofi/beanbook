@@ -23,6 +23,8 @@ data class EntryFilesSettings(
     /** The rules that suggest an account for shared text, and how to replace them. */
     val shareRules: ShareRuleSet = ShareRuleSet(),
     val onShareRules: (ShareRuleSet) -> Unit = {},
+    /** The ledger's accounts, offered when a rule's account is typed. */
+    val accounts: List<String> = emptyList(),
 )
 
 /** Every kind of entry that can be saved from the Add page, in the order the page offers them. */
@@ -58,7 +60,7 @@ fun EntryFilesScreen(settings: EntryFilesSettings, modifier: Modifier = Modifier
                     }
                 }
             }
-            ShareRulesSection(settings.shareRules, settings.onShareRules)
+            ShareRulesSection(settings.shareRules, settings.accounts, settings.onShareRules)
         }
     }
 }

@@ -94,6 +94,7 @@ internal fun MainActivity.entryFilesSettings(
         defaults = entryDefaults(app, projectId),
         shareRules = shareRules,
         onShareRules = app.shareRulesState::replace,
+        accounts = ledger?.let { io.github.pintofi.beanbook.core.domain.LedgerVocabulary.from(it).accounts }.orEmpty(),
         onSet = { kind, path ->
             app.workScope.launch {
                 val saved = runCatching {

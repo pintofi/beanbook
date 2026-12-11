@@ -13,8 +13,11 @@ import io.github.pintofi.beanbook.core.data.ProjectWorkspace
 import io.github.pintofi.beanbook.core.data.RestoreStaged
 import io.github.pintofi.beanbook.core.data.RestoredNew
 import io.github.pintofi.beanbook.core.data.RestorePlan
+import io.github.pintofi.beanbook.core.data.ShareRuleStore
 import io.github.pintofi.beanbook.core.data.TemplateStore
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
+import io.github.pintofi.beanbook.core.domain.ShareRule
+import io.github.pintofi.beanbook.core.domain.ShareRuleSet
 import io.github.pintofi.beanbook.core.domain.TemplatePosting
 import java.io.File
 import java.time.Instant
@@ -47,10 +50,15 @@ class BackupAppDataScenarioTest {
         val source = AppDataSource(workspace, state)
         val restorer = AppDataRestorer(workspace, state)
         val templates = TemplateStore(workspace)
+        val shareRules = ShareRuleStore(workspace)
         val plan = RestorePlan(workspace, currentPluginPolicy())
     }
 
     private val a = Device("a")
+    private val rules = ShareRuleSet(
+        listOf(ShareRule("Zomato", "Expenses:Food"), ShareRule("Uber", "Expenses:Travel", enabled = false)),
+        enabled = false,
+    )
 
     @After fun cleanUp() = base.deleteRecursively().let { }
 
@@ -61,6 +69,7 @@ class BackupAppDataScenarioTest {
         a.workspace.createProject("main", title = "Main")
         File(a.workspace.projectDir("main"), "main.beancount").writeText("; ledger\n")
         listOf("Rent", "Salary", "Coffee").forEach { a.templates.save("main", template(it)) }
+        a.shareRules.save("main", rules)
         for (name in listOf("one", "two")) {
             val file = File(base, "$name.py").apply { writeText("def $name():\n    return 1\n") }
             val result = PluginStore(a.workspace.projectDir("main")).install(file, currentPluginPolicy(), "$name.py")
@@ -113,7 +122,7 @@ class BackupAppDataScenarioTest {
             assertEquals(
                 setOf(
                     AppDataGroup.TEMPLATES, AppDataGroup.CATALOGUE, AppDataGroup.COLOUR, AppDataGroup.PREFERENCES,
-                    AppDataGroup.SCRIPTS, AppDataGroup.REMOTE,
+                    AppDataGroup.SCRIPTS, AppDataGroup.REMOTE, AppDataGroup.SHARE_RULES,
                 ),
                 preview.map { it.group }.toSet(),
             )
@@ -122,6 +131,8 @@ class BackupAppDataScenarioTest {
             // The new project got its own id, and the templates and colour followed it.
             assertEquals(listOf("Coffee", "Rent", "Salary"), b.templates.load(restored.projectId).map { it.name }.sorted())
             assertTrue(File(b.state, "appearance").readText().contains("project.${restored.projectId}=TEAL"))
+            // The rules come back as written: both rules, one switched off, and the switch for all of them.
+            assertEquals(rules, b.shareRules.load(restored.projectId))
             assertEquals("print(1)\n", File(b.state, "scripts/check.py").readText())
             assertEquals("https://fava.example", File(b.state, "remote-address").readText())
             assertFalse("no password comes back", File(b.state, "remote-password").exists())
@@ -132,6 +143,33 @@ class BackupAppDataScenarioTest {
             assertEquals(2, plugins.size)
             assertTrue(plugins.none { it.enabled })
         }
+    }
+
+    @Test fun anUntickedShareRulesItemIsLeftOutAndTheArchiveStaysSchema3() {
+        fillDeviceA()
+        val without = everything() - "share-rules"
+        val archive = backup(without, null)
+        assertFalse(allText(archive).contains("Zomato"))
+        assertEquals(3, BackupArchive(a.workspace).peek(archive)!!.schemaVersion)
+        val withRules = backup(everything(), null)
+        assertEquals(4, BackupArchive(a.workspace).peek(withRules)!!.schemaVersion)
+    }
+
+    @Test fun restoringIntoAProjectWithRulesReplacesThemOnlyWhenTicked() {
+        fillDeviceA()
+        val archive = backup(everything(), null)
+        val b = Device("b-replace")
+        b.workspace.createProject("main", title = "Mine")
+        val mine = ShareRuleSet(listOf(ShareRule("Keep", "Expenses:Mine")))
+        b.shareRules.save("main", mine)
+        val staged = b.plan.stage("main", archive) as RestoreStaged.Ready
+        val staging = staged.appDataStaging!!
+        val item = b.restorer.preview(staging, "main").single { it.group == AppDataGroup.SHARE_RULES }
+        assertEquals("REPLACES", item.status.name)
+        b.restorer.apply(staging, "main", emptySet(), Clash.KEEP_MINE)
+        assertEquals(mine, b.shareRules.load("main"))
+        b.restorer.apply(staging, "main", setOf(item.key), Clash.KEEP_MINE)
+        assertEquals(rules, b.shareRules.load("main"))
     }
 
     @Test fun anUntickedPluginIsLeftOutAndTheOthersComeBackOff() {

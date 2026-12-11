@@ -572,7 +572,7 @@ class MainActivity : ComponentActivity() {
                             if (remoteStatus is EngineStatus.Serving) {
                                 SharedPrefill(it)
                             } else {
-                                withShareRule(it, shareRules, ledger)
+                                withShareRule(it, shareRules, ledger, app.shareRulesState::add)
                             }
                         },
                         onSharedApplied = share::applied,

@@ -42,6 +42,11 @@ amount if it holds exactly one amount with a currency it can tell: a currency co
 `€` or `£` sign. A bare `$` is not read, because it could be several currencies. Text that is empty, longer than
 10,000 characters or holds control characters is refused with a sentence.
 
+**Rules for shared text.** A rule is some words and an account: shared text that contains the words (any case) gets that
+account on the first posting, and the form says which rule did it. Write rules in More → Entry files, or press Make a
+rule in the form of a shared message. They are kept per project, can be switched off one by one or all at once, and an
+account the ledger does not have is never filled in. A rule only fills a gap: you still see the entry and save it yourself.
+
 **Shared photos and PDFs.** A JPEG, PNG or PDF (up to ten at a time, each at most 25 MiB) opens the form with the
 files attached as they are, the same as **Attach file** in the form. They are filed with the entry when you save.
 A photo can be tidied with **Tidy as a scan** beside its name: it becomes a scanner page, cropped to the page found in it, with the style that suits it, and opens in the page editor to check. A PDF is never turned into a picture, because it would lose its text. Other file types are not
