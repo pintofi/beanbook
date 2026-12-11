@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Importing a ledger asks for your main file, and the folder question lists the `include` lines it needs to read. ([#552])
+
 ## [1.0.8] - 2026-12-10
 
 ### Added
@@ -501,3 +505,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#543]: https://github.com/pintofi/beanbook/issues/543
 [#545]: https://github.com/pintofi/beanbook/issues/545
 [#546]: https://github.com/pintofi/beanbook/issues/546
+[#552]: https://github.com/pintofi/beanbook/issues/552

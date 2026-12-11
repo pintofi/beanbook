@@ -339,7 +339,7 @@ private fun WaysInPage(
                     item {
                         FolioRow(
                             title = stringResource(R.string.select_your_beancount_file),
-                            detail = "Any file name. The files it links to come with it, in the same folders",
+                            detail = stringResource(R.string.import_row_detail),
                             icon = androidx.compose.material.icons.Icons.Outlined.DriveFolderUpload,
                             onClick = actions.onOpenFolder,
                             opens = true,

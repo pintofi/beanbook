@@ -55,7 +55,8 @@
     <string name="choose_a_backup_file">Choose a backup file</string>
     <string name="choose_a_script">Choose a script…</string>
     <string name="choose_file">Choose file</string>
-    <string name="choose_folder">Choose folder</string>
+    <string name="choose_folder">Allow folder</string>
+    <string name="choose_folder_description">Choose the folder to allow</string>
     <string name="clear">Clear</string>
     <string name="clear_all">Clear all</string>
     <string name="clear_it">Clear it</string>
@@ -173,7 +174,8 @@
     <string name="not_now">Not now</string>
     <string name="nothing_printed">(nothing printed)</string>
     <string name="nothing_was_kept_your_answers_are_still">Nothing was kept. Your answers are still here.</string>
-    <string name="on_its_own">On its own</string>
+    <string name="on_its_own">Without them</string>
+    <string name="import_alone_description">Import %1$s without the files it links to</string>
     <string name="open">Open</string>
     <string name="open_a_ledger_to_choose_where_its_entrie">Open a ledger to choose where its entries are saved.</string>
     <string name="open_account">Open account</string>
@@ -231,7 +233,24 @@
     <string name="search_templates">Search templates</string>
     <string name="see_the_entries">See the entries</string>
     <string name="see_what_it_needs">See what it needs</string>
-    <string name="select_your_beancount_file">Select your Beancount file</string>
+    <string name="select_your_beancount_file">Choose your main Beancount file</string>
+    <string name="import_row_detail">Any file name. Then allow its folder, so the files it includes are copied as they are</string>
+    <string name="import_needs_folder_title">%1$s includes other files</string>
+    <string name="import_needs_folder_body">Android gave Beanbook only %1$s. To read the files it includes, allow the folder that holds it. Nothing else there is read or changed.</string>
+    <plurals name="import_needs_folder_up">
+        <item quantity="one">Some are %1$d folder above it. Choose that folder.</item>
+        <item quantity="other">Some are %1$d folders above it. Choose that folder.</item>
+    </plurals>
+    <plurals name="import_written_more">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
+    <string name="import_preview_title">Import %1$s?</string>
+    <plurals name="import_preview_summary">
+        <item quantity="one">%1$d file, %2$s. These are the only files that will be imported, in these folders.</item>
+        <item quantity="other">%1$d files, %2$s. These are the only files that will be imported, in these folders.</item>
+    </plurals>
+    <string name="import_main_badge">Main file</string>
     <string name="separate_with_commas_leave_empty_to_allo">Separate with commas. Leave empty to allow any currency.</string>
     <string name="server_address">Server address</string>
     <string name="set_it_up">Set it up</string>

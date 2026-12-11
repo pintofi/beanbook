@@ -44,6 +44,8 @@ sealed interface ImportState {
         /** How many folders above the file a link wants to reach; 0 when none does. */
         val up: Int,
         val problem: String? = null,
+        /** The lines that link to other files, as they are written in the file. */
+        val written: List<String> = emptyList(),
     ) : ImportState
 
     /** Asks the host to open the folder picker, starting where the file is. */
@@ -82,6 +84,7 @@ class ImportController(
     private var name = ""
     private var links = 0
     private var up = 0
+    private var written: List<String> = emptyList()
     private var ready: Ready? = null
 
     private class Ready(val source: LinkedSource, val ledger: LinkedLedger, val mainFolders: List<String>)
@@ -114,17 +117,17 @@ class ImportController(
                     val single = SingleDocumentSource(resolver, chosen, display)
                     val ledger = LedgerLinks(single).walk(display)
                     val text = single.read(display)?.decodeToString().orEmpty()
-                    Triple(single, ledger, BeancountText.documentRoots(text).isNotEmpty())
+                    Triple(single, ledger, BeancountText.documentRoots(text))
                 }
             }
             outcome.fold(
-                onSuccess = { (single, ledger, hasDocumentsRoot) -> afterFirstRead(single, ledger, hasDocumentsRoot) },
+                onSuccess = { (single, ledger, roots) -> afterFirstRead(single, ledger, roots) },
                 onFailure = { _state.value = ImportState.Failed("Could not read that file: ${it.message}") },
             )
         }
     }
 
-    private fun afterFirstRead(single: LinkedSource, ledger: LinkedLedger, hasDocumentsRoot: Boolean) {
+    private fun afterFirstRead(single: LinkedSource, ledger: LinkedLedger, documentRoots: List<String>) {
         if (ledger.files.isEmpty()) {
             val notText = ledger.unresolved.any { it.problem == LinkProblem.NOT_TEXT }
             _state.value = ImportState.Failed(
@@ -133,13 +136,14 @@ class ImportController(
             return
         }
         val reachable = ledger.unresolved.filter { it.problem != LinkProblem.ABSOLUTE }
-        links = reachable.size + if (hasDocumentsRoot) 1 else 0
+        links = reachable.size + if (documentRoots.isNotEmpty()) 1 else 0
+        written = reachable.map { it.text }.distinct() + documentRoots.map { """option "documents" "$it"""" }
         up = reachable.filter { it.problem == LinkProblem.OUTSIDE }.maxOfOrNull { it.levelsUp } ?: 0
         if (links == 0) {
             showPreview(single, ledger, emptyList())
         } else {
             ready = Ready(single, ledger, emptyList())
-            _state.value = ImportState.NeedsFolder(name, links, up)
+            _state.value = ImportState.NeedsFolder(name, links, up, written = written)
         }
     }
 
@@ -158,7 +162,7 @@ class ImportController(
     fun folderChosen(tree: Uri?) {
         val file = uri
         if (tree == null || file == null) {
-            _state.value = ImportState.NeedsFolder(name, links, up)
+            _state.value = ImportState.NeedsFolder(name, links, up, written = written)
             return
         }
         _state.value = ImportState.Reading(name)
@@ -168,7 +172,7 @@ class ImportController(
                 onSuccess = { found ->
                     if (found == null) {
                         _state.value = ImportState.NeedsFolder(
-                            name, links, up,
+                            name, links, up, written = written,
                             problem = "Beanbook could not find $name inside that folder. Choose the folder " +
                                 "that holds it.",
                         )

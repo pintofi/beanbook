@@ -191,7 +191,7 @@ fun ProjectPickerScreen(
                 item {
                     FolioRow(
                         title = stringResource(R.string.select_your_beancount_file),
-                        detail = "Any file name. The files it links to come with it, in the same folders",
+                        detail = stringResource(R.string.import_row_detail),
                         icon = Icons.Outlined.DriveFolderUpload,
                         onClick = onOpenFolder,
                         opens = true,
