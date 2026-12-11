@@ -26,7 +26,7 @@ not opened has an *Open* button beside the message about it.
 
 ## Importing an existing ledger
 
-Choose **Select your Beancount file** and pick your ledger's main file. Its name does not matter
+Tap **Choose your main Beancount file** and pick your ledger's main file. Its name does not matter
 (`main.beancount`, `household.bean`, or just `household`); it only has to be text. The app follows what that file
 links to (its `include` lines, `document` links and `option "documents"` folder, and the like) and
 brings exactly those files, with their names and folders as they are. It shows you the list of files

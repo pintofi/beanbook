@@ -169,7 +169,7 @@ designed, not built.
 
 ## 4. SAF import
 
-**Select your Beancount file.** The person selects one file (`ACTION_OPEN_DOCUMENT`). Its name and
+**Choose your main Beancount file.** The person selects one file (`ACTION_OPEN_DOCUMENT`). Its name and
 extension do not matter; it has to be UTF-8 text with no NUL bytes. The app follows what the file links to
 (`LedgerLinks`: `include` lines and globs, `document` directives and metadata, `option "documents"`
 folders, Fava's `default-file` and `import-config`, files named in a `fava-extension` config string, and plugin or extension modules beside the ledger when

@@ -122,7 +122,7 @@ class Run:
         self.clear_log()
         self.sh(f"am start -n {MAIN}")
         d.tap("I already keep a Beancount ledger", timeout=60)
-        d.tap("Select your Beancount file")
+        d.tap("Choose your main Beancount file")
         time.sleep(2.0)
         d.tap("Search")
         self.sh(f"input text ledger-{size}")

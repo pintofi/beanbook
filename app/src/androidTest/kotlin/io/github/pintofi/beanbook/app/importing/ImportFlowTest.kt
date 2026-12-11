@@ -107,9 +107,9 @@ class ImportFlowTest {
 
         compose.onNodeWithText("Import hmw?").assertIsDisplayed()
         compose.onNodeWithText("a.bean").assertIsDisplayed()
-        // The main file is named, with a "Your file" mark beside it (it was a suffix on the name before #424).
+        // The main file is named, with a "Main file" mark beside it (it was a suffix on the name before #424).
         compose.onNodeWithText("hmw").assertIsDisplayed()
-        compose.onNodeWithText("Your file").assertIsDisplayed()
+        compose.onNodeWithText("Main file").assertIsDisplayed()
         compose.onNodeWithText("Not reachable", substring = true).assertIsDisplayed()
         assertEquals(emptyList<String>(), clicked)
 
@@ -125,12 +125,15 @@ class ImportFlowTest {
         assertEquals(listOf("cancel"), clicked)
     }
 
-    @Test fun theFolderQuestionSaysHowManyFilesAndOffersTheFileAlone() {
+    @Test fun theFolderQuestionShowsTheLinesItNeedsAndOffersTheFileAlone() {
         val answers = mutableListOf<String>()
         compose.setContent {
             MaterialTheme {
                 ImportDialogs(
-                    ImportState.NeedsFolder("hmw", 14, up = 1),
+                    ImportState.NeedsFolder(
+                        "hmw", 2, up = 1,
+                        written = listOf("include \"a.beancount\"", "include \"../b/*.bean\""),
+                    ),
                     onChooseFolder = { answers += "folder" }, onImportAlone = { answers += "alone" },
                     onImport = {}, onCancel = { answers += "cancel" },
                 )
@@ -138,8 +141,10 @@ class ImportFlowTest {
         }
         compose.waitForIdle()
 
-        compose.onNodeWithText("Allow the folder that holds hmw").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Import hmw on its own").performClick()
+        compose.onNodeWithText("hmw includes other files").assertIsDisplayed()
+        compose.onNodeWithText("include \"a.beancount\"").assertIsDisplayed()
+        compose.onNodeWithText("include \"../b/*.bean\"").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Import hmw without the files it links to").performClick()
         compose.onNodeWithContentDescription("Choose the folder to allow").performClick()
 
         assertEquals(listOf("alone", "folder"), answers)

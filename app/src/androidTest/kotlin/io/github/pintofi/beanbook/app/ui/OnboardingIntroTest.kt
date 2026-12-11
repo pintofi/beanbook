@@ -69,7 +69,7 @@ class OnboardingIntroTest {
         compose.onNodeWithText("The web interface made for Beancount", substring = true).assertIsDisplayed()
         picture("intro-fava")
         compose.onNodeWithContentDescription("Set up a ledger").performClick()
-        compose.onNodeWithText("Select your Beancount file").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Choose your main Beancount file").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun eachPageEndsWithAReadMoreLink() {
@@ -85,14 +85,14 @@ class OnboardingIntroTest {
     @Test fun aPersonWhoKeepsALedgerIsOneTapFromTheWaysIn() {
         flow(newSetup())
         compose.onNodeWithContentDescription("I already keep a Beancount ledger").performScrollTo().performClick()
-        compose.onNodeWithText("Select your Beancount file").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Choose your main Beancount file").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun skipToSetupWorksFromTheBeancountPage() {
         flow(newSetup())
         compose.onNodeWithContentDescription("Get started", substring = true).performClick()
         compose.onNodeWithContentDescription("Skip to setup").performClick()
-        compose.onNodeWithText("Select your Beancount file").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Choose your main Beancount file").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun skipToSetupWorksFromTheFavaPage() {
@@ -101,7 +101,7 @@ class OnboardingIntroTest {
         compose.onNodeWithText("Free, open-source accounting software", substring = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("Next").performClick()
         compose.onNodeWithContentDescription("Skip to setup").performClick()
-        compose.onNodeWithText("Select your Beancount file").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Choose your main Beancount file").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun backFromFavaGoesToBeancountAndTheIntroIsNotASetupInProgress() {

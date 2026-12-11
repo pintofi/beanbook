@@ -314,7 +314,7 @@ class AccessibilityTest {
         assertAccessible()
         compose.onNodeWithContentDescription("Set up a ledger").performClick()
 
-        compose.onNodeWithText("Select your Beancount file").performScrollTo().assertExists()
+        compose.onNodeWithText("Choose your main Beancount file").performScrollTo().assertExists()
         compose.onNodeWithText("Restore a backup (.bcaz)").performScrollTo().assertExists()
         compose.onNodeWithText("Create with defaults").performScrollTo().assertExists()
         compose.onNodeWithContentDescription("Back to the welcome").assertExists()

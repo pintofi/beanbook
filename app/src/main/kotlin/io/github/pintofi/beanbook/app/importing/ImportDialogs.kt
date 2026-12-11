@@ -2,7 +2,9 @@ package io.github.pintofi.beanbook.app.importing
 
 import io.github.pintofi.beanbook.app.R
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -113,7 +115,9 @@ private fun NeedsFolderDialog(
     onImportAlone: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val title = "Allow the folder that holds ${state.name}"
+    val title = stringResource(R.string.import_needs_folder_title, state.name)
+    val importAlone = stringResource(R.string.import_alone_description, state.name)
+    val chooseFolder = stringResource(R.string.choose_folder_description)
     AlertDialog(
         onDismissRequest = onCancel,
         modifier = Modifier.semantics { paneTitle = title },
@@ -123,16 +127,27 @@ private fun NeedsFolderDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
-                Text(
-                    "${state.name} links to ${state.links} other ${if (state.links == 1) "file" else "files"}. " +
-                        "To read them, Android needs you to allow the folder that holds ${state.name}. Only " +
-                        "the files it links to are read; nothing else in the folder is listed, copied or changed.",
-                )
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        state.written.take(WRITTEN_SHOWN).forEach {
+                            Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                        }
+                        val more = state.written.size - WRITTEN_SHOWN
+                        if (more > 0) {
+                            Text(
+                                pluralStringResource(R.plurals.import_written_more, more, more),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                }
+                Text(stringResource(R.string.import_needs_folder_body, state.name))
                 if (state.up > 0) {
-                    Text(
-                        "It links to files ${state.up} ${if (state.up == 1) "folder" else "folders"} above it, " +
-                            "so choose the folder that many levels up.",
-                    )
+                    Text(pluralStringResource(R.plurals.import_needs_folder_up, state.up, state.up))
                 }
                 state.problem?.let { MessageBox(it, kind = NoticeKind.ERROR) }
             }
@@ -141,11 +156,11 @@ private fun NeedsFolderDialog(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(end = 4.dp)) {
                 OutlinedButton(
                     onClick = onImportAlone,
-                    modifier = Modifier.semantics { contentDescription = "Import ${state.name} on its own" },
+                    modifier = Modifier.semantics { contentDescription = importAlone },
                 ) { Text(stringResource(R.string.on_its_own)) }
                 Button(
                     onClick = onChooseFolder,
-                    modifier = Modifier.semantics { contentDescription = "Choose the folder to allow" },
+                    modifier = Modifier.semantics { contentDescription = chooseFolder },
                 ) { Text(stringResource(R.string.choose_folder)) }
             }
         },
@@ -155,7 +170,7 @@ private fun NeedsFolderDialog(
 
 @Composable
 private fun PreviewDialog(state: ImportState.Preview, onImport: () -> Unit, onCancel: () -> Unit) {
-    val title = "Import ${state.name}?"
+    val title = stringResource(R.string.import_preview_title, state.name)
     AlertDialog(
         onDismissRequest = onCancel,
         modifier = Modifier.semantics { paneTitle = title },
@@ -164,8 +179,9 @@ private fun PreviewDialog(state: ImportState.Preview, onImport: () -> Unit, onCa
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
-                    "${state.fileCount} ${if (state.fileCount == 1) "file" else "files"}, ${size(state.totalBytes)}. " +
-                        "These are the only files that will be imported, in these folders.",
+                    pluralStringResource(
+                        R.plurals.import_preview_summary, state.fileCount, state.fileCount, size(state.totalBytes),
+                    ),
                 )
                 Surface(
                     shape = MaterialTheme.shapes.medium,
@@ -222,7 +238,7 @@ private fun PreviewRow(line: PreviewLine) {
         if (line.isMain) {
             Surface(shape = MaterialTheme.shapes.small, color = scheme.primaryContainer) {
                 Text(
-                    "Your file",
+                    stringResource(R.string.import_main_badge),
                     style = MaterialTheme.typography.labelSmall,
                     color = scheme.onPrimaryContainer,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -232,6 +248,7 @@ private fun PreviewRow(line: PreviewLine) {
     }
 }
 
+private const val WRITTEN_SHOWN = 8
 private const val UNRESOLVED_SHOWN = 5
 
 /** Where a link is written and what became of it, in the words of the file: nothing else is named. */
