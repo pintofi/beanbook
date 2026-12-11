@@ -22,6 +22,7 @@ limitation we hide.
 ├── entry-drafts/<project-id>         ← the entry being typed in the form
 ├── templates/<project-id>.templates  ← named entry templates (prefill, not directives)
 ├── entry-files/<project-id>          ← which file each kind of entry is saved to
+├── share-rules/<project-id>          ← rules that suggest an account for shared text
 ├── roots/<project-id>                ← which file is the project's main file
 ├── held/                             ← writes held back for approval
 ├── document-trash/<project-id>/      ← deleted documents, kept 30 days
@@ -106,6 +107,13 @@ mirror carry nothing of it. It follows the project to the trash and back and is 
 from a backup as the app data item "Where entries are saved", and is brought back automatically when a
 backup is restored as a new project. A saved file the ledger does not read yet is included on the first save
 to it, after the line is shown and approved, like a new file. Without a setting, the app's own choice applies.
+
+**Rules for shared text.** A rule is a piece of text and an account: shared text that contains it (ignoring case) is
+suggested that account. They are kept per project, since each ledger names its own accounts, outside the project in
+`<app files>/share-rules/<id>`: one `on|off<TAB>text<TAB>account` line per rule and an `ALL<TAB>off` line while every
+rule is off, written durably, so an export and the mirror carry nothing of it. At most 200 rules, with text of up to
+100 characters; a line that is not a usable rule is skipped on reading. The file follows the project to the trash and
+back and is deleted with it.
 
 Preserved on every write: user file layout, comments, whitespace outside the edited
 region, include structure, and relative paths.

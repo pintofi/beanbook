@@ -18,6 +18,7 @@ import java.time.LocalDate
  * <root>/journal/<id>/      write-ahead journal, one folder per write
  * <root>/drafts/<id>/       unsaved editor buffers
  * <root>/templates/<id>     named entry templates
+ * <root>/share-rules/<id>    rules that suggest an account for shared text
  * <root>/cache/<id>/        parse and widget caches, never backed up
  * ```
  */
@@ -40,6 +41,9 @@ class ProjectWorkspace(private val root: File) {
 
     /** Which file each kind of entry goes to, per project: outside the project, like [templatesDir]. */
     val entryFilesDir: File get() = root.resolve("entry-files")
+
+    /** The rules that suggest an account for shared text, per project: outside the project, like [templatesDir]. */
+    val shareRulesDir: File get() = root.resolve("share-rules")
 
     /** The entry being typed, per project, so a killed app does not lose it: private, and never exported. */
     val entryDraftsDir: File get() = root.resolve("entry-drafts")
