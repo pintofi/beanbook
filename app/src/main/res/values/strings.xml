@@ -89,6 +89,7 @@
     <string name="clear_the_log">Clear the log?</string>
     <string name="clone">Clone</string>
     <string name="close">Close</string>
+    <string name="error_dialog_title">Something did not work</string>
     <string name="close_it">Close it</string>
     <string name="close_on">Close on</string>
     <string name="commodity">Commodity</string>

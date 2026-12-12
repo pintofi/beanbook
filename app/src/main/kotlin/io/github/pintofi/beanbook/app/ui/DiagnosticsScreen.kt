@@ -102,11 +102,7 @@ fun DiagnosticsScreen(
                         modifier = Modifier.semantics { contentDescription = "Clear the recorded log" },
                     ) { Text(stringResource(R.string.clear)) }
                 }
-                message?.let {
-                    Notice(NoticeTone.QUIET) {
-                        Text(it, style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+                message?.let { StatusLine(it) }
                 FolioHeading(
                     if (lines.isEmpty()) {
                         "Nothing recorded yet."

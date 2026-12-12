@@ -229,7 +229,12 @@ fun BackupScreen(
                 .semantics { contentDescription = "Back up $projectTitle now" },
         ) { Text(if (encrypt) "Back up, encrypted" else "Back up now") }
 
-        message?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
+        message?.let {
+            StatusLine(
+                it, modifier = Modifier.padding(horizontal = Measure.indent),
+                onDismissError = rememberClear { a -> a.backupController.clearMessage() },
+            )
+        }
 
         FolioHeading("Restore")
         FolioGroup {

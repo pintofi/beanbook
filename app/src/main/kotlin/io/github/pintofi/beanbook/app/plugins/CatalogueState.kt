@@ -407,6 +407,10 @@ class CatalogueState(
         _previous.value = previousVersions()
     }
 
+    fun clearMessage() {
+        _message.value = null
+    }
+
     /** Goes back to the version an update replaced. */
     fun rollback(id: String) {
         val entry = catalogue.entries.firstOrNull { it.id == id }

@@ -11,6 +11,8 @@ class NoticeKindTest {
             "Could not read that file.",
             "Not imported. The file is too large.",
             "Backup failed: no space left.",
+            "fava-portfolio-returns 2.8.0 did not load (No module named 'scipy'), so 2.7.0 is back in use.",
+            "That file could not be read.",
         ).forEach { assertEquals(it, NoticeKind.ERROR, noticeKindOf(it)) }
     }
 
