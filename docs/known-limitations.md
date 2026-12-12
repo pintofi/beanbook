@@ -183,6 +183,11 @@ widths, with a negative control that fails if the checks stop biting. Two honest
   which finds missing labels and finds nothing about whether the app is *pleasant* to use
   without sight.
 
+**Reminder notices can be late or missing.** They come from a check Android runs every few hours, so a notice may
+arrive some time after the hour opens. Phones that restrict background work (some vendors' battery savers, deep Doze)
+can delay it further or skip it, and a narrow window of hours can be missed altogether. Home always lists what is due,
+whether or not a notice arrived.
+
 ---
 
 ## Privacy

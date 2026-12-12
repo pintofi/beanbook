@@ -44,6 +44,13 @@ internal fun DueEntriesHost() {
         app.remindersState.refresh()
         onPauseOrDispose { }
     }
+    // A notice for entries that are all handled now has nothing left to open. Only when the list empties, not
+    // before it has loaded, or opening Home would take away a notice that has just been posted.
+    var hadDue by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(due.isEmpty()) {
+        if (due.isEmpty() && hadDue) io.github.pintofi.beanbook.app.reminders.ReminderNotice.clear(app)
+        hadDue = due.isNotEmpty()
+    }
     val titles = if (projects.size > 1) projects.associate { it.id to it.title } else emptyMap()
     DueEntriesCard(
         due = due,

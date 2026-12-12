@@ -23,6 +23,8 @@ import kotlinx.coroutines.withContext
 class TemplatesState(
     private val store: TemplateStore,
     private val scope: CoroutineScope,
+    /** Called when the open project has a template with a reminder, so the check that posts notices is scheduled. */
+    private val onReminders: () -> Unit = {},
 ) {
     private val _templates = MutableStateFlow<List<EntryTemplate>>(emptyList())
     val templates: StateFlow<List<EntryTemplate>> = _templates.asStateFlow()
@@ -68,6 +70,7 @@ class TemplatesState(
         val id = projectId ?: return
         scope.launch {
             _templates.value = withContext(Dispatchers.IO) { store.load(id) }
+            if (_templates.value.any { it.repeat != null }) onReminders()
         }
     }
 }

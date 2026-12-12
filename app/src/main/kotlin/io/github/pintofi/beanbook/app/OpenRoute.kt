@@ -1,12 +1,21 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.lifecycle.lifecycleScope
+import io.github.pintofi.beanbook.app.reminders.ReminderEntry
+import kotlinx.coroutines.launch
+
 /**
  * Where a request to open a page goes. The entry form is not a page: it opens over whichever one is showing, so a
  * request for it is a count that only ever opens the form, and never moves the person to Home or closes a form
  * that is already open with something typed in it.
  */
 internal fun MainActivity.route(page: String?) {
-    if (page?.substringBefore('#') == OpenPage.ADD) addRequests++ else requestedSurface = page
+    when (page?.substringBefore('#')) {
+        OpenPage.ADD -> addRequests++
+        // A recreated activity or a replay from Recents only shows Home: a rotation must not reopen the form.
+        OpenPage.DUE -> requestedSurface = page.replaceFirst(OpenPage.DUE, Surface.HOME.name)
+        else -> requestedSurface = page
+    }
 }
 
 /**
@@ -14,7 +23,28 @@ internal fun MainActivity.route(page: String?) {
  * every other page goes straight there.
  */
 internal fun MainActivity.routeFromOutside(page: String?) {
-    if (page?.substringBefore('#') == OpenPage.ADD) share.takeAdd() else route(page)
+    when (page?.substringBefore('#')) {
+        OpenPage.ADD -> share.takeAdd()
+        OpenPage.DUE -> openDue(page)
+        else -> route(page)
+    }
+}
+
+/**
+ * A reminder notice was tapped. What is due is worked out now from the app's own files: with one entry due the form
+ * opens for it, otherwise Home shows the list. The tap carried no template or project, so nothing here trusts it.
+ */
+internal fun MainActivity.openDue(page: String) {
+    val app = applicationContext as BeancountApplication
+    lifecycleScope.launch {
+        val due = app.remindersState.load()
+        val only = due.singleOrNull()
+        if (only != null) {
+            app.remindersState.requested.value = ReminderEntry(only.projectId, only.template, only.dates.first())
+        } else {
+            route(page)
+        }
+    }
 }
 
 /** An intent that reached the running activity: it becomes the activity's intent, then a share or a page request. */

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.core.data.DueReminder
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
+import io.github.pintofi.beanbook.core.domain.ReminderWindow
 import io.github.pintofi.beanbook.core.domain.Repeat
 import io.github.pintofi.beanbook.core.domain.RepeatUnit
 import io.github.pintofi.beanbook.core.domain.TemplatePosting
@@ -46,7 +47,10 @@ class RemindersUiTest {
         saves = 0
         compose.setContent {
             MaterialTheme {
-                RepeatDialog("Rent", existing, onSave = { saved = it; saves++ }, onDismiss = { dismissed = true })
+                RepeatDialog(
+                    "Rent", existing, onSave = { saved = it; saves++ }, onDismiss = { dismissed = true },
+                    askForNotifications = false,
+                )
             }
         }
         compose.waitForIdle()
@@ -201,5 +205,34 @@ class RemindersUiTest {
         compose.onNodeWithContentDescription("Delete the template Rent").performClick()
         compose.onNodeWithText("Delete").performClick()
         assertEquals("Rent", sectionDeleted)
+    }
+
+    private var hours: ReminderWindow? = null
+
+    private fun hoursDialog(window: ReminderWindow = ReminderWindow()) {
+        hours = null
+        compose.setContent {
+            MaterialTheme { ReminderHoursDialog(window, onSave = { hours = it }, onDismiss = {}) }
+        }
+        compose.waitForIdle()
+    }
+
+    @Test fun theHoursDialogSavesAnOvernightWindowAndSaysSo() {
+        hoursDialog()
+        compose.onNodeWithText("From hour (0 to 23)").performTextClearance()
+        compose.onNodeWithText("From hour (0 to 23)").performTextInput("22")
+        compose.onNodeWithText("Until hour (1 to 24)").performTextClearance()
+        compose.onNodeWithText("Until hour (1 to 24)").performTextInput("6")
+        compose.onNodeWithText("Overnight", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Save hours").performClick()
+        assertEquals(ReminderWindow(22, 6), hours)
+    }
+
+    @Test fun theHoursDialogRefusesTwoEqualHours() {
+        hoursDialog(ReminderWindow(8, 22))
+        compose.onNodeWithText("Until hour (1 to 24)").performTextClearance()
+        compose.onNodeWithText("Until hour (1 to 24)").performTextInput("8")
+        compose.onNodeWithText("Choose two different hours.").assertIsDisplayed()
+        compose.onNodeWithText("Save hours").assertIsNotEnabled()
     }
 }
