@@ -215,8 +215,7 @@ class RemoteState(
             is SubmitResult.Failed -> {
                 _pendingRetry.value = PendingSubmission(draft, key)
                 Log.w(TAG, "remote submit failed: ${result.failure.javaClass.simpleName}")
-                _message.value = result.failure.describe() +
-                    " Your entry is kept. Retrying will check whether it arrived first."
+                _message.value = result.failure.describe() + " Your entry is kept."
             }
         }
     }
