@@ -370,6 +370,8 @@ internal fun MoreMenu(
     onRestartApp: () -> Unit = {},
 ) {
     var confirmingRestart by remember { androidx.compose.runtime.mutableStateOf(false) }
+    var touring by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    if (touring) io.github.pintofi.beanbook.app.about.TourSheet(onClose = { touring = false })
     val context = androidx.compose.ui.platform.LocalContext.current
     val descriptions = mapOf(
         MoreSection.PROJECTS to "Open, create, import or delete a ledger",
@@ -448,6 +450,14 @@ internal fun MoreMenu(
                                     }
                                 },
                                 describe = stringResource(R.string.help_describe),
+                            )
+                        }
+                        item {
+                            io.github.pintofi.beanbook.app.ui.FolioRow(
+                                title = stringResource(R.string.tour_row),
+                                detail = stringResource(R.string.tour_row_detail),
+                                icon = Icons.Filled.HelpOutline,
+                                onClick = { touring = true },
                             )
                         }
                     }
@@ -604,7 +614,7 @@ internal fun engineFailure(message: String): Pair<String, String> {
 }
 
 /** One icon per More section. Chosen to be recognisable rather than clever. */
-private fun iconFor(section: MoreSection): ImageVector = when (section) {
+internal fun iconFor(section: MoreSection): ImageVector = when (section) {
     MoreSection.PROJECTS -> Icons.Filled.FolderOpen
     MoreSection.FILES -> Icons.Filled.Description
     MoreSection.ACCOUNTS -> Icons.Filled.AccountBalance

@@ -60,6 +60,7 @@ internal fun MainActivity.setupActions(app: BeancountApplication): SetupActions 
         },
         onFinish = { id, addEntry ->
             setup.reset()
+            runCatching { app.tourRecord.markDue() }
             openProject(app, id)
             if (addEntry) route(OpenPage.ADD)
         },

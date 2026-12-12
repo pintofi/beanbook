@@ -368,6 +368,9 @@ class MainActivity : ComponentActivity() {
      */
     internal fun askForNotifications(force: Boolean = false) {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) return
+        // Not over the tour: the question waits until the tour is closed, which asks again.
+        val touring = runCatching { (application as BeancountApplication).tourRecord.isDue() }.getOrDefault(false)
+        if (!force && touring) return
         val granted = checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
         val prefs = getSharedPreferences("prompts", MODE_PRIVATE)

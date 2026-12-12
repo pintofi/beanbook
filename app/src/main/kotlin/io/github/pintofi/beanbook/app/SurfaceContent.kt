@@ -157,8 +157,10 @@ internal fun SurfaceContent(
                 HomeScreen(
                     header = {
                         io.github.pintofi.beanbook.app.ui.DueEntriesHost()
-                        // What's new first; the support notice, if it is due, waits for the next launch.
-                        if (!io.github.pintofi.beanbook.app.about.WhatsNewHost()) {
+                        // The tour first, then what's new; the support notice, if it is due, waits for the next launch.
+                        if (!io.github.pintofi.beanbook.app.about.TourHost() &&
+                            !io.github.pintofi.beanbook.app.about.WhatsNewHost()
+                        ) {
                             io.github.pintofi.beanbook.app.about.SupportNoticeHost()
                         }
                     },
