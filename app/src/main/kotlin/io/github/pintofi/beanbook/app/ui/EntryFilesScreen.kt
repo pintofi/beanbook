@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -37,11 +39,7 @@ fun EntryFilesScreen(settings: EntryFilesSettings, modifier: Modifier = Modifier
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
         FolioPage(modifier = Modifier.readableMeasureCentred()) {
             FolioNote(
-                "Choose the file each kind of entry is saved to. Any file your ledger reads works, whatever it " +
-                    "is called, and the Add page can still pick another file for one entry. A file your ledger " +
-                    "does not read yet is included from ${settings.targets.mainFile} the first time you save to " +
-                    "it, after you have seen the line. Accounts covers opening and closing an account; changes to an " +
-                    "account's details stay in the file its open line is in.",
+                stringResource(R.string.entry_files_note, settings.targets.mainFile),
             )
             FolioHeading("Save each kind to")
             FolioGroup {

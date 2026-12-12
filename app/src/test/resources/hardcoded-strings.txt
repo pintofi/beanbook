@@ -26,7 +26,6 @@ ui/DocumentsScreen.kt 16
 ui/EntryDetailScreen.kt 8
 ui/EntryDraftNotice.kt 1
 ui/EntryEditDialog.kt 2
-ui/EntryFilesScreen.kt 1
 ui/Fields.kt 4
 ui/FlagChoiceRow.kt 2
 ui/HomeScreen.kt 19
@@ -53,9 +52,9 @@ ui/TemplatePicker.kt 8
 ui/ZoomControl.kt 1
 ui/onboarding/Introduction.kt 3
 ui/onboarding/OnboardingFlow.kt 3
-ui/onboarding/RemoteCard.kt 2
+ui/onboarding/RemoteCard.kt 1
 ui/onboarding/SetupScaffold.kt 2
-ui/onboarding/Steps.kt 15
+ui/onboarding/Steps.kt 14
 ui/onboarding/WelcomeExample.kt 4
 web/FavaWebView.kt 2
 web/WebViewSupport.kt 2
