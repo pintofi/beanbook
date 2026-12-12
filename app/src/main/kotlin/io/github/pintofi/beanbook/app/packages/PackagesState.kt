@@ -35,6 +35,13 @@ import kotlinx.coroutines.withContext
  *    screen does not offer the control at all — but the refusal is the enforcement, not the
  *    hidden button.
  */
+/**
+ * The updates to apply when one package is asked for: that package, and the packages that are new and needed by
+ * the update (`from == null`), which it may depend on. Everything, when [only] is null or is not in the list.
+ */
+internal fun selectUpdates(found: List<PackageUpdate>, only: String?): List<PackageUpdate> =
+    if (only == null || found.none { it.name == only }) found else found.filter { it.name == only || it.from == null }
+
 class PackagesState(
     private val context: Context,
     private val policy: PluginPolicy,
@@ -132,8 +139,8 @@ class PackagesState(
      * built beside the folder in use, switched to, and tried in a fresh engine process; if they do not
      * import, or the app is stopped before they were proved, the earlier ones are back.
      */
-    fun updatePackages() {
-        val found = _updates.value
+    fun updatePackages(only: String? = null) {
+        val found = selectUpdates(_updates.value, only)
         if (found.isEmpty() || _status.value !is PackagesStatus.Idle) return
         if (!CodeChanges.tryStart()) {
             _message.value = CodeChanges.BUSY
@@ -366,7 +373,8 @@ class PackagesState(
         installed, status, message, ::request, ::confirm, ::cancel, ::removeAll,
         updates = updates, checking = checking, canCheck = policy.allowsPackageDownload,
         canGoBack = canGoBack, lastChecked = lastChecked, onCheck = ::checkForUpdates,
-        onUpdate = ::updatePackages, onDismissUpdates = ::dismissUpdates, onGoBack = ::goBack,
+        onUpdate = { updatePackages() }, onUpdateOne = { updatePackages(it) },
+        onDismissUpdates = ::dismissUpdates, onGoBack = ::goBack,
     )
 
     fun clearMessage() {

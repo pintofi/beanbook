@@ -168,6 +168,7 @@ data class PackagesUi(
     val lastChecked: Long? = null,
     val onCheck: () -> Unit = {},
     val onUpdate: () -> Unit = {},
+    val onUpdateOne: (String) -> Unit = {},
     val onDismissUpdates: () -> Unit = {},
     val onGoBack: () -> Unit = {},
 )

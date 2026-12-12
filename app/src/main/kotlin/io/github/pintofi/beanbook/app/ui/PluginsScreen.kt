@@ -799,6 +799,25 @@ private fun PackageUpdates(packages: PackagesUi) {
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
+            packages.updates.filter { it.from != null }.forEach { update ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "${update.name} ${update.from} → ${update.to}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    val describe = stringResource(R.string.update_one_package, update.name)
+                    OutlinedButton(
+                        onClick = { packages.onUpdateOne(update.name) },
+                        enabled = idle,
+                        modifier = Modifier.semantics { contentDescription = describe },
+                    ) { Text(stringResource(R.string.update)) }
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = packages.onUpdate,
