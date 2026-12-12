@@ -262,7 +262,7 @@ private fun PluginCard(
             when (row.integrity) {
                 PluginIntegrity.Unchanged -> Unit
                 is PluginIntegrity.Changed -> Warning(
-                    "Its files changed after you added it, so it is not loaded. Add it again to use it.",
+                    stringResource(R.string.plugin_changed),
                 )
                 PluginIntegrity.Missing -> Warning("Its files are gone, so it is not loaded. Remove it.")
             }
@@ -280,8 +280,7 @@ private fun PluginCard(
                 }
             } else if (replacing) {
                 Text(
-                    "Replace ${plugin.name} with a newer file? The new one stays off until you turn it " +
-                        "on, and the copy you have now is kept so you can go back.",
+                    stringResource(R.string.plugin_replace_note),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -355,8 +354,7 @@ private fun PackagesSection(
 
     if (!policy.allowsPackageDownload) {
         FolioNote(
-            "This edition installs no packages beyond the ones built in. A plugin " +
-                "that needs numpy or pandas will name the missing module and stop.",
+            stringResource(R.string.packages_none_here),
         )
         return
     }
@@ -393,7 +391,7 @@ private fun PackagesSection(
                             // compressed, so what unpacks onto the device is several times what
                             // crosses the network, and quoting only the download would understate it.
                             Text(
-                                "They take noticeably more room unpacked than they do to download.",
+                                stringResource(R.string.packages_unpacked),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                             if (resolution.unavailable.isNotEmpty()) {
@@ -406,8 +404,7 @@ private fun PackagesSection(
                                 )
                             }
                             Text(
-                                "From the Python package index. Somebody else's code, running with this " +
-                                    "app's permissions, exactly as a plugin does.",
+                                stringResource(R.string.packages_source_warning),
                                 style = MaterialTheme.typography.bodySmall,
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -449,10 +446,7 @@ private fun PackagesSection(
         }
     }
     FolioNote(
-        "Some plugins need libraries the app does not carry, such as numpy or pandas. They " +
-            "download only when you ask, and what would be downloaded is listed first. Downloading " +
-            "these, and plugins from the list above, is the only network use while your ledger is " +
-            "on this device.",
+        stringResource(R.string.packages_network_note),
     )
 
     if (installed.isNotEmpty()) {
@@ -537,8 +531,7 @@ internal fun CatalogueSection(
     FolioHeading(if (catalogue.canInstall) "Plugins you can install" else "Plugins people use")
     if (!catalogue.canInstall) {
         FolioNote(
-            "This edition cannot download plugins. Add one from a file above, or use the " +
-                "Expert edition, which installs them from this list.",
+            stringResource(R.string.plugins_no_download),
         )
     }
     OutlinedTextField(
@@ -805,9 +798,7 @@ private fun PackageUpdates(packages: PackagesUi) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
-                    "The versions you have now are kept so you can go back. Plugins and scripts that use " +
-                        "these packages may behave differently. If the new ones don't load, the earlier " +
-                        "ones come back by themselves.",
+                    stringResource(R.string.packages_update_note),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

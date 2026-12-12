@@ -95,8 +95,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
         if (editEnded) {
             Notice(NoticeTone.ATTENTION) {
                 Text(
-                    "Reports restarted, so the share is read only again. Stop and start sharing to " +
-                        "allow editing.",
+                    stringResource(R.string.sharing_restarted),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -104,8 +103,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
         if ((status as? SharingStatus.On)?.access == ShareAccess.CAN_EDIT) {
             Notice(NoticeTone.ATTENTION) {
                 Text(
-                    "Editing is on. Changes from the other device are saved to this ledger. Editing " +
-                        "ends when you stop sharing.",
+                    stringResource(R.string.sharing_editing_on),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -206,8 +204,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                     AccessChoice(
                         selected = access == ShareAccess.CAN_EDIT,
                         title = stringResource(R.string.can_edit),
-                        detail = "The other device can also change your ledger in Fava's editor. " +
-                            "Each change is saved the way the app saves, with Undo.",
+                        detail = stringResource(R.string.sharing_can_edit_detail),
                         onSelect = { access = ShareAccess.CAN_EDIT },
                     )
                 }
