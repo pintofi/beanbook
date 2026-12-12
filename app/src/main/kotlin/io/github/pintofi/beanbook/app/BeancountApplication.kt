@@ -355,6 +355,11 @@ class BeancountApplication : Application() {
         io.github.pintofi.beanbook.core.data.WhatsNewRecord(filesDir.resolve("state"))
     }
 
+    /** Whether the app tour is waiting to be shown; one line in the state folder. */
+    val tourRecord: io.github.pintofi.beanbook.core.data.TourRecord by lazy {
+        io.github.pintofi.beanbook.core.data.TourRecord(filesDir.resolve("state"))
+    }
+
     val projectsState: ProjectsState by lazy {
         ProjectsState(
             workspace, registry, ProjectImporter(workspace), appScope,

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A short tour of the app, shown once after setup, explains each part. ([#591])
 - A Help button at the top of most screens opens the guide page for that screen. ([#585])
 - The app says ledger everywhere it used to say project, including More, Ledgers. ([#571])
 - A Help row in More opens the user guide on GitHub. ([#570])
@@ -537,4 +538,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#571]: https://github.com/pintofi/beanbook/issues/571
 [#585]: https://github.com/pintofi/beanbook/issues/585
 [#590]: https://github.com/pintofi/beanbook/issues/590
+[#591]: https://github.com/pintofi/beanbook/issues/591
 [#592]: https://github.com/pintofi/beanbook/issues/592

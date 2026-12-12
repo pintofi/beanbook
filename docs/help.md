@@ -2,6 +2,8 @@
 
 The guide to using Beanbook. The app's **Help** row (More, Help) opens this page, and the **?** at the top of most screens opens the page for that screen.
 
+The app also has a short tour, under **Take the tour** in More, for a quick look at every part before the details here.
+
 ## Start here
 
 - [Getting started](getting-started.md): your first ledger, adding entries from outside the app, importing an existing ledger, moving data.

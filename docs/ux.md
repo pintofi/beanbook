@@ -275,3 +275,19 @@ notice is also due, it waits for the next launch. A first install records the ve
 the introduction on the first run is for new people. A version no newer than the one recorded (a
 downgrade, or the same one again) shows nothing and never lowers the record. The record is one line in
 `state/whats-new`; it is not in a backup or a mirror. **What's new** in About opens the same sheet at any time.
+
+## 12. Tour
+
+After setting up a ledger, a short tour explains each part of the app: the main pages, adding an entry, the
+sections of More, and where the guide is. It is a sheet from the bottom like What's new, one page at a time.
+The text scrolls and the buttons stay in place, so Skip, Back and Next stay in reach at any text size.
+
+**Skip tour** is on every page. Back, a tap outside the sheet and a swipe down also skip it; paging back is the
+separate **Back** button, so Back does not step to the previous page here. Skipping, finishing and any other
+way of closing all record it as seen. The tour can be taken again from **Take the tour** in More, under This
+app, and that replay records nothing.
+
+It is due only after a ledger has been set up (both buttons on the Finish page), so an update never shows it.
+Like What's new it is hosted by Home alone, and if both are due the tour goes first. The notification question
+waits until it closes. The record is one line, `due` or `seen`, in `state/tour`; it is not in a backup or a
+mirror.

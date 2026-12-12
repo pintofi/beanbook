@@ -21,4 +21,5 @@ Home is the first page you see. It answers questions the Journal cannot: where y
 - Home, the Journal and Balances share one set of [filters](journal.md#filters).
 - The valuation switch (**Units**, **At cost**, **Market value**) changes how Home, Balances and the widgets show figures. See [Balances](balances.md#units-at-cost-and-market-value).
 - **What's new** shows what changed in the version you are running, once after an update.
+- A short **tour** of the app opens once after you set up a ledger. Take it again from More, under This app.
 - Card choices belong to the phone, not the ledger. They travel in a backup only if you tick app data.
