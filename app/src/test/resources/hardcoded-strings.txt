@@ -22,7 +22,7 @@ ui/CropPage.kt 4
 ui/DiagnosticsScreen.kt 6
 ui/DirectiveEntryScreen.kt 3
 ui/DocumentViewer.kt 8
-ui/DocumentsScreen.kt 18
+ui/DocumentsScreen.kt 16
 ui/EntryDetailScreen.kt 8
 ui/EntryDraftNotice.kt 1
 ui/EntryEditDialog.kt 2
@@ -41,7 +41,7 @@ ui/PageReviewParts.kt 9
 ui/PageReviewScreen.kt 6
 ui/PluginsScreen.kt 46
 ui/ProjectScreens.kt 18
-ui/QuickAddScreen.kt 30
+ui/QuickAddScreen.kt 28
 ui/RawEditorScreen.kt 4
 ui/RemoteScreen.kt 11
 ui/ReportsPane.kt 1

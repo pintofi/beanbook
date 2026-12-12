@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app.ui
 
 import io.github.pintofi.beanbook.app.R
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.background
@@ -437,8 +438,7 @@ fun QuickAddScreen(
         if (editing?.reformats == true) {
             Notice(NoticeTone.QUIET, modifier = Modifier.padding(bottom = Measure.gap)) {
                 Text(
-                    "This entry was written by hand. Saving it here keeps every word and " +
-                        "figure, and lines it up the way the app writes entries.",
+                    stringResource(R.string.entry_by_hand),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -449,11 +449,7 @@ fun QuickAddScreen(
         if (editing != null && keptComments > 0) {
             Notice(NoticeTone.QUIET, modifier = Modifier.padding(bottom = Measure.gap)) {
                 Text(
-                    if (keptComments == 1) {
-                        "This entry has a comment. It is kept where it is when you save."
-                    } else {
-                        "This entry has $keptComments comments. They are kept where they are when you save."
-                    },
+                    pluralStringResource(R.plurals.entry_comments_kept, keptComments, keptComments),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -1324,8 +1320,7 @@ private fun TemplateDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             ) {
                 Text(
-                    "The accounts, payee, description and any amounts on the form are kept. " +
-                        "The date is not: a template is applied to the date you are entering.",
+                    stringResource(R.string.template_applied_note),
                     style = MaterialTheme.typography.bodySmall,
                 )
                 OutlinedTextField(
@@ -1542,8 +1537,7 @@ private fun AttachDocumentSection(
                 }
                 if (!capture.pages.isEmpty) {
                     Text(
-                        "${capture.pages.size} page${if (capture.pages.size == 1) "" else "s"}. " +
-                            "Tap one to rotate, crop or change how it is rendered.",
+                        pluralStringResource(R.plurals.pages_note, capture.pages.size, capture.pages.size),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
