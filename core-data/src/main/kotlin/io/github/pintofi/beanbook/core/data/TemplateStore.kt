@@ -3,9 +3,15 @@ package io.github.pintofi.beanbook.core.data
 import io.github.pintofi.beanbook.core.domain.Amount
 import io.github.pintofi.beanbook.core.domain.Cost
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
+import io.github.pintofi.beanbook.core.domain.Reminders
+import io.github.pintofi.beanbook.core.domain.Repeat
 import io.github.pintofi.beanbook.core.domain.TemplatePosting
 import java.io.File
 import java.math.BigDecimal
+import java.time.LocalDate
+
+/** A template with occurrences of its reminder that are due and not yet handled, oldest first. */
+data class DueReminder(val projectId: String, val template: EntryTemplate, val dates: List<LocalDate>)
 
 /**
  * Named entry templates, per project, on disk.
@@ -26,8 +32,10 @@ import java.math.BigDecimal
  *
  * A posting is: account, amount, currency (empty when it is the template's), cost amount, cost
  * currency, cost date, cost label, price, price currency, details, comment. A `pmeta<TAB>key<TAB>value`
- * line after it adds metadata to that posting. Version 1, which had only account and amount, is still
- * read, and is written again as version 2 the next time a template is saved.
+ * line after it adds metadata to that posting. An optional `repeat<TAB>unit<TAB>number<TAB>first date<TAB>handled date`
+ * line after `meta` is the template's reminder; an older version skips it as an unknown record, and a line
+ * this version cannot use drops the reminder and keeps the template. Version 1, which had only account and
+ * amount, is still read, and is written again as version 2 the next time a template is saved.
  *
  * Amounts are stored as the text the user typed and read back with [BigDecimal], so a
  * template never launders a number through a binary float.
@@ -72,6 +80,7 @@ class TemplateStore(private val workspace: ProjectWorkspace) {
                     payee = fields.getOrNull(3)?.takeIf { it.isNotEmpty() }
                     narration = fields.getOrNull(4)?.takeIf { it.isNotEmpty() }
                 }
+                "repeat" -> current?.apply { repeat = Reminders.read(fields) }
                 "tags" -> current?.apply { tags = fields.drop(1).filter { it.isNotEmpty() } }
                 "links" -> current?.apply { links = fields.drop(1).filter { it.isNotEmpty() } }
                 "posting" -> current?.apply { postings += readPosting(fields) }
@@ -95,6 +104,16 @@ class TemplateStore(private val workspace: ProjectWorkspace) {
         write(projectId, kept + template)
     }
 
+    /**
+     * What is due in [projectId] on [today]: every template with a reminder and at least one occurrence not yet
+     * handled. Only the first template of a name counts, so a damaged file with two of one name cannot remind twice.
+     */
+    fun due(projectId: String, today: LocalDate): List<DueReminder> =
+        load(projectId).distinctBy { it.name.lowercase() }.mapNotNull { template ->
+            val dates = template.repeat?.let { Reminders.pending(it, today) }.orEmpty()
+            if (dates.isEmpty()) null else DueReminder(projectId, template, dates)
+        }
+
     fun delete(projectId: String, name: String) {
         write(projectId, load(projectId).filterNot { it.name.equals(name, ignoreCase = true) })
     }
@@ -105,6 +124,10 @@ class TemplateStore(private val workspace: ProjectWorkspace) {
         templates.forEach { template ->
             record("template", template.name)
             record("meta", template.currency, template.flag, template.payee.orEmpty(), template.narration.orEmpty())
+            template.repeat?.let {
+                val handled = it.handledThrough?.toString().orEmpty()
+                record("repeat", it.unit.wire, it.every.toString(), it.first.toString(), handled)
+            }
             if (template.tags.isNotEmpty()) record("tags", *template.tags.toTypedArray())
             if (template.links.isNotEmpty()) record("links", *template.links.toTypedArray())
             template.postings.forEach { posting ->
@@ -139,11 +162,12 @@ class TemplateStore(private val workspace: ProjectWorkspace) {
         // Written whole and renamed into place: a process death mid-save leaves the previous
         // set intact rather than half a file.
         val tmp = File(file.parentFile, "${file.name}.tmp")
-        tmp.writeText(text)
+        Durable.writeText(tmp, text)
         if (!tmp.renameTo(file)) {
             tmp.copyTo(file, overwrite = true)
             tmp.delete()
         }
+        Durable.syncDirectory(file.parentFile)
     }
 
     /** A posting record of version 1 (account, amount) or 2 (see the class comment). */
@@ -179,6 +203,7 @@ class TemplateStore(private val workspace: ProjectWorkspace) {
         var flag: String = "*"
         var payee: String? = null
         var narration: String? = null
+        var repeat: Repeat? = null
         var tags: List<String> = emptyList()
         var links: List<String> = emptyList()
         val postings = mutableListOf<TemplatePosting>()
@@ -192,6 +217,7 @@ class TemplateStore(private val workspace: ProjectWorkspace) {
             flag = flag,
             tags = tags,
             links = links,
+            repeat = repeat,
         )
     }
 
