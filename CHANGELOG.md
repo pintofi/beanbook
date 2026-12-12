@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A Help row in More opens the user guide on GitHub. ([#570])
 - A template with a reminder posts one notice on the day, which opens the entry; the hours it may come between can be changed. The lock screen never shows a name or amount. ([#564])
 - Templates can be managed from More → Entry files, with their reminders, rename and delete. ([#563])
 - A template can remind you every month, every few months or years, or every so many days or weeks; due entries show on Home and open the form filled in, and nothing is saved until you press Save. ([#562])
@@ -528,3 +529,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#562]: https://github.com/pintofi/beanbook/issues/562
 [#563]: https://github.com/pintofi/beanbook/issues/563
 [#564]: https://github.com/pintofi/beanbook/issues/564
+[#570]: https://github.com/pintofi/beanbook/issues/570

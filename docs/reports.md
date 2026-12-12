@@ -6,6 +6,7 @@ Reports shows [Fava](https://beancount.github.io/docs/) inside the app: balance 
 
 1. Open **Reports** from the bottom bar. The first time can take a moment while Fava loads your ledger.
 2. Use Fava's menu to choose a report. Time, account and filter fields at the top narrow what is shown.
+3. Fava's own **Help** is at the bottom of its menu. Its pages come with the app.
 
 ## Good to know
 

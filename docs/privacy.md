@@ -44,6 +44,10 @@ embedded Fava binds only to `127.0.0.1` on an ephemeral port and requires a toke
 process, so it is reachable from inside the app and nowhere else, unless you turn on Share on
 Wi-Fi (below).
 
+Some buttons, such as Help, Source code and Read more, open a web page in your browser, and only when you tap
+them. Your browser then visits that site, which sees your address as with any visit. Beanbook sends nothing with
+the link.
+
 There are three outbound paths in the whole codebase, and each is one you start:
 
 **Your own Fava server.** If you enter an address for remote mode, the app connects to it and
