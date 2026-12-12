@@ -38,11 +38,14 @@ fun StatusLine(
     text: String,
     modifier: Modifier = Modifier,
     working: Boolean = isWorking(text),
+    onDismissError: (() -> Unit)? = null,
 ) {
     if (working) {
         WorkingBanner(text, modifier)
         return
     }
+    // A failure is also put in a dialog, when the caller can clear it, so it is not missed below the fold.
+    onDismissError?.let { ErrorDialog(text, it) }
     // A box of its own, in the colours of what it says, never a bare line of text. A new message
     // fades in over the last, unless the reader has motion off.
     androidx.compose.animation.Crossfade(
@@ -90,3 +93,11 @@ private const val FADE_MS = 180
 
 /** Whether [text] describes work still under way: the app writes those ending in "…". */
 fun isWorking(text: String): Boolean = text.trimEnd().endsWith("…")
+
+/** Clears a state holder's message once its error dialog is closed; the holders live in the application. */
+@Composable
+fun rememberClear(clear: (io.github.pintofi.beanbook.app.BeancountApplication) -> Unit): () -> Unit {
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext
+        as? io.github.pintofi.beanbook.app.BeancountApplication
+    return { app?.let(clear) }
+}

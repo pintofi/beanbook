@@ -139,7 +139,12 @@ fun MirrorScreen(
                     .semantics { contentDescription = "Mirror now" },
             ) { Text(stringResource(R.string.mirror_now)) }
 
-            message?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
+            message?.let {
+                StatusLine(
+                    it, modifier = Modifier.padding(horizontal = Measure.indent),
+                    onDismissError = rememberClear { a -> a.mirror.clearMessage() },
+                )
+            }
 
             if (conflicts.isNotEmpty()) {
                 // One summary, then one compact row per file (device audit 2026-10-10: four loud

@@ -157,7 +157,10 @@ fun RemoteScreen(
             EngineStatus.Stopped -> Unit
         }
         message?.takeIf { status !is EngineStatus.Failed }?.let {
-            FolioNote(it)
+            StatusLine(
+                it, modifier = Modifier.padding(horizontal = Measure.indent),
+                onDismissError = rememberClear { a -> a.remoteState.clearMessage() },
+            )
         }
 
         if (pendingRetry) {

@@ -112,9 +112,7 @@ fun PluginsScreen(
         }
 
         message?.let {
-            Notice(NoticeTone.QUIET) {
-                StatusLine(it)
-            }
+            StatusLine(it, onDismissError = rememberClear { a -> a.pluginsState.clearMessage() })
         }
 
         CatalogueSection(packages.catalogue, status)
@@ -439,9 +437,7 @@ private fun PackagesSection(
                         ) { Text(stringResource(R.string.see_what_it_needs)) }
                     }
                 }
-                message?.let {
-                    MessageBox(it)
-                }
+                message?.let { StatusLine(it, onDismissError = rememberClear { a -> a.packagesState.clearMessage() }) }
             }
         }
     }
@@ -552,9 +548,7 @@ internal fun CatalogueSection(
         modifier = Modifier.fillMaxWidth(),
     )
     catalogue.message?.let {
-        Notice(NoticeTone.QUIET, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-            Text(it, style = MaterialTheme.typography.bodyMedium)
-        }
+        StatusLine(it, onDismissError = rememberClear { a -> a.catalogueState.clearMessage() })
     }
     val words = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
     val shown = catalogue.entries

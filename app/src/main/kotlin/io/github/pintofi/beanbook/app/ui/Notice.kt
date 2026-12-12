@@ -7,16 +7,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 
 /** What a message is, which decides its colour and icon. */
@@ -41,7 +45,7 @@ private val ERROR_STARTS = listOf(
     "Not ", "Could not", "Couldn't", "Can't", "Cannot", "Failed", "Unable", "Refused", "Wrong ",
     "That is not", "That did not", "That was not", "Something went wrong",
 )
-private val ERROR_WORDS = listOf(" failed", " was refused", " went wrong")
+private val ERROR_WORDS = listOf(" failed", " was refused", " went wrong", " could not", " cannot ", " did not load")
 private val SUCCESS_STARTS = listOf(
     "Imported", "Saved", "Deleted", "Moved", "Restored", "Renamed", "Done", "Exported", "Copied", "Added",
 )
@@ -88,4 +92,20 @@ fun MessageBox(
             Text(text, style = MaterialTheme.typography.bodyMedium)
         }
     }
+}
+
+/**
+ * A failure of something the person just did, in a dialog they have to answer, with the message in
+ * the error box. A banner further down a long screen is easy to miss: the update that was undone
+ * is told here, where it cannot be. Nothing is shown for a message that is not an error.
+ */
+@Composable
+fun ErrorDialog(message: String?, onDismiss: () -> Unit) {
+    if (message == null || noticeKindOf(message) != NoticeKind.ERROR) return
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.error_dialog_title)) },
+        text = { MessageBox(message, kind = NoticeKind.ERROR) },
+        confirmButton = { Button(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+    )
 }

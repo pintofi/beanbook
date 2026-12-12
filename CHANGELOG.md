@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A plugin update that does not load, and other failed actions, now open in a dialog with the reason instead of a note far down the screen. ([#590])
 - The What's new sheet no longer shows empty brackets where an entry named an issue. ([#554])
 
 ## [1.0.8] - 2026-12-10
@@ -534,3 +535,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#570]: https://github.com/pintofi/beanbook/issues/570
 [#571]: https://github.com/pintofi/beanbook/issues/571
 [#585]: https://github.com/pintofi/beanbook/issues/585
+[#590]: https://github.com/pintofi/beanbook/issues/590
