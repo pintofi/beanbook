@@ -413,4 +413,47 @@
     <string name="reminder_hours_same">Choose two different hours.</string>
     <string name="reminder_hours_overnight">Overnight: from %1$s until %2$s the next morning.</string>
     <string name="reminder_hours_save">Save hours</string>
+    <string name="backup_passphrase_warning">If you forget it, nobody can open the backup. Write it down.</string>
+    <string name="backup_app_data_note">Passwords are never included. A backup with app data needs this version of Beanbook or later.</string>
+    <string name="backup_unencrypted_secrets">Anyone with the file can read these scripts and server addresses.</string>
+    <string name="backup_file_note">One .bcaz file of the whole ledger. Without a passphrase, anyone can open it.</string>
+    <string name="backup_schedule_on">On. The passphrase is stored on this phone.</string>
+    <string name="backup_schedule_off">Off. Anyone with the folder can open the backups.</string>
+    <string name="backup_schedule_passphrase_warning">If you forget it, nobody can open these backups. Write it down. A copy stays on this phone, so it protects the folder, not an unlocked phone.</string>
+    <string name="backup_restore_kept">Your current ledger is kept, so you can go back.</string>
+    <string name="backup_files_left_out">These files are not in the backup. They stay only in the copy of your current ledger that is kept:</string>
+    <string name="remote_http_warning">Anyone on the network can read and change your ledger and entries. Use it only at home or on a VPN.</string>
+    <string name="remote_http_password">Your password is sent unencrypted too.</string>
+    <string name="remote_intro">Use a Fava server you host. Your ledger stays on the server; this phone keeps no copy.</string>
+    <string name="remote_retry_safe">It is kept here. Retrying will not add it twice.</string>
+    <string name="remote_https_note">With https, a certificate that cannot be verified stops the connection.</string>
+    <string name="remote_login_note">Only for a server behind a login. The password stays in this phone\'s Android keystore and is never in a backup.</string>
+    <string name="sharing_intro">Open Reports in a browser on another device on this Wi-Fi. Read only unless you turn on Can edit.</string>
+    <string name="sharing_warning">Anyone on this Wi-Fi can reach the sign-in page, and the connection is not encrypted. Use a network you trust and stop sharing when you are done.</string>
+    <string name="sharing_password_hint">At least %1$d characters. Stored on this phone only in scrambled form.</string>
+    <string name="sharing_password_kept">The password is stored on this phone only in scrambled form.</string>
+    <string name="sharing_edit_warning">Anyone signed in can change your ledger until you stop sharing. The connection is not encrypted, so someone on this Wi-Fi could too. Use only a network you trust.</string>
+    <string name="plugins_trust_warning">It can read and change your whole ledger and use the network. Install only plugins you trust.</string>
+    <string name="plugins_no_bridge">Plugins here cannot use Android features. That does not protect your ledger.</string>
+    <string name="scripts_intro">Runs a Python script once on the open ledger. Its output appears below.</string>
+    <string name="scripts_warning">Not sandboxed: it can read and change your ledger and anything else the app can reach.</string>
+    <string name="scripts_cancel_note">Cancel stops it after its current step.</string>
+    <string name="scripts_warning_android">Not sandboxed: it can read and change your ledger and anything else the app can reach, and it can call Android.</string>
+    <plurals name="ledger_trash_body">
+        <item quantity="one">Moves this ledger and its %1$d file, documents included, to the trash. Exported copies are not affected.</item>
+        <item quantity="other">Moves this ledger and its %1$d files, documents included, to the trash. Exported copies are not affected.</item>
+    </plurals>
+    <plurals name="ledger_delete_body">
+        <item quantity="one">Deletes %1$d file (%2$s), documents included. This cannot be undone. Exported copies are not affected.</item>
+        <item quantity="other">Deletes %1$d files (%2$s), documents included. This cannot be undone. Exported copies are not affected.</item>
+    </plurals>
+    <plurals name="documents_trash_empty">
+        <item quantity="one">Deletes %1$d document for good. This cannot be undone.</item>
+        <item quantity="other">Deletes %1$d documents for good. This cannot be undone.</item>
+    </plurals>
+    <string name="keep_errors_not_saved">%1$s. Nothing is saved yet.</string>
+    <string name="keep_errors_anyway">If you save anyway, the errors stay until you fix them. You can undo.</string>
+    <string name="leave_edit_discards">Your changes are not saved. Leaving discards them.</string>
+    <string name="leave_new_discards">Your entry is not saved. Leaving discards it.</string>
+    <string name="restart_body">Unsaved form text is lost. Your ledger is not changed.</string>
 </resources>

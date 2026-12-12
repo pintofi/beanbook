@@ -50,13 +50,13 @@ fun KeepWithErrorsDialog(offer: HeldOffer, onKeep: () -> Unit, onDiscard: () -> 
                     Text(offer.problem)
                     return@Column
                 }
-                Text("${offer.what}. Nothing has been saved yet: your ledger is as it was.")
+                Text(stringResource(R.string.keep_errors_not_saved, offer.what))
                 offer.held.newErrors.take(SHOWN).forEach { error ->
                     Text(error, style = MaterialTheme.typography.bodySmall)
                 }
                 if (count > SHOWN) Text("and ${count - SHOWN} more", style = MaterialTheme.typography.bodySmall)
                 Text(
-                    "If you save anyway, Beancount will show the error until you fix it. Undo can take it back.",
+                    stringResource(R.string.keep_errors_anyway),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }

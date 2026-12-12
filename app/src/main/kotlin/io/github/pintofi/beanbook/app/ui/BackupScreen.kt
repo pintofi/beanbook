@@ -152,8 +152,7 @@ fun BackupScreen(
                         // (docs/storage-and-backup.md 7).
                         Notice(NoticeTone.PROBLEM) {
                             Text(
-                                "If you forget this passphrase, the backup cannot be opened. There is " +
-                                    "no reset and no recovery code. Write it down before you continue.",
+                                stringResource(R.string.backup_passphrase_warning),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
@@ -197,10 +196,7 @@ fun BackupScreen(
                 }
             }
             if (includeAppData) {
-                FolioNote(
-                    "Choose what goes in. Passwords are never included. Plugins in this ledger go in unless " +
-                        "you untick them. A backup with app data opens only in this version or a later one.",
-                )
+                FolioNote(stringResource(R.string.backup_app_data_note))
                 AppDataSections(
                     rows = appData.available.map { it.asRow() },
                     ticked = ticked,
@@ -210,18 +206,14 @@ fun BackupScreen(
                 if (!encrypt && readable) {
                     Notice(NoticeTone.ATTENTION, modifier = Modifier.padding(horizontal = Measure.indent)) {
                         Text(
-                            "Without a passphrase, anyone with the file can read the scripts and the server " +
-                                "address in it.",
+                            stringResource(R.string.backup_unencrypted_secrets),
                             style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }
             }
         }
-        FolioNote(
-            "One .bcaz file holding the whole ledger. Without a passphrase it is an ordinary zip, " +
-                "openable without this app.",
-        )
+        FolioNote(stringResource(R.string.backup_file_note))
         Button(
             onClick = {
                 onBackUpNow(
@@ -281,7 +273,7 @@ fun BackupScreen(
                 clash = clash,
                 onClash = { clash = it },
             )
-            FolioNote("Your current ledger is kept first, so you can go back to it. Nothing is deleted.")
+            FolioNote(stringResource(R.string.backup_restore_kept))
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(horizontal = Measure.indent),
@@ -372,9 +364,9 @@ fun BackupScreen(
                     detail = if (askingSchedulePassphrase && !scheduleEncryption.enabled) {
                         "Choose a passphrase below."
                     } else if (scheduleEncryption.enabled) {
-                        "On. The passphrase is kept on this phone, so the backups can be made while it is locked."
+                        stringResource(R.string.backup_schedule_on)
                     } else {
-                        "Off. Scheduled backups are ordinary zip files that anyone with the folder can open."
+                        stringResource(R.string.backup_schedule_off)
                     },
                     icon = Icons.Outlined.Lock,
                     describe = "Encrypt scheduled backups",
@@ -385,10 +377,7 @@ fun BackupScreen(
                     FolioBody {
                         Notice(NoticeTone.PROBLEM) {
                             Text(
-                                "If you forget this passphrase, the backups cannot be opened. There is " +
-                                    "no reset and no recovery code. Write it down before you continue. " +
-                                    "A copy is kept on this phone, so this protects the backups in the " +
-                                    "folder, not someone who can use your unlocked phone.",
+                                stringResource(R.string.backup_schedule_passphrase_warning),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
@@ -454,8 +443,7 @@ private fun RestoreSummary(staged: RestoreStaged.Ready) {
             // The list that matters most: files that exist now and are not in the backup.
             if (staged.diff.removed.isNotEmpty()) {
                 MessageBox(
-                    "These files are in your ledger but not in this backup, and restoring " +
-                        "would leave them behind:",
+                    stringResource(R.string.backup_files_left_out),
                     kind = NoticeKind.ERROR,
                 )
                 staged.diff.removed.take(REMOVED_SHOWN).forEach {

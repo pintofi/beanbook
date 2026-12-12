@@ -469,10 +469,7 @@ internal fun MoreMenu(
             icon = { androidx.compose.material3.Icon(Icons.Filled.RestartAlt, contentDescription = null) },
             title = { Text(stringResource(R.string.restart_the_app_2)) },
             text = {
-                Text(
-                    "Beanbook closes and opens again. Your ledger is unchanged; " +
-                        "anything typed into a form and not saved is lost.",
-                )
+                Text(stringResource(R.string.restart_body))
             },
             confirmButton = {
                 androidx.compose.material3.Button(

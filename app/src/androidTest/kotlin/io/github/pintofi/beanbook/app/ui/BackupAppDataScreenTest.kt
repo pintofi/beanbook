@@ -131,7 +131,7 @@ class BackupAppDataScreenTest {
         compose.onNodeWithContentDescription("Clear every Entry templates item").performScrollTo().performClick()
         compose.onNodeWithText("Saved scripts").performScrollTo()
         compose.onNodeWithText("check").performScrollTo().performClick()
-        compose.onNodeWithText("Without a passphrase, anyone with the file can read the scripts", substring = true)
+        compose.onNodeWithText("Anyone with the file can read these scripts", substring = true)
             .performScrollTo().assertIsDisplayed()
         picture("backup-checklist-warning")
         compose.onNodeWithContentDescription("Back up Main now").performScrollTo().performClick()

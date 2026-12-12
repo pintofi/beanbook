@@ -79,9 +79,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
         Text(
-            "Open your Reports in a browser on another device on the same Wi-Fi, such as a " +
-                "laptop. It shows the same pages as the Reports tab, to read and search. It is read " +
-                "only unless you choose Can edit below.",
+            stringResource(R.string.sharing_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Measure.tight),
@@ -89,10 +87,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
         // The risk before the control, every time.
         Notice(NoticeTone.ATTENTION) {
             Text(
-                "Anyone on this network can reach the sign-in page. Only someone with the " +
-                    "username and password gets past it. The connection is http://, which is " +
-                    "not encrypted: someone watching the network could read the pages. Use it " +
-                    "on a network you trust, such as your home Wi-Fi, and turn it off after.",
+                stringResource(R.string.sharing_warning),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -152,7 +147,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                             value = password,
                             onValueChange = { password = it },
                             label = stringResource(R.string.password),
-                            supportingText = "At least $MIN_PASSWORD characters. Kept on this phone only as a hash.",
+                            supportingText = stringResource(R.string.sharing_password_hint, MIN_PASSWORD),
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Button(
@@ -181,7 +176,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                 } else {
                     FolioRow(
                         title = "Signs in as $savedName",
-                        detail = "The password is kept on this phone only as a hash.",
+                        detail = stringResource(R.string.sharing_password_kept),
                         icon = Icons.Outlined.Key,
                     ) {
                         OutlinedButton(
@@ -247,12 +242,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
             onDismissRequest = { confirmEdit = false },
             title = { Text(stringResource(R.string.allow_editing_from_another_device)) },
             text = {
-                Text(
-                    "Anyone signed in on the other device can change your ledger until you stop " +
-                        "sharing. The connection is not encrypted, so someone watching this Wi-Fi " +
-                        "could take over the signed-in browser and change your ledger, not only " +
-                        "read it. Use this only on a network you trust, and stop sharing when you're done.",
-                )
+                Text(stringResource(R.string.sharing_edit_warning))
             },
             confirmButton = {
                 Button(onClick = { confirmEdit = false; sharing.start(ShareAccess.CAN_EDIT) }) {

@@ -61,10 +61,7 @@ fun ScriptRunnerScreen(
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
         Text(
-            "A Python script, run once against the ledger you have open. It is given the " +
-                "path in ledger_path and runs in the folder your main file is in, so a " +
-                "relative path names a file beside your ledger. Anything it prints appears " +
-                "below.",
+            stringResource(R.string.scripts_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Measure.tight),
@@ -79,14 +76,15 @@ fun ScriptRunnerScreen(
                     style = MaterialTheme.typography.titleSmallEmphasized,
                 )
                 Text(
-                    "It runs with this app's permissions and is not sandboxed. It can read " +
-                        "and change your ledger and anything else the app can reach" +
-                        if (bridgeAvailable) ", and can call Android APIs." else ".",
+                    if (bridgeAvailable) {
+                        stringResource(R.string.scripts_warning_android)
+                    } else {
+                        stringResource(R.string.scripts_warning)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text(
-                    "It runs until it finishes or you cancel it. A script stuck inside one " +
-                        "call finishes that call first.",
+                    stringResource(R.string.scripts_cancel_note),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }

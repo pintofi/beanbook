@@ -47,7 +47,7 @@ class KeepWithErrorsDialogTest {
 
         compose.onNodeWithText("This change adds 2 errors to your ledger").assertIsDisplayed()
         compose.onNodeWithText("a.beancount:3: no balance").assertIsDisplayed()
-        compose.onNodeWithText("Saving to a.beancount. Nothing has been saved yet: your ledger is as it was.")
+        compose.onNodeWithText("Saving to a.beancount. Nothing is saved yet.")
             .assertIsDisplayed()
     }
 
