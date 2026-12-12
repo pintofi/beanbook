@@ -76,9 +76,7 @@ fun DiagnosticsScreen(
         item(key = "head") {
             Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
                 Text(
-                    "What the app recorded while it ran. Passwords, keys and access codes are " +
-                        "removed before anything is written, and your ledger's entries are never in " +
-                        "here. Nothing is sent anywhere unless you share it yourself.",
+                    stringResource(R.string.diagnostics_intro),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = Measure.tight),
@@ -141,8 +139,7 @@ fun DiagnosticsScreen(
             title = { Text(stringResource(R.string.clear_the_log)) },
             text = {
                 Text(
-                    "This removes what has been recorded so far. Your ledger, documents and " +
-                        "settings are untouched.",
+                    stringResource(R.string.diagnostics_clear_body),
                 )
             },
             confirmButton = {

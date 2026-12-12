@@ -572,11 +572,10 @@ internal fun engineFailure(message: String): Pair<String, String> {
     ).any { message.contains(it, ignoreCase = true) }
     return if (processTrouble) {
         "Couldn't open your ledger" to
-            "The part of Beanbook that reads your ledger stopped, usually because Android " +
-            "closed it to save memory. Your files are fine."
+            "Android stopped the part of Beanbook that reads your ledger, usually to save memory. Your files are fine."
     } else {
         "Couldn't open your ledger" to
-            "Beancount could not read it: $message. Fix the file it names, then tap Try again."
+            "Beancount could not read it: $message. Fix the file it names, then try again."
     }
 }
 

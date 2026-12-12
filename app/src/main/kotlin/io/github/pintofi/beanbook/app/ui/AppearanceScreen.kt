@@ -125,7 +125,7 @@ fun AppearanceScreen(
             }
         }
         FolioNote(
-            "Each ledger has its own colour, so several ledgers can be told apart at a glance.",
+            stringResource(R.string.appearance_ledger_colour),
         )
 
         ReadingSection()
@@ -135,8 +135,7 @@ fun AppearanceScreen(
             item {
                 FolioSwitchRow(
                     title = stringResource(R.string.hide_amounts_in_widgets),
-                    detail = "Widgets show a label and a time but no figures. They are hidden on the " +
-                        "lock screen regardless, where anyone who picks up your phone can read them.",
+                    detail = stringResource(R.string.widgets_hide_detail),
                     checked = hideWidgetAmounts,
                     onCheckedChange = onHideWidgetAmounts,
                     icon = Icons.Outlined.VisibilityOff,
@@ -163,9 +162,7 @@ fun AppearanceScreen(
             }
         }
         FolioNote(
-            "Postings and balances are in ink: in double-entry a negative figure is ordinary. " +
-                "Colour marks a difference, and the sign still says which way. Figures use a " +
-                "fixed-width face so decimal points line up down a column.",
+            stringResource(R.string.appearance_figures_note),
         )
     }
     }
@@ -237,7 +234,7 @@ private fun ReadingSection() {
         item {
             FolioSwitchRow(
                 title = stringResource(R.string.compact_rows),
-                detail = "Shorter rows, so more fit on a screen. Taps stay at least 48dp tall.",
+                detail = stringResource(R.string.compact_rows_detail),
                 checked = comfort.compactRows,
                 onCheckedChange = { change(comfort.copy(compactRows = it)) },
                 icon = Icons.Outlined.ViewList,
