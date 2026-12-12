@@ -30,16 +30,18 @@ sealed interface RemoteFailure {
     data class Rejected(val status: Int, val body: String) : RemoteFailure
     data class Unexpected(val detail: String) : RemoteFailure
 
+    /**
+     * What to tell the person. The detail of a network or certificate failure is system text ("failed to connect
+     * to /10.0.2.2 (port 9)"), which says nothing a person can act on, so it stays on the object for a log.
+     * [Unexpected] is only ever built from our own plain phrases, so its detail is shown.
+     */
     fun describe(): String = when (this) {
         is CertificateRejected ->
-            "The server's certificate could not be verified, so the connection was stopped " +
-                "($detail). This app has no way to continue anyway — a certificate that " +
-                "does not check out means something is between you and your server."
-        is Unreachable -> "Could not reach the server: $detail."
-        is Unauthorised ->
-            "The server refused the credentials (HTTP $status). Check the username and " +
-                "password your server expects."
-        is Rejected -> "The server refused the request (HTTP $status): ${body.take(200)}"
+            "The server's certificate could not be verified, so the connection was stopped. " +
+                "There is no way to continue anyway: something may be between you and your server."
+        is Unreachable -> "Could not reach the server. Check the address and your connection."
+        is Unauthorised -> "The server refused the username or password (HTTP $status)."
+        is Rejected -> "The server refused the request (HTTP $status)."
         is Unexpected -> "Something went wrong talking to the server: $detail."
     }
 }
