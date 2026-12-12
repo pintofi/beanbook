@@ -253,26 +253,36 @@ class CatalogueState(
         // folder, and the failure path of either one removes the plugin.
         if (_status.value is CatalogueStatus.Installing) return
         if (upgrade && id !in installer.installed()) return
+        if (!CodeChanges.tryStart()) {
+            _message.value = CodeChanges.BUSY
+            return
+        }
         _status.value = CatalogueStatus.Installing(id)
         _message.value = null
         scope.launch {
-            // Resolving and installing both use the network and take a while; both are held
-            // until they end, even if the user leaves the app or the screen goes off.
-            io.github.pintofi.beanbook.app.work.KeepWorking.around(
-                context,
-                if (upgrade) "Updating ${entry.name}" else "Installing ${entry.name}",
-                page = io.github.pintofi.beanbook.app.OpenPage.PLUGINS,
-                onUnprotected = {
-                    _message.value = io.github.pintofi.beanbook.app.work.KeepWorking.KEEP_OPEN
-                },
-            ) {
-                val release = if (upgrade) _updates.value[id] else null
-                if (release == null) {
-                    val resolution = withContext(Dispatchers.IO) { resolve(entry) }
-                    install(entry, resolution, upgrade)
-                } else {
-                    updateFromUpstream(entry, release)
+            try {
+                // Resolving and installing both use the network and take a while; both are held
+                // until they end, even if the user leaves the app or the screen goes off.
+                io.github.pintofi.beanbook.app.work.KeepWorking.around(
+                    context,
+                    if (upgrade) "Updating ${entry.name}" else "Installing ${entry.name}",
+                    page = io.github.pintofi.beanbook.app.OpenPage.PLUGINS,
+                    onUnprotected = {
+                        _message.value = io.github.pintofi.beanbook.app.work.KeepWorking.KEEP_OPEN
+                    },
+                ) {
+                    val release = if (upgrade) _updates.value[id] else null
+                    if (release == null) {
+                        val resolution = withContext(Dispatchers.IO) { resolve(entry) }
+                        install(entry, resolution, upgrade)
+                    } else {
+                        updateFromUpstream(entry, release)
+                    }
                 }
+            } finally {
+                // However it ended, even by cancellation, the screen must not stay on "Installing".
+                _status.value = CatalogueStatus.Idle
+                CodeChanges.finish()
             }
         }
     }
@@ -371,6 +381,7 @@ class CatalogueState(
                 }
                 installer.markInstalled(entry)
                 if (trial) proveItLoads(entry)
+                if (upgrade) installer.proven(entry.id)
             }.onFailure {
                 when {
                     !upgrade -> installer.remove(entry.id)
@@ -414,32 +425,50 @@ class CatalogueState(
     /** Goes back to the version an update replaced. */
     fun rollback(id: String) {
         val entry = catalogue.entries.firstOrNull { it.id == id }
+        if (_status.value is CatalogueStatus.Installing) return
+        if (!CodeChanges.tryStart()) {
+            _message.value = CodeChanges.BUSY
+            return
+        }
         scope.launch {
-            val back = withContext(Dispatchers.IO) {
-                val version = installer.previousVersion(id)
-                installer.rollback(id).map { version }
-            }
-            back
-                .onSuccess {
-                    onEngineStale()
-                    _message.value = "Went back to ${entry?.name ?: id} ${it.orEmpty()}.".replace("  ", " ")
+            try {
+                val back = withContext(Dispatchers.IO) {
+                    val version = installer.previousVersion(id)
+                    installer.rollback(id).map { version }
                 }
-                .onFailure { _message.value = "Could not go back: ${it.plainReason()}" }
-            _installed.value = installer.installed()
-            _previous.value = previousVersions()
+                back
+                    .onSuccess {
+                        onEngineStale()
+                        _message.value = "Went back to ${entry?.name ?: id} ${it.orEmpty()}.".replace("  ", " ")
+                    }
+                    .onFailure { _message.value = "Could not go back: ${it.plainReason()}" }
+                _installed.value = installer.installed()
+                _previous.value = previousVersions()
+            } finally {
+                CodeChanges.finish()
+            }
         }
     }
 
     /** Removes [id] and every package it brought, and nothing else. */
     fun remove(id: String) {
         val entry = catalogue.entries.firstOrNull { it.id == id }
+        if (_status.value is CatalogueStatus.Installing) return
+        if (!CodeChanges.tryStart()) {
+            _message.value = CodeChanges.BUSY
+            return
+        }
         scope.launch {
-            val freed = withContext(Dispatchers.IO) { installer.remove(id) }
-            onEngineStale()
-            _message.value = "Removed ${entry?.name ?: id}."
-            Diagnostics.i(TAG, "catalogue remove $id freed ${freed / 1_000} kB")
-            _installed.value = installer.installed()
-            _previous.value = previousVersions()
+            try {
+                val freed = withContext(Dispatchers.IO) { installer.remove(id) }
+                onEngineStale()
+                _message.value = "Removed ${entry?.name ?: id}."
+                Diagnostics.i(TAG, "catalogue remove $id freed ${freed / 1_000} kB")
+                _installed.value = installer.installed()
+                _previous.value = previousVersions()
+            } finally {
+                CodeChanges.finish()
+            }
         }
     }
 

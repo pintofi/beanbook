@@ -13,6 +13,9 @@ class NoticeKindTest {
             "Backup failed: no space left.",
             "fava-portfolio-returns 2.8.0 did not load (No module named 'scipy'), so 2.7.0 is back in use.",
             "That file could not be read.",
+            "Nothing changed: the download failed.",
+            "Nothing was installed: no space left.",
+            "Could not start: another install is running. Try again when it ends.",
         ).forEach { assertEquals(it, NoticeKind.ERROR, noticeKindOf(it)) }
     }
 

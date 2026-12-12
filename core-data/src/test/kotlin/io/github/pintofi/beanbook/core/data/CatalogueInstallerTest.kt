@@ -127,7 +127,7 @@ class CatalogueInstallerTest {
         val one = versioned("p", v1, "v1", listOf("p")); val two = versioned("p", v2, "v2", listOf("p"))
         installer.installCode(one, v1).getOrThrow(); installer.markInstalled(one)
 
-        installer.upgradeCode(two, v2).getOrThrow(); installer.markInstalled(two)
+        installer.upgradeCode(two, v2).getOrThrow(); installer.markInstalled(two); installer.proven("p")
 
         assertEquals("VERSION = 2", File(installer.siteFor("p"), "p/__init__.py").readText())
         assertEquals(mapOf("p" to "v2"), installer.installed())
@@ -139,6 +139,35 @@ class CatalogueInstallerTest {
         assertEquals("VERSION = 1", File(installer.siteFor("p"), "p/__init__.py").readText())
         assertEquals(mapOf("p" to "v1"), installer.installed())
         assertFalse(installer.hasPrevious("p"), "the version that was rolled back is dropped")
+    }
+
+    @Test
+    fun `an update killed while it is still being tried is undone at the next start`() {
+        val v1 = zip("p/__init__.py" to "VERSION = 1"); val v2 = zip("p/__init__.py" to "VERSION = 2")
+        val one = versioned("p", v1, "v1", listOf("p")); val two = versioned("p", v2, "v2", listOf("p"))
+        installer.installCode(one, v1).getOrThrow(); installer.markInstalled(one)
+        installer.upgradeCode(two, v2).getOrThrow(); installer.markInstalled(two)
+        // The process ends here: the update is installed in full but was never shown to load.
+
+        val restarted = CatalogueInstaller(root)
+
+        assertEquals(listOf("p"), restarted.recover())
+        assertEquals("VERSION = 1", File(restarted.siteFor("p"), "p/__init__.py").readText())
+        assertEquals(mapOf("p" to "v1"), restarted.installed())
+    }
+
+    @Test
+    fun `an update shown to work is kept across a restart and keeps its earlier version`() {
+        val v1 = zip("p/__init__.py" to "VERSION = 1"); val v2 = zip("p/__init__.py" to "VERSION = 2")
+        val one = versioned("p", v1, "v1", listOf("p")); val two = versioned("p", v2, "v2", listOf("p"))
+        installer.installCode(one, v1).getOrThrow(); installer.markInstalled(one)
+        installer.upgradeCode(two, v2).getOrThrow(); installer.markInstalled(two); installer.proven("p")
+
+        val restarted = CatalogueInstaller(root)
+
+        assertEquals(emptyList(), restarted.recover())
+        assertEquals(mapOf("p" to "v2"), restarted.installed())
+        assertTrue(restarted.hasPrevious("p"))
     }
 
     @Test
@@ -165,7 +194,7 @@ class CatalogueInstallerTest {
         val e3 = versioned("p", v3, "v3", listOf("p"))
         installer.installCode(e1, v1).getOrThrow(); installer.markInstalled(e1)
         installer.upgradeCode(e2, v2).getOrThrow(); installer.markInstalled(e2)
-        installer.upgradeCode(e3, v3).getOrThrow(); installer.markInstalled(e3)
+        installer.upgradeCode(e3, v3).getOrThrow(); installer.markInstalled(e3); installer.proven("p")
 
         assertEquals("v2", installer.previousVersion("p"))
     }
@@ -175,7 +204,7 @@ class CatalogueInstallerTest {
         val v1 = zip("p/__init__.py" to "1"); val v2 = zip("p/__init__.py" to "2")
         val e1 = versioned("p", v1, "v1", listOf("p")); val e2 = versioned("p", v2, "v2", listOf("p"))
         installer.installCode(e1, v1).getOrThrow(); installer.markInstalled(e1)
-        installer.upgradeCode(e2, v2).getOrThrow(); installer.markInstalled(e2)
+        installer.upgradeCode(e2, v2).getOrThrow(); installer.markInstalled(e2); installer.proven("p")
 
         assertEquals(setOf("p"), installer.installed().keys, "the dot folder is not a plugin")
         assertTrue(File(root, ".p-previous").isDirectory)
