@@ -63,7 +63,7 @@ internal fun MainActivity.saveAccountDetails(
         val updated = runCatching {
             app.editor.contentWithReplacement(slice.file, slice.startLine, slice.endLine, newText)
         }.getOrElse {
-            saveMessage = "Could not apply that change: ${it.message}. Nothing was changed."
+            saveMessage = "Could not apply that change: ${it.plainReason()}. Nothing was changed."
             return@launch
         }
         val result = app.writer.replace(

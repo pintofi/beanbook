@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.engine
 
+import io.github.pintofi.beanbook.app.plainReason
 import android.content.ContentResolver
 import android.net.Uri
 import android.util.Log
@@ -163,7 +164,7 @@ class ProjectsState(
             val others = result.manifest.appData.any { it.group !in AUTOMATIC && it.group != AppDataGroup.CATALOGUE }
             (applied.describe()?.let { " $it" }.orEmpty()) +
                 if (others) " Its scripts, preferences and server address were left out." else ""
-        }.getOrElse { " The app data in the backup could not be brought back: ${it.message}." }
+        }.getOrElse { " The app data in the backup could not be brought back: ${it.plainReason()}." }
             .also { dir.deleteRecursively() }
     }
 
@@ -382,7 +383,7 @@ class ProjectsState(
                     val wanted = folder.substringBeforeLast('-')
                     if (id == wanted) "Restored \"$id\"." else "Restored as \"$id\", because \"$wanted\" is in use."
                 },
-                onFailure = { "Not restored: ${it.message}" },
+                onFailure = { "Not restored: ${it.plainReason()}" },
             )
             outcome.getOrNull()?.let(onRestored)
         }

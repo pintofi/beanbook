@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.plugins
 
+import io.github.pintofi.beanbook.app.plainReason
 import android.content.Context
 import io.github.pintofi.beanbook.app.diagnostics.Diagnostics
 import io.github.pintofi.beanbook.app.packages.ArchiveFetcher
@@ -419,7 +420,7 @@ class CatalogueState(
                     onEngineStale()
                     _message.value = "Went back to ${entry?.name ?: id} ${it.orEmpty()}.".replace("  ", " ")
                 }
-                .onFailure { _message.value = "Couldn't go back: ${it.message}" }
+                .onFailure { _message.value = "Couldn't go back: ${it.plainReason()}" }
             _installed.value = installer.installed()
             _previous.value = previousVersions()
         }

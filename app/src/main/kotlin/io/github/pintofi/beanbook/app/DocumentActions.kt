@@ -604,7 +604,7 @@ internal fun MainActivity.deleteEntry(
         val updated = runCatching {
             app.editor.contentWithDeletion(slice.file, slice.startLine, slice.endLine)
         }.getOrElse {
-            saveMessage = "Could not remove that entry: ${it.message}. Nothing was changed."
+            saveMessage = "Could not remove that entry: ${it.plainReason()}. Nothing was changed."
             return@launch
         }
 
@@ -707,7 +707,7 @@ internal fun MainActivity.saveEntryEdit(
         val updated = runCatching {
             app.editor.contentWithReplacement(slice.file, slice.startLine, slice.endLine, newText)
         }.getOrElse {
-            saveMessage = "Could not apply that edit: ${it.message}. Nothing was changed."
+            saveMessage = "Could not apply that edit: ${it.plainReason()}. Nothing was changed."
             return@launch
         }
 

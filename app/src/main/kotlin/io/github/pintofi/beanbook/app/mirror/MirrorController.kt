@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.mirror
 
+import io.github.pintofi.beanbook.app.plainReason
 import android.content.Context
 import io.github.pintofi.beanbook.app.R
 import android.net.Uri
@@ -158,15 +159,15 @@ class MirrorController(
                                 MirrorHistoryEntry(
                                     System.currentTimeMillis(),
                                     MirrorHistoryEntry.Kind.FAILED,
-                                    failure.message ?: "the folder could not be reached",
+                                    failure.plainReason(),
                                 ),
                             ),
                         )
                         Log.w(TAG, "mirror pass failed", failure)
                         _message.value =
-                            "Mirroring failed: ${failure.message}. Your ledger is unchanged."
+                            "Mirroring failed: ${failure.plainReason()}. Your ledger is unchanged."
                         _status.value = MirrorStatus.Failed(
-                            failure.message ?: "the folder could not be reached",
+                            failure.plainReason(),
                         )
                     }
             }
@@ -410,7 +411,7 @@ class MirrorController(
                         _message.value = "\"$path\" resolved."
                         _status.value = restingStatus()
                     }
-                    .onFailure { _message.value = "Could not resolve \"$path\": ${it.message}" }
+                    .onFailure { _message.value = "Could not resolve \"$path\": ${it.plainReason()}" }
             }
             // A fresh pass records the new agreement and picks up anything else.
             sync(projectId, announce = false)

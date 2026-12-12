@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.importing
 
+import io.github.pintofi.beanbook.app.plainReason
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -122,7 +123,7 @@ class ImportController(
             }
             outcome.fold(
                 onSuccess = { (single, ledger, roots) -> afterFirstRead(single, ledger, roots) },
-                onFailure = { _state.value = ImportState.Failed("Could not read that file: ${it.message}") },
+                onFailure = { _state.value = ImportState.Failed("Could not read that file: ${it.plainReason()}") },
             )
         }
     }
@@ -180,7 +181,7 @@ class ImportController(
                         showPreview(found.source, found.ledger, found.mainFolders)
                     }
                 },
-                onFailure = { _state.value = ImportState.Failed("Could not read that folder: ${it.message}") },
+                onFailure = { _state.value = ImportState.Failed("Could not read that folder: ${it.plainReason()}") },
             )
         }
     }

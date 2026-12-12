@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.backup
 
+import io.github.pintofi.beanbook.app.plainReason
 import android.content.ContentResolver
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -156,7 +157,7 @@ class BackupController(
                     // said plainly when it does not.
                     val removed = runCatching { DocumentsContract.deleteDocument(resolver, uri) }
                         .getOrDefault(false)
-                    "Backup failed: ${failure.message}. " +
+                    "Backup failed: ${failure.plainReason()}. " +
                         if (removed) {
                             "The unfinished file was removed."
                         } else {
@@ -263,7 +264,7 @@ class BackupController(
                         }
                     }
                 },
-                onFailure = { _message.value = "Could not open that backup: ${it.message}" },
+                onFailure = { _message.value = "Could not open that backup: ${it.plainReason()}" },
             )
         }
     }
@@ -306,11 +307,11 @@ class BackupController(
                         (restores.lastHeld.describe()?.let { " $it" } ?: "") +
                         (applied?.fold(
                             onSuccess = { it.describe()?.let { text -> " $text" } },
-                            onFailure = { " The app data could not be brought back: ${it.message}." },
+                            onFailure = { " The app data could not be brought back: ${it.plainReason()}." },
                         ) ?: "") +
                         (if (left) " Its app data was left out." else "")
                 },
-                onFailure = { "Restore failed: ${it.message}. Your ledger is unchanged." },
+                onFailure = { "Restore failed: ${it.plainReason()}. Your ledger is unchanged." },
             )
             if (result.isSuccess) onRestored()
         }
