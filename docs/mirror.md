@@ -1,0 +1,22 @@
+# Mirror
+
+Mirror keeps a copy of your ledger in a folder you choose, in step with the phone. Use it to reach your files from a computer or a sync app.
+
+## Use it
+
+1. Open **More, Mirror** and choose a folder.
+2. Turn on **Mirror after every change** to update the folder after each save, or tap **Mirror now** when you want.
+3. The page shows whether anything needs you, and any conflicts.
+
+## If both copies changed
+
+Beanbook never picks a winner silently. If a file changed both in the app and in the folder, both are kept and a conflict is shown. You decide per file, with the difference in front of you. The version on the phone stays as it is until you choose.
+
+## Good to know
+
+- The mirror is a plain copy of your ledger and its documents. It holds nothing that belongs to the app.
+- It is not a backup: it follows your changes, including deletions. See [Backup and restore](backup-and-restore.md).
+
+## If something goes wrong
+
+- **The folder cannot be written.** Choose the folder again, and check the sync app or storage has room.
