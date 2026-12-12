@@ -370,7 +370,10 @@ an artifact, not one that was already wrong when first downloaded. Signatures ar
 
 A release is a tag, but the text is written before it. For version `x.y.z`:
 
-1. Raise `versionName` and `versionCode` in `app/build.gradle.kts` (the code by one).
+1. Raise `versionName` and `versionCode` in `app/build.gradle.kts` (the code by one). For `x.y.0`, also replace
+   `NEW_FEATURES` in `app/.../about/NewFeatures.kt` with this release's page: its strings and pictures (taken
+   from `tools/capture-screens.py`, on the invented ledger only), and delete the previous page's. The
+   unit test `NewFeaturesTest` fails without it.
 2. Move the `[Unreleased]` entries of `CHANGELOG.md` under a new `## [x.y.z] - YYYY-MM-DD`
    heading, newest version first, and leave `[Unreleased]` empty at the top. The file follows
    [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning. Group

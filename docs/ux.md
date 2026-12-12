@@ -276,6 +276,14 @@ the introduction on the first run is for new people. A version no newer than the
 downgrade, or the same one again) shows nothing and never lowers the record. The record is one line in
 `state/whats-new`; it is not in a backup or a mirror. **What's new** in About opens the same sheet at any time.
 
+### New features page
+
+After What's new, a release `x.y.0` may show one more sheet: its new features, one page each, with a picture and a
+line or two. It is the same sheet as What's new and the tour, with Skip on every page and an optional button that
+opens the page a feature lives on. It is shown once: it needs the last version shown to be older than the page, so
+a patch update, a downgrade or a fresh install shows nothing. The app ships only the current minor's page, and the
+pictures follow the app's own theme, not the system's. What's new, About's replay and the tour do not repeat it.
+
 ## 12. Tour
 
 After setting up a ledger, a short tour explains each part of the app: the main pages, adding an entry, the
