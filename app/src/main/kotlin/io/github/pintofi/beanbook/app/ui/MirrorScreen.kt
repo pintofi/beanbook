@@ -128,10 +128,7 @@ fun MirrorScreen(
                     )
                 }
             }
-            FolioNote(
-                "The version on this device stays the original: anything the app cannot decide by " +
-                    "itself waits for you, with both versions kept.",
-            )
+            FolioNote(stringResource(R.string.mirror_note))
 
             Button(
                 onClick = onSyncNow,
@@ -154,10 +151,7 @@ fun MirrorScreen(
                         item { ConflictRow(conflict, onKeepMine, onKeepTheirs) }
                     }
                 }
-                FolioNote(
-                    "Nothing has been overwritten. The folder's copy is saved beside yours with a " +
-                        "\".conflict-\" suffix until you choose.",
-                )
+                FolioNote(stringResource(R.string.mirror_conflict_note))
             }
 
             MirrorRecentActivity()

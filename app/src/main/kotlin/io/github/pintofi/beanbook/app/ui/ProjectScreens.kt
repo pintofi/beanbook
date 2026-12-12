@@ -496,10 +496,15 @@ internal fun TrashSection(trash: ProjectTrash) {
             onDismissRequest = { confirmEmpty = false },
             title = { Text(stringResource(R.string.empty_the_trash_2)) },
             text = {
+                val files = trash.items.sumOf { it.fileCount }
                 Text(
-                    "This deletes $names for good: ${trash.items.sumOf { it.fileCount }} file(s), " +
-                        "${describeBytes(trash.items.sumOf { it.totalBytes })} in all. It cannot be " +
-                        "undone. Copies you exported elsewhere are untouched."
+                    pluralStringResource(
+                        R.plurals.trash_empty_body,
+                        files,
+                        names,
+                        files,
+                        describeBytes(trash.items.sumOf { it.totalBytes }),
+                    ),
                 )
             },
             confirmButton = {

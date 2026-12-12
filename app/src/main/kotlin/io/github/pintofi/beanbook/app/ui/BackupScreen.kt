@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app.ui
 
 import io.github.pintofi.beanbook.app.R
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 import io.github.pintofi.beanbook.app.backup.RestoreStatus
@@ -435,7 +436,12 @@ private fun RestoreSummary(staged: RestoreStaged.Ready) {
                 modifier = Modifier.padding(bottom = Measure.snug),
             )
             Text(
-                "Taken ${staged.manifest.createdAt}, ${staged.manifest.files.size} file(s).",
+                pluralStringResource(
+                    R.plurals.backup_taken,
+                    staged.manifest.files.size,
+                    staged.manifest.createdAt,
+                    staged.manifest.files.size,
+                ),
                 style = MaterialTheme.typography.bodySmall,
             )
             Text(staged.diff.describe(), style = MaterialTheme.typography.bodyMedium)

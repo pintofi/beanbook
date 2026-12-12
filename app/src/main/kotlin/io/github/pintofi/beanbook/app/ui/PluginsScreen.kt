@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app.ui
 
 import io.github.pintofi.beanbook.app.R
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.layout.Arrangement
@@ -460,8 +461,9 @@ private fun PackagesSection(
         // person, "numpy 2.1.3".
         val grouped = remember(installed) { groupFetched(installed) }
         FolioHeading("Fetched and available to plugins")
+        val fetchedLabel = pluralStringResource(R.plurals.fetched_packages, grouped.size, grouped.size)
         FolioGroup(
-            modifier = Modifier.semantics { contentDescription = "${grouped.size} fetched package(s)" },
+            modifier = Modifier.semantics { contentDescription = fetchedLabel },
         ) {
             grouped.forEach { pkg ->
                 item {
@@ -485,9 +487,7 @@ private fun PackagesSection(
         if (confirmingRemoval) {
             ConfirmRemoval(
                 title = stringResource(R.string.remove_every_fetched_package),
-                body = "All ${grouped.size} package(s) fetched for plugins are deleted from this " +
-                    "device. Plugins that need them stop working until you fetch them again, " +
-                    "which downloads them again. Your ledger and the plugins themselves are not touched.",
+                body = pluralStringResource(R.plurals.remove_fetched_body, grouped.size, grouped.size),
                 action = "Remove",
                 onConfirm = onRemoveAll,
                 onDismiss = { confirmingRemoval = false },
