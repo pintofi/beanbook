@@ -1,0 +1,29 @@
+# Beanbook help
+
+The guide to using Beanbook. The app's **Help** row (More, Help) opens this page.
+
+## Start here
+
+- [Getting started](getting-started.md): your first ledger, adding entries from outside the app, importing an existing ledger, moving data.
+- [Install and updates](install-and-updates.md): which APK to take, checking a download, updating and uninstalling.
+- [The two editions](editions.md): Play and Expert, and what differs.
+
+## Using the app
+
+- [Documents and scanning](documents-and-scanning.md): filing receipts and other documents, and the scanner.
+- [Widgets](widgets.md): the Balances and Net worth widgets.
+- [Share on Wi-Fi](share-on-wifi.md): opening Reports from another device on your Wi-Fi.
+- [Plugins](plugins.md): adding plugins, and safe mode.
+- [On-demand packages](on-demand-packages.md): fetching extra Python packages (Expert).
+
+## Good to know
+
+- [Privacy](privacy.md): what stays on the phone and when the network is used.
+- [Known limitations](known-limitations.md): what the app cannot do, and why.
+- [Plugin compatibility](plugin-compatibility.md): which plugins and Fava extensions work.
+
+## For contributors
+
+[Architecture](architecture.md), [storage and backup](storage-and-backup.md), [threat model](threat-model.md), [distribution](distribution.md), [UX rules](ux.md), [F-Droid](fdroid.md), [SBOM](sbom.md) and the [icon](icon.md).
+
+The addresses of these pages are permanent: the app links to them by name, so a page or heading is never renamed.
