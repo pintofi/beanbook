@@ -1,7 +1,7 @@
 # Editions
 
-Two builds exist, Play and Expert. They read the same projects, are both free, and share every
-feature except where Google Play's policies decide otherwise. A project created in one
+Two builds exist, Play and Expert. They read the same ledgers, are both free, and share every
+feature except where Google Play's policies decide otherwise. A ledger created in one
 opens unchanged in the other, and in desktop Beancount.
 
 ## Play against Expert
@@ -27,16 +27,16 @@ want packages fetched on demand, and you are comfortable installing a signed bui
 
 The two editions are separate apps with different application IDs (`io.github.pintofi.beanbook` for
 Play, `io.github.pintofi.beanbook.expert` for Expert), so they install side by side. Each keeps its own
-projects and settings, and installing one never changes the other.
+ledgers and settings, and installing one never changes the other.
 
-To move a project, make a backup in one and restore it in the other:
+To move a ledger, make a backup in one and restore it in the other:
 
-1. In the edition that has the project, open **More, Backup** and make a backup. Tick **Also include
+1. In the edition that has the ledger, open **More, Backup** and make a backup. Tick **Also include
    app data** to carry things like entry templates, where entries are saved, and the theme. You choose
    each item. Your passwords and the Share on Wi-Fi sign-in are never included.
 2. Copy the `.bcaz` file to the phone if it is not there already, then open the other edition and choose
-   **Restore a backup** from **Projects** or the first screen.
-3. The project comes back as a new project. Nothing is overwritten.
+   **Restore a backup** from **Ledgers** or the first screen.
+3. The ledger comes back as a new ledger. Nothing is overwritten.
 
 ### What the Play restrictions are, and are not
 

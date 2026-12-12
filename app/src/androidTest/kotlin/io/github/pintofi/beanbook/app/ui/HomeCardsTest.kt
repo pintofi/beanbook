@@ -153,7 +153,7 @@ class HomeCardsTest {
         show(unfiled = 1, onOpenDocuments = { opened = true })
 
         compose.onNodeWithContentDescription(
-            "1 document is not linked. They are in the project, but no entry or account links to them.",
+            "1 document is not linked. They are in the ledger, but no entry or account links to them.",
         ).performScrollTo().performClick()
 
         assertTrue("the documents screen was not opened", opened)

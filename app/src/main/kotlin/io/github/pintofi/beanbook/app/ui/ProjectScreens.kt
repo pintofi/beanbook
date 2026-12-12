@@ -116,7 +116,7 @@ fun ProjectPickerScreen(
         FolioPage(modifier = Modifier.readableMeasureCentred()) {
             busyMessage?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
 
-            FolioHeading("Your projects")
+            FolioHeading("Your ledgers")
             FolioGroup {
                 projects.forEach { project ->
                     item {
@@ -128,7 +128,7 @@ fun ProjectPickerScreen(
                             tone = if (open) FolioTone.ACCENT else FolioTone.PLAIN,
                             onClick = { onOpen(project.id) },
                             describe = "Open ${project.title}, ${project.describe()}" +
-                                if (open) ". This is the open project" else "",
+                                if (open) ". This is the open ledger" else "",
                         ) {
                             // An icon, not a second text button of the same weight as the row's
                             // own action (audit): deleting is the rare choice, and it asks first.
@@ -161,7 +161,7 @@ fun ProjectPickerScreen(
                 }
             }
 
-            FolioHeading("New project")
+            FolioHeading("New ledger")
             FolioGroup {
                 item {
                     FolioBody {
@@ -176,15 +176,12 @@ fun ProjectPickerScreen(
                         Button(
                             onClick = { onCreateNew(newTitle); newTitle = "" },
                             enabled = newTitle.isNotBlank(),
-                            modifier = Modifier.semantics { contentDescription = "Set up a new project" },
+                            modifier = Modifier.semantics { contentDescription = "Set up a new ledger" },
                         ) { Text(stringResource(R.string.set_it_up)) }
                     }
                 }
             }
-            FolioNote(
-                "A project is the folder that holds one ledger. " +
-                    "A new one starts with a few short questions: currency, accounts and preferences.",
-            )
+            FolioNote("A new ledger starts with a few short questions: currency, accounts and preferences.")
 
             FolioHeading("Bring one in")
             FolioGroup {
@@ -211,7 +208,7 @@ fun ProjectPickerScreen(
             TrashSection(trash)
 
             if (activeId != null) {
-                FolioHeading("The open project")
+                FolioHeading("The open ledger")
                 FolioGroup {
                     item {
                         FolioRow(
@@ -221,7 +218,7 @@ fun ProjectPickerScreen(
                                 "stays in step.",
                             icon = Icons.Outlined.Output,
                             onClick = onExport,
-                            describe = "Export a copy of the open project to a folder",
+                            describe = "Export a copy of the open ledger to a folder",
                         )
                     }
                 }
@@ -252,7 +249,7 @@ fun ProjectPickerScreen(
             title = { Text("Delete \"${project.title}\"?") },
             text = {
                 Text(
-                    "This removes ${project.fileCount} file(s), the whole project, " +
+                    "This removes ${project.fileCount} file(s), the whole ledger, " +
                         "including any documents, from the app. They are kept in the " +
                         "trash, listed on this screen, until you empty it or put them " +
                         "back. Any copy you exported elsewhere is untouched."
@@ -297,7 +294,7 @@ private fun RenameDialog(project: ProjectSummary, onRename: (String) -> Unit, on
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    "This writes the name as the title option in the project's main file. " +
+                    "This writes the name as the title option in the ledger's main file. " +
                         "Undo is available afterwards. The folder does not change.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -456,17 +453,17 @@ internal fun TrashSection(trash: ProjectTrash) {
             item {
                 FolioRow(
                     title = stringResource(R.string.empty_the_trash),
-                    detail = "${trash.items.size} project${if (trash.items.size == 1) "" else "s"}, " +
+                    detail = "${trash.items.size} ledger${if (trash.items.size == 1) "" else "s"}, " +
                         "${describeBytes(total)}, deleted for good",
                     icon = Icons.Outlined.Delete,
                     tone = FolioTone.PLAIN,
                     onClick = { confirmEmpty = true },
-                    describe = "Empty the trash, ${trash.items.size} projects, ${describeBytes(total)}",
+                    describe = "Empty the trash, ${trash.items.size} ledgers, ${describeBytes(total)}",
                 )
             }
         }
         FolioNote(
-            "Tap a deleted project to put it back. Anything you exported from it is " +
+            "Tap a deleted ledger to put it back. Anything you exported from it is " +
                 "not in here and is not affected.",
         )
     }

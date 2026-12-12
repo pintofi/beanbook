@@ -302,7 +302,7 @@ class ProjectWriter(
         val projectDir = workspace.projectDir(projectId)
         if (!file.canonicalPath.startsWith(projectDir.canonicalPath + File.separator)) {
             // Invariant: a write may never escape the project (docs/threat-model.md §3.1).
-            return WriteResult.Refused("${file.name} is outside the project")
+            return WriteResult.Refused("${file.name} is outside the ledger")
         }
         if (newContent == null) {
             // A delete (null content). The main file is what Beancount is pointed at, and a file that

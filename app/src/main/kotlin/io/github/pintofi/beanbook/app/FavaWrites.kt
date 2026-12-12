@@ -46,7 +46,7 @@ internal suspend fun BeancountApplication.commitFromFava(write: FavaWrite): Stri
     val canonical = File(write.file).canonicalFile
     val projectId = workspace.listProjects().firstOrNull { id ->
         canonical.path.startsWith(workspace.projectDir(id).canonicalPath + File.separator)
-    } ?: return "error: That file is not in one of your projects."
+    } ?: return "error: That file is not in one of your ledgers."
     val target = File(
         workspace.projectDir(projectId),
         canonical.relativeTo(workspace.projectDir(projectId).canonicalFile).path,

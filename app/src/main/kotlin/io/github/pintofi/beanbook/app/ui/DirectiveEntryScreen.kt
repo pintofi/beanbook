@@ -225,7 +225,7 @@ fun DirectiveEntryScreen(
 
         val textLabel = when (kind) {
             DirectiveKind.NOTE -> "Note"
-            DirectiveKind.DOCUMENT -> "Path inside the project"
+            DirectiveKind.DOCUMENT -> "Path inside the ledger"
             DirectiveKind.EVENT -> "Description"
             DirectiveKind.QUERY -> "BQL query"
             DirectiveKind.CUSTOM -> "Values, separated by spaces"

@@ -1,6 +1,6 @@
 # Getting started with Beanbook
 
-This covers setting up a project, moving an existing ledger in, getting copies back out, and
+This covers setting up a ledger, moving an existing ledger in, getting copies back out, and
 what to do when something goes wrong. It assumes you already know Beancount syntax.
 
 Get Beanbook from [F-Droid](https://f-droid.org/en/packages/io.github.pintofi.beanbook.expert/) or
@@ -8,17 +8,17 @@ the [GitHub releases page](https://github.com/pintofi/beanbook/releases/latest).
 [Installing, checking a download and updating](install-and-updates.md) covers which file to take and how to
 check it.
 
-## Your first project
+## Your first ledger
 
 The first time you open the app, it asks three short things: the currency and the day your books
 begin, which accounts you want, and a few preferences (opening balances, appearance, a folder to
 keep a copy in). **Create with defaults** skips the questions. After the app writes the ledger it
 has Beancount read it, so what you start with is known to be valid.
 
-Later, open **Projects** to create another ledger, select your Beancount file to import one, or restore a backup.
+Later, open **Ledgers** to create another ledger, select your Beancount file to import one, or restore a backup.
 
-A new project is a main file plus files for commodities, accounts, transactions and prices.
-Nothing about that layout is required, and an imported project keeps whatever structure it
+A new ledger is a main file plus files for commodities, accounts, transactions and prices.
+Nothing about that layout is required, and an imported ledger keeps whatever structure it
 already had.
 
 **More, then Accounts** opens and closes accounts. In the entry form, an account the ledger has
@@ -44,7 +44,7 @@ only come in on its own, because Android does not let an app be given that folde
 subfolder first.
 
 Before writing anything, the import refuses path traversal, absolute paths, symlinks, case
-collisions, and duplicate names, and a project over the size limit. It always creates a new project
+collisions, and duplicate names, and a ledger over the size limit. It always creates a new ledger
 rather than overwriting one you already have.
 
 An import finishes even when Beancount reports errors, so you can fix them in the raw editor
@@ -53,7 +53,7 @@ quietly reinterpreted.
 
 ## Where your files live
 
-Projects live in app-private storage, and that copy is the canonical one. The reason is
+Ledgers live in app-private storage, and that copy is the canonical one. The reason is
 mechanical rather than philosophical: Python and Fava need real POSIX paths, and Android's
 folder picker gives out content URIs that they cannot use.
 
@@ -67,12 +67,12 @@ ways to reach your data:
 - **Auto-mirror** to a folder, which keeps a copy in step as you work.
 
 Caches, logs, credentials, and generated state are stored outside the
-portable project tree. An exported copy contains your ledger and its documents, and nothing
+portable ledger tree. An exported copy contains your ledger and its documents, and nothing
 belonging to the app.
 
 ## Getting data out
 
-**Export a copy** writes the project into a folder you pick. Includes and document links stay
+**Export a copy** writes the ledger into a folder you pick. Includes and document links stay
 valid, so the exported tree opens in desktop Beancount unchanged.
 
 **Backup archives** are a single file with a manifest and per-file checksums. Encryption is
@@ -93,10 +93,10 @@ Import, export, backup, and restore are free in both editions, like everything e
 ## Restoring
 
 Restore is staged, never in place. The app verifies the manifest and every checksum first,
-extracts into a staging project, parses it, and shows you a summary and a diff against what you
-have now. Only when you confirm does it activate the restored copy, and the previous project is
-kept as a rollback point until you remove it. A backup chosen from **Projects** or the first screen
-comes back as a new project and never overwrites an existing one.
+extracts into a staging ledger, parses it, and shows you a summary and a diff against what you
+have now. Only when you confirm does it activate the restored copy, and the previous ledger is
+kept as a rollback point until you remove it. A backup chosen from **Ledgers** or the first screen
+comes back as a new ledger and never overwrites an existing one.
 
 ## Remote mode
 

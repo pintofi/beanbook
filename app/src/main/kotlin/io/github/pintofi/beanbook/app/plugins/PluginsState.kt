@@ -181,7 +181,7 @@ class PluginsState(
             if (damaged != null) {
                 _message.value = damaged.message
             } else {
-                _message.value = "Removed. Its files are gone from this project."
+                _message.value = "Removed. Its files are gone from this ledger."
                 Diagnostics.i(TAG, "plugin $id removed")
                 onEngineStale()
             }
@@ -250,7 +250,7 @@ class PluginsState(
                 }
             }
             _message.value = when (result) {
-                null -> "Open a project first."
+                null -> "Open a ledger first."
                 is ReplaceResult.Replaced ->
                     "Replaced \"${result.plugin.name}\". It is off until you turn it on, and the copy you had is kept."
                 ReplaceResult.Same -> "That is the file already added, so nothing changed."
@@ -348,7 +348,7 @@ class PluginsState(
         scope.launch {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
-                    val store = store() ?: error("Open a project first")
+                    val store = store() ?: error("Open a ledger first")
                     val bytes = ArchiveFetcher().fetch(release.archive).getOrThrow()
                     val digest = java.security.MessageDigest.getInstance("SHA-256").digest(bytes)
                         .joinToString("") { "%02x".format(it) }
@@ -391,7 +391,7 @@ class PluginsState(
         scope.launch {
             val result = withContext(Dispatchers.IO) { store()?.goBack(id) }
             _message.value = when (result) {
-                null -> "Open a project first."
+                null -> "Open a ledger first."
                 is ReplaceResult.Replaced -> "Went back to the earlier copy of \"${result.plugin.name}\"."
                 is ReplaceResult.Failed -> "Nothing changed: ${result.reason}."
                 else -> "Nothing changed."
@@ -403,7 +403,7 @@ class PluginsState(
     }
 
     private fun describe(result: InstallResult?): String = when (result) {
-        null -> "Open a project first."
+        null -> "Open a ledger first."
         is InstallResult.Installed ->
             "Installed \"${result.plugin.name}\". It is off until you turn it on."
         is InstallResult.Failed -> "That could not be installed: ${result.reason}."

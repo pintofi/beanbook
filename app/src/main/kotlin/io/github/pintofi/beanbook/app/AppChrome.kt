@@ -150,7 +150,7 @@ internal fun LedgerTopBar(
                         .heightIn(min = 48.dp)
                         .padding(horizontal = 8.dp)
                         .semantics(mergeDescendants = true) {
-                            contentDescription = "Switch project. Currently open: $projectName"
+                            contentDescription = "Switch ledger. Currently open: $projectName"
                         }
                 } else {
                     Modifier

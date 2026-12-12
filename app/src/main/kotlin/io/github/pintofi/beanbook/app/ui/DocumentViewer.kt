@@ -288,7 +288,7 @@ internal fun pdfBitmapSize(pageWidth: Int, pageHeight: Int): PdfBitmapSize? {
 
 private fun open(file: File): Opened {
     if (!file.isFile) {
-        return Opened.Failed("There is no file at ${file.name} in this project.")
+        return Opened.Failed("There is no file at ${file.name} in this ledger.")
     }
     if (!file.name.endsWith(".pdf", ignoreCase = true)) {
         val bitmap = io.github.pintofi.beanbook.app.documents.Photos.decodeUpright(file, maxEdge = PAGE_WIDTH * 2)

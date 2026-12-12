@@ -352,7 +352,7 @@ sealed interface DraftProblem {
                 "letters, digits, - or _"
         is MissingText -> "the $what is empty"
         is PathOutsideProject ->
-            "\"$path\" points outside the project; document links must stay inside it"
+            "\"$path\" points outside the ledger; document links must stay inside it"
         MissingAmount -> "an amount is required"
         is UnreadableDetails -> "the commodity details on $account: $reason"
     }

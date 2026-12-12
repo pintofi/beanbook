@@ -40,14 +40,14 @@ class SharedProjectChoiceTest {
 
     @Test fun it_names_the_projects_and_says_which_is_open() {
         show()
-        compose.onNodeWithText("Add this to which project?").assertIsDisplayed()
+        compose.onNodeWithText("Add this to which ledger?").assertIsDisplayed()
         compose.onNodeWithText("Cabin (open now)").assertIsDisplayed()
         compose.onNodeWithText("Household").assertIsDisplayed()
     }
 
     @Test fun a_request_to_add_an_entry_asks_in_its_own_words() {
         show(forAdd = true)
-        compose.onNodeWithText("Add an entry to which project?").assertIsDisplayed()
+        compose.onNodeWithText("Add an entry to which ledger?").assertIsDisplayed()
     }
 
     @Test fun choosing_a_project_reports_its_id() {

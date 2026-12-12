@@ -76,7 +76,7 @@ import androidx.compose.foundation.background
 // is file-scoped in Kotlin, so what these files share had to become `internal`.
 /** The sections of the More hub. Projects first: it is the one people look for. */
 internal enum class MoreSection(val label: String) {
-    PROJECTS("Projects"),
+    PROJECTS("Ledgers"),
     FILES("Files"),
     ACCOUNTS("Accounts"),
     ENTRY_FILES("Entry files"),

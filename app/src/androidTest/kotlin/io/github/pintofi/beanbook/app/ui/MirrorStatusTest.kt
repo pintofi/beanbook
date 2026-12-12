@@ -55,7 +55,7 @@ class MirrorStatusTest {
         show(MirrorStatus.Off, folder = null)
 
         compose.onNodeWithText("Mirroring is off").assertIsDisplayed()
-        compose.onNodeWithText("Choose a folder to keep a copy of this project in.")
+        compose.onNodeWithText("Choose a folder to keep a copy of this ledger in.")
             .assertIsDisplayed()
     }
 
@@ -107,7 +107,7 @@ class MirrorStatusTest {
         show(MirrorStatus.Failed("that folder is no longer reachable"))
 
         compose.onNodeWithText("The last pass did not finish").assertIsDisplayed()
-        compose.onNodeWithText("that folder is no longer reachable. Your project is unchanged.")
+        compose.onNodeWithText("that folder is no longer reachable. Your ledger is unchanged.")
             .assertIsDisplayed()
     }
 

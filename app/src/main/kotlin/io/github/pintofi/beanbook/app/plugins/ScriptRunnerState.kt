@@ -141,7 +141,7 @@ class ScriptRunnerState(
             return
         }
         if (ledgerPath.isEmpty()) {
-            _message.value = "Open a project first. A script runs against a ledger."
+            _message.value = "Open a ledger first."
             return
         }
 
@@ -187,7 +187,7 @@ class ScriptRunnerState(
             return
         }
         if (ledgerPath.isEmpty()) {
-            _message.value = "Open a project first. A script runs against a ledger."
+            _message.value = "Open a ledger first."
             return
         }
         val id = UUID.randomUUID().toString()

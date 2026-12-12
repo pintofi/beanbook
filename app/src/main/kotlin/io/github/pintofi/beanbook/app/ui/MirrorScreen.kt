@@ -274,14 +274,14 @@ private fun MirrorStatusCard(status: MirrorStatus) {
         is MirrorStatus.Failed -> "The last pass did not finish"
     }
     val detail = when (status) {
-        MirrorStatus.Off -> "Choose a folder to keep a copy of this project in."
+        MirrorStatus.Off -> "Choose a folder to keep a copy of this ledger in."
         is MirrorStatus.Manual -> lastPass(status.lastPassAtEpochMs) +
             " Turn on \"Mirror after every change\" to keep it in step by itself."
         is MirrorStatus.Watching -> lastPass(status.lastPassAtEpochMs)
         MirrorStatus.Comparing -> "Reading what is here and what is in your folder."
         is MirrorStatus.Copying -> "Nothing is overwritten without asking."
         is MirrorStatus.NeedsDecision -> "Both versions are kept until you choose, below."
-        is MirrorStatus.Failed -> "${status.reason}. Your project is unchanged."
+        is MirrorStatus.Failed -> "${status.reason}. Your ledger is unchanged."
     }
     val tone = when (status) {
         is MirrorStatus.NeedsDecision, is MirrorStatus.Failed -> NoticeTone.PROBLEM

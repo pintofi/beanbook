@@ -187,7 +187,7 @@ object MirrorPlan {
         if ('/' !in mainPath || atRecordedPath || !atTop) return null
         val folder = mainPath.substringBeforeLast('/')
         val name = mainPath.substringAfterLast('/')
-        return "your main file is $mainPath in the project, but this folder has $name at its top. " +
+        return "your main file is $mainPath in the ledger, but this folder has $name at its top. " +
             "Choose the folder that contains \"${folder.substringBefore('/')}\", so the files line up. " +
             "Nothing was copied"
     }

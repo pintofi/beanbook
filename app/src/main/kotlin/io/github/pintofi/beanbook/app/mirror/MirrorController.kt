@@ -163,7 +163,7 @@ class MirrorController(
                         )
                         Log.w(TAG, "mirror pass failed", failure)
                         _message.value =
-                            "Mirroring failed: ${failure.message}. Your project is unchanged."
+                            "Mirroring failed: ${failure.message}. Your ledger is unchanged."
                         _status.value = MirrorStatus.Failed(
                             failure.message ?: "the folder could not be reached",
                         )
@@ -199,7 +199,7 @@ class MirrorController(
         val refusedNote = if (result.refused.isEmpty()) {
             ""
         } else {
-            " ${result.refused.size} could not be applied and your project is unchanged " +
+            " ${result.refused.size} could not be applied and your ledger is unchanged " +
                 "for those: ${result.refused.first()}"
         }
         return when {

@@ -236,7 +236,7 @@ widgets show figures in Units, At cost or Market value, the way Fava's own switc
 
 #### Documents
 Capture receipts with the camera, crop them, assemble PDFs, and file them against entries.
-Documents live inside the portable project tree.
+Documents live inside the portable ledger tree.
 
 </td>
 <td valign="top">
@@ -300,7 +300,7 @@ with the error kept, which Undo can take back.
 flowchart TD
     subgraph before["Before anything changes"]
         direction LR
-        A["Lock the project"] --> B["Keep a copy<br/>to go back to"] --> C["Note the change<br/>about to be made"]
+        A["Lock the ledger"] --> B["Keep a copy<br/>to go back to"] --> C["Note the change<br/>about to be made"]
     end
     subgraph write["The write"]
         direction LR
@@ -323,7 +323,7 @@ flowchart TD
 
 ## Two editions
 
-Play and Expert read the same projects, are both entirely free, and share every feature except
+Play and Expert read the same ledgers, are both entirely free, and share every feature except
 three points that Google Play policy decides. They also update differently:
 
 | | Play | Expert |
@@ -411,9 +411,9 @@ connection; it happens only when you type `http://` yourself.
 
 ## Getting started
 
-Create a ledger or import an existing project, then work on it. The short version:
+Create a ledger or import an existing one, then work on it. The short version:
 
-1. Open Projects and create a new ledger, or select your Beancount file to import one.
+1. Open Ledgers and create a new ledger, or select your Beancount file to import one.
 2. The files it links to (includes, documents) come with it, in the same folders; Android may ask you
    to allow the folder that holds it.
 3. Fix any parse errors in the raw editor, which reports file, line, and column.
@@ -426,12 +426,12 @@ live, and what to do when something goes wrong.
 <summary><b>Where your files live</b></summary>
 <br>
 
-Projects live in app-private storage, which is canonical. That is not an aesthetic choice:
+Ledgers live in app-private storage, which is canonical. That is not an aesthetic choice:
 Python and Fava need real POSIX paths, and Android's folder picker hands out content URIs.
 Modern file managers cannot browse app-private storage, so the app provides explicit routes
 out: an in-app editor for every included file, export to a folder you pick, backup archives,
 and optional mirroring. Caches, logs and credentials are kept outside the
-portable project tree, so an exported copy contains your ledger and nothing else.
+portable ledger tree, so an exported copy contains your ledger and nothing else.
 
 </details>
 

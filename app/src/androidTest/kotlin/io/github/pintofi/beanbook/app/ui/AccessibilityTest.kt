@@ -679,7 +679,7 @@ class AccessibilityTest {
             substring = true,
         ).performScrollTo().assertExists()
         compose.onNodeWithContentDescription(
-            "Export a copy of the open project to a folder",
+            "Export a copy of the open ledger to a folder",
         ).performScrollTo().assertExists()
     }
 

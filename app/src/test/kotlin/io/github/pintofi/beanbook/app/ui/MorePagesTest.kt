@@ -20,7 +20,7 @@ class MorePagesTest {
 
     /** The More sections and the file that draws each. */
     private val folioPages = mapOf(
-        "Projects" to "ui/ProjectScreens.kt",
+        "Ledgers" to "ui/ProjectScreens.kt",
         "Accounts" to "ui/AccountsScreen.kt",
         "Entry files" to "ui/EntryFilesScreen.kt",
         "Backup" to "ui/BackupScreen.kt",

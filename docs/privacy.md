@@ -21,8 +21,8 @@ your browser, on Ko-fi, and the app learns nothing about it.
 
 ## What stays on your device
 
-- **Ledger files.** Plain Beancount text in the project you created or imported.
-- **Documents and receipt photos**, stored inside the project tree. The app never reads your
+- **Ledger files.** Plain Beancount text in the ledger you created or imported.
+- **Documents and receipt photos**, stored inside the ledger tree. The app never reads your
   photo library; it sees images you capture in it or choose yourself in the system picker.
   The camera originals wait in the app's cache while you put a document together and are
   deleted once it is filed. Pages you abandon stay there until you discard them or Android
