@@ -61,7 +61,7 @@ class AddFormChromeTest {
         // The project's own switcher belongs to the destinations, not to a task: the title
         // of a form is a name, not a control.
         compose.onAllNodesWithContentDescription(
-            "Switch project. Currently open: My Ledger",
+            "Switch ledger. Currently open: My Ledger",
         ).assertCountEquals(0)
         compose.onNodeWithContentDescription("Close the entry form").performClick()
         assertTrue("closing the form did nothing", closed)
@@ -107,7 +107,7 @@ class AddFormChromeTest {
         }
 
         compose.onNodeWithText("Switch").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Switch project. Currently open: My Ledger")
+        compose.onNodeWithContentDescription("Switch ledger. Currently open: My Ledger")
             .performClick()
 
         assertTrue("tapping the ledger's name did not offer the other projects", switched)
@@ -130,7 +130,7 @@ class AddFormChromeTest {
 
         compose.onNodeWithText("Backup").assertIsDisplayed()
         compose.onAllNodesWithContentDescription(
-            "Switch project. Currently open: My Ledger",
+            "Switch ledger. Currently open: My Ledger",
         ).assertCountEquals(0)
     }
 

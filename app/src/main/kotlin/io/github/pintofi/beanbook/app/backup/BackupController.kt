@@ -302,7 +302,7 @@ class BackupController(
             if (applied?.getOrNull()?.needsRestart == true) reloadPreferences()
             _message.value = result.fold(
                 onSuccess = { kept ->
-                    "Restored. Your previous project is kept as ${kept.name} until you remove it." +
+                    "Restored. Your previous ledger is kept as ${kept.name} until you remove it." +
                         (restores.lastHeld.describe()?.let { " $it" } ?: "") +
                         (applied?.fold(
                             onSuccess = { it.describe()?.let { text -> " $text" } },
@@ -310,7 +310,7 @@ class BackupController(
                         ) ?: "") +
                         (if (left) " Its app data was left out." else "")
                 },
-                onFailure = { "Restore failed: ${it.message}. Your project is unchanged." },
+                onFailure = { "Restore failed: ${it.message}. Your ledger is unchanged." },
             )
             if (result.isSuccess) onRestored()
         }

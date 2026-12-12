@@ -319,7 +319,7 @@ fun DocumentsScreen(
         }
 
         if (shownMode == DocumentsMode.ORGANIZE && documents.isNotEmpty()) {
-            LedgerHeading("Documents in this project")
+            LedgerHeading("Documents in this ledger")
             documents.forEachIndexed { index, row ->
                 val path = row.path
                 if (index > 0) LedgerHairline()

@@ -67,7 +67,7 @@ sealed interface ImportProblem {
 
     /** Describes the problem in the words the user sees. */
     fun describe(): String = when (this) {
-        is PathTraversal -> "\"$path\" tries to escape the project folder"
+        is PathTraversal -> "\"$path\" tries to escape the ledger folder"
         is AbsolutePath -> "\"$path\" is an absolute path"
         is Symlink -> "\"$path\" is a symbolic link"
         is CaseCollision -> "\"$path\" collides with \"$existing\" on case-insensitive storage"
@@ -212,7 +212,7 @@ class ProjectImporter(
                 // Second line of defence: even if a rule above were wrong, the resolved
                 // path must still be inside the staging directory.
                 check(destination.canonicalPath.startsWith(staging.canonicalPath + File.separator)) {
-                    "refusing to write outside the project: ${entry.path}"
+                    "refusing to write outside the ledger: ${entry.path}"
                 }
                 destination.parentFile?.mkdirs()
                 source.open(entry).use { input ->

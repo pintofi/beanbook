@@ -68,7 +68,7 @@ class BackupAppDataScreenTest {
         item("template:Salary", AppDataGroup.TEMPLATES, "Salary", "2 postings"),
         item("script:check.py", AppDataGroup.SCRIPTS, "check", "Comes back saved", on = false),
         item("pref:appearance", AppDataGroup.PREFERENCES, "Appearance: theme, contrast, text size, motion", on = false),
-        item("colour", AppDataGroup.COLOUR, "This project's colour", "teal"),
+        item("colour", AppDataGroup.COLOUR, "This ledger's colour", "teal"),
         item("remote", AppDataGroup.REMOTE, "Remote server address and user name", "https://fava.example", on = false),
     )
 
@@ -110,7 +110,7 @@ class BackupAppDataScreenTest {
         compose.onNodeWithContentDescription("Also include app data").performScrollTo().performClick()
 
         for (heading in listOf(
-            "Entry templates", "Plugins in this project", "Catalogue plugins, names only", "Saved scripts",
+            "Entry templates", "Plugins in this ledger", "Catalogue plugins, names only", "Saved scripts",
             "Preferences", "Remote server",
         )) compose.onNodeWithText(heading).performScrollTo().assertIsDisplayed()
         picture("backup-checklist-top")
@@ -186,7 +186,7 @@ class BackupAppDataScreenTest {
         picture("backup-restore-preview")
 
         compose.onNodeWithText("Keep both").performScrollTo().performClick()
-        compose.onNodeWithContentDescription("Restore this backup over the current project").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Restore this backup over the current ledger").performScrollTo().performClick()
 
         val (ticked, clash) = restored!!
         assertEquals(Clash.KEEP_BOTH, clash)

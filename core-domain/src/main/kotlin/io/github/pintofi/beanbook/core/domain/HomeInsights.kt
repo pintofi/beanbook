@@ -256,7 +256,7 @@ object HomeInsights {
                 } else {
                     "$brokenDocumentLinks documents are missing"
                 },
-                detail = "The ledger links to a file that is no longer in the project.",
+                detail = "The ledger links to a file that is no longer in the ledger.",
                 destination = AttentionItem.Destination.DOCUMENTS,
             )
         }
@@ -267,7 +267,7 @@ object HomeInsights {
                 } else {
                     "$unfiledDocuments documents are not linked"
                 },
-                detail = "They are in the project, but no entry or account links to them.",
+                detail = "They are in the ledger, but no entry or account links to them.",
                 destination = AttentionItem.Destination.DOCUMENTS,
             )
         }

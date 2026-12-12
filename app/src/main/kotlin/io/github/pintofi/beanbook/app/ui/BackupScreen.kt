@@ -198,7 +198,7 @@ fun BackupScreen(
             }
             if (includeAppData) {
                 FolioNote(
-                    "Choose what goes in. Passwords are never included. Plugins in this project go in unless " +
+                    "Choose what goes in. Passwords are never included. Plugins in this ledger go in unless " +
                         "you untick them. A backup with app data opens only in this version or a later one.",
                 )
                 AppDataSections(
@@ -219,7 +219,7 @@ fun BackupScreen(
             }
         }
         FolioNote(
-            "One .bcaz file holding the whole project. Without a passphrase it is an ordinary zip, " +
+            "One .bcaz file holding the whole ledger. Without a passphrase it is an ordinary zip, " +
                 "openable without this app.",
         )
         Button(
@@ -281,7 +281,7 @@ fun BackupScreen(
                 clash = clash,
                 onClash = { clash = it },
             )
-            FolioNote("Your current project is kept first, so you can go back to it. Nothing is deleted.")
+            FolioNote("Your current ledger is kept first, so you can go back to it. Nothing is deleted.")
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.padding(horizontal = Measure.indent),
@@ -289,7 +289,7 @@ fun BackupScreen(
                 Button(
                     onClick = { onAcceptRestore(restoreTicked, clash) },
                     modifier = Modifier.semantics {
-                        contentDescription = "Restore this backup over the current project"
+                        contentDescription = "Restore this backup over the current ledger"
                     },
                 ) { Text(stringResource(R.string.restore)) }
                 OutlinedButton(onClick = onDiscardRestore) { Text(stringResource(R.string.cancel)) }
@@ -454,7 +454,7 @@ private fun RestoreSummary(staged: RestoreStaged.Ready) {
             // The list that matters most: files that exist now and are not in the backup.
             if (staged.diff.removed.isNotEmpty()) {
                 MessageBox(
-                    "These files are in your project but not in this backup, and restoring " +
+                    "These files are in your ledger but not in this backup, and restoring " +
                         "would leave them behind:",
                     kind = NoticeKind.ERROR,
                 )
@@ -529,7 +529,7 @@ private val SECTIONS = listOf(
     "Entry templates" to setOf(AppDataGroup.TEMPLATES),
     "Where entries are saved" to setOf(AppDataGroup.ENTRY_FILES),
     "Rules for shared text" to setOf(AppDataGroup.SHARE_RULES),
-    "Plugins in this project" to setOf(AppDataGroup.PLUGINS),
+    "Plugins in this ledger" to setOf(AppDataGroup.PLUGINS),
     "Catalogue plugins, names only" to setOf(AppDataGroup.CATALOGUE),
     "Saved scripts" to setOf(AppDataGroup.SCRIPTS),
     "Preferences" to setOf(AppDataGroup.PREFERENCES, AppDataGroup.COLOUR),

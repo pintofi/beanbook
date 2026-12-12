@@ -110,7 +110,7 @@ class AppDataSource(
         colourLine(projectId)?.let {
             add(
                 AppDataItem(
-                    "colour", AppDataGroup.COLOUR, "This project's colour", it.substringAfter('=').lowercase(),
+                    "colour", AppDataGroup.COLOUR, "This ledger's colour", it.substringAfter('=').lowercase(),
                     it.length.toLong(), onByDefault = true,
                 ),
             )

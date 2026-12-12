@@ -402,7 +402,7 @@ class DocumentCapture(
             _message.value = if (trashed != null) {
                 "Deleted $relativePath."
             } else {
-                "Could not delete $relativePath: it is not in this project."
+                "Could not delete $relativePath: it is not in this ledger."
             }
             refreshTrash(projectId)
             onDone(trashed)

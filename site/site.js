@@ -486,7 +486,7 @@
             "x": 29.7,
             "y": 24.2,
             "label": "Your ledger",
-            "text": "Projects, accounts, the ledger files themselves, and documents."
+            "text": "Ledgers, accounts, the ledger files themselves, and documents."
           },
           {
             "x": 30.6,

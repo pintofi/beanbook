@@ -1,14 +1,14 @@
 # Documents and the scanner
 
 A document is a receipt, an invoice or a statement kept with your ledger and linked from a Beancount
-`document` directive, so it travels with the project in backups and exports.
+`document` directive, so it travels with the ledger in backups and exports.
 
 ## Where to find it
 
 **More, Documents** has two tabs:
 
 - **Add** files a new document.
-- **Organize** lists the documents in the project, lets you refile, unlink or delete one, and holds the
+- **Organize** lists the documents in the ledger, lets you refile, unlink or delete one, and holds the
   Trash.
 
 ## Filing a document
@@ -23,14 +23,14 @@ On the **Add** tab:
    can tell documents apart.
 4. Tap **Save as PDF and file** for scanned pages, or **File under this account** for an attached file.
 
-A document that is in the project but not yet linked to an account appears on the **Organize** tab with
+A document that is in the ledger but not yet linked to an account appears on the **Organize** tab with
 **File document**.
 
 The first time you file a document, Beanbook asks you to approve one line, `include
 "files/documents.beancount"`, added to your main file. Documents are linked from that file. Nothing is
 written until you approve it, and the save carries on once you do.
 
-The file itself goes into `documents/<account path>/` inside the project. A document attached to an entry
+The file itself goes into `documents/<account path>/` inside the ledger. A document attached to an entry
 from the entry form goes to `documents/attached/` instead.
 
 ## The scanner

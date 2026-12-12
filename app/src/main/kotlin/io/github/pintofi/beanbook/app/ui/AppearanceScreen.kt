@@ -106,11 +106,11 @@ fun AppearanceScreen(
                 if (dynamicColourSupported) {
                     FolioSwitchRow(
                         title = stringResource(R.string.dynamic_colour),
-                        detail = "Take this project's accent colours from your wallpaper.",
+                        detail = "Take this ledger's accent colours from your wallpaper.",
                         checked = dynamicColour,
                         onCheckedChange = onDynamicColour,
                         icon = Icons.Outlined.Palette,
-                        describe = "Dynamic colour. Take this project's accent colours from your wallpaper",
+                        describe = "Dynamic colour. Take this ledger's accent colours from your wallpaper",
                     )
                 } else {
                     FolioRow(
@@ -125,7 +125,7 @@ fun AppearanceScreen(
             }
         }
         FolioNote(
-            "Each project has its own colour, so several ledgers can be told apart at a glance.",
+            "Each ledger has its own colour, so several ledgers can be told apart at a glance.",
         )
 
         ReadingSection()
@@ -193,7 +193,7 @@ private fun PaletteChoices() {
     val selected = (colours[projectId] ?: controls.settings.colourOf(projectId)) as? ProjectColour.Palette
     FolioBody {
         Text(
-            "Accent for ${controls.projectTitle ?: "this project"}",
+            "Accent for ${controls.projectTitle ?: "this ledger"}",
             style = MaterialTheme.typography.titleSmall,
         )
         AccentChoices(selected = selected?.palette) {

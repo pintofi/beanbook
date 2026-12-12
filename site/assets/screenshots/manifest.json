@@ -346,13 +346,13 @@
       "id": "more",
       "alt": "The More menu: Projects, Accounts, Entry files, Files and Documents under Your ledger.",
       "title": "More",
-      "caption": "Projects, accounts, files, documents, backup and settings, kept out of the way of the five main screens.",
+      "caption": "Ledgers, accounts, files, documents, backup and settings, kept out of the way of the five main screens.",
       "overview": "Everything that is not one of the five main screens, in one list.",
       "notes": [
         {
           "target": "Projects",
           "label": "Your ledger",
-          "text": "Projects, accounts, the ledger files themselves, and documents.",
+          "text": "Ledgers, accounts, the ledger files themselves, and documents.",
           "x": 29.7,
           "y": 24.2
         },

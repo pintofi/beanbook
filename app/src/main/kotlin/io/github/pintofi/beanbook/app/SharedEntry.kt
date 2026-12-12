@@ -138,7 +138,7 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
         val app = context.applicationContext as BeancountApplication
         val projects = app.projectsState.projects.value.size
         if (projects == 0) {
-            val say = "Open or create a project first, then share the text again."
+            val say = "Open or create a ledger first, then share the text again."
             Toast.makeText(context, say, Toast.LENGTH_LONG).show()
             return
         }

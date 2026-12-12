@@ -9,7 +9,7 @@ need.
 
 Plugins are **not sandboxed**. A plugin you turn on can read and change your ledger and use the network,
 in both editions. Beanbook says so when you turn one on and asks you to confirm, and plugins are off by
-default for each project. Turn on only code you trust.
+default for each ledger. Turn on only code you trust.
 
 ## Adding one
 

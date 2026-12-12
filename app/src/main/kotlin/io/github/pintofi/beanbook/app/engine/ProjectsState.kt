@@ -251,7 +251,7 @@ class ProjectsState(
      */
     fun exportFolder(resolver: ContentResolver, tree: Uri, projectId: String? = activeId.value) {
         if (projectId == null) {
-            _message.value = "Open a project before exporting a copy of it."
+            _message.value = "Open a ledger before exporting a copy of it."
             return
         }
         scope.launch {
@@ -402,7 +402,7 @@ class ProjectsState(
         scope.launch {
             val count = withContext(Dispatchers.IO) { registry.emptyTrash() }
             refresh()
-            _message.value = "Emptied the trash: $count project${if (count == 1) "" else "s"} deleted for good."
+            _message.value = "Emptied the trash: $count ledger${if (count == 1) "" else "s"} deleted for good."
         }
     }
 

@@ -301,7 +301,7 @@ internal fun MainActivity.unlinkDocument(
                     "has the same name, so it cannot tell which one is meant. Give the entry " +
                     "the full path first."
             removed == 0 -> "Nothing in the ledger links to $path."
-            else -> "Unlinked $path. The file is still in the project."
+            else -> "Unlinked $path. The file is still in the ledger."
         }
         saveMessage = outcome
         // Said on the Documents screen too, where the Unlink was tapped, the way a deleted
@@ -408,14 +408,14 @@ internal fun MainActivity.shareDocument(app: BeancountApplication, projectId: St
         .map { File(projectDir, it).canonicalPath + File.separator }
     if (roots.none { file.canonicalPath.startsWith(it) }) {
         saveMessage = if (file.isFile) {
-            "Only documents can be shared out of a project."
+            "Only documents can be shared out of a ledger."
         } else {
-            "That document is not in the project any more."
+            "That document is not in the ledger any more."
         }
         return
     }
     if (!file.isFile) {
-        saveMessage = "That document is not in the project any more."
+        saveMessage = "That document is not in the ledger any more."
         return
     }
     val uri = androidx.core.content.FileProvider.getUriForFile(

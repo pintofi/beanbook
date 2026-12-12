@@ -39,12 +39,12 @@ A different number means the file is not the one that was published. Delete it a
 
 - **From F-Droid:** the F-Droid app offers the update when F-Droid has built it.
 - **From GitHub:** download the new APK and open it. Android installs it over the old version and keeps
-  your projects. It refuses a file signed with a different key, which is why the signer check above is
+  your ledgers. It refuses a file signed with a different key, which is why the signer check above is
   worth doing once.
 
 Beanbook does not update itself and never checks for updates in the background.
 
 ## Uninstalling
 
-Removing the app from Android also removes the projects stored inside it. Make a backup first (More, Backup),
+Removing the app from Android also removes the ledgers stored inside it. Make a backup first (More, Backup),
 or turn on Auto-mirror, which keeps a copy in a folder you choose ([getting started](getting-started.md)).

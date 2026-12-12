@@ -22,12 +22,12 @@ data class RestoreDiff(
 
     /** A sentence for the confirmation, in plain terms and never rounded up to "no changes". */
     fun describe(): String = when {
-        isEmpty -> "This backup matches your project exactly. Restoring would change nothing."
+        isEmpty -> "This backup matches your ledger exactly. Restoring would change nothing."
         else -> buildList {
             if (added.isNotEmpty()) add("${added.size} file(s) would be added")
             if (changed.isNotEmpty()) add("${changed.size} file(s) would be replaced")
             if (removed.isNotEmpty()) {
-                add("${removed.size} file(s) in your project are not in this backup")
+                add("${removed.size} file(s) in your ledger are not in this backup")
             }
         }.joinToString(", ") + "."
     }
@@ -187,12 +187,12 @@ class RestorePlan(
         )
 
         if (live.exists()) {
-            check(live.renameTo(keptAside)) { "could not set the current project aside" }
+            check(live.renameTo(keptAside)) { "could not set the current ledger aside" }
         }
         if (!staging.renameTo(live)) {
             // Put it back exactly as it was rather than leaving no project at all.
             keptAside.renameTo(live)
-            error("could not put the restored project in place")
+            error("could not put the restored ledger in place")
         }
         // The restored files are not the ones the saved copies were taken from. Undo would
         // put an older copy back over them, so the history belongs to the project that was

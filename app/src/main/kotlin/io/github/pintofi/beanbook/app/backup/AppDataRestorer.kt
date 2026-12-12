@@ -143,7 +143,7 @@ class AppDataRestorer(
             val set = appearanceLines().any { l -> l.startsWith("${AppDataSource.PROJECT_PREFIX}$projectId=") }
             add(
                 RestoreItem(
-                    "colour", AppDataGroup.COLOUR, "This project's colour", name,
+                    "colour", AppDataGroup.COLOUR, "This ledger's colour", name,
                     if (set) RestoreStatus.REPLACES else RestoreStatus.NEW,
                 ),
             )
@@ -192,7 +192,7 @@ class AppDataRestorer(
         count += attempt("Rules for shared text") { applyShareRules(staging, projectId, chosen) }
         count += attempt("Scripts") { applyScripts(staging, chosen, clash) }
         changedSettings += attempt("Preferences") { applyPreferences(staging, chosen) }
-        changedSettings += attempt("The project colour") { applyColour(staging, projectId, chosen, notes) }
+        changedSettings += attempt("The ledger colour") { applyColour(staging, projectId, chosen, notes) }
         changedSettings += attempt("The server address") { applyRemote(staging, chosen, notes) }
         val missing = catalogued(staging).map { it.first }.filterNot { it in installedHere() }
         if (missing.isNotEmpty()) {
@@ -314,7 +314,7 @@ class AppDataRestorer(
         if ("colour" !in chosen || !file.isFile) return 0
         val value = file.readText().trim()
         if (!COLOUR_NAME.matches(value)) {
-            notes += "The project colour in the backup was not recognised, so it was left out."
+            notes += "The ledger colour in the backup was not recognised, so it was left out."
             return 0
         }
         val prefix = "${AppDataSource.PROJECT_PREFIX}$projectId="

@@ -171,7 +171,7 @@ fun HomeScreen(
             if (ledger == null) {
                 EmptyState(
                     title = stringResource(R.string.no_ledger_open),
-                    detail = "Open a project to see where it stands.",
+                    detail = "Open a ledger to see where it stands.",
                     art = EmptyArt.SHEET,
                 )
                 return@Column

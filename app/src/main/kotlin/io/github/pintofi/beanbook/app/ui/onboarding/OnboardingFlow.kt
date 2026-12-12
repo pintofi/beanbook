@@ -128,7 +128,7 @@ fun OnboardingFlow(
             draft = draft,
             onName = { name -> update { it.copy(name = name) } },
             onBack = actions.onCancel ?: { setup.go(SetupStep.WELCOME) },
-            backLabel = if (actions.onCancel != null) "Back to my projects" else "Back to the welcome",
+            backLabel = if (actions.onCancel != null) "Back to my ledgers" else "Back to the welcome",
             onSetUp = { setup.go(SetupStep.BASICS) },
             actions = actions,
             modifier = modifier,

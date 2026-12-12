@@ -43,10 +43,10 @@
     <string name="tidy_file_description">Tidy %1$s as a scan: crop it to the page and choose how it is drawn</string>
     <string name="share_not_used">Finish or discard the entry you have open first. The share was not used.</string>
     <string name="share_files_none">Nothing in that share could be used.</string>
-    <string name="share_files_no_project">Open or create a project first, then share the file again.</string>
+    <string name="share_files_no_project">Open or create a ledger first, then share the file again.</string>
     <string name="share_files_remote">Files cannot be added while connected to a server.</string>
     <string name="share_files_busy">Finish or discard the documents you are working on first, then share again.</string>
-    <string name="add_this_to_which_project">Add this to which project?</string>
+    <string name="add_this_to_which_project">Add this to which ledger?</string>
     <string name="address">Address</string>
     <string name="all_licences">← All licences</string>
     <string name="allow_editing">Allow editing</string>
@@ -337,7 +337,7 @@
     <string name="read_more_about_fava">Read more about Fava</string>
     <string name="pick_up_where_i_left_off">Pick up where I left off</string>
     <string name="pick_up_where_i_left_off_description">Pick up where I left off. Goes back to the setup you started.</string>
-    <string name="add_an_entry_to_which_project">Add an entry to which project?</string>
+    <string name="add_an_entry_to_which_project">Add an entry to which ledger?</string>
     <plurals name="repeat_every_days">
         <item quantity="one">Every day</item>
         <item quantity="other">Every %d days</item>
