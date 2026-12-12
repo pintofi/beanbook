@@ -84,8 +84,7 @@ internal fun RemoteCard(
             }
         }
         FolioNote(
-            "For a server you host yourself. It sits beside a ledger on this phone, which keeps your " +
-                "documents and backups: connect here, then set one up or import one above.",
+            stringResource(R.string.onboarding_remote_note),
         )
         note?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
     }
