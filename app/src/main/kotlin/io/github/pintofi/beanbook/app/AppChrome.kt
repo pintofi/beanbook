@@ -125,6 +125,8 @@ internal fun LedgerTopBar(
     editing: Boolean = false,
     /** Whether the rule beside the name says "in balance" ([ledgerHealthy]). */
     healthy: Boolean = health?.contains("no errors") == true,
+    /** The guide page for what is on screen, or null where there is none. */
+    help: io.github.pintofi.beanbook.app.about.HelpLink? = null,
 ) {
     androidx.compose.material3.TopAppBar(
         // The band: a tint one step off the paper, so the chrome reads as a strip laid over
@@ -250,7 +252,27 @@ internal fun LedgerTopBar(
                 }
             }
         },
+        actions = { help?.let { HelpAction(it) } },
     )
+}
+
+/** Opens the guide page for the screen in the browser. Nothing is fetched until it is tapped. */
+@Composable
+private fun HelpAction(help: io.github.pintofi.beanbook.app.about.HelpLink) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val description = stringResource(R.string.help_for, help.topic)
+    IconButton(
+        onClick = {
+            runCatching {
+                context.startActivity(
+                    android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(help.url)),
+                )
+            }
+        },
+        modifier = Modifier.semantics { contentDescription = description },
+    ) {
+        Icon(Icons.Filled.HelpOutline, contentDescription = null)
+    }
 }
 
 /**

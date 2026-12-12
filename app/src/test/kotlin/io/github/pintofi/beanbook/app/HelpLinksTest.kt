@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app
 
 import io.github.pintofi.beanbook.app.about.EDITIONS_URL
 import io.github.pintofi.beanbook.app.about.HELP_URL
+import io.github.pintofi.beanbook.app.about.helpUrl
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -23,7 +24,27 @@ class HelpLinksTest {
     @Test
     fun `every address the app links to is in the shipped list`() {
         val urls = shipped.readLines().filter { it.isNotBlank() }
-        assertEquals(emptyList<String>(), listOf(EDITIONS_URL, HELP_URL).filterNot { it in urls })
+        assertEquals(emptyList<String>(), (listOf(EDITIONS_URL, HELP_URL) + screenUrls()).filterNot { it in urls })
+    }
+
+    /** Every address a screen can open, from every surface, section and the entry form. */
+    private fun screenUrls(): List<String> = Surface.entries.flatMap { surface ->
+        (MoreSection.entries + null).flatMap { section ->
+            listOf(true, false).mapNotNull { adding -> helpUrl(surface, section, adding) }
+        }
+    }.distinct()
+
+    /** GitHub's slug for a heading: lower case, punctuation dropped, each space a hyphen. */
+    private fun slug(heading: String) =
+        heading.lowercase().replace(Regex("[^\\p{L}\\p{N} _-]"), "").replace(' ', '-')
+
+    @Test
+    fun `every shipped address with an anchor names a heading that exists`() {
+        val missing = shipped.readLines().filter { '#' in it }.filterNot { url ->
+            val slugs = page(url).readLines().filter { it.startsWith("#") }.map { slug(it.trimStart('#').trim()) }
+            url.substringAfter('#') in slugs
+        }
+        assertEquals("Never rename a heading the app has linked to.", emptyList<String>(), missing)
     }
 
     @Test

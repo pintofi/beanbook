@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.app.LedgerTopBar
+import io.github.pintofi.beanbook.app.about.HelpLink
 import io.github.pintofi.beanbook.core.domain.LedgerVocabulary
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
@@ -175,5 +176,42 @@ class AddFormChromeTest {
         // The date and the pre-selected accounts are the form's own doing. Asking "discard?"
         // over them would train people to dismiss the question that matters.
         assertFalse("the form's own defaults counted as typed input", dirty == true)
+    }
+
+    @Test fun aScreenWithAGuidePageOffersHelpAndOneWithoutDoesNot() {
+        val help: HelpLink? = HelpLink("https://example.invalid/journal.md", "Journal")
+        compose.setContent {
+            MaterialTheme {
+                LedgerTopBar(
+                    projectName = "My Ledger",
+                    health = "8 entries · no errors",
+                    sectionTitle = null,
+                    onBack = {},
+                    onSwitchProject = {},
+                    help = help,
+                )
+            }
+        }
+        compose.onNodeWithContentDescription(
+            "Help with Journal. Opens the guide on GitHub in your browser",
+        ).assertIsDisplayed()
+    }
+
+    @Test fun noHelpActionWithoutAPage() {
+        compose.setContent {
+            MaterialTheme {
+                LedgerTopBar(
+                    projectName = "My Ledger",
+                    health = null,
+                    sectionTitle = "About",
+                    onBack = {},
+                    onSwitchProject = {},
+                    help = null,
+                )
+            }
+        }
+        compose.onAllNodesWithContentDescription(
+            "Help with About. Opens the guide on GitHub in your browser",
+        ).assertCountEquals(0)
     }
 }
