@@ -150,11 +150,9 @@ enum class DocumentRemoval {
 
     fun describe(path: String): String = when (this) {
         UNLINK ->
-            "Remove the link between this document and its entry or account. The file stays " +
-                "in the ledger at $path and can be linked again."
+            "Removes the link. The file stays at $path."
         DELETE_FILE ->
-            "Delete $path from this ledger. You can undo it right afterwards, and it is kept for " +
-                "30 days, but anything in the ledger that links to it will show it as missing until " +
-                "you unlink it."
+            "Deletes $path. You can undo right away, and it stays in the trash for 30 days. " +
+                "Entries that link to it will show it as missing."
     }
 }

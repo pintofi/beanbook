@@ -189,14 +189,12 @@ private fun UnsandboxedWarning(policy: PluginPolicy) {
             style = MaterialTheme.typography.titleSmallEmphasized,
         )
         Text(
-            "It runs with this app's permissions: it can read and change your whole " +
-                "ledger, and use the network. Install plugins only from a source you trust.",
+            stringResource(R.string.plugins_trust_warning),
             style = MaterialTheme.typography.bodyMedium,
         )
         if (!policy.allowsAndroidBridge) {
             Text(
-                "This edition also keeps plugins away from Android's own features. That is a store " +
-                    "rule, not protection for your ledger.",
+                stringResource(R.string.plugins_no_bridge),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

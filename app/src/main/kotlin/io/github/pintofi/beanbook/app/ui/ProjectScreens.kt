@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.clickable
@@ -248,12 +249,7 @@ fun ProjectPickerScreen(
             },
             title = { Text("Delete \"${project.title}\"?") },
             text = {
-                Text(
-                    "This removes ${project.fileCount} file(s), the whole ledger, " +
-                        "including any documents, from the app. They are kept in the " +
-                        "trash, listed on this screen, until you empty it or put them " +
-                        "back. Any copy you exported elsewhere is untouched."
-                )
+                Text(pluralStringResource(R.plurals.ledger_trash_body, project.fileCount, project.fileCount))
             },
             confirmButton = {
                 androidx.compose.material3.Button(
@@ -294,8 +290,7 @@ private fun RenameDialog(project: ProjectSummary, onRename: (String) -> Unit, on
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
-                    "This writes the name as the title option in the ledger's main file. " +
-                        "Undo is available afterwards. The folder does not change.",
+                    "Writes the name as the title option in the ledger's main file. You can undo it.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -474,9 +469,12 @@ internal fun TrashSection(trash: ProjectTrash) {
             title = { Text("Delete \"${item.title}\" for good?") },
             text = {
                 Text(
-                    "This deletes its ${item.fileCount} file(s), including any documents, " +
-                        "${describeBytes(item.totalBytes)} in all. It cannot be undone. A copy " +
-                        "you exported elsewhere is untouched."
+                    pluralStringResource(
+                        R.plurals.ledger_delete_body,
+                        item.fileCount,
+                        item.fileCount,
+                        describeBytes(item.totalBytes),
+                    ),
                 )
             },
             confirmButton = {

@@ -55,16 +55,12 @@ private fun CleartextWarning(hasPassword: Boolean) {
         run {
             Text(stringResource(R.string.this_address_is_not_encrypted), style = MaterialTheme.typography.titleSmall)
             Text(
-                "With http://, everything between this device and your server can be read " +
-                    "and changed by anything on the way: your whole ledger, and any entry " +
-                    "you add. On your own home network or a VPN that may be a fair trade. " +
-                    "On shared or public Wi-Fi it is not.",
+                stringResource(R.string.remote_http_warning),
                 style = MaterialTheme.typography.bodySmall,
             )
             if (hasPassword) {
                 Text(
-                    "The password you have typed would also be sent in the clear, on every " +
-                        "single request.",
+                    stringResource(R.string.remote_http_password),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -125,8 +121,7 @@ fun RemoteScreen(
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
         Text(
-            "Connect to a Fava server you host. The ledger stays there: this app shows it " +
-                "and can add entries, but keeps no copy on the device.",
+            stringResource(R.string.remote_intro),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Measure.tight),
@@ -173,8 +168,7 @@ fun RemoteScreen(
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Text(
-                        "It is kept here. Retrying asks the server whether it arrived before " +
-                            "sending anything, so trying again cannot enter it twice.",
+                        stringResource(R.string.remote_retry_safe),
                         style = MaterialTheme.typography.bodySmall,
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -210,11 +204,7 @@ fun RemoteScreen(
                 }
             }
         }
-        FolioNote(
-            "https:// is checked strictly: if the certificate cannot be verified, the " +
-                "connection stops and there is no way past it. http:// also works, for a " +
-                "server on your own network.",
-        )
+        FolioNote(stringResource(R.string.remote_https_note))
 
         FolioHeading("Login, if your server has one")
         FolioGroup {
@@ -240,11 +230,7 @@ fun RemoteScreen(
                 }
             }
         }
-        FolioNote(
-            "Fava has no login of its own; this is for a server behind one. The password is kept " +
-                "in this device's keystore, where the app can use it but cannot read it back, and " +
-                "it is never included in a backup.",
-        )
+        FolioNote(stringResource(R.string.remote_login_note))
 
         Button(
             onClick = {

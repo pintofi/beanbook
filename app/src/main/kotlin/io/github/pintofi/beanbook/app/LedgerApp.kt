@@ -726,9 +726,9 @@ internal fun LedgerApp(
             text = {
                 Text(
                     if (editSession != null) {
-                        "The entry in your ledger is unchanged. Leaving now loses what you changed."
+                        stringResource(R.string.leave_edit_discards)
                     } else {
-                        "What you have typed has not been written to your ledger. Leaving now loses it."
+                        stringResource(R.string.leave_new_discards)
                     },
                 )
             },

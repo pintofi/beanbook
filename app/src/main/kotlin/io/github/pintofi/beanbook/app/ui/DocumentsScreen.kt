@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app.ui
 
 import io.github.pintofi.beanbook.app.R
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 import android.Manifest
@@ -719,7 +720,9 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
         AlertDialog(
             onDismissRequest = { confirmEmpty = false },
             title = { Text(stringResource(R.string.empty_the_trash_2)) },
-            text = { Text("This deletes ${trash.items.size} document(s) for good. It cannot be undone.") },
+            text = {
+                Text(pluralStringResource(R.plurals.documents_trash_empty, trash.items.size, trash.items.size))
+            },
             confirmButton = {
                 Button(onClick = { trash.onEmpty(); confirmEmpty = false }) { Text(
                     stringResource(R.string.empty_the_trash),

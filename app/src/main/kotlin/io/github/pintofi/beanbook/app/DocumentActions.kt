@@ -620,7 +620,7 @@ internal fun MainActivity.deleteEntry(
         )
         saveMessage = when (result) {
             is io.github.pintofi.beanbook.core.data.WriteResult.Committed ->
-                "Deleted. Undo is available if that was not what you meant."
+                "Deleted."
             is io.github.pintofi.beanbook.core.data.WriteResult.RolledBack ->
                 "Not deleted: ${result.reason}. Your ledger is unchanged."
             is io.github.pintofi.beanbook.core.data.WriteResult.Refused -> "Not deleted: ${result.reason}"
@@ -725,7 +725,7 @@ internal fun MainActivity.saveEntryEdit(
             // The write protocol re-parses before committing, so a committed edit is one
             // Beancount accepted -- an entry that no longer parses is rolled back, not saved.
             is io.github.pintofi.beanbook.core.data.WriteResult.Committed ->
-                "Saved. Undo is available if that was not what you meant."
+                "Saved."
             is io.github.pintofi.beanbook.core.data.WriteResult.RolledBack ->
                 "Not saved: ${result.reason}. Your ledger is unchanged."
             is io.github.pintofi.beanbook.core.data.WriteResult.Refused -> "Not saved: ${result.reason}"
