@@ -240,8 +240,8 @@ no success is reported before a durable, re-parsed write.
 - Local mode makes **zero** network requests. Verifiable by the user with airplane mode. Buttons such as Help, Source code and Read more hand a link to the browser when tapped; the app itself sends nothing.
 - No analytics, telemetry, crash reporting, ad SDKs, or attribution SDKs in any edition.
 - Nothing is sold, so there is no licence check of any kind.
-- Neither edition checks for updates in the background or on its own. In the Expert edition,
-  **Check for updates** on the Plugins page asks `pypi.org` and `api.github.com` (over HTTPS, no
+- The Play edition never checks for updates. In the Expert edition a background check is off until the user
+  picks an interval; it asks only the hosts below and installs nothing. **Check for updates** on the Plugins page asks `pypi.org` and `api.github.com` (over HTTPS, no
   redirects, nothing else) where each installed catalogue plugin came from, only when it is tapped,
   and the page says so before and shows when it last ran. What it sends is a project name or a
   repository name and a version; no account, device or ledger data. The Play edition does not check.

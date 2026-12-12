@@ -518,7 +518,10 @@ internal fun CatalogueSection(
     val installed = catalogue.entries.filter { it.id in catalogue.installed }
     if (installed.isNotEmpty()) {
         FolioHeading("Installed plugins")
-        if (catalogue.canCheck) CheckForUpdates(catalogue)
+        if (catalogue.canCheck) {
+            CheckForUpdates(catalogue)
+            AutomaticChecks()
+        }
         FolioGroup {
             installed.forEach { entry -> item { CatalogueRow(entry, catalogue, status(entry.id)) } }
         }
@@ -837,6 +840,89 @@ private fun CheckForUpdates(catalogue: io.github.pintofi.beanbook.app.plugins.Ca
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/**
+ * How often Beanbook may look for newer plugins and packages by itself, and what that means: it asks the same
+ * hosts as the button, and only tells you. Off until chosen. A notice that was posted and then the app was
+ * stopped is followed by a check when this screen opens, so what it announced is listed here.
+ */
+@Composable
+private fun AutomaticChecks() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as? io.github.pintofi.beanbook.app.BeancountApplication ?: return
+    val settings = app.updateSettings
+    val interval = settings.interval
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        val none = app.catalogueState.updates.value.isEmpty() && app.packagesState.updates.value.isEmpty()
+        if (settings.notified().isNotEmpty() && none) {
+            app.catalogueState.checkForUpdates()
+            app.packagesState.checkForUpdates()
+        }
+    }
+    val names = io.github.pintofi.beanbook.app.plugins.UpdateInterval.entries.associateWith {
+        stringResource(
+            when (it) {
+                io.github.pintofi.beanbook.app.plugins.UpdateInterval.OFF -> R.string.interval_off
+                io.github.pintofi.beanbook.app.plugins.UpdateInterval.DAILY -> R.string.interval_daily
+                io.github.pintofi.beanbook.app.plugins.UpdateInterval.WEEKLY -> R.string.interval_weekly
+                io.github.pintofi.beanbook.app.plugins.UpdateInterval.MONTHLY -> R.string.interval_monthly
+            },
+        )
+    }
+    FolioBody {
+        Text(stringResource(R.string.update_check_interval), style = MaterialTheme.typography.titleSmall)
+        ConnectedChoiceRow(
+            options = io.github.pintofi.beanbook.app.plugins.UpdateInterval.entries,
+            selected = interval,
+            onSelect = { choice ->
+                runCatching { settings.saveInterval(choice) }
+                io.github.pintofi.beanbook.app.plugins.UpdateWorker.apply(context, settings)
+                val off = !io.github.pintofi.beanbook.app.reminders.ReminderNotice.notificationsOn(context)
+                if (choice != io.github.pintofi.beanbook.app.plugins.UpdateInterval.OFF && off &&
+                    android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU
+                ) {
+                    ask.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                }
+            },
+            label = { names.getValue(it) },
+            describe = { "Check for updates ${names.getValue(it).lowercase()}" },
+            maxLines = 1,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            stringResource(
+                when (interval) {
+                    io.github.pintofi.beanbook.app.plugins.UpdateInterval.OFF -> R.string.update_check_note_off
+                    io.github.pintofi.beanbook.app.plugins.UpdateInterval.DAILY -> R.string.update_check_note_daily
+                    io.github.pintofi.beanbook.app.plugins.UpdateInterval.WEEKLY -> R.string.update_check_note_weekly
+                    io.github.pintofi.beanbook.app.plugins.UpdateInterval.MONTHLY -> R.string.update_check_note_monthly
+                },
+            ),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (interval != io.github.pintofi.beanbook.app.plugins.UpdateInterval.OFF &&
+            !io.github.pintofi.beanbook.app.reminders.ReminderNotice.notificationsOn(context)
+        ) {
+            Text(
+                stringResource(R.string.updates_notifications_off),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(onClick = {
+                runCatching {
+                    context.startActivity(
+                        android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
+                    )
+                }
+            }) { Text(stringResource(R.string.updates_notifications_settings)) }
+        }
     }
 }
 
