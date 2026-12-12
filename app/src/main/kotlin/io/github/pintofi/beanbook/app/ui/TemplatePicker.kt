@@ -104,9 +104,7 @@ private fun TemplateSheet(
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }
-    var deleting by remember { mutableStateOf<EntryTemplate?>(null) }
-    var renaming by remember { mutableStateOf<EntryTemplate?>(null) }
-    var reminding by remember { mutableStateOf<EntryTemplate?>(null) }
+    val editing = remember { TemplateEditing() }
     val shown = remember(templates, query) {
         val words = query.trim().split(' ').filter { it.isNotBlank() }
         templates.filter { template -> words.all { template.searchText().contains(it, ignoreCase = true) } }
@@ -135,44 +133,10 @@ private fun TemplateSheet(
             }
             LazyColumn(modifier = Modifier.heightIn(max = 480.dp)) {
                 items(shown, key = { it.name }) { template ->
-                    val every = template.repeat?.let { everyWords(it.unit, it.every) }
-                    val reminder = template.repeat?.let {
-                        stringResource(R.string.reminder_row, every.orEmpty(), reminderDate(Reminders.next(it)))
-                    }
                     ListItem(
                         headlineContent = { Text(template.name) },
-                        supportingContent = listOfNotNull(template.hint(), reminder).joinToString("\n")
-                            .ifBlank { null }?.let { hint -> { Text(hint) } },
-                        trailingContent = {
-                            Row {
-                                val bell = if (every != null) {
-                                    stringResource(R.string.reminder_change_for, template.name, every)
-                                } else {
-                                    stringResource(R.string.reminder_set_for, template.name)
-                                }
-                                IconButton(
-                                    onClick = { reminding = template },
-                                    modifier = Modifier.semantics { contentDescription = bell },
-                                ) {
-                                    val icon = if (every == null) {
-                                        Icons.Outlined.NotificationAdd
-                                    } else {
-                                        Icons.Filled.NotificationsActive
-                                    }
-                                    Icon(icon, contentDescription = null)
-                                }
-                                val rename = "Rename the template ${template.name}"
-                                IconButton(
-                                    onClick = { renaming = template },
-                                    modifier = Modifier.semantics { contentDescription = rename },
-                                ) { Icon(Icons.Filled.Edit, contentDescription = null) }
-                                val describe = "Delete the template ${template.name}"
-                                IconButton(
-                                    onClick = { deleting = template },
-                                    modifier = Modifier.semantics { contentDescription = describe },
-                                ) { Icon(Icons.Filled.Delete, contentDescription = null) }
-                            }
-                        },
+                        supportingContent = templateDetail(template, "\n")?.let { hint -> { Text(hint) } },
+                        trailingContent = { TemplateActionButtons(template, editing) },
                         modifier = Modifier
                             .clickable(role = Role.Button, onClickLabel = "Start the entry from this template") {
                                 scope.launch { sheet.hide() }.invokeOnCompletion { onChoose(template) }
@@ -183,47 +147,7 @@ private fun TemplateSheet(
             }
         }
     }
-    renaming?.let { template ->
-        RenameTemplateDialog(
-            template = template,
-            taken = templates.map { it.name },
-            onRename = { name ->
-                onSave(template.copy(name = name))
-                // A name that differs only in case is the same template to the store, so the save
-                // above has already replaced it; deleting "the old name" would delete the new one.
-                if (!name.equals(template.name, ignoreCase = true)) onDelete(template.name)
-                renaming = null
-            },
-            onDismiss = { renaming = null },
-        )
-    }
-    reminding?.let { template ->
-        RepeatDialog(
-            templateName = template.name,
-            existing = template.repeat,
-            onSave = { repeat ->
-                onSave(template.copy(repeat = repeat))
-                reminding = null
-            },
-            onDismiss = { reminding = null },
-        )
-    }
-    deleting?.let { template ->
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text("Delete the template ${template.name}?") },
-            text = {
-                val note = stringResource(R.string.entries_you_have_already_saved_are_not_c)
-                Text(if (template.repeat == null) note else "$note ${stringResource(R.string.reminder_delete_note)}")
-            },
-            confirmButton = {
-                Button(onClick = { onDelete(template.name); deleting = null }) { Text(stringResource(R.string.delete)) }
-            },
-            dismissButton = { OutlinedButton(onClick = { deleting = null }) { Text(
-                stringResource(R.string.keep_it),
-            ) } },
-        )
-    }
+    TemplateEditingDialogs(editing, templates, onSave, onDelete)
 }
 
 /** What tells two templates apart besides their name: who is paid and the first account. */
@@ -269,4 +193,104 @@ private fun RenameTemplateDialog(
         },
         dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** Which template each dialog is open for, shared by the form's list and the Entry files page. */
+internal class TemplateEditing {
+    var reminding by mutableStateOf<EntryTemplate?>(null)
+    var renaming by mutableStateOf<EntryTemplate?>(null)
+    var deleting by mutableStateOf<EntryTemplate?>(null)
+}
+
+/** What a template row says besides its name: who is paid, the first account, and its reminder. */
+@Composable
+internal fun templateDetail(template: EntryTemplate, separator: String): String? {
+    val reminder = template.repeat?.let {
+        stringResource(R.string.reminder_row, everyWords(it.unit, it.every), reminderDate(Reminders.next(it)))
+    }
+    return listOfNotNull(template.hint(), reminder).joinToString(separator).ifBlank { null }
+}
+
+/** The reminder, rename and delete buttons of one template; each opens its dialog in [editing]. */
+@Composable
+internal fun TemplateActionButtons(template: EntryTemplate, editing: TemplateEditing) {
+    Row {
+        val every = template.repeat?.let { everyWords(it.unit, it.every) }
+        val bell = if (every != null) {
+            stringResource(R.string.reminder_change_for, template.name, every)
+        } else {
+            stringResource(R.string.reminder_set_for, template.name)
+        }
+        IconButton(
+            onClick = { editing.reminding = template },
+            modifier = Modifier.semantics { contentDescription = bell },
+        ) {
+            val icon = if (every == null) Icons.Outlined.NotificationAdd else Icons.Filled.NotificationsActive
+            Icon(icon, contentDescription = null)
+        }
+        val rename = "Rename the template ${template.name}"
+        IconButton(
+            onClick = { editing.renaming = template },
+            modifier = Modifier.semantics { contentDescription = rename },
+        ) { Icon(Icons.Filled.Edit, contentDescription = null) }
+        val describe = "Delete the template ${template.name}"
+        IconButton(
+            onClick = { editing.deleting = template },
+            modifier = Modifier.semantics { contentDescription = describe },
+        ) { Icon(Icons.Filled.Delete, contentDescription = null) }
+    }
+}
+
+/** The dialogs the buttons above open. [onSave] and [onDelete] write the templates; this holds no copy of them. */
+@Composable
+internal fun TemplateEditingDialogs(
+    editing: TemplateEditing,
+    templates: List<EntryTemplate>,
+    onSave: (EntryTemplate) -> Unit,
+    onDelete: (String) -> Unit,
+) {
+    editing.renaming?.let { template ->
+        RenameTemplateDialog(
+            template = template,
+            taken = templates.map { it.name },
+            onRename = { name ->
+                onSave(template.copy(name = name))
+                // A name that differs only in case is the same template to the store, so the save
+                // above has already replaced it; deleting "the old name" would delete the new one.
+                if (!name.equals(template.name, ignoreCase = true)) onDelete(template.name)
+                editing.renaming = null
+            },
+            onDismiss = { editing.renaming = null },
+        )
+    }
+    editing.reminding?.let { template ->
+        RepeatDialog(
+            templateName = template.name,
+            existing = template.repeat,
+            onSave = { repeat ->
+                onSave(template.copy(repeat = repeat))
+                editing.reminding = null
+            },
+            onDismiss = { editing.reminding = null },
+        )
+    }
+    editing.deleting?.let { template ->
+        AlertDialog(
+            onDismissRequest = { editing.deleting = null },
+            title = { Text("Delete the template ${template.name}?") },
+            text = {
+                val note = stringResource(R.string.entries_you_have_already_saved_are_not_c)
+                Text(if (template.repeat == null) note else "$note ${stringResource(R.string.reminder_delete_note)}")
+            },
+            confirmButton = {
+                Button(onClick = {
+                    onDelete(template.name)
+                    editing.deleting = null
+                }) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = { OutlinedButton(onClick = { editing.deleting = null }) { Text(
+                stringResource(R.string.keep_it),
+            ) } },
+        )
+    }
 }

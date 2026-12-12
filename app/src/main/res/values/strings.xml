@@ -250,7 +250,6 @@
     <string name="save_details">Save details</string>
     <string name="save_template">Save template</string>
     <string name="save_to_a_new_file">Save to a new file</string>
-    <string name="saved_templates">Saved templates</string>
     <string name="scan_a_document">Scan a document</string>
     <string name="scan_document">Scan document</string>
     <string name="search_accounts">Search accounts</string>
@@ -388,4 +387,7 @@
     <string name="reminder_label">%1$s, due %2$s</string>
     <string name="reminder_into_project">From your reminder %1$s. This entry will be added to %2$s.</string>
     <string name="reminder_not_used">Finish or discard the entry you have open first, then tap Enter again.</string>
+    <string name="templates_heading">Templates</string>
+    <string name="templates_note">Starting points for entries, made with Save as template in the entry form. A reminder brings one up on its day; nothing is saved until you save it.</string>
+    <string name="templates_none">No templates yet. In the entry form, fill in an entry and press Save as template.</string>
 </resources>

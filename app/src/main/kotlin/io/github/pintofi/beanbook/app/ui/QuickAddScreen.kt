@@ -29,7 +29,6 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.Icons
@@ -852,10 +851,7 @@ fun QuickAddScreen(
         ) {
             OutlinedButton(
                 onClick = { namingTemplate = true },
-                // Also where saved templates are deleted, so it opens whenever there are any --
-                // the form no longer arrives with accounts filled in, and gating it on one would
-                // hide the only way to remove a template from an empty form.
-                enabled = rows.any { it.account.isNotBlank() } || templates.isNotEmpty(),
+                enabled = rows.any { it.account.isNotBlank() },
                 modifier = Modifier.semantics { contentDescription = "Save this entry as a template" },
             ) { Text(stringResource(R.string.save_as_template)) }
 
@@ -882,7 +878,6 @@ fun QuickAddScreen(
                     onSaveTemplate(template)
                     namingTemplate = false
                 },
-                onDelete = onDeleteTemplate,
                 onDismiss = { namingTemplate = false },
             )
         }
@@ -1311,7 +1306,6 @@ private fun TemplateDialog(
     fallbackCurrency: String,
     existing: List<EntryTemplate>,
     onSave: (EntryTemplate) -> Unit,
-    onDelete: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
@@ -1352,25 +1346,6 @@ private fun TemplateDialog(
                 // produce a valid entry is refused now, not on the day it is used.
                 problems.filterNot { it is DraftProblem.MissingText }.forEach { problem ->
                     MessageBox(problem.describe(), kind = NoticeKind.ERROR)
-                }
-                if (existing.isNotEmpty()) {
-                    HorizontalDivider()
-                    Text(stringResource(R.string.saved_templates), style = MaterialTheme.typography.titleSmall)
-                    existing.forEach { template ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(template.name, style = MaterialTheme.typography.bodyMedium)
-                            OutlinedButton(
-                                onClick = { onDelete(template.name) },
-                                modifier = Modifier.semantics {
-                                    contentDescription = "Delete the template ${template.name}"
-                                },
-                            ) { Text(stringResource(R.string.delete)) }
-                        }
-                    }
                 }
             }
         },

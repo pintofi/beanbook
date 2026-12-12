@@ -158,4 +158,48 @@ class RemindersUiTest {
         card(listOf(due(0)), mapOf("p" to "Household"))
         compose.onNodeWithText("In Household").assertIsDisplayed()
     }
+
+    private var sectionSaved: EntryTemplate? = null
+    private var sectionDeleted: String? = null
+
+    private fun section(templates: List<EntryTemplate>) {
+        sectionSaved = null
+        sectionDeleted = null
+        compose.setContent {
+            MaterialTheme {
+                TemplatesSectionContent(templates, onSave = { sectionSaved = it }, onDelete = { sectionDeleted = it })
+            }
+        }
+        compose.waitForIdle()
+    }
+
+    @Test fun theTemplatesPageSaysWhenThereAreNone() {
+        section(emptyList())
+        compose.onNodeWithText("No templates yet", substring = true).assertIsDisplayed()
+    }
+
+    @Test fun theTemplatesPageListsEachTemplateWithItsReminder() {
+        val monthly = Repeat(RepeatUnit.MONTHS, 1, LocalDate.parse("2027-01-01"))
+        section(listOf(rent.copy(repeat = monthly), rent.copy(name = "Gym")))
+        compose.onNodeWithText("Rent").assertIsDisplayed()
+        compose.onNodeWithText("Gym").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Change the reminder for Rent, Every month").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Set a reminder for Gym").assertIsDisplayed()
+    }
+
+    @Test fun aReminderIsSetFromTheTemplatesPage() {
+        section(listOf(rent))
+        compose.onNodeWithContentDescription("Set a reminder for Rent").performClick()
+        compose.onNodeWithText("Every 3 months").performClick()
+        compose.onNodeWithText("Remind me").performClick()
+        assertEquals(3, sectionSaved?.repeat?.every)
+        assertEquals("Rent", sectionSaved?.name)
+    }
+
+    @Test fun aTemplateIsDeletedFromTheTemplatesPage() {
+        section(listOf(rent))
+        compose.onNodeWithContentDescription("Delete the template Rent").performClick()
+        compose.onNodeWithText("Delete").performClick()
+        assertEquals("Rent", sectionDeleted)
+    }
 }
