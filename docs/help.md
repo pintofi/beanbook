@@ -1,6 +1,6 @@
 # Beanbook help
 
-The guide to using Beanbook. The app's **Help** row (More, Help) opens this page.
+The guide to using Beanbook. The app's **Help** row (More, Help) opens this page, and the **?** at the top of most screens opens the page for that screen.
 
 ## Start here
 

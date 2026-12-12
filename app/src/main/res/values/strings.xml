@@ -521,4 +521,5 @@
     <string name="compact_rows_detail">Shorter rows, so more fit on a screen.</string>
     <string name="diagnostics_intro">What the app recorded while it ran, without passwords, keys or entries. Nothing is sent unless you share it.</string>
     <string name="diagnostics_clear_body">Removes what has been recorded so far. Your ledger, documents and settings are not changed.</string>
+    <string name="help_for">Help with %1$s. Opens the guide on GitHub in your browser</string>
 </resources>

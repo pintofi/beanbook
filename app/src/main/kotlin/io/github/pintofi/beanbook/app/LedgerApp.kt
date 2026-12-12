@@ -67,6 +67,7 @@ import io.github.pintofi.beanbook.core.data.ProjectSummary
 import io.github.pintofi.beanbook.core.domain.TransactionDraft
 import io.github.pintofi.beanbook.app.web.AllowlistWebViewClient
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
+import io.github.pintofi.beanbook.app.about.helpLink
 import io.github.pintofi.beanbook.core.engine.EngineStatus
 import androidx.compose.foundation.background
 // The app shell: the destinations, and the scaffold that holds them.
@@ -510,6 +511,7 @@ internal fun LedgerApp(
                 sectionTitle = if (selected == Surface.MORE) moreSection?.label else null,
                 adding = adding,
                 editing = adding && editSession != null,
+                help = helpLink(selected, moreSection.takeIf { selected == Surface.MORE }, adding),
                 onBack = { if (adding) leavingAdd { adding = false } else openSection(null) },
                 onSwitchProject = {
                     goTo(Surface.MORE)
