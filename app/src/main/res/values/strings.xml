@@ -464,4 +464,30 @@
     <string name="include_why_accounts">Accounts you open or close go to %1$s, which your ledger does not read yet. Beanbook can add this line to the end of %2$s.</string>
     <string name="include_why_documents">Documents filed under an account go to %1$s, which your ledger does not read yet. Beanbook can add this line to the end of %2$s.</string>
     <string name="include_creates"> It also creates %1$s.</string>
+    <plurals name="fetched_packages">
+        <item quantity="one">%1$d fetched package</item>
+        <item quantity="other">%1$d fetched packages</item>
+    </plurals>
+    <plurals name="remove_fetched_body">
+        <item quantity="one">Deletes the %1$d fetched package from this phone. Plugins that need it stop working until you fetch it again.</item>
+        <item quantity="other">Deletes all %1$d fetched packages from this phone. Plugins that need them stop working until you fetch them again.</item>
+    </plurals>
+    <plurals name="trash_empty_body">
+        <item quantity="one">Deletes %1$s for good: %2$d file, %3$s. This cannot be undone. Exported copies are not affected.</item>
+        <item quantity="other">Deletes %1$s for good: %2$d files, %3$s. This cannot be undone. Exported copies are not affected.</item>
+    </plurals>
+    <plurals name="backup_taken">
+        <item quantity="one">Taken %1$s, %2$d file.</item>
+        <item quantity="other">Taken %1$s, %2$d files.</item>
+    </plurals>
+    <string name="mirror_note">This phone\'s version stays the original. When both sides changed, you choose and both copies are kept.</string>
+    <string name="mirror_conflict_note">Nothing is overwritten. The folder\'s copy is saved beside yours, ending in .conflict-, until you choose.</string>
+    <plurals name="mirror_synced">
+        <item quantity="one">%1$d file synced.</item>
+        <item quantity="other">%1$d files synced.</item>
+    </plurals>
+    <plurals name="mirror_need_decision">
+        <item quantity="one">%1$d needs your decision. Nothing was overwritten.</item>
+        <item quantity="other">%1$d need your decision. Nothing was overwritten.</item>
+    </plurals>
 </resources>

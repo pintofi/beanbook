@@ -9,9 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Shorter labels and explanations on the entry form: screen-reader labels no longer say "Tap to", and the dialog that adds an include line is brief. ([#576])
-- One privacy line everywhere: your ledger never leaves the phone unless you share, sync or connect it. Update checks no longer name the sites they ask. ([#575])
-- Warnings and confirmations for backups, remote servers, sharing, plugins, scripts and deleting are shorter and keep the risk. ([#574])
 - The app says ledger everywhere it used to say project, including More, Ledgers. ([#571])
 - A Help row in More opens the user guide on GitHub. ([#570])
 - A template with a reminder posts one notice on the day, which opens the entry; the hours it may come between can be changed. The lock screen never shows a name or amount. ([#564])
@@ -535,6 +532,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#564]: https://github.com/pintofi/beanbook/issues/564
 [#570]: https://github.com/pintofi/beanbook/issues/570
 [#571]: https://github.com/pintofi/beanbook/issues/571
-[#574]: https://github.com/pintofi/beanbook/issues/574
-[#575]: https://github.com/pintofi/beanbook/issues/575
-[#576]: https://github.com/pintofi/beanbook/issues/576

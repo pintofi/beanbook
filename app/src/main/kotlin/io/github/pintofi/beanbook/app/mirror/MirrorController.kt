@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app.mirror
 
 import android.content.Context
+import io.github.pintofi.beanbook.app.R
 import android.net.Uri
 import android.util.Log
 import androidx.documentfile.provider.DocumentFile
@@ -205,9 +206,13 @@ class MirrorController(
         return when {
             plan.isClean -> "Everything is already in sync."
             plan.conflicts.isNotEmpty() ->
-                "$landed file(s) synced. ${plan.conflicts.size} need(s) your decision. " +
-                    "Nothing was overwritten.$refusedNote"
-            else -> "$landed file(s) synced.$refusedNote"
+                context.resources.getQuantityString(R.plurals.mirror_synced, landed, landed) + " " +
+                    context.resources.getQuantityString(
+                        R.plurals.mirror_need_decision,
+                        plan.conflicts.size,
+                        plan.conflicts.size,
+                    ) + refusedNote
+            else -> context.resources.getQuantityString(R.plurals.mirror_synced, landed, landed) + refusedNote
         }
     }
 
