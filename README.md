@@ -629,6 +629,7 @@ accessibility checks. [CONTRIBUTING.md](CONTRIBUTING.md) lists the commands and 
 
 | Document | Contents |
 |---|---|
+| [docs/help.md](docs/help.md) | The user guide: every page below, in order |
 | [docs/getting-started.md](docs/getting-started.md) | First project, adding an entry from outside the app, importing an existing ledger, moving data, troubleshooting |
 | [docs/install-and-updates.md](docs/install-and-updates.md) | Which APK to take, checking a download, updating and uninstalling |
 | [docs/editions.md](docs/editions.md) | Play against Expert, moving between them, and supporting the project |

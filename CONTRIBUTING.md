@@ -404,6 +404,7 @@ A release is a tag, but the text is written before it. For version `x.y.z`:
 
 | Document | Contents |
 |---|---|
+| [docs/help.md](docs/help.md) | The user guide index. The app's Help opens it, so a page or heading is never renamed |
 | [docs/architecture.md](docs/architecture.md) | Components, trust boundaries, process model, dependency direction |
 | [docs/storage-and-backup.md](docs/storage-and-backup.md) | Workspace layout, atomic writes, SAF import and export, archives |
 | [docs/threat-model.md](docs/threat-model.md) | Assets, adversaries, mitigations, accepted risk |

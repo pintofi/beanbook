@@ -109,6 +109,10 @@ jobs:
           pip install --quiet pyyaml
           python3 tools/check-workflows.py
 
+      - name: Links between the documents land
+        # The app's Help opens these pages by address, so a broken or renamed one hurts installed apps.
+        run: python3 tools/check-links.py
+
       - name: The versions written in the README, site and docs are the ones the app uses
         # Typed by hand, so they go stale when a dependency moves. See tools/check-versions.py.
         # fontTools and brotli draw the README badges again to compare them (tools/badges.py); they
