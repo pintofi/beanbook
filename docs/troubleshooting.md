@@ -22,7 +22,7 @@ Android may have closed part of the app to free memory. Tap **Try again**. If it
 
 ## Reporting a problem
 
-**More, Diagnostics** shows what the app recorded while it ran. Passwords, keys and access codes are removed, and entries are never included. Read it, then use **Share the diagnostic report** or **Copy**. Nothing is sent unless you share it. **Clear the recorded log** empties it.
+**More, Diagnostics** shows what the app recorded while it ran. Passwords, keys and access codes are removed, and entries are never included. Read it, then use **Share the diagnostic report** or **Copy all**. Nothing is sent unless you share it. Tap a line to read it whole and hold it to copy just that line. Search and the level chips narrow the list, and **System** shows what Android recorded for the app. **Clear the recorded log** empties it.
 
 ## More
 

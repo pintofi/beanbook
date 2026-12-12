@@ -5,6 +5,33 @@ import io.github.pintofi.beanbook.app.R
 import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.foundation.layout.size
+import io.github.pintofi.beanbook.core.data.LogLevel
+import io.github.pintofi.beanbook.core.data.LogLine
+import io.github.pintofi.beanbook.core.data.parseLogLines
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,7 +54,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
@@ -43,6 +69,7 @@ import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
  * when they choose it. The app itself uploads nothing, in any edition, which is the promise
  * this screen has to be built around rather than an obstacle to work past.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun DiagnosticsScreen(
     read: () -> DiagnosticsRecord,
@@ -51,19 +78,41 @@ fun DiagnosticsScreen(
     onClear: () -> Unit,
     modifier: Modifier = Modifier,
     message: String? = null,
+    readSystem: () -> List<String> = { emptyList() },
+    onCopyLine: (String) -> Unit = {},
 ) {
     var confirmingClear by remember { mutableStateOf(false) }
+    var reads by rememberSaveable { mutableStateOf(0) }
+    var system by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var hidden by rememberSaveable { mutableStateOf(emptyList<String>()) }
+    var expanded by remember { mutableStateOf(emptySet<Int>()) }
 
-    // Read when the screen opens, and again after Clear. Reading once where the screen is
-    // built instead showed whatever the log held at start-up, which is never what is wanted.
-    var reads by remember { mutableStateOf(0) }
-    val record = remember(reads) { read() }
-    val lines = record.lines
+    // Read and parsed off the main thread, when the screen opens, after Clear, and when System is first opened.
+    val record by produceState<DiagnosticsRecord?>(null, reads) {
+        value = withContext(Dispatchers.IO) { read() }
+    }
+    val appLines by produceState<List<LogLine>?>(null, record) {
+        value = record?.let { withContext(Dispatchers.Default) { parseLogLines(it.lines) } }
+    }
+    val systemLines by produceState<List<LogLine>?>(null, system, reads) {
+        value = if (system) withContext(Dispatchers.IO) { parseLogLines(readSystem()) } else null
+    }
+    val lines = (if (system) systemLines else appLines).orEmpty()
 
     // Newest first: the reason anybody opens this is something that just happened.
-    val newestFirst = remember(lines) { lines.asReversed() }
+    val shown = remember(lines, query, hidden) {
+        lines.asReversed().filter { l ->
+            (l.level?.name !in hidden) &&
+                (query.isBlank() || l.raw.contains(query.trim(), ignoreCase = true))
+        }
+    }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    Box(modifier = modifier.fillMaxWidth()) {
     LazyColumn(
-        modifier = modifier
+        state = listState,
+        modifier = Modifier
             .fillMaxWidth()
             .readableMeasureCentred(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
@@ -85,48 +134,105 @@ fun DiagnosticsScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Button(
-                        onClick = onShare,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Share the diagnostic report"
-                        },
-                    ) { Text(stringResource(R.string.share_report)) }
-                    androidx.compose.material3.OutlinedButton(
-                        onClick = onCopy,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Copy the diagnostic report"
-                        },
-                    ) { Text(stringResource(R.string.copy)) }
+                    val shareCd = stringResource(R.string.share_report_cd)
+                    val copyCd = stringResource(R.string.copy_report_cd)
+                    val clearCd = stringResource(R.string.clear_log_cd)
+                    Button(onClick = onShare, modifier = Modifier.semantics { contentDescription = shareCd }) {
+                        Text(stringResource(R.string.share_report))
+                    }
+                    OutlinedButton(onClick = onCopy, modifier = Modifier.semantics { contentDescription = copyCd }) {
+                        Text(stringResource(R.string.copy_all))
+                    }
                     OutlinedButton(
                         onClick = { confirmingClear = true },
-                        modifier = Modifier.semantics { contentDescription = "Clear the recorded log" },
+                        modifier = Modifier.semantics { contentDescription = clearCd },
                     ) { Text(stringResource(R.string.clear)) }
                 }
                 message?.let { StatusLine(it) }
-                FolioHeading(
-                    if (lines.isEmpty()) {
-                        "Nothing recorded yet."
-                    } else {
-                        val count = if (lines.size == 1) "1 line" else "${lines.size} lines"
-                        "$count · ${describeSize(record.sizeBytes)} kept on this device"
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                    listOf(false, true).forEachIndexed { i, isSystem ->
+                        SegmentedButton(
+                            selected = system == isSystem,
+                            onClick = { system = isSystem; expanded = emptySet() },
+                            shape = SegmentedButtonDefaults.itemShape(i, 2),
+                        ) {
+                            Text(
+                                stringResource(
+                                    if (isSystem) R.string.diagnostics_system else R.string.diagnostics_app,
+                                ),
+                            )
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    label = { Text(stringResource(R.string.diagnostics_search)) },
+                    singleLine = true,
+                    leadingIcon = { Icon(Icons.Filled.Search, null) },
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            val clearSearch = stringResource(R.string.diagnostics_search_clear_cd)
+                            IconButton(
+                                onClick = { query = "" },
+                                modifier = Modifier.semantics { contentDescription = clearSearch },
+                            ) {
+                                Icon(Icons.Filled.Close, null)
+                            }
+                        }
                     },
+                    modifier = Modifier.fillMaxWidth(),
                 )
+                LevelChips(lines, hidden) { hidden = it }
+                val loaded = if (system) systemLines != null else appLines != null
+                if (system) {
+                    Text(
+                        stringResource(R.string.diagnostics_system_note),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = Measure.tight),
+                    )
+                }
+                if (loaded) {
+                    FolioHeading(
+                        when {
+                            lines.isEmpty() -> stringResource(
+                                if (system) R.string.diagnostics_system_empty else R.string.diagnostics_empty,
+                            )
+                            shown.isEmpty() -> stringResource(R.string.diagnostics_no_match)
+                            system -> pluralStringResource(R.plurals.diagnostics_lines, lines.size, lines.size)
+                            else -> stringResource(
+                                R.string.diagnostics_summary,
+                                pluralStringResource(R.plurals.diagnostics_lines, lines.size, lines.size),
+                                describeSize(record?.sizeBytes ?: 0L),
+                            )
+                        },
+                    )
+                }
             }
         }
-        // Wrapped, with a hairline between lines (device audit 2026-10-10): lines that scrolled
-        // sideways one by one were cut at the right edge, and nothing said they went further --
-        // the useful end of "script beangrow_config -> F..." could not be read on the phone.
-        // Each line keeps its own row, so the timestamp still starts every entry.
-        items(newestFirst) { line ->
-            Text(
+        // Each entry keeps its own row, with a hairline between (device audit 2026-10-10: lines that scrolled
+        // sideways were cut at the edge and nothing said they went further).
+        items(shown, key = { it.id }, contentType = { it.level }) { line ->
+            LogRow(
                 line,
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 6.dp, horizontal = Measure.tight),
+                expanded = line.id in expanded,
+                onToggle = { expanded = if (line.id in expanded) expanded - line.id else expanded + line.id },
+                onCopyLine = onCopyLine,
             )
             LedgerHairline()
         }
+    }
+    if (listState.firstVisibleItemIndex > 1) {
+        val cd = stringResource(R.string.diagnostics_newest_cd)
+        SmallFloatingActionButton(
+            onClick = { scope.launch { listState.animateScrollToItem(0) } },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(Measure.gutter)
+                .semantics { contentDescription = cd },
+        ) { Text(stringResource(R.string.diagnostics_newest), modifier = Modifier.padding(horizontal = 12.dp)) }
+    }
     }
 
     if (confirmingClear) {
@@ -155,6 +261,41 @@ fun DiagnosticsScreen(
     }
 }
 
+/** One chip per level, with how many lines each has; a chip turned off hides that level. */
+@Composable
+private fun LevelChips(lines: List<LogLine>, hidden: List<String>, onChange: (List<String>) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(Measure.snug),
+    ) {
+        for (level in listOf(LogLevel.ERROR, LogLevel.WARN, LogLevel.INFO, LogLevel.DEBUG)) {
+            val n = lines.count { it.level == level }
+            val on = level.name !in hidden
+            val label = pluralStringResource(
+                when (level) {
+                    LogLevel.ERROR -> R.plurals.diagnostics_errors
+                    LogLevel.WARN -> R.plurals.diagnostics_warnings
+                    LogLevel.INFO -> R.plurals.diagnostics_info
+                    LogLevel.DEBUG -> R.plurals.diagnostics_debug
+                },
+                n, n,
+            )
+            val cd = stringResource(if (on) R.string.diagnostics_chip_on else R.string.diagnostics_chip_off, label)
+            FilterChip(
+                selected = on,
+                onClick = { onChange(if (on) hidden + level.name else hidden - level.name) },
+                label = { Text(label) },
+                leadingIcon = if (on) {
+                    { Icon(Icons.Filled.Check, null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
+                } else {
+                    null
+                },
+                modifier = Modifier.semantics { contentDescription = cd },
+            )
+        }
+    }
+}
+
 /** Bytes as a person reads them, so a small log does not report itself as "0 KB". */
 private fun describeSize(bytes: Long): String =
     if (bytes < 1024) "$bytes bytes" else "${bytes / 1024} KB"
@@ -174,4 +315,6 @@ data class DiagnosticsUi(
     val onShare: () -> Unit,
     val onClear: () -> Unit,
     val message: String? = null,
+    val readSystem: () -> List<String> = { emptyList() },
+    val onCopyLine: (String) -> Unit = {},
 )

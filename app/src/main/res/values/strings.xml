@@ -579,4 +579,40 @@
     <string name="update_check_note_monthly">It checks about once a month, when Android allows, and tells you if something is newer.</string>
     <string name="updates_notifications_off">Notifications are off, so a newer version shows only on this screen.</string>
     <string name="updates_notifications_settings">Notification settings</string>
+    <string name="copy_all">Copy all</string>
+    <string name="copy_line">Copy line</string>
+    <string name="share_report_cd">Share the diagnostic report</string>
+    <string name="copy_report_cd">Copy the diagnostic report</string>
+    <string name="clear_log_cd">Clear the recorded log</string>
+    <string name="diagnostics_app">App</string>
+    <string name="diagnostics_system">System</string>
+    <string name="diagnostics_system_note">Android\'s own record for this app. It is cleared when the phone restarts.</string>
+    <string name="diagnostics_search">Search the log</string>
+    <string name="diagnostics_search_clear_cd">Clear the search</string>
+    <string name="diagnostics_empty">Nothing recorded yet.</string>
+    <string name="diagnostics_system_empty">Android kept nothing for this app since it started.</string>
+    <string name="diagnostics_no_match">No lines match. Clear the search or turn on more levels.</string>
+    <string name="diagnostics_newest">Newest</string>
+    <string name="diagnostics_newest_cd">Jump to the newest line</string>
+    <string name="diagnostics_line_copied">The line is on the clipboard.</string>
+    <string name="diagnostics_summary">%1$s · %2$s kept on this device</string>
+    <string name="diagnostics_chip_on">Showing %1$s</string>
+    <string name="diagnostics_chip_off">Show %1$s</string>
+    <string name="level_error">Error</string>
+    <string name="level_warning">Warning</string>
+    <string name="level_info">Info</string>
+    <string name="level_debug">Debug</string>
+    <string name="level_none">Note</string>
+    <string name="diagnostics_copy_line_action">Copy this line</string>
+    <string name="diagnostics_expand">Show the whole line</string>
+    <string name="diagnostics_collapse">Show less</string>
+    <string name="state_expanded">Expanded</string>
+    <string name="state_collapsed">Collapsed</string>
+    <!-- Level, tag, time, then the message, for a screen reader. -->
+    <string name="diagnostics_row_cd">%1$s, %2$s, %3$s. %4$s</string>
+    <plurals name="diagnostics_lines"><item quantity="one">%1$d line</item><item quantity="other">%1$d lines</item></plurals>
+    <plurals name="diagnostics_errors"><item quantity="one">%1$d error</item><item quantity="other">%1$d errors</item></plurals>
+    <plurals name="diagnostics_warnings"><item quantity="one">%1$d warning</item><item quantity="other">%1$d warnings</item></plurals>
+    <plurals name="diagnostics_info"><item quantity="one">%1$d info</item><item quantity="other">%1$d info</item></plurals>
+    <plurals name="diagnostics_debug"><item quantity="one">%1$d debug</item><item quantity="other">%1$d debug</item></plurals>
 </resources>
