@@ -516,4 +516,10 @@
         <item quantity="other">This entry has %1$d comments. They stay where they are when you save.</item>
     </plurals>
     <string name="template_applied_note">Accounts, payee, description and amounts are kept. The date is not: a template uses the date you enter.</string>
+    <string name="appearance_ledger_colour">Each ledger has its own colour, so you can tell them apart.</string>
+    <string name="widgets_hide_detail">Widgets show a label and time instead of amounts. Amounts are always hidden on the lock screen.</string>
+    <string name="appearance_figures_note">Postings and balances are in ink, because a negative figure is ordinary in double-entry. Figures use a fixed-width face so decimal points line up.</string>
+    <string name="compact_rows_detail">Shorter rows, so more fit on a screen.</string>
+    <string name="diagnostics_intro">What the app recorded while it ran. Passwords and keys are removed, and your entries are never in it. Nothing is sent unless you share it.</string>
+    <string name="diagnostics_clear_body">Removes what has been recorded so far. Your ledger, documents and settings are not changed.</string>
 </resources>

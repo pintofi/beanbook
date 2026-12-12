@@ -14,12 +14,12 @@ backup/AppDataSource.kt 2
 importing/ImportDialogs.kt 2
 sharing/Sharing.kt 1
 ui/AccountsScreen.kt 16
-ui/AppearanceScreen.kt 19
+ui/AppearanceScreen.kt 15
 ui/BackupScreen.kt 18
 ui/BalancesScreen.kt 1
 ui/CropCanvas.kt 1
 ui/CropPage.kt 4
-ui/DiagnosticsScreen.kt 6
+ui/DiagnosticsScreen.kt 4
 ui/DirectiveEntryScreen.kt 3
 ui/DocumentViewer.kt 8
 ui/DocumentsScreen.kt 16
