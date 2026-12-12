@@ -187,8 +187,7 @@ fun DocumentsScreen(
             // Asked for at the moment it is needed, with the reason, rather than at first
             // launch: nothing else in this app needs the camera.
             Text(
-                "Photographing a receipt needs the camera. Nothing else in the app uses it, " +
-                    "and photos stay on this device.",
+                stringResource(R.string.camera_note),
                 style = MaterialTheme.typography.bodySmall,
             )
             Button(onClick = { askForCamera.launch(Manifest.permission.CAMERA) }) {
@@ -264,8 +263,7 @@ fun DocumentsScreen(
                 }
             }
             Text(
-                "${capture.pages.size} page${if (capture.pages.size == 1) "" else "s"}. " +
-                    "Tap one to rotate, crop or change how it is rendered.",
+                pluralStringResource(R.plurals.pages_note, capture.pages.size, capture.pages.size),
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -288,8 +286,7 @@ fun DocumentsScreen(
                 singleLine = true,
                 supportingText = {
                     Text(
-                        "Added to the file name so you can tell documents apart. " +
-                            "Letters, numbers and dashes.",
+                        stringResource(R.string.document_name_hint),
                     )
                 },
                 modifier = Modifier

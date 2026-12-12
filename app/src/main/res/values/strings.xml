@@ -504,4 +504,16 @@
     <string name="sharing_editing_on">Editing is on. Changes from the other device are saved to this ledger until you stop sharing.</string>
     <string name="sharing_can_edit_detail">The other device can change your ledger in Fava\'s editor. Each change can be undone.</string>
     <string name="scripts_kept">Kept %1$s</string>
+    <string name="camera_note">The camera is used only to photograph receipts. Photos stay on this phone.</string>
+    <plurals name="pages_note">
+        <item quantity="one">%1$d page. Tap it to rotate or crop.</item>
+        <item quantity="other">%1$d pages. Tap one to rotate or crop.</item>
+    </plurals>
+    <string name="document_name_hint">Added to the file name. Letters, numbers and dashes.</string>
+    <string name="entry_by_hand">This entry was written by hand. Saving it here keeps every word and figure.</string>
+    <plurals name="entry_comments_kept">
+        <item quantity="one">This entry has a comment. It stays where it is when you save.</item>
+        <item quantity="other">This entry has %1$d comments. They stay where they are when you save.</item>
+    </plurals>
+    <string name="template_applied_note">Accounts, payee, description and amounts are kept. The date is not: a template uses the date you enter.</string>
 </resources>
