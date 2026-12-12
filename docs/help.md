@@ -10,6 +10,7 @@ The guide to using Beanbook. The app's **Help** row (More, Help) opens this page
 
 ## Using the app
 
+- [Home](home.md), [Entries](entries.md), [Journal](journal.md), [Balances](balances.md) and [Reports](reports.md): the five tabs.
 - [Documents and scanning](documents-and-scanning.md): filing receipts and other documents, and the scanner.
 - [Widgets](widgets.md): the Balances and Net worth widgets.
 - [Share on Wi-Fi](share-on-wifi.md): opening Reports from another device on your Wi-Fi.

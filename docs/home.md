@@ -1,0 +1,24 @@
+# Home
+
+Home is the first page you see. It answers questions the Journal cannot: where you stand, where the money went, and what needs your attention. It also lists entries that are due.
+
+## Use it
+
+1. Open **Home** from the bottom bar.
+2. Read the cards from the top. Tapping a card opens the page behind it: Balances, the Journal, Documents, the mirror or Plugins.
+3. At the bottom, tap **Customise Home** to turn cards on or off and choose their order.
+
+## The cards
+
+- **Headline figures**: net worth, income and expenses.
+- **Where the money went**: spending by category, against the period before. You choose the period and how many categories to list.
+- **Needs attention**: ledger errors, documents that are not linked, and the mirror, in one place.
+- **Uncleared and pending**: every entry marked with `!`.
+- **Due**: entries from [templates with a reminder](getting-started.md). It sits at the top of Home, whatever cards you choose.
+
+## Good to know
+
+- Home, the Journal and Balances share one set of [filters](journal.md#filters).
+- The valuation switch (**Units**, **At cost**, **Market value**) changes how Home, Balances and the widgets show figures. See [Balances](balances.md#units-at-cost-and-market-value).
+- **What's new** shows what changed in the version you are running, once after an update.
+- Card choices belong to the phone, not the ledger. They travel in a backup only if you tick app data.
