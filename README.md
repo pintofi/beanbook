@@ -632,7 +632,7 @@ accessibility checks. [CONTRIBUTING.md](CONTRIBUTING.md) lists the commands and 
 | [docs/help.md](docs/help.md) | The user guide: every page below, in order |
 | [docs/getting-started.md](docs/getting-started.md) | First project, adding an entry from outside the app, importing an existing ledger, moving data, troubleshooting |
 | [docs/install-and-updates.md](docs/install-and-updates.md) | Which APK to take, checking a download, updating and uninstalling |
-| [docs/editions.md](docs/editions.md) | Play against Expert, moving between them, and supporting the project |
+| [docs/editions.md](docs/editions.md) | Play against Expert, and moving between them |
 | [docs/documents-and-scanning.md](docs/documents-and-scanning.md) | Filing receipts and other documents, and the scanner |
 | [docs/widgets.md](docs/widgets.md) | The Balances and Net worth widgets |
 | [docs/share-on-wifi.md](docs/share-on-wifi.md) | Opening Reports from another device on your Wi-Fi |
