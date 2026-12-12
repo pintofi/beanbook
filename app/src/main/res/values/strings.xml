@@ -264,7 +264,7 @@
     <string name="select_your_beancount_file">Choose your main Beancount file</string>
     <string name="import_row_detail">Any file name. Then allow its folder, so the files it includes are copied as they are</string>
     <string name="import_needs_folder_title">%1$s includes other files</string>
-    <string name="import_needs_folder_body">Android gave Beanbook only %1$s. To read the files it includes, allow the folder that holds it. Nothing else there is read or changed.</string>
+    <string name="import_needs_folder_body">Android gave Beanbook only %1$s. Allow the folder that holds it so the files it includes can be read.</string>
     <plurals name="import_needs_folder_up">
         <item quantity="one">Some are %1$d folder above it. Choose that folder.</item>
         <item quantity="other">Some are %1$d folders above it. Choose that folder.</item>
@@ -497,7 +497,7 @@
     <string name="packages_source_warning">From the Python package index. Other people\'s code, running with this app\'s permissions like a plugin.</string>
     <string name="packages_network_note">Some plugins need libraries such as numpy or pandas. They download only when you ask, after you see the list.</string>
     <string name="plugins_no_download">This edition cannot download plugins. Add one from a file above.</string>
-    <string name="packages_update_note">Your current versions are kept. If the new ones do not load, the old ones come back. Plugins and scripts may behave differently.</string>
+    <string name="packages_update_note">Your current versions are kept, and come back if the new ones do not load. Plugins and scripts may behave differently.</string>
     <string name="scripts_saved_note">Copies kept when you ran them. Editing the original does not change these.</string>
     <string name="scripts_remove_body">Deletes the kept copy. The file you picked it from is not touched.</string>
     <string name="sharing_restarted">Reports restarted, so the share is read only again. Stop and start sharing to allow editing.</string>
@@ -520,6 +520,6 @@
     <string name="widgets_hide_detail">Widgets show a label and time instead of amounts. Amounts are always hidden on the lock screen.</string>
     <string name="appearance_figures_note">Postings and balances are in ink, because a negative figure is ordinary in double-entry. Figures use a fixed-width face so decimal points line up.</string>
     <string name="compact_rows_detail">Shorter rows, so more fit on a screen.</string>
-    <string name="diagnostics_intro">What the app recorded while it ran. Passwords and keys are removed, and your entries are never in it. Nothing is sent unless you share it.</string>
+    <string name="diagnostics_intro">What the app recorded while it ran, without passwords, keys or entries. Nothing is sent unless you share it.</string>
     <string name="diagnostics_clear_body">Removes what has been recorded so far. Your ledger, documents and settings are not changed.</string>
 </resources>
