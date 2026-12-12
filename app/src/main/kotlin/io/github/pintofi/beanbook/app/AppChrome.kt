@@ -165,7 +165,9 @@ internal fun LedgerTopBar(
                     HealthRule(healthy = healthy)
                     androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp))
                 }
-                Column {
+                // Shrinks to leave the caret and the Help button their room: at large text the
+                // lines end in an ellipsis rather than squeezing the caret away.
+                Column(modifier = Modifier.weight(1f, fill = false)) {
                     // The title changes when the app moves, and it changes *as* the app
                     // moves: a section's name rises into place and the project's name settles
                     // back, so the bar and the page are telling the same story.
