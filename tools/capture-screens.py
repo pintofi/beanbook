@@ -200,6 +200,8 @@ def reset_app(dev, package, theme, dynamic=False):
     dev.shell(
         f"run-as {package} sh -c 'mkdir -p files/projects files/state && cp -r /data/local/tmp/household "
         f"files/projects/ && printf household > files/state/active-project && "
+        # No What's new sheet and no tour over the screens: both are recorded as already shown.
+        f"printf \"99.0.0\\n\" > files/state/whats-new && printf \"seen\\n\" > files/state/tour && "
         f"printf \"{theme.upper()}\\n{str(dynamic).lower()}\\n\" > files/state/appearance'"
     )
     dev.shell("rm -rf /data/local/tmp/household")
@@ -294,15 +296,30 @@ def documents(dev):
 
 def more(dev):
     dev.tap("More")
-    dev.wait_for("Projects", prefix=True)
+    dev.wait_for("Ledgers", prefix=True)
     time.sleep(1.0)
 
 
-def more_end(dev):
-    """More scrolled down to Remote, Share on Wi-Fi, Plugins and Scripts."""
+def more_top(dev):
+    """More from its first row, whatever the last screen left it scrolled to."""
     dev.tap("More")
-    dev.wait_for("Projects", prefix=True)
-    dev.scroll_to("Scripts", prefix=True)
+    for _ in range(3):
+        dev.shell("input swipe 540 450 540 1500 250")
+        time.sleep(0.5)
+    dev.wait_for("Ledgers", prefix=True)
+
+
+def more_end(dev):
+    """More scrolled down once: Backup and Mirror, then Remote, Share on Wi-Fi and Plugins."""
+    more_top(dev)
+    dev.swipe_up()
+    time.sleep(1.0)
+
+
+def more_app(dev):
+    """More scrolled to the end: the This app group, from Help to Restart the app."""
+    more_top(dev)
+    dev.scroll_to("Restart the app", prefix=True)
     time.sleep(1.0)
 
 
@@ -326,6 +343,7 @@ SCREENS = {
     "documents": (documents, None),
     "more": (more, None),
     "more_end": (more_end, None),
+    "more_app": (more_app, None),
     "plugins": (plugins, None),
 }
 ORDER = list(SCREENS)
@@ -338,7 +356,7 @@ FDROID_DIR = ROOT / "fastlane" / "metadata" / "android" / "en-US" / "images" / "
 STAMP = README_DIR / "capture.json"
 # What the README calls each screen it shows.
 README_NAMES = {"home": "home", "detail": "entry", "preview": "form4", "balances": "balances", "journal": "journal",
-                "reports": "reports", "documents": "documents", "more": "more", "more_end": "more2", "plugins": "plugins"}
+                "reports": "reports", "documents": "documents", "more": "more", "more_end": "more2", "more_app": "more3", "plugins": "plugins"}
 # The store listing, in the order it shows: (file number, screen, theme).
 FDROID_SET = [(1, "home", "light"), (2, "journal", "light"), (3, "preview", "light"), (4, "balances", "light"),
               (5, "reports", "light"), (6, "documents", "light"), (7, "more", "light"), (8, "home", "dark")]

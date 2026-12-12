@@ -50,7 +50,7 @@
           "y": 81.1
         }
       ],
-      "notes_image": "0470d14463d43d1e9a1bee8d18e40aa61865c5d2aab4fcfdc6c31a266a333b69"
+      "notes_image": "7ce5d2a72958984100de814d090714db7f54aecbe8e05bd27050a78fd91297ea"
     },
     {
       "id": "journal",
@@ -95,7 +95,7 @@
           "y": 80.2
         }
       ],
-      "notes_image": "de57f1da524d3468bd1cafae3bf955b749e3a939925d67a9164f1a1af0e3d1e4"
+      "notes_image": "ca202bda9cecb131ab807b0ccf03efa59a51aa4bd16b498111a0999d19f12975"
     },
     {
       "id": "detail",
@@ -140,7 +140,7 @@
           "y": 69.7
         }
       ],
-      "notes_image": "198d9c0c82607b06c5a3b40f78fd1b8e82c195cd00daee08cdcacd4877bdba60"
+      "notes_image": "9db19d8fa3435b10857d6829d79b05224dc2ce2937e11bb0093dc1eb7df43157"
     },
     {
       "id": "entry",
@@ -186,7 +186,7 @@
           "y": 62.8
         }
       ],
-      "notes_image": "fcc8fb62df28e20e346eacd1f3860edb65274a25d630b0e88752b9cd4e4e5ca6"
+      "notes_image": "40ceb5612cf4721bae30a28687575624708c575cc3c7413d1d8f29087e4034f9"
     },
     {
       "id": "preview",
@@ -232,7 +232,7 @@
           "y": 81.8
         }
       ],
-      "notes_image": "916d0ad7f63f63d2dff40dc2e32e9aa5980b85fc0a3e8331b1767fc5b1e77445"
+      "notes_image": "f43ee7c6bc215ede63e67952ca70a1a6109c152e2011c8cf1906999443ab7716"
     },
     {
       "id": "balances",
@@ -270,7 +270,7 @@
           "y": 43.8
         }
       ],
-      "notes_image": "bbf0e6f985ab4c68de5d20896742e2cebda171efad385e50105780719610f72d"
+      "notes_image": "c7b50dd6f9ca0233573b93400207ac1135ea76fdddf0d37faa30f6828922aa68"
     },
     {
       "id": "reports",
@@ -308,7 +308,7 @@
           "text": "Income and expenses by month, drawn from the ledger itself."
         }
       ],
-      "notes_image": "088bd772bbc782dcfbcc8584d26adf871f0233fdb085dd23bbee7024569d44e0"
+      "notes_image": "15da16b7745b4651e675bf6bbaa677556435b2c5cfcd9a3319175fca944871dc"
     },
     {
       "id": "documents",
@@ -340,20 +340,20 @@
           "y": 39.9
         }
       ],
-      "notes_image": "a13e377013d131847f254f8794e204b16fbdd0a98f58070c5c3dcaf8b9968eac"
+      "notes_image": "489251ac298aa2650b5041ed4bca356dcb5d0f7a65825448058de46c5ae0ad2c"
     },
     {
       "id": "more",
-      "alt": "The More menu: Projects, Accounts, Entry files, Files and Documents under Your ledger.",
+      "alt": "The top of the More menu under Your ledger: Ledgers, Accounts, Entry files, Files and Documents.",
       "title": "More",
-      "caption": "Ledgers, accounts, files, documents, backup and settings, kept out of the way of the five main screens.",
-      "overview": "Everything that is not one of the five main screens, in one list.",
+      "caption": "Ledgers, accounts, files and documents, kept out of the way of the five main screens.",
+      "overview": "Everything that is not one of the five main screens, in one list. This is the first part.",
       "notes": [
         {
-          "target": "Projects",
-          "label": "Your ledger",
-          "text": "Ledgers, accounts, the ledger files themselves, and documents.",
-          "x": 29.7,
+          "target": "Ledgers",
+          "label": "Ledgers",
+          "text": "Open, create, import or delete a ledger.",
+          "x": 29.5,
           "y": 24.2
         },
         {
@@ -369,15 +369,126 @@
           "text": "Choose which file each kind of entry is saved to.",
           "x": 31.2,
           "y": 47.9
+        },
+        {
+          "target": "Files",
+          "label": "Files",
+          "text": "Read and edit the ledger's text files, and search them.",
+          "x": 26.6,
+          "y": 59.8
+        },
+        {
+          "target": "Documents",
+          "label": "Documents",
+          "text": "Receipts and statements, filed against entries.",
+          "x": 32.4,
+          "y": 71.7
         }
       ],
-      "notes_image": "f06ef51bd14894089be2943c8bb7192e4c257ce03576ec252f1c1838f60fe605"
+      "notes_image": "dbeaa430f9485641202cc8af7b266da914e947d1eaba94e5bc56d9a31ae6b810"
+    },
+    {
+      "id": "more_end",
+      "alt": "The middle of the More menu: Backup and Mirror under Keep it safe, then Remote, Share on Wi-Fi and Plugins.",
+      "title": "More, continued",
+      "caption": "Backup and mirror, your own Fava server, reports on your Wi-Fi, and plugins.",
+      "overview": "The second part of More: keeping the ledger safe, reaching it from elsewhere, and adding to it.",
+      "notes": [
+        {
+          "target": "Backup",
+          "label": "Backup",
+          "text": "Write a backup, restore one, or schedule them.",
+          "x": 28.9,
+          "y": 23.4
+        },
+        {
+          "target": "Mirror",
+          "label": "Mirror",
+          "text": "Keep a copy in a folder you choose, updated as you work.",
+          "x": 27.8,
+          "y": 35.2
+        },
+        {
+          "target": "Remote",
+          "label": "Remote",
+          "text": "Show the reports from a Fava server you run yourself.",
+          "x": 29.2,
+          "y": 54.1
+        },
+        {
+          "target": "Share on Wi-Fi",
+          "label": "Share on Wi-Fi",
+          "text": "Open your Reports from a laptop on the same Wi-Fi.",
+          "x": 35.0,
+          "y": 63.1
+        },
+        {
+          "target": "Plugins",
+          "label": "Plugins",
+          "text": "Add checks, entries and report pages; the Expert edition can also look for updates.",
+          "x": 28.9,
+          "y": 81.9
+        }
+      ],
+      "notes_image": "0a0e294abcccb2251b7498a06e5d60266fcd2d8c97d3b9fde50f95d242a9f422"
+    },
+    {
+      "id": "more_app",
+      "alt": "The end of the More menu under This app: Take the tour, Appearance, Diagnostics, Licences, About and Restart the app.",
+      "title": "More, the app itself",
+      "caption": "The tour, appearance, the recorded log, licences and version.",
+      "overview": "The last part of More: the app itself.",
+      "notes": [
+        {
+          "target": "Take the tour",
+          "label": "Take the tour",
+          "text": "A few short pages on what each part of the app does.",
+          "x": 33.8,
+          "y": 17.8
+        },
+        {
+          "target": "Appearance",
+          "label": "Appearance",
+          "text": "Theme, dark mode and colours.",
+          "x": 32.9,
+          "y": 29.8
+        },
+        {
+          "target": "Diagnostics",
+          "label": "Diagnostics",
+          "text": "What the app recorded, to copy or share when you report a problem.",
+          "x": 32.7,
+          "y": 38.7
+        },
+        {
+          "target": "Licences",
+          "label": "Licences",
+          "text": "This app's licence, and everything it is built on.",
+          "x": 30.2,
+          "y": 50.6
+        },
+        {
+          "target": "About",
+          "label": "About",
+          "text": "Version, licence and contact.",
+          "x": 27.6,
+          "y": 62.6
+        },
+        {
+          "target": "Restart the app",
+          "label": "Restart the app",
+          "text": "Close Beanbook and open it again, reading your files afresh.",
+          "x": 35.8,
+          "y": 75.1
+        }
+      ],
+      "notes_image": "c5fbb396406db92039f5941288fc496ace3ccb465be901ad93aa02828389e299"
     }
   ],
   "capture": {
-    "on": "2026-12-10",
+    "on": "2026-12-13",
     "app": "1.0.8",
-    "commit": "067a65f9db15b46eaf42a6f6364216f099a52528",
+    "commit": "d52c25e2f2d4dc0f1dcb29a0653a74c2b4314746",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",

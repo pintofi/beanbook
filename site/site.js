@@ -480,13 +480,13 @@
       },
       "more": {
         "title": "More",
-        "overview": "Everything that is not one of the five main screens, in one list.",
+        "overview": "Everything that is not one of the five main screens, in one list. This is the first part.",
         "notes": [
           {
-            "x": 29.7,
+            "x": 29.5,
             "y": 24.2,
-            "label": "Your ledger",
-            "text": "Ledgers, accounts, the ledger files themselves, and documents."
+            "label": "Ledgers",
+            "text": "Open, create, import or delete a ledger."
           },
           {
             "x": 30.6,
@@ -499,6 +499,96 @@
             "y": 47.9,
             "label": "Entry files",
             "text": "Choose which file each kind of entry is saved to."
+          },
+          {
+            "x": 26.6,
+            "y": 59.8,
+            "label": "Files",
+            "text": "Read and edit the ledger's text files, and search them."
+          },
+          {
+            "x": 32.4,
+            "y": 71.7,
+            "label": "Documents",
+            "text": "Receipts and statements, filed against entries."
+          }
+        ]
+      },
+      "more_end": {
+        "title": "More, continued",
+        "overview": "The second part of More: keeping the ledger safe, reaching it from elsewhere, and adding to it.",
+        "notes": [
+          {
+            "x": 28.9,
+            "y": 23.4,
+            "label": "Backup",
+            "text": "Write a backup, restore one, or schedule them."
+          },
+          {
+            "x": 27.8,
+            "y": 35.2,
+            "label": "Mirror",
+            "text": "Keep a copy in a folder you choose, updated as you work."
+          },
+          {
+            "x": 29.2,
+            "y": 54.1,
+            "label": "Remote",
+            "text": "Show the reports from a Fava server you run yourself."
+          },
+          {
+            "x": 35.0,
+            "y": 63.1,
+            "label": "Share on Wi-Fi",
+            "text": "Open your Reports from a laptop on the same Wi-Fi."
+          },
+          {
+            "x": 28.9,
+            "y": 81.9,
+            "label": "Plugins",
+            "text": "Add checks, entries and report pages; the Expert edition can also look for updates."
+          }
+        ]
+      },
+      "more_app": {
+        "title": "More, the app itself",
+        "overview": "The last part of More: the app itself.",
+        "notes": [
+          {
+            "x": 33.8,
+            "y": 17.8,
+            "label": "Take the tour",
+            "text": "A few short pages on what each part of the app does."
+          },
+          {
+            "x": 32.9,
+            "y": 29.8,
+            "label": "Appearance",
+            "text": "Theme, dark mode and colours."
+          },
+          {
+            "x": 32.7,
+            "y": 38.7,
+            "label": "Diagnostics",
+            "text": "What the app recorded, to copy or share when you report a problem."
+          },
+          {
+            "x": 30.2,
+            "y": 50.6,
+            "label": "Licences",
+            "text": "This app's licence, and everything it is built on."
+          },
+          {
+            "x": 27.6,
+            "y": 62.6,
+            "label": "About",
+            "text": "Version, licence and contact."
+          },
+          {
+            "x": 35.8,
+            "y": 75.1,
+            "label": "Restart the app",
+            "text": "Close Beanbook and open it again, reading your files afresh."
           }
         ]
       }
