@@ -219,6 +219,13 @@ Attach file buttons). The files are attached to a new entry as they are and file
 a share is refused while documents are being worked on, while connected to a server, and while an entry is open.
 Nothing is sent anywhere.
 
+Reminders (a template can repeat) add one notice, built on the phone from the person's own templates. A periodic
+check reads only the templates file and two small device files (the hours and the last day noticed); it makes no
+network request. The notice names the template only once the phone is unlocked; the lock screen shows "an entry is
+due", and no amount is ever put in a notice. Tapping it carries only a page name, checked against the app's own
+list like every other notice, and opens the form filled in. Nothing is written to a ledger until the person
+presses Save.
+
 ### 3.9 Our own bugs (T10)
 
 Treated as a first-class threat, because it is the most probable one: journaled atomic
@@ -257,7 +264,7 @@ no success is reported before a durable, re-parsed write.
   cookies, and is shown on screen before it can be shared. It is a log of what the app did,
   so it can still contain file names and messages from the engine; read it before sending.
 - Permissions requested: `CAMERA` (at point of use), `INTERNET`, `POST_NOTIFICATIONS`
-  (the notice while work or sharing continues), `FOREGROUND_SERVICE` (with the data-sync and
+  (the notice while work or sharing continues, and the reminders you set), `FOREGROUND_SERVICE` (with the data-sync and
   special-use types), `WAKE_LOCK` (held with a timeout while a save or install finishes),
   `ACCESS_NETWORK_STATE` (to find the Wi-Fi address when sharing) and `RECEIVE_BOOT_COMPLETED`
   (added by the scheduler library for backups). No storage permissions; SAF only. No

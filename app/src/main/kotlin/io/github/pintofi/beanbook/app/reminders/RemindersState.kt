@@ -34,12 +34,13 @@ class RemindersState(
     val requested = MutableStateFlow<ReminderEntry?>(null)
 
     fun refresh() {
-        scope.launch {
-            val today = LocalDate.now()
-            _due.value = withContext(Dispatchers.IO) {
-                workspace.listProjects().flatMap { store.due(it, today) }
-            }
-        }
+        scope.launch { _due.value = load() }
+    }
+
+    /** What is due now, in every project. */
+    suspend fun load(): List<DueReminder> {
+        val today = LocalDate.now()
+        return withContext(Dispatchers.IO) { workspace.listProjects().flatMap { store.due(it, today) } }
     }
 
     /** The oldest waiting occurrence of [reminder] is handled: saved, or marked done. */

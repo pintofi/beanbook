@@ -53,6 +53,11 @@ entry shows under **Due** at the top of Home. **Enter** opens the form on that d
 save it yourself; **Mark done** clears it without adding an entry, for one you made elsewhere or want to skip. Days you
 missed queue up oldest first. A reminder is kept with its template, in backups too.
 
+On the day, Beanbook also posts one notice ("Rent is due"); tapping it opens the form for that entry, or the Due list when
+several are waiting. On the lock screen it says only that an entry is due, and it never shows an amount. Notices come between
+8:00 and 22:00 by default; **Change hours** in the reminder dialog sets the hours for this phone. If notifications are off, the
+dialog says so and Home still lists what is due.
+
 **Shared photos and PDFs.** A JPEG, PNG or PDF (up to ten at a time, each at most 25 MiB) opens the form with the
 files attached as they are, the same as **Attach file** in the form. They are filed with the entry when you save.
 A photo can be tidied with **Tidy as a scan** beside its name: it becomes a scanner page, cropped to the page found in it, with the style that suits it, and opens in the page editor to check. A PDF is never turned into a picture, because it would lose its text. Other file types are not

@@ -509,7 +509,7 @@ internal fun GetSetStep(
             FolioRow(
                 title = if (notificationsGranted) "Granted" else "Allow notifications",
                 detail = "Android needs your permission to show the notice that long jobs are running. " +
-                    "Nothing else uses notifications.",
+                    "Reminders you set on a template use it too.",
                 icon = androidx.compose.material.icons.Icons.Outlined.Notifications,
                 onClick = actions.onAskNotifications,
                 enabled = !notificationsGranted,

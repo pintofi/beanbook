@@ -98,7 +98,8 @@ no other time.
 - **Internet**, used for the cases above. It is required even in local mode because the app
   runs Fava as a local web server on the device itself.
 - **Notifications and foreground service**, to show that a save, an install or sharing is
-  still going after you leave the app. **Wake lock**, held with a timeout while that work
+  still going after you leave the app, and to tell you when an entry you set a reminder for
+  is due. A check every few hours reads only files on the phone. **Wake lock**, held with a timeout while that work
   finishes. **Network state**, to find the Wi-Fi address when you share Reports.
 - **Run at start-up**, added by the scheduler library so scheduled backups survive a restart.
   Nothing else uses it.

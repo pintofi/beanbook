@@ -159,7 +159,9 @@ class BeancountApplication : Application() {
     }
 
     val templatesState: TemplatesState by lazy {
-        TemplatesState(TemplateStore(workspace), appScope)
+        TemplatesState(TemplateStore(workspace), appScope) {
+            io.github.pintofi.beanbook.app.reminders.ReminderWorker.ensure(this)
+        }
     }
 
     /** The entries that are due, from the reminders on templates. */
@@ -213,6 +215,11 @@ class BeancountApplication : Application() {
     }
 
     /** Where scheduled backups go, and what happened on the last run. */
+    /** When reminders may be posted on this phone, and the last day one was. Device-only; never in a backup. */
+    val reminderSettings: io.github.pintofi.beanbook.app.reminders.ReminderSettings by lazy {
+        io.github.pintofi.beanbook.app.reminders.ReminderSettings(filesDir.resolve("state"))
+    }
+
     val backupSettings: BackupSettings by lazy { BackupSettings(filesDir.resolve("state")) }
 
     val backupController: BackupController by lazy {

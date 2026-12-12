@@ -556,7 +556,7 @@ and the status of every item, and the [changelog](CHANGELOG.md) lists what each 
 - [ ] **1.1.0 Capture** (now): get an entry into the ledger faster, from anywhere on the phone
   - [x] Add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)): shared text shipped in 1.0.8, photos and PDFs are merged for the next release
   - [x] A Quick Settings tile and launcher shortcut ([#24](https://github.com/pintofi/beanbook/issues/24)): shipped in 1.0.8
-  - [ ] Templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)): rent and subscriptions are the same entry every month
+  - [x] Templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)): rent and subscriptions are the same entry every month; merged for the next release
   - [x] Rules that suggest the account for a shared message ([#283](https://github.com/pintofi/beanbook/issues/283)): "Zomato" lands in Expenses:Food without choosing it each time; merged for the next release
   - [ ] Settle an entry ([#242](https://github.com/pintofi/beanbook/issues/242)): a refund, pay-back or reimbursement linked to the original, so the real spend shows
 - [ ] **1.2.0 Reconcile and import**: check the ledger against the bank

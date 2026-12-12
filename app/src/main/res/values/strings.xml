@@ -390,4 +390,24 @@
     <string name="templates_heading">Templates</string>
     <string name="templates_note">Starting points for entries, made with Save as template in the entry form. A reminder brings one up on its day; nothing is saved until you save it.</string>
     <string name="templates_none">No templates yet. In the entry form, fill in an entry and press Save as template.</string>
+    <string name="reminder_channel">Entries due</string>
+    <string name="reminder_channel_description">One notice on the day an entry from a template is due. It opens the entry for you to check and save.</string>
+    <string name="reminder_notice_one">%1$s is due</string>
+    <plurals name="reminder_notice_many">
+        <item quantity="one">%d entry is due</item>
+        <item quantity="other">%d entries are due</item>
+    </plurals>
+    <string name="reminder_notice_more">and %1$d more</string>
+    <string name="reminder_notice_public">Beanbook: an entry is due</string>
+    <string name="reminder_notifications_off">Notifications are off for Beanbook. Due entries still show at the top of Home.</string>
+    <string name="reminder_notification_settings">Notification settings</string>
+    <string name="reminder_hours_note">On this phone, reminders come between %1$s and %2$s.</string>
+    <string name="reminder_hours_change">Change hours</string>
+    <string name="reminder_hours_title">Hours for reminders</string>
+    <string name="reminder_hours_device">One setting for every reminder on this phone. Android may deliver a notice a little after the hour opens.</string>
+    <string name="reminder_hours_from">From hour (0 to 23)</string>
+    <string name="reminder_hours_until">Until hour (1 to 24)</string>
+    <string name="reminder_hours_same">Choose two different hours.</string>
+    <string name="reminder_hours_overnight">Overnight: from %1$s until %2$s the next morning.</string>
+    <string name="reminder_hours_save">Save hours</string>
 </resources>

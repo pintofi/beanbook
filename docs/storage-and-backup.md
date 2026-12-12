@@ -309,6 +309,11 @@ names a file the archive does not hold, is refused. Restoring sets the project's
 the backup's (and forgets one the backup does not have), whether it restores over a project or as a
 new one.
 
+**Reminder timing is not part of a backup.** The hours reminders may come between and the day of the last notice are kept
+on the phone only (`state/reminders-window`, `state/reminders-notified`), so a restore on another phone starts with the
+default hours. A reminder itself is a line in the template's file and does travel; an older app that restores a backup
+made by a newer one drops the line.
+
 **App data.** A backup can also carry some of Beanbook's own data that is not part of the ledger. The
 person ticks each item on the Backup screen. Without "Also include app data", nothing of it is added, and
 the plugins in the project travel with it as before. With it, the items are grouped: entry templates, each with its reminder (one by
