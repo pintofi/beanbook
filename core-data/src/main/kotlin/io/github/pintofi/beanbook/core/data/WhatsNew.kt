@@ -44,6 +44,14 @@ object WhatsNew {
         return 0
     }
 
+    /**
+     * The version of the feature page to show after What's new, or null. [page] is the version the app ships a
+     * page for; it shows once, when the installed [current] has reached it and [lastSeen] has not. Only called
+     * when What's new itself is due, so a fresh install never gets here.
+     */
+    fun featuresDue(page: String?, lastSeen: String?, current: String): String? =
+        page?.takeIf { compare(it, current) <= 0 && (lastSeen == null || compare(it, lastSeen) > 0) }
+
     /** One entry without its trailing references and without link targets. */
     fun clean(entry: String): String =
         entry.replace(TRAILING_REFERENCES, "")

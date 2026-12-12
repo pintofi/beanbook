@@ -615,4 +615,7 @@
     <plurals name="diagnostics_warnings"><item quantity="one">%1$d warning</item><item quantity="other">%1$d warnings</item></plurals>
     <plurals name="diagnostics_info"><item quantity="one">%1$d info</item><item quantity="other">%1$d info</item></plurals>
     <plurals name="diagnostics_debug"><item quantity="one">%1$d debug</item><item quantity="other">%1$d debug</item></plurals>
+    <string name="new_features_title">New in Beanbook %1$s</string>
+    <string name="new_features_skip_describe">Skip the new features. They are listed in What\'s new.</string>
+    <string name="new_features_open">Open it</string>
 </resources>

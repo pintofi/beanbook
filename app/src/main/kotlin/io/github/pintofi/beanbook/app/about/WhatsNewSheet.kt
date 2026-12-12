@@ -78,6 +78,7 @@ import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.BuildConfig
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.Measure
+import io.github.pintofi.beanbook.app.route
 import io.github.pintofi.beanbook.core.data.WhatsNew
 import io.github.pintofi.beanbook.core.data.WhatsNewRelease
 import java.time.LocalDate
@@ -413,15 +414,43 @@ internal fun WhatsNewHost(freshInstall: Boolean? = null): Boolean {
             }.getOrDefault(false),
         )
     }
-    if (!open) return false
-    val releases = remember { loadWhatsNew(context) }
-    WhatsNewSheet(
-        releases = releases,
-        lastSeen = lastSeen,
-        onDismiss = {
-            runCatching { app.whatsNewRecord.markSeen(BuildConfig.VERSION_NAME) }
-            open = false
-        },
-    )
+    // After What's new, the page of this release's new features, when it has one that was not shown before.
+    var features by remember { mutableStateOf(false) }
+    if (!open && !features) return false
+    val page = NEW_FEATURES?.let { (version, all) ->
+        val shown = all.filter { !it.expertOnly || BuildConfig.FLAVOR != "play" }
+        if (shown.isEmpty()) null else version to shown
+    }
+    val finish = {
+        runCatching { app.whatsNewRecord.markSeen(BuildConfig.VERSION_NAME) }
+        open = false
+        features = false
+    }
+    if (open) {
+        val releases = remember { loadWhatsNew(context) }
+        WhatsNewSheet(
+            releases = releases,
+            lastSeen = lastSeen,
+            onDismiss = {
+                if (WhatsNew.featuresDue(page?.first, lastSeen, BuildConfig.VERSION_NAME) != null) {
+                    open = false
+                    features = true
+                } else {
+                    finish()
+                }
+            },
+        )
+    } else if (page != null) {
+        NewFeaturesSheet(
+            version = page.first,
+            features = page.second,
+            onClose = finish,
+            onOpen = { target ->
+                val activity = context as? io.github.pintofi.beanbook.app.MainActivity
+                io.github.pintofi.beanbook.app.OpenPage.known(target)?.let { activity?.route(it) }
+                finish()
+            },
+        )
+    }
     return true
 }
