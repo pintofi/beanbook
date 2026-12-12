@@ -70,11 +70,11 @@ class SafExportTarget(
                     "the provider stored $relativePath as ${file.name} and would not rename it",
                 )
             return resolver.openOutputStream(renamed)
-                ?: throw java.io.IOException("provider refused to write $relativePath")
+                ?: throw java.io.IOException("Android would not let Beanbook write $relativePath")
         }
 
         return resolver.openOutputStream(file.uri)
-            ?: throw java.io.IOException("provider refused to write $relativePath")
+            ?: throw java.io.IOException("Android would not let Beanbook write $relativePath")
     }
 
     private fun mimeTypeFor(name: String): String = when (File(name).extension.lowercase()) {

@@ -143,7 +143,7 @@ class BackupController(
                             appData = appDataKeys?.let { appData.payloads(projectId, it) }.orEmpty(),
                             leaveOutPlugins = appDataKeys?.let { appData.pluginsLeftOut(projectId, it) }.orEmpty(),
                         )
-                    } ?: error("the provider refused to write there")
+                    } ?: error("Android would not let Beanbook write there")
                 }
             }
             ownPassphrase?.fill('\u0000')
@@ -200,7 +200,7 @@ class BackupController(
                     val local = File(ContextHolder.require().cacheDir, "restore.bcaz")
                     resolver.openInputStream(uri)?.use { input ->
                         local.outputStream().use { output -> input.copyTo(output) }
-                    } ?: error("the provider refused to open that file")
+                    } ?: error("Android would not let Beanbook open that file")
                     pendingArchive = local
                     restores.stage(projectId, local, ownStagePassphrase, derivation)
                 }

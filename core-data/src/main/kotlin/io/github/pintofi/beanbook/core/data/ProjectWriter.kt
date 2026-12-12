@@ -392,8 +392,7 @@ class ProjectWriter(
                         WriteResult.Committed(
                             txnId = record.txnId,
                             warnings = listOf(
-                                "Saved, but the engine is not available so the ledger has " +
-                                    "not been checked."
+                                "Saved, but Beancount is not available, so the ledger was not checked."
                             ),
                         )
                     } else {

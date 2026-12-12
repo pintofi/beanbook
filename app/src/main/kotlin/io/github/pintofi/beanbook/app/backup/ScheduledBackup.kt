@@ -69,7 +69,7 @@ class ScheduledBackupWorker(
                     passphrase = passphrase,
                     derivation = passphrase?.let { Argon2idKeyDerivation() },
                 )
-            } ?: error("the provider refused to write $name")
+            } ?: error("Android would not let Beanbook write $name")
 
             settings.recordRun(Instant.now(), success = true, detail = name)
 

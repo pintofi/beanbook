@@ -521,7 +521,7 @@ class MirrorController(
         val target = existing ?: directory.createFile("application/octet-stream", name)
             ?: error("could not create \"$path\" in your folder")
         context.contentResolver.openOutputStream(target.uri, "wt")?.use { it.write(bytes) }
-            ?: error("the provider refused to write \"$path\"")
+            ?: error("Android would not let Beanbook write \"$path\"")
     }
 
     private companion object {
