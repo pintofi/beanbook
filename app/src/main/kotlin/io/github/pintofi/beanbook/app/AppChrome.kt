@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Sync
@@ -345,6 +346,7 @@ internal fun MoreMenu(
     onRestartApp: () -> Unit = {},
 ) {
     var confirmingRestart by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val descriptions = mapOf(
         MoreSection.PROJECTS to "Open, create, import or delete a ledger",
         MoreSection.FILES to "Read and edit the ledger files themselves",
@@ -403,6 +405,28 @@ internal fun MoreMenu(
                 val rows = if (heading == "This app") members + leftOver else members
                 io.github.pintofi.beanbook.app.ui.FolioHeading(heading)
                 io.github.pintofi.beanbook.app.ui.FolioGroup {
+                    if (heading == "This app") {
+                        item {
+                            io.github.pintofi.beanbook.app.ui.FolioRow(
+                                title = stringResource(R.string.help),
+                                detail = stringResource(R.string.help_detail),
+                                icon = Icons.Filled.HelpOutline,
+                                onClick = {
+                                    runCatching {
+                                        context.startActivity(
+                                            android.content.Intent(
+                                                android.content.Intent.ACTION_VIEW,
+                                                android.net.Uri.parse(
+                                                    io.github.pintofi.beanbook.app.about.HELP_URL,
+                                                ),
+                                            ),
+                                        )
+                                    }
+                                },
+                                describe = stringResource(R.string.help_describe),
+                            )
+                        }
+                    }
                     rows.forEach { entry ->
                         item {
                             io.github.pintofi.beanbook.app.ui.FolioRow(

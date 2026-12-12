@@ -159,6 +159,9 @@
     <string name="group_closed" translatable="false">group closed</string>
     <string name="health" translatable="false">health</string>
     <string name="held_back_while_safe_mode_is_on">Held back while safe mode is on.</string>
+    <string name="help">Help</string>
+    <string name="help_detail">How every feature works, in the guide on GitHub</string>
+    <string name="help_describe">Help. Opens the guide on GitHub in your browser</string>
     <string name="hide_amounts_in_widgets">Hide amounts in widgets</string>
     <string name="higher_contrast">Higher contrast</string>
     <string name="household">Household</string>

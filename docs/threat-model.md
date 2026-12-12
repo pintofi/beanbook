@@ -237,7 +237,7 @@ no success is reported before a durable, re-parsed write.
 
 ## 4. Privacy posture
 
-- Local mode makes **zero** network requests. Verifiable by the user with airplane mode.
+- Local mode makes **zero** network requests. Verifiable by the user with airplane mode. Buttons such as Help, Source code and Read more hand a link to the browser when tapped; the app itself sends nothing.
 - No analytics, telemetry, crash reporting, ad SDKs, or attribution SDKs in any edition.
 - Nothing is sold, so there is no licence check of any kind.
 - Neither edition checks for updates in the background or on its own. In the Expert edition,

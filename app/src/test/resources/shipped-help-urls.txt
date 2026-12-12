@@ -1,0 +1,2 @@
+https://github.com/PintoFi/beanbook/blob/main/docs/editions.md
+https://github.com/PintoFi/beanbook/blob/main/docs/help.md
