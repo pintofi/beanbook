@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#0b5f5b" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Beanbook" />
-    <meta property="og:title" content="Help: start a project, import a ledger, fix problems | Beanbook" />
+    <meta property="og:title" content="Help: start a ledger, import it, fix problems | Beanbook" />
     <meta property="og:description" content="How to start with Beanbook: create a ledger or import your existing Beancount folder, where your files live, how to get a copy out, and what to do when a ledger will not load." />
     <meta property="og:url" content="https://pintofi.github.io/beanbook/help.html" />
     <meta property="og:image" content="https://pintofi.github.io/beanbook/assets/social-preview.png" />
@@ -19,10 +19,10 @@
     <meta property="og:image:height" content="640" />
     <meta property="og:image:alt" content="Beanbook: plain-text accounting for Beancount, on your phone." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Help: start a project, import a ledger, fix problems | Beanbook" />
+    <meta name="twitter:title" content="Help: start a ledger, import it, fix problems | Beanbook" />
     <meta name="twitter:description" content="How to start with Beanbook: create a ledger or import your existing Beancount folder, where your files live, how to get a copy out, and what to do when a ledger will not load." />
     <meta name="twitter:image" content="https://pintofi.github.io/beanbook/assets/social-preview.png" />
-    <title>Help: start a project, import a ledger, fix problems | Beanbook</title>
+    <title>Help: start a ledger, import it, fix problems | Beanbook</title>
     <script>
       try {
         const t = localStorage.getItem("beancount-site-theme");
@@ -83,14 +83,14 @@
       <section class="shell hero hero-page">
         <div>
           <p class="folio">Beanbook:Help</p>
-          <h1 class="display display-sub" data-split>Start with a project, not an account.</h1>
+          <h1 class="display display-sub" data-split>Start with a ledger, not an account.</h1>
           <p class="lede">
             Create a ledger, or select the main Beancount file of an existing one. The app reads the
             same Beancount syntax used on desktop.
           </p>
         </div>
         <figure class="slip slip-drop">
-          <figcaption class="slip-head"><span>A project that stays together</span><span>main.beancount</span></figcaption>
+          <figcaption class="slip-head"><span>A ledger that stays together</span><span>main.beancount</span></figcaption>
           <pre class="slip-code"><code><span class="ln"><span class="k">option</span> <span class="s">"title"</span> <span class="s">"Household"</span></span><span class="ln"><span class="k">option</span> <span class="s">"documents"</span> <span class="s">"documents"</span></span><span class="ln"><span class="k">include</span> <span class="s">"accounts.beancount"</span></span><span class="ln"><span class="k">include</span> <span class="s">"2026/*.beancount"</span></span></code></pre>
         </figure>
       </section>
@@ -100,7 +100,7 @@
           <div data-in><h2 class="total">Getting started</h2></div>
           <ol class="steps">
             <li>
-              <strong>Open More, then Projects.</strong>Create a new ledger, or select your Beancount file to import one.
+              <strong>Open More, then Ledgers.</strong>Create a new ledger, or select your Beancount file to import one.
             </li>
             <li>
               <strong>Pick the main file.</strong>Select the file that includes the others. The files it links to come with it, with their names and folders.
@@ -119,93 +119,19 @@
 
       <section class="section">
         <div class="shell split">
-          <div data-in><h2 class="total">Importing an existing ledger</h2></div>
+          <div data-in><h2 class="total">The full guide</h2></div>
           <div class="prose">
             <p>
-              Select your main <code>.beancount</code> file. The app brings the
-              files it links to, in the same folders, not the whole folder around
-              it. A Beanbook backup (<code>.bcaz</code>) is restored from
-              Projects or from the first screen, and comes back as a new project.
+              Every feature, step by step, is in the user guide on GitHub:
+              <a href="https://github.com/PintoFi/beanbook/blob/main/docs/help.md">Beanbook help</a>.
+              The app's Help row (More, Help) opens it too.
             </p>
-            <p>
-              Imported projects keep their own layout. The app does not require
-              the folder names used for a new project.
-            </p>
-            <p>
-              Before writing anything, import and restore refuse paths that climb
-              out of the project, absolute paths, case collisions and duplicate
-              names. They make a new project and never overwrite an existing one.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section class="section slab">
-        <div class="shell">
-          <div class="section-header" data-in>
-            <h2 class="total">Where your files live</h2>
-            <p>
-              Your projects live in the app's own storage, because Beancount
-              and Fava need ordinary file paths, which Android's folder picker
-              does not give. Import, export and mirror are how files get in and
-              out.
-            </p>
-          </div>
-          <ul class="rows rows-2">
-            <li class="row">
-              <h3>Inside the app</h3>
-              <p>
-                Projects live in the app's private storage, which a file manager cannot open. Export or mirror to get a copy you can.
-              </p>
-            </li>
-            <li class="row">
-              <h3>Edit files in the app</h3>
-              <p>
-                Every file of your ledger can be edited as text in More, Files.
-              </p>
-            </li>
-            <li class="row">
-              <h3>Portable copies</h3>
-              <p>
-                Import, export and mirror connect the app's storage to a folder you choose with Android's folder picker.
-              </p>
-            </li>
-            <li class="row">
-              <h3>Only your files in the project</h3>
-              <p>
-                Caches, logs and passwords are kept outside your project folder, so a copy of it holds only your ledger and documents.
-              </p>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="shell split">
-          <div data-in><h2 class="total">Troubleshooting</h2></div>
-          <div class="prose faq">
-            <h3>A ledger will not load</h3>
-            <p>
-              Tap the error on Home to see it with its file and line, then fix that line in More, Files. The app shows what Beancount could not read rather than guessing.
-            </p>
-            <h3>A save was refused</h3>
-            <p>
-              The file changed after you opened it, for example through the mirror. The save is refused rather than overwrite the newer version: copy your change, open the file again and apply it there.
-            </p>
-            <h3>A plugin stops startup</h3>
-            <p>
-              Turn on safe mode in More, Plugins. The ledger then loads with no plugins, and nothing is deleted.
-            </p>
-            <h3>A remote server will not connect</h3>
-            <p>
-              Check the scheme and certificate. Certificate errors for
-              <code>https://</code> are fatal. The app never retries over
-              <code>http://</code>.
-            </p>
-            <h3>A plugin will not install</h3>
-            <p>
-              Some Python libraries have no Android version. The app names the ones it could not get, and the parts of the plugin that need them will not work.
-            </p>
+            <ul>
+              <li><a href="https://github.com/PintoFi/beanbook/blob/main/docs/getting-started.md">Getting started</a>: your first ledger, importing one, moving data.</li>
+              <li><a href="https://github.com/PintoFi/beanbook/blob/main/docs/backup-and-restore.md">Backup and restore</a> and <a href="https://github.com/PintoFi/beanbook/blob/main/docs/mirror.md">Mirror</a>.</li>
+              <li><a href="https://github.com/PintoFi/beanbook/blob/main/docs/troubleshooting.md">Troubleshooting</a>: a ledger that will not load, a refused save, a plugin that stops startup.</li>
+              <li><a href="https://github.com/PintoFi/beanbook/blob/main/docs/known-limitations.md">Known limitations</a>.</li>
+            </ul>
           </div>
         </div>
       </section>
