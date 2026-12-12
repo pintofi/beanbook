@@ -360,6 +360,11 @@ class BeancountApplication : Application() {
         io.github.pintofi.beanbook.core.data.TourRecord(filesDir.resolve("state"))
     }
 
+    /** How often to look for newer plugins and packages on its own; off until chosen. Not in a backup. */
+    val updateSettings: io.github.pintofi.beanbook.app.plugins.UpdateSettings by lazy {
+        io.github.pintofi.beanbook.app.plugins.UpdateSettings(filesDir.resolve("state"))
+    }
+
     val projectsState: ProjectsState by lazy {
         ProjectsState(
             workspace, registry, ProjectImporter(workspace), appScope,
@@ -409,6 +414,8 @@ class BeancountApplication : Application() {
         filesDir.resolve("state/welcomed").delete()
         ProcessLifecycleOwner.get().lifecycle.addObserver(engineManager)
         NewEntryShortcut.install(this)
+        // A saved interval is scheduled again after an app update; off, or the Play edition, cancels it.
+        runCatching { io.github.pintofi.beanbook.app.plugins.UpdateWorker.apply(this, updateSettings) }
         // Fava's file editor saves through the write protocol, not by writing the file itself.
         engine.favaWrites = { write -> commitFromFava(write) }
     }

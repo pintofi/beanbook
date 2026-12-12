@@ -42,7 +42,8 @@ A different number means the file is not the one that was published. Delete it a
   your ledgers. It refuses a file signed with a different key, which is why the signer check above is
   worth doing once.
 
-Beanbook does not update itself and never checks for updates in the background.
+Beanbook does not update itself. In the Expert edition you can switch on a background check for newer plugins
+and packages (Plugins, **Check for updates by itself**); it only posts a notice, and installing is still a tap.
 
 ## Uninstalling
 

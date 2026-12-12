@@ -36,7 +36,13 @@ Each plugin has a switch that turns it on or off for the open ledger, with its b
 ## Updates
 
 **Check for updates** asks where each plugin came from whether there is a newer version, and shows when it
-last checked. Nothing checks on its own. Updating works the same way as replacing: your current copy is kept.
+last checked. Updating works the same way as replacing: your current copy is kept.
+
+**Check for updates by itself** is off until you pick Daily, Weekly or Monthly. Android decides the exact time, so
+the interval is a floor, and only with a network and a battery that is not low. It asks the same hosts as the
+button, installs nothing, and posts one notice, without names, that opens this page when something is newer. If
+notifications are off, a newer version shows only here. The setting stays on this phone and is not in a backup.
+The Play edition has no such setting.
 
 If Beanbook does not know where a plugin came from, use **Set where it comes from** to name its project on
 [PyPI](https://docs.pypi.org/) (or **Forget source** to clear it). A plugin added from a file has no source

@@ -147,9 +147,19 @@ class CatalogueState(
     fun checkForUpdates() {
         if (!canInstall || !UpdateChecker.AVAILABLE) return
         if (_checking.value || _status.value is CatalogueStatus.Installing) return
-        _checking.value = true
         _message.value = null
-        scope.launch {
+        scope.launch { checkNow(background = false) }
+    }
+
+    /**
+     * The check itself, for a tap and for the scheduled run. Returns what is newer as `id@version` keys, or a
+     * failure when nothing could be asked at all. A scheduled run [background] says nothing on screen: the
+     * answer is the notice, and the list on the Plugins screen.
+     */
+    suspend fun checkNow(background: Boolean): Result<Set<String>> {
+        if (!canInstall || !UpdateChecker.AVAILABLE) return Result.success(emptySet())
+        if (!_checking.compareAndSet(expect = false, update = true)) return Result.success(emptySet())
+        try {
             val answer = withContext(Dispatchers.IO) { runChecks() }
             _updates.value = answer.found
             if (answer.asked > 0) {
@@ -157,9 +167,15 @@ class CatalogueState(
                 runCatching { lastCheckedFile.writeText(now.toString()) }
                 _lastChecked.value = now
             }
-            _message.value = answer.summary()
-            _checking.value = false
+            if (!background) _message.value = answer.summary()
             Diagnostics.i(TAG, "update check: ${answer.found.size} newer, ${answer.failed.size} failed")
+            return if (answer.asked == 0 && answer.failed.isNotEmpty()) {
+                Result.failure(IllegalStateException(answer.failed.first()))
+            } else {
+                Result.success(answer.found.map { (id, release) -> "$id@${release.version}" }.toSet())
+            }
+        } finally {
+            _checking.value = false
         }
     }
 

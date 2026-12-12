@@ -88,9 +88,15 @@ class PackagesState(
      */
     fun checkForUpdates() {
         if (!policy.allowsPackageDownload || _checking.value || _status.value !is PackagesStatus.Idle) return
-        _checking.value = true
         _message.value = null
-        scope.launch {
+        scope.launch { checkNow(background = false) }
+    }
+
+    /** The check itself, for a tap and the scheduled run; see [CatalogueState.checkNow]. Keys: `pkg:name@version`. */
+    suspend fun checkNow(background: Boolean): Result<Set<String>> {
+        if (!policy.allowsPackageDownload || _status.value !is PackagesStatus.Idle) return Result.success(emptySet())
+        if (!_checking.compareAndSet(expect = false, update = true)) return Result.success(emptySet())
+        try {
             val outcome = withContext(Dispatchers.IO) { fetcher().checkUpdates() }
             outcome
                 .onSuccess { found ->
@@ -98,13 +104,21 @@ class PackagesState(
                     val now = System.currentTimeMillis()
                     runCatching { lastCheckedFile.writeText(now.toString()) }
                     _lastChecked.value = now
-                    _message.value = if (found.isEmpty()) {
-                        "The packages you fetched are up to date."
-                    } else {
-                        "Updates available for ${found.size} ${if (found.size == 1) "package" else "packages"}."
+                    if (!background) {
+                        _message.value = if (found.isEmpty()) {
+                            "The packages you fetched are up to date."
+                        } else {
+                            "Updates available for ${found.size} ${if (found.size == 1) "package" else "packages"}."
+                        }
                     }
                 }
-                .onFailure { _message.value = "Could not check for package updates: ${it.message ?: "no answer"}." }
+                .onFailure {
+                    if (!background) {
+                        _message.value = "Could not check for package updates: ${it.message ?: "no answer"}."
+                    }
+                }
+            return outcome.map { found -> found.map { "pkg:${it.name}@${it.to}" }.toSet() }
+        } finally {
             _checking.value = false
         }
     }
