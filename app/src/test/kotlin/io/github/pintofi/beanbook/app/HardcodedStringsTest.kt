@@ -15,15 +15,17 @@ class HardcodedStringsTest {
     private val main = File("src/main/kotlin/io/github/pintofi/beanbook/app")
     private val recorded = File("src/test/resources/hardcoded-strings.txt")
 
+    // A literal starting a call (also when it sits on the next line) or a named argument that is shown to people.
     private val literal = Regex(
-        """(\bText\(\s*"[^"$]*[A-Za-z]""" +
-            """|\b(contentDescription|label|title|placeholder|supportingText|description)\s*=\s*"[A-Z])""",
+        """\b(Text|FolioNote|Hint|MessageBox|StatusLine|Notice)\(\s*"[^"$]*[A-Za-z]""" +
+            """|\b(contentDescription|label|title|placeholder|supportingText|description|detail|describe|""" +
+            """doneLabel|message|saveMessage|body)\s*=\s*"[A-Z]""",
     )
 
     private fun counts(): Map<String, Int> = main.walkTopDown().filter { it.isFile && it.extension == "kt" }
         .associate { f ->
-            f.relativeTo(main).path to
-                f.readLines().count { l -> !l.trimStart().startsWith("//") && literal.containsMatchIn(l) }
+            val code = f.readLines().filterNot { it.trimStart().startsWith("//") }.joinToString("\n")
+            f.relativeTo(main).path to literal.findAll(code).count()
         }
         .filterValues { it > 0 }
         .toSortedMap()
