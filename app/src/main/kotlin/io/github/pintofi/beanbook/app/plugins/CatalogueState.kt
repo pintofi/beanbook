@@ -177,10 +177,10 @@ class CatalogueState(
             } else if (failed.isEmpty()) {
                 parts += "Everything checked is up to date."
             }
-            if (failed.isNotEmpty()) parts += "Couldn't check ${failed.joinToString()}."
+            if (failed.isNotEmpty()) parts += "Could not check ${failed.joinToString()}."
             if (unchecked > 0) {
                 parts += "$unchecked ${if (unchecked == 1) "plugin" else "plugins"} " +
-                    "can't be checked: the app doesn't know where they came from."
+                    "cannot be checked: the app does not know where they came from."
             }
             return parts.joinToString(" ")
         }
@@ -319,7 +319,7 @@ class CatalogueState(
             }
             .onFailure {
                 _status.value = CatalogueStatus.Idle
-                _message.value = "Couldn't update ${entry.name}: ${it.message ?: "the download failed"}. " +
+                _message.value = "Could not update ${entry.name}: ${it.message ?: "the download failed"}. " +
                     "It is as it was."
             }
     }
@@ -389,17 +389,17 @@ class CatalogueState(
                     "$done ${entry.name}."
                 } else {
                     "$done ${entry.name}. Parts that need ${resolution.unavailable.joinToString()} " +
-                        "won't work, because those aren't available for Android."
+                        "will not work, because those are not available for Android."
                 }
             }
             .onFailure { failure ->
                 if (failure is TrialFailed) {
-                    _message.value = "${entry.name} ${entry.install?.version.orEmpty()} didn't load " +
+                    _message.value = "${entry.name} ${entry.install?.version.orEmpty()} did not load " +
                         "(${failure.reason}), so ${was.ifEmpty { "the earlier version" }} is back in use."
                     return@onFailure
                 }
                 val what = if (upgrade) "update" else "install"
-                _message.value = "Couldn't $what ${entry.name}: ${failure.message ?: "the download failed"}. " +
+                _message.value = "Could not $what ${entry.name}: ${failure.message ?: "the download failed"}. " +
                     if (upgrade) "It is as it was. Check your connection and try again." else
                         "Check your connection and try again."
             }
@@ -420,7 +420,7 @@ class CatalogueState(
                     onEngineStale()
                     _message.value = "Went back to ${entry?.name ?: id} ${it.orEmpty()}.".replace("  ", " ")
                 }
-                .onFailure { _message.value = "Couldn't go back: ${it.plainReason()}" }
+                .onFailure { _message.value = "Could not go back: ${it.plainReason()}" }
             _installed.value = installer.installed()
             _previous.value = previousVersions()
         }
