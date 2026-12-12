@@ -20,7 +20,7 @@ limitation we hide.
 ├── journal/<project-id>/<txn-id>/    ← one folder per write: op, files, baseline, state
 ├── drafts/<project-id>/              ← unsaved editor buffers
 ├── entry-drafts/<project-id>         ← the entry being typed in the form
-├── templates/<project-id>.templates  ← named entry templates (prefill, not directives)
+├── templates/<project-id>.templates  ← named entry templates and their reminders (prefill, not directives)
 ├── entry-files/<project-id>          ← which file each kind of entry is saved to
 ├── share-rules/<project-id>          ← rules that suggest an account for shared text
 ├── roots/<project-id>                ← which file is the project's main file
@@ -311,7 +311,7 @@ new one.
 
 **App data.** A backup can also carry some of Beanbook's own data that is not part of the ledger. The
 person ticks each item on the Backup screen. Without "Also include app data", nothing of it is added, and
-the plugins in the project travel with it as before. With it, the items are grouped: entry templates (one by
+the plugins in the project travel with it as before. With it, the items are grouped: entry templates, each with its reminder (one by
 one, ticked), where entries are saved (ticked), the plugins in the project (one by one, ticked; an unticked plugin is left out with its line in
 the plugin list), the catalogue plugins installed (name and version only, ticked), saved scripts (one by one,
 off), the theme, Home layout and valuation basis (each on its own, off), the project's colour (ticked) and
@@ -330,7 +330,7 @@ backup without app data is still written as before.
 Restoring stages the app data apart from the project and shows each item: new, already here, one that
 replaces a setting here, or only a reminder (catalogue plugins, with an Install again button in the Expert
 edition). Only what is ticked is applied, and new items start ticked except scripts and the server address.
-A template or script with the name of one already here is kept, replaced, or kept alongside, as chosen;
+A template or script with the name of one already here is kept, replaced, or kept alongside, as chosen; a template kept alongside has no reminder, so the same bill is not reminded twice;
 a preference, the colour and the server address are replaced when ticked. Each kind is written on its own,
 so one that cannot be written is named and the others still come back. Restored scripts are only saved;
 nothing runs. A restored server address is read by the same rules as the Remote screen, and the saved

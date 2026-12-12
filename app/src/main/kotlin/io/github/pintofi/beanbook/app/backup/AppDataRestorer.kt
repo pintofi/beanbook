@@ -219,7 +219,8 @@ class AppDataRestorer(
                     }
                     clash == Clash.KEEP_BOTH -> {
                         val name = uniqueName(template.name, mine, " (restored)")
-                        templates.save(projectId, template.copy(name = name))
+                        // The copy loses its reminder, or the same rent would be reminded twice.
+                        templates.save(projectId, template.copy(name = name, repeat = null))
                         mine += name.lowercase()
                     }
                     else -> return@forEach

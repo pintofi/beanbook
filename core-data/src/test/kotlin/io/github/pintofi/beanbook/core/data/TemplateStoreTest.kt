@@ -3,10 +3,13 @@ package io.github.pintofi.beanbook.core.data
 import io.github.pintofi.beanbook.core.domain.Amount
 import io.github.pintofi.beanbook.core.domain.Cost
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
+import io.github.pintofi.beanbook.core.domain.Repeat
+import io.github.pintofi.beanbook.core.domain.RepeatUnit
 import io.github.pintofi.beanbook.core.domain.TemplatePosting
 import java.io.File
 import java.math.BigDecimal
 import java.nio.file.Files
+import java.time.LocalDate
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -172,5 +175,59 @@ class TemplateStoreTest {
         assertEquals("v2", file.readLines().first())
         assertEquals(listOf("Rent", "Other"), store.load("p").map { it.name })
         assertEquals(rent.copy(tags = emptyList(), links = emptyList()), store.load("p").first())
+    }
+
+    private val monthly = Repeat(RepeatUnit.MONTHS, 1, LocalDate.parse("2027-01-01"), LocalDate.parse("2026-12-01"))
+
+    @Test
+    fun `a reminder survives a save and a load`() {
+        store.save("p", rent.copy(repeat = monthly))
+        assertEquals(monthly, store.load("p").single().repeat)
+        val tens = Repeat(RepeatUnit.DAYS, 10, LocalDate.parse("2027-01-05"))
+        store.save("p", rent.copy(repeat = tens))
+        assertEquals(tens, store.load("p").single().repeat)
+    }
+
+    @Test
+    fun `a template without a reminder is written as before`() {
+        assertTrue("repeat" !in store.encode(listOf(rent)))
+        assertEquals(rent, store.decode(store.encode(listOf(rent)))!!.single())
+    }
+
+    @Test
+    fun `saving without a reminder clears it`() {
+        store.save("p", rent.copy(repeat = monthly))
+        store.save("p", rent)
+        assertNull(store.load("p").single().repeat)
+    }
+
+    @Test
+    fun `an unusable repeat line keeps the template and drops the reminder`() {
+        val good = store.encode(listOf(rent.copy(repeat = monthly)))
+        for (bad in listOf("fortnights\t1", "months\t0", "months\t99", "months\tx", "years\t1\tnot-a-date")) {
+            val text = good.lines().joinToString("\n") {
+                if (it.startsWith("repeat\t")) "repeat\t$bad\t${it.split('\t').drop(3).joinToString("\t")}" else it
+            }
+            val read = store.decode(text)!!.single()
+            assertEquals("Rent", read.name)
+            assertNull(read.repeat, bad)
+        }
+    }
+
+    @Test
+    fun `due lists what is pending, and counts a duplicated name once`() {
+        val today = LocalDate.parse("2027-03-15")
+        store.save("p", rent.copy(repeat = monthly))
+        store.save("p", rent.copy(name = "Gym"))
+        val due = store.due("p", today).single()
+        assertEquals("Rent", due.template.name)
+        assertEquals(listOf("2027-01-01", "2027-02-01", "2027-03-01"), due.dates.map { it.toString() })
+        // Two templates of one name, as a damaged or hand-made file could hold.
+        val doubled = store.encode(listOf(rent.copy(repeat = monthly), rent.copy(repeat = monthly)))
+        val file = workspace.templatesDir.resolve("${workspace.projectDir("q").name}.templates")
+        file.parentFile.mkdirs()
+        file.writeText(doubled)
+        assertEquals(1, store.due("q", today).size)
+        assertTrue(store.due("p", LocalDate.parse("2026-12-15")).isEmpty())
     }
 }

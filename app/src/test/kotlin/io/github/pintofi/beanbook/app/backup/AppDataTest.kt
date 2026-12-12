@@ -4,9 +4,12 @@ import io.github.pintofi.beanbook.core.data.AppDataGroup
 import io.github.pintofi.beanbook.core.data.ProjectWorkspace
 import io.github.pintofi.beanbook.core.data.TemplateStore
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
+import io.github.pintofi.beanbook.core.domain.Repeat
+import io.github.pintofi.beanbook.core.domain.RepeatUnit
 import io.github.pintofi.beanbook.core.domain.TemplatePosting
 import java.io.File
 import java.nio.file.Files
+import java.time.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -97,6 +100,22 @@ class AppDataTest {
 
         restorer.apply(dir, "b", keys, Clash.REPLACE)
         assertEquals(listOf("backup", "backup"), templates.load("b").map { it.narration })
+    }
+
+    @Test
+    fun `a reminder comes back on replace, and a kept-both copy has none`() {
+        workspace.createProject("a", title = "a")
+        workspace.createProject("b", title = "b")
+        val monthly = Repeat(RepeatUnit.MONTHS, 1, LocalDate.parse("2027-01-01"))
+        templates.save("a", template("Rent").copy(repeat = monthly))
+        val dir = staged("a", setOf("template:Rent"))
+        val keys = setOf("template:Rent")
+
+        restorer.apply(dir, "b", keys, Clash.REPLACE)
+        assertEquals(monthly, templates.load("b").single().repeat)
+
+        restorer.apply(dir, "b", keys, Clash.KEEP_BOTH)
+        assertEquals(listOf(monthly, null), templates.load("b").map { it.repeat })
     }
 
     @Test

@@ -29,7 +29,9 @@ data class TemplatePosting(
  * and the tests hold this class to all three:
  *
  *  * **A template has no date.** It is applied to a date the user chose; storing one would
- *    let a stale date be written without anyone looking at it.
+ *    let a stale date be written without anyone looking at it. A [repeat] is the exception that
+ *    proves it: it says when to *remind*, the form then opens on that day, and the person sees
+ *    and saves the entry.
  *  * **Applying produces an ordinary [TransactionDraft]**, which is then validated and
  *    previewed like anything typed by hand. A template cannot smuggle text into the ledger
  *    along a path that skips the preview.
@@ -46,6 +48,8 @@ data class EntryTemplate(
     val flag: String = "*",
     val tags: List<String> = emptyList(),
     val links: List<String> = emptyList(),
+    /** When the person wants to be reminded to enter this; never an entry's date. [apply] ignores it. */
+    val repeat: Repeat? = null,
 ) {
 
     /** The draft this template becomes on [date]. Validated by the caller, like any other. */
