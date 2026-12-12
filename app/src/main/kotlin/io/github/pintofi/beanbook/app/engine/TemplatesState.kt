@@ -2,6 +2,8 @@ package io.github.pintofi.beanbook.app.engine
 
 import io.github.pintofi.beanbook.core.data.TemplateStore
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
+import io.github.pintofi.beanbook.core.domain.Reminders
+import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +40,21 @@ class TemplatesState(
     fun save(template: EntryTemplate) = mutate { store.save(it, template) }
 
     fun delete(name: String) = mutate { store.delete(it, name) }
+
+    /**
+     * Records that the reminder of [name] in [projectId] is handled through [through]. Under the same lock as every
+     * other change, so a template edited at the same moment is not overwritten with an old copy.
+     */
+    suspend fun handled(projectId: String, name: String, through: LocalDate) {
+        changes.withLock {
+            withContext(Dispatchers.IO) {
+                val template = store.load(projectId).firstOrNull { it.name.equals(name, ignoreCase = true) }
+                val repeat = template?.repeat ?: return@withContext
+                store.save(projectId, template.copy(repeat = Reminders.handled(repeat, through)))
+            }
+        }
+        if (projectId == this.projectId) reload()
+    }
 
     private fun mutate(action: (String) -> Unit) {
         val id = projectId ?: return

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.pintofi.beanbook.app.reminders.ReminderEntry
 import io.github.pintofi.beanbook.core.data.ProjectSummary
 import io.github.pintofi.beanbook.core.domain.Amount
 import io.github.pintofi.beanbook.core.domain.PostingDraft
@@ -113,6 +114,9 @@ private fun BeancountApplication.attachShared(
 internal class ShareInbox(private val context: Context, private val openForm: () -> Unit) {
     var entry: TransactionDraft? by mutableStateOf(null)
     var pending: TransactionDraft? by mutableStateOf(null)
+
+    /** The reminder the form was opened for, until its entry is saved or the form refuses it. */
+    var reminder: ReminderEntry? = null
     private var pendingText: String? = null
 
     /** An add-entry request from the tile or the launcher shortcut, waiting for a project to be picked. */
@@ -168,6 +172,7 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
 
     /** The form now, or the project question first when there is more than one. */
     private fun deliver(draft: TransactionDraft, text: String?) {
+        reminder = null
         val app = context.applicationContext as BeancountApplication
         // Connected to a remote server, the entry goes there whatever local project is open: nothing to choose.
         val several = app.projectsState.projects.value.size > 1 && app.remoteState.status.value !is EngineStatus.Serving
@@ -186,6 +191,7 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
     /** The form took the shared entry ([used]) or refused it; refused files are not kept. */
     fun applied(used: Boolean) {
         entry = null
+        if (!used) reminder = null
         if (!used && filesPending) discardFiles()
         filesPending = false
     }
@@ -203,6 +209,13 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
         val several = app.projectsState.projects.value.size > 1 &&
             app.remoteState.status.value !is EngineStatus.Serving
         if (several) pendingAdd = true else openForm()
+    }
+
+    /** An entry the person asked for from Home: the template on its due day, in the reminder's own project. */
+    fun takeReminder(due: ReminderEntry) {
+        reminder = due
+        entry = due.template.apply(due.date)
+        openForm()
     }
 
     fun choose() {

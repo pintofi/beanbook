@@ -335,7 +335,7 @@ internal fun LedgerApp(
         if (sharedEntry != null && !shareFits) {
             android.widget.Toast.makeText(
                 context,
-                shareNotUsed,
+                sharedEntry.notUsed ?: shareNotUsed,
                 android.widget.Toast.LENGTH_LONG,
             ).show()
             onSharedApplied(false)
@@ -666,7 +666,9 @@ internal fun LedgerApp(
                         projects.firstOrNull { it.id == activeProjectId }?.title ?: ledger?.title
                     }
                     )?.let {
-                        io.github.pintofi.beanbook.app.ui.SharedInto(it, sharedEntry?.ruleNote, sharedEntry?.onMakeRule)
+                        io.github.pintofi.beanbook.app.ui.SharedInto(
+                            it, sharedEntry?.ruleNote, sharedEntry?.onMakeRule, sharedEntry?.reminder,
+                        )
                     }
                     .takeIf { pendingClone == null && sharedEntry != null },
                 onOpenAccount = onOpenAccount,

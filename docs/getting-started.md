@@ -47,6 +47,12 @@ account on the first posting, and the form says which rule did it. Write rules i
 rule in the form of a shared message. They are kept per project, can be switched off one by one or all at once, and an
 account the ledger does not have is never filled in. A rule only fills a gap: you still see the entry and save it yourself.
 
+**Reminders on templates.** In the form's Templates list, the bell on a template sets a reminder: every month, 3 months,
+6 months or year, or a number of days, weeks, months or years of your own, from a first day you pick. When a day comes, the
+entry shows under **Due** at the top of Home. **Enter** opens the form on that day, filled in from the template, and you
+save it yourself; **Mark done** clears it without adding an entry, for one you made elsewhere or want to skip. Days you
+missed queue up oldest first. A reminder is kept with its template, in backups too.
+
 **Shared photos and PDFs.** A JPEG, PNG or PDF (up to ten at a time, each at most 25 MiB) opens the form with the
 files attached as they are, the same as **Attach file** in the form. They are filed with the entry when you save.
 A photo can be tidied with **Tidy as a scan** beside its name: it becomes a scanner page, cropped to the page found in it, with the style that suits it, and opens in the page editor to check. A PDF is never turned into a picture, because it would lose its text. Other file types are not

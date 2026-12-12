@@ -13,6 +13,10 @@ internal class SharedPrefill(
     val draft: TransactionDraft,
     val ruleNote: String? = null,
     val onMakeRule: ((ShareRule) -> Unit)? = null,
+    /** "Rent, due 1 January 2027" when the entry was opened from a reminder, not a share. */
+    val reminder: String? = null,
+    /** What to say when the form cannot take the entry now; null for the share's own sentence. */
+    val notUsed: String? = null,
 )
 
 /**

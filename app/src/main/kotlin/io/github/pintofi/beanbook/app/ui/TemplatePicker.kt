@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.outlined.NotificationAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
+import io.github.pintofi.beanbook.core.domain.Reminders
 import kotlinx.coroutines.launch
 
 /** The list gets a search box once it is longer than this. */
@@ -103,6 +106,7 @@ private fun TemplateSheet(
     var query by rememberSaveable { mutableStateOf("") }
     var deleting by remember { mutableStateOf<EntryTemplate?>(null) }
     var renaming by remember { mutableStateOf<EntryTemplate?>(null) }
+    var reminding by remember { mutableStateOf<EntryTemplate?>(null) }
     val shown = remember(templates, query) {
         val words = query.trim().split(' ').filter { it.isNotBlank() }
         templates.filter { template -> words.all { template.searchText().contains(it, ignoreCase = true) } }
@@ -131,11 +135,32 @@ private fun TemplateSheet(
             }
             LazyColumn(modifier = Modifier.heightIn(max = 480.dp)) {
                 items(shown, key = { it.name }) { template ->
+                    val every = template.repeat?.let { everyWords(it.unit, it.every) }
+                    val reminder = template.repeat?.let {
+                        stringResource(R.string.reminder_row, every.orEmpty(), reminderDate(Reminders.next(it)))
+                    }
                     ListItem(
                         headlineContent = { Text(template.name) },
-                        supportingContent = template.hint()?.let { hint -> { Text(hint) } },
+                        supportingContent = listOfNotNull(template.hint(), reminder).joinToString("\n")
+                            .ifBlank { null }?.let { hint -> { Text(hint) } },
                         trailingContent = {
                             Row {
+                                val bell = if (every != null) {
+                                    stringResource(R.string.reminder_change_for, template.name, every)
+                                } else {
+                                    stringResource(R.string.reminder_set_for, template.name)
+                                }
+                                IconButton(
+                                    onClick = { reminding = template },
+                                    modifier = Modifier.semantics { contentDescription = bell },
+                                ) {
+                                    val icon = if (every == null) {
+                                        Icons.Outlined.NotificationAdd
+                                    } else {
+                                        Icons.Filled.NotificationsActive
+                                    }
+                                    Icon(icon, contentDescription = null)
+                                }
                                 val rename = "Rename the template ${template.name}"
                                 IconButton(
                                     onClick = { renaming = template },
@@ -172,11 +197,25 @@ private fun TemplateSheet(
             onDismiss = { renaming = null },
         )
     }
+    reminding?.let { template ->
+        RepeatDialog(
+            templateName = template.name,
+            existing = template.repeat,
+            onSave = { repeat ->
+                onSave(template.copy(repeat = repeat))
+                reminding = null
+            },
+            onDismiss = { reminding = null },
+        )
+    }
     deleting?.let { template ->
         AlertDialog(
             onDismissRequest = { deleting = null },
             title = { Text("Delete the template ${template.name}?") },
-            text = { Text(stringResource(R.string.entries_you_have_already_saved_are_not_c)) },
+            text = {
+                val note = stringResource(R.string.entries_you_have_already_saved_are_not_c)
+                Text(if (template.repeat == null) note else "$note ${stringResource(R.string.reminder_delete_note)}")
+            },
             confirmButton = {
                 Button(onClick = { onDelete(template.name); deleting = null }) { Text(stringResource(R.string.delete)) }
             },

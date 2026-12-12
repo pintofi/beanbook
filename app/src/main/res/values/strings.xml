@@ -336,4 +336,56 @@
     <string name="pick_up_where_i_left_off">Pick up where I left off</string>
     <string name="pick_up_where_i_left_off_description">Pick up where I left off. Goes back to the setup you started.</string>
     <string name="add_an_entry_to_which_project">Add an entry to which project?</string>
+    <plurals name="repeat_every_days">
+        <item quantity="one">Every day</item>
+        <item quantity="other">Every %d days</item>
+    </plurals>
+    <plurals name="repeat_every_weeks">
+        <item quantity="one">Every week</item>
+        <item quantity="other">Every %d weeks</item>
+    </plurals>
+    <plurals name="repeat_every_months">
+        <item quantity="one">Every month</item>
+        <item quantity="other">Every %d months</item>
+    </plurals>
+    <plurals name="repeat_every_years">
+        <item quantity="one">Every year</item>
+        <item quantity="other">Every %d years</item>
+    </plurals>
+    <string name="reminder_set_for">Set a reminder for %1$s</string>
+    <string name="reminder_change_for">Change the reminder for %1$s, %2$s</string>
+    <string name="reminder_dialog_title">Remind me about %1$s</string>
+    <string name="reminder_custom">Custom</string>
+    <string name="reminder_every_label">Every</string>
+    <string name="reminder_first_due">First due</string>
+    <string name="reminder_first_due_error">Pick a day from today on.</string>
+    <string name="reminder_next">Next: %1$s</string>
+    <string name="reminder_month_end">In a shorter month, the last day of the month.</string>
+    <string name="reminder_nothing_saved">Nothing is saved by itself. Beanbook shows the entry when it is due; you check it and press Save.</string>
+    <string name="reminder_remind_me">Remind me</string>
+    <string name="reminder_stop">Stop reminding</string>
+    <string name="reminder_row">%1$s · next %2$s</string>
+    <string name="reminder_delete_note">Its reminder stops too.</string>
+    <string name="reminder_kept_note">Its reminder is kept.</string>
+    <string name="due_heading">Due</string>
+    <string name="due_row_date">Due %1$s</string>
+    <plurals name="due_more">
+        <item quantity="one">%d more after this one</item>
+        <item quantity="other">%d more after this one</item>
+    </plurals>
+    <string name="due_in_project">In %1$s</string>
+    <string name="due_enter">Enter</string>
+    <string name="due_mark_done">Mark done</string>
+    <string name="due_enter_description">Enter %1$s, due %2$s</string>
+    <string name="due_mark_description">Mark %1$s for %2$s done without entering it</string>
+    <string name="due_mark_title">Mark %1$s done?</string>
+    <string name="due_mark_body">This does not add an entry. Use it when you entered it somewhere else, or are skipping it.</string>
+    <string name="due_mark_this">Mark this one</string>
+    <plurals name="due_mark_all">
+        <item quantity="one">Mark all %d</item>
+        <item quantity="other">Mark all %d</item>
+    </plurals>
+    <string name="reminder_label">%1$s, due %2$s</string>
+    <string name="reminder_into_project">From your reminder %1$s. This entry will be added to %2$s.</string>
+    <string name="reminder_not_used">Finish or discard the entry you have open first, then tap Enter again.</string>
 </resources>

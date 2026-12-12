@@ -162,6 +162,13 @@ class BeancountApplication : Application() {
         TemplatesState(TemplateStore(workspace), appScope)
     }
 
+    /** The entries that are due, from the reminders on templates. */
+    val remindersState: io.github.pintofi.beanbook.app.reminders.RemindersState by lazy {
+        io.github.pintofi.beanbook.app.reminders.RemindersState(
+            workspace, TemplateStore(workspace), templatesState, appScope,
+        )
+    }
+
     /**
      * Receipt capture and the documents already filed. Documents live inside the project
      * tree, so an export carries them (docs/storage-and-backup.md).
