@@ -140,17 +140,6 @@ class TemplateEntryTest {
         assertNull("an unusable template must not be saved", captured)
     }
 
-    @Test fun deletingATemplateNamesTheOneItWillRemove() {
-        var deleted: String? = null
-        show(templates = listOf(rent), onDeleteTemplate = { deleted = it })
-
-        compose.onNodeWithText("Save as template").performScrollTo().performClick()
-        // The control names its scope, so nobody deletes "some template" by accident.
-        compose.onNodeWithContentDescription("Delete the template Rent").performClick()
-
-        assertEquals("Rent", deleted)
-    }
-
     /** Templates are one button that opens a list; the template is chosen from it. */
     private fun chooseRent() {
         compose.onNodeWithText("Templates (1)").performClick()

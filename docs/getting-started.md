@@ -47,7 +47,7 @@ account on the first posting, and the form says which rule did it. Write rules i
 rule in the form of a shared message. They are kept per project, can be switched off one by one or all at once, and an
 account the ledger does not have is never filled in. A rule only fills a gap: you still see the entry and save it yourself.
 
-**Reminders on templates.** In the form's Templates list, the bell on a template sets a reminder: every month, 3 months,
+**Reminders on templates.** The Templates list in More → Entry files (and the one in the form) has a bell on each template to set a reminder, and rename and delete buttons: every month, 3 months,
 6 months or year, or a number of days, weeks, months or years of your own, from a first day you pick. When a day comes, the
 entry shows under **Due** at the top of Home. **Enter** opens the form on that day, filled in from the template, and you
 save it yourself; **Mark done** clears it without adding an entry, for one you made elsewhere or want to skip. Days you

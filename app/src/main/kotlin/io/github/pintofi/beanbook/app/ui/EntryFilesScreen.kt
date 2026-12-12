@@ -61,6 +61,7 @@ fun EntryFilesScreen(settings: EntryFilesSettings, modifier: Modifier = Modifier
                 }
             }
             ShareRulesSection(settings.shareRules, settings.accounts, settings.onShareRules)
+            TemplatesSection()
         }
     }
 }
