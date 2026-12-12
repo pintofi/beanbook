@@ -260,7 +260,7 @@ private fun WelcomePage(
                 )
             }
             Text(
-                "Nothing leaves this phone unless you set up a copy yourself.",
+                stringResource(R.string.privacy_line),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

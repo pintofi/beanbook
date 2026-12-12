@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- One privacy line everywhere: your ledger never leaves the phone unless you share, sync or connect it. Update checks no longer name the sites they ask. ([#575])
 - Warnings and confirmations for backups, remote servers, sharing, plugins, scripts and deleting are shorter and keep the risk. ([#574])
 - The app says ledger everywhere it used to say project, including More, Ledgers. ([#571])
 - A Help row in More opens the user guide on GitHub. ([#570])
@@ -534,3 +535,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#570]: https://github.com/pintofi/beanbook/issues/570
 [#571]: https://github.com/pintofi/beanbook/issues/571
 [#574]: https://github.com/pintofi/beanbook/issues/574
+[#575]: https://github.com/pintofi/beanbook/issues/575
