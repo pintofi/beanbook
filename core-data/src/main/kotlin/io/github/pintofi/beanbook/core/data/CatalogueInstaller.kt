@@ -78,6 +78,20 @@ class CatalogueInstaller(private val root: File) {
                 if (hidden.renameTo(folder)) restored += id
             }
         }
+        // An update that was still being tried when the process ended was never shown to load: put the
+        // earlier version back, whatever its version file says.
+        root.listFiles().orEmpty().filter { it.isFile && it.name.startsWith(".") && it.name.endsWith("-trial") }
+            .forEach { note ->
+                val id = note.name.removePrefix(".").removeSuffix("-trial")
+                if (ID.matches(id)) {
+                    val previous = previousFolder(id)
+                    if (File(previous, VERSION_FILE).isFile) {
+                        File(root, id).deleteRecursively()
+                        if (previous.renameTo(File(root, id)) && id !in restored) restored += id
+                    }
+                }
+                note.delete()
+            }
         root.listFiles().orEmpty()
             .filter { it.isDirectory && it.name.startsWith(".") }
             .filter { it.name.endsWith("-staging") || it.name.endsWith("-failed") }
@@ -118,13 +132,28 @@ class CatalogueInstaller(private val root: File) {
         val previous = previousFolder(entry.id)
         check(folder.isDirectory) { "${entry.name} is not installed, so there is nothing to update" }
         previous.deleteRecursively()
+        // Until the update is shown to work ([proven]), a restart puts the earlier version back.
+        trialNote(entry.id).writeText("")
         check(folder.renameTo(previous)) { "could not set the installed ${entry.name} aside" }
         if (!staging.renameTo(folder)) {
             previous.renameTo(folder)
             error("could not move the new ${entry.name} into place; the installed one is as it was")
         }
         siteFor(entry.id)
-    }.onFailure { File(root, ".${entry.id}-staging").deleteRecursively() }
+    }.onFailure {
+        File(root, ".${entry.id}-staging").deleteRecursively()
+        trialNote(entry.id).delete()
+    }
+
+    private fun trialNote(id: String): File {
+        require(ID.matches(id)) { "\"$id\" is not a catalogue id" }
+        return File(root, ".$id-trial")
+    }
+
+    /** Says the update of [id] is kept: it was installed in full and, where it is tried, it loaded. */
+    fun proven(id: String) {
+        trialNote(id).delete()
+    }
 
     /** Whether an update of [id] left the version it replaced to go back to. */
     fun hasPrevious(id: String): Boolean = previousFolder(id).isDirectory
@@ -151,6 +180,7 @@ class CatalogueInstaller(private val root: File) {
             error("could not bring the earlier $id back; the current one is as it was")
         }
         failed.deleteRecursively()
+        trialNote(id).delete()
     }
 
     /** Deletes the version kept to go back to. */
@@ -246,6 +276,7 @@ class CatalogueInstaller(private val root: File) {
             previousFolder(id).walkTopDown().filter { it.isFile }.sumOf { it.length() }
         folder.deleteRecursively()
         previousFolder(id).deleteRecursively()
+        trialNote(id).delete()
         return bytes
     }
 

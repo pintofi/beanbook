@@ -5,6 +5,7 @@ import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.pintofi.beanbook.app.plugins.CodeChanges
 import io.github.pintofi.beanbook.app.plugins.probeFailure
 import io.github.pintofi.beanbook.core.domain.PluginPolicy
 import java.io.File
@@ -120,17 +121,25 @@ class PackagesState(
     fun updatePackages() {
         val found = _updates.value
         if (found.isEmpty() || _status.value !is PackagesStatus.Idle) return
+        if (!CodeChanges.tryStart()) {
+            _message.value = CodeChanges.BUSY
+            return
+        }
         _status.value = PackagesStatus.Fetching("updates")
         scope.launch {
-            val message = io.github.pintofi.beanbook.app.work.KeepWorking.around(
-                context,
-                "Updating packages",
-                page = io.github.pintofi.beanbook.app.OpenPage.PLUGINS,
-                onUnprotected = { _message.value = io.github.pintofi.beanbook.app.work.KeepWorking.KEEP_OPEN },
-            ) { applyAndProve(found) }
-            _status.value = PackagesStatus.Idle
-            _message.value = message
-            refresh()
+            try {
+                val message = io.github.pintofi.beanbook.app.work.KeepWorking.around(
+                    context,
+                    "Updating packages",
+                    page = io.github.pintofi.beanbook.app.OpenPage.PLUGINS,
+                    onUnprotected = { _message.value = io.github.pintofi.beanbook.app.work.KeepWorking.KEEP_OPEN },
+                ) { applyAndProve(found) }
+                _message.value = message
+                refresh()
+            } finally {
+                _status.value = PackagesStatus.Idle
+                CodeChanges.finish()
+            }
         }
     }
 
@@ -139,7 +148,8 @@ class PackagesState(
         val applied = withContext(Dispatchers.IO) { fetcher.applyUpdates(found) }
         when (applied) {
             is FetchResult.Refused -> return applied.reason
-            is FetchResult.Failed -> return "Nothing changed: ${applied.reason}. The packages you had are still in use."
+            is FetchResult.Failed ->
+                return "Nothing changed: ${applied.reason}. The packages you had are still in use."
             is FetchResult.Installed -> Unit
         }
         val modules = withContext(Dispatchers.IO) { fetcher.importNames(found.map { it.wheel }) }
@@ -165,17 +175,26 @@ class PackagesState(
 
     /** Brings back the packages the last update replaced. Downloads nothing. */
     fun goBack() {
+        if (_status.value !is PackagesStatus.Idle) return
+        if (!CodeChanges.tryStart()) {
+            _message.value = CodeChanges.BUSY
+            return
+        }
         scope.launch {
-            val result = withContext(Dispatchers.IO) { swap.rollback() }
-            _canGoBack.value = swap.hasPrevious()
-            _updates.value = emptyList()
-            result
-                .onSuccess {
-                    onEngineStale()
-                    _message.value = "Went back to the earlier packages."
-                }
-                .onFailure { _message.value = "Could not go back: ${it.plainReason()}" }
-            refresh()
+            try {
+                val result = withContext(Dispatchers.IO) { swap.rollback() }
+                _canGoBack.value = swap.hasPrevious()
+                _updates.value = emptyList()
+                result
+                    .onSuccess {
+                        onEngineStale()
+                        _message.value = "Went back to the earlier packages."
+                    }
+                    .onFailure { _message.value = "Could not go back: ${it.plainReason()}" }
+                refresh()
+            } finally {
+                CodeChanges.finish()
+            }
         }
     }
 
@@ -245,34 +264,44 @@ class PackagesState(
     /** Fetch the closure the user has just been shown and agreed to. */
     fun confirm() {
         val pending = _status.value as? PackagesStatus.Confirming ?: return
+        if (!CodeChanges.tryStart()) {
+            _status.value = PackagesStatus.Idle
+            _message.value = CodeChanges.BUSY
+            return
+        }
         _status.value = PackagesStatus.Fetching(pending.request)
         scope.launch {
-            // Held until the download ends, even if the user leaves the app.
-            val asked = pending.request.split(',', ' ', '\n').map { it.trim() }.filter { it.isNotBlank() }
-            val result = io.github.pintofi.beanbook.app.work.KeepWorking.around(
-                context,
-                "Installing ${pending.request}",
-                page = io.github.pintofi.beanbook.app.OpenPage.PLUGINS,
-                onUnprotected = { _message.value = io.github.pintofi.beanbook.app.work.KeepWorking.KEEP_OPEN },
-            ) {
-                withContext(Dispatchers.IO) {
-                    val fetcher = fetcher()
-                    fetcher.install(pending.resolution.wheels, asked).also {
-                        if (it is FetchResult.Installed) fetcher.preloadNativeLibraries()
+            try {
+                // Held until the download ends, even if the user leaves the app.
+                val asked = pending.request.split(',', ' ', '\n').map { it.trim() }.filter { it.isNotBlank() }
+                val result = io.github.pintofi.beanbook.app.work.KeepWorking.around(
+                    context,
+                    "Installing ${pending.request}",
+                    page = io.github.pintofi.beanbook.app.OpenPage.PLUGINS,
+                    onUnprotected = { _message.value = io.github.pintofi.beanbook.app.work.KeepWorking.KEEP_OPEN },
+                ) {
+                    withContext(Dispatchers.IO) {
+                        val fetcher = fetcher()
+                        fetcher.install(pending.resolution.wheels, asked).also {
+                            if (it is FetchResult.Installed) fetcher.preloadNativeLibraries()
+                        }
                     }
                 }
+                _status.value = PackagesStatus.Idle
+                Diagnostics.i(TAG, "package fetch ${pending.request} -> ${result.javaClass.simpleName}")
+                if (result is FetchResult.Installed) onEngineStale()
+                _message.value = when (result) {
+                    is FetchResult.Installed ->
+                        "Installed ${result.wheels.size} packages, ${result.bytes / 1_000_000} MB. " +
+                            "Plugins can use them now."
+                    is FetchResult.Refused -> result.reason
+                    is FetchResult.Failed -> "Nothing was installed: ${result.reason}"
+                }
+                refresh()
+            } finally {
+                _status.value = PackagesStatus.Idle
+                CodeChanges.finish()
             }
-            _status.value = PackagesStatus.Idle
-            Diagnostics.i(TAG, "package fetch ${pending.request} -> ${result.javaClass.simpleName}")
-            if (result is FetchResult.Installed) onEngineStale()
-            _message.value = when (result) {
-                is FetchResult.Installed ->
-                    "Installed ${result.wheels.size} packages, ${result.bytes / 1_000_000} MB. " +
-                        "Plugins can use them now."
-                is FetchResult.Refused -> result.reason
-                is FetchResult.Failed -> "Nothing was installed: ${result.reason}"
-            }
-            refresh()
         }
     }
 
@@ -281,19 +310,29 @@ class PackagesState(
      * closure, so removing one of them would leave the rest importable and broken.
      */
     fun removeAll() {
+        if (_status.value !is PackagesStatus.Idle) return
+        if (!CodeChanges.tryStart()) {
+            _message.value = CodeChanges.BUSY
+            return
+        }
         scope.launch {
-            val freed = withContext(Dispatchers.IO) {
-                val earlier = swap.previous
-                val bytes = (root.walkTopDown() + earlier.walkTopDown()).filter { it.isFile }.sumOf { it.length() }
-                root.deleteRecursively()
-                earlier.deleteRecursively()
-                bytes
+            try {
+                val freed = withContext(Dispatchers.IO) {
+                    val earlier = swap.previous
+                    val bytes = (root.walkTopDown() + earlier.walkTopDown())
+                        .filter { it.isFile }.sumOf { it.length() }
+                    root.deleteRecursively()
+                    earlier.deleteRecursively()
+                    bytes
+                }
+                Log.i(TAG, "removed fetched packages, freed ${freed / 1_000_000} MB")
+                onEngineStale()
+                _message.value = "Removed the fetched packages, freeing ${freed / 1_000_000} MB. " +
+                    "Anything that needed them will say so the next time your ledger loads."
+                refresh()
+            } finally {
+                CodeChanges.finish()
             }
-            Log.i(TAG, "removed fetched packages, freed ${freed / 1_000_000} MB")
-            onEngineStale()
-            _message.value = "Removed the fetched packages, freeing ${freed / 1_000_000} MB. " +
-                "Anything that needed them will say so the next time your ledger loads."
-            refresh()
         }
     }
 

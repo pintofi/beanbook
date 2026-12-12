@@ -44,6 +44,7 @@ fun noticeKindOf(text: String): NoticeKind {
 private val ERROR_STARTS = listOf(
     "Not ", "Could not", "Couldn't", "Can't", "Cannot", "Failed", "Unable", "Refused", "Wrong ",
     "That is not", "That did not", "That was not", "Something went wrong",
+    "Nothing changed:", "Nothing changed.\n", "Nothing was installed",
 )
 private val ERROR_WORDS = listOf(" failed", " was refused", " went wrong", " could not", " cannot ", " did not load")
 private val SUCCESS_STARTS = listOf(
