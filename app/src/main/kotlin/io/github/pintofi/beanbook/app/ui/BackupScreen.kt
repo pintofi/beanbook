@@ -318,7 +318,7 @@ fun BackupScreen(
                     detail = if (scheduleFolder == null) {
                         "Where scheduled backups are written"
                     } else {
-                        "Backups go to this folder. Tap to change it."
+                        "Backups go to this folder."
                     },
                     icon = Icons.Outlined.Folder,
                     tone = if (scheduleFolder == null) FolioTone.PLAIN else FolioTone.ACCENT,

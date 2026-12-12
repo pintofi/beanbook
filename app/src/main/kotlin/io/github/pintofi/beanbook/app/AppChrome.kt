@@ -573,7 +573,7 @@ internal fun engineFailure(message: String): Pair<String, String> {
     return if (processTrouble) {
         "Couldn't open your ledger" to
             "The part of Beanbook that reads your ledger stopped, usually because Android " +
-            "closed it to save memory. Your files are fine. Tap Try again."
+            "closed it to save memory. Your files are fine."
     } else {
         "Couldn't open your ledger" to
             "Beancount could not read it: $message. Fix the file it names, then tap Try again."

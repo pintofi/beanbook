@@ -774,9 +774,9 @@ fun ErrorBanner(errors: List<LedgerError>, modifier: Modifier = Modifier) {
             .padding(horizontal = Measure.indent, vertical = Measure.gap)
             .semantics {
                 contentDescription = if (expanded) {
-                    "$count. Showing the first ${minOf(errors.size, 5)}. Tap to hide them."
+                    "$count. Showing the first ${minOf(errors.size, 5)}."
                 } else {
-                    "$count. Tap to see them."
+                    "$count."
                 }
             },
     ) {

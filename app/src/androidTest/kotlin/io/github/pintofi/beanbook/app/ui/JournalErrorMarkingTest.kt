@@ -124,7 +124,7 @@ class JournalErrorMarkingTest {
         compose.onAllNodesWithText("Newest and fine").assertCountEquals(0)
 
         compose.onNodeWithContentDescription(
-            "Showing only entries with errors. Tap to show every entry",
+            "Showing only entries with errors",
         ).performClick()
         compose.onNodeWithText("Newest and fine").assertIsDisplayed()
     }

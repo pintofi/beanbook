@@ -66,10 +66,8 @@ internal suspend fun MainActivity.accountsLedger(
     pendingLedgerEdit = MainActivity.LedgerEdit(
         file = main.name,
         line = line,
-        why = "Accounts you open or close are written to $include. Your ledger does not include that file yet, " +
-            "so nothing would read them. Beanbook can add this line at the end of ${main.name}" +
-            (if (creating) ", and create $include with one comment line: ${ACCOUNTS_FILE_HEADER.trim()}" else "") +
-            "; you can also add it yourself. Accounts already opened in your ledger stay where they are.",
+        why = getString(R.string.include_why_accounts, include, main.name) +
+            (if (creating) getString(R.string.include_creates, include) else ""),
         apply = {
             lifecycleScope.launch {
                 // The new file first, through the write protocol (so Undo takes it back), then the line

@@ -182,11 +182,8 @@ internal suspend fun MainActivity.documentsLedger(
         pendingLedgerEdit = MainActivity.LedgerEdit(
             file = main.name,
             line = line,
-            why = "Documents filed under an account are written to $include. Your ledger does " +
-                "not include that file yet, so nothing would read them. Beanbook can add this " +
-                "line at the end of ${main.name}" +
-                (if (creating) ", and create $include with one comment line: $DOCUMENTS_FILE_HEADER" else "") +
-                "; you can also add it yourself.",
+            why = getString(R.string.include_why_documents, include, main.name) +
+                (if (creating) getString(R.string.include_creates, include) else ""),
             apply = {
                 lifecycleScope.launch {
                     if (creating) {

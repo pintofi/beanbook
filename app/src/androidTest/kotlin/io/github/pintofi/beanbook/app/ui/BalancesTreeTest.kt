@@ -57,7 +57,7 @@ class BalancesTreeTest {
     @Test fun aBranchOpensAndTheAccountsUnderItAppear() {
         render()
         compose.onNodeWithText("Checking").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Assets:Bank, collapsed. Tap to expand").performClick()
+        compose.onNodeWithContentDescription("Assets:Bank, collapsed").performClick()
         compose.onNodeWithText("Checking").assertIsDisplayed()
         compose.onNodeWithText("Savings").assertIsDisplayed()
     }
@@ -74,7 +74,7 @@ class BalancesTreeTest {
     @Test fun aRootCanBeFoldedAway() {
         render()
         compose.onNodeWithText("Food").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Expenses, expanded. Tap to collapse").performClick()
+        compose.onNodeWithContentDescription("Expenses, expanded").performClick()
         compose.onNodeWithText("Food").assertDoesNotExist()
         // The root's own total stays: the money is folded out of sight, not out of the books.
         compose.onNodeWithText("Expenses").assertIsDisplayed()

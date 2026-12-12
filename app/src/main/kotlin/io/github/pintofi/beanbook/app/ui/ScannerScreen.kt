@@ -496,7 +496,7 @@ fun ScannerScreen(
                 // mapped from the screen onto the camera's own buffer by the viewfinder.
                 modifier = Modifier
                     .fillMaxSize()
-                    .semantics { contentDescription = "Camera viewfinder. Tap to focus." }
+                    .semantics { contentDescription = "Camera viewfinder" }
                     .pointerInput(camera, request) {
                     detectTapGestures { position ->
                         val control = camera?.cameraControl ?: return@detectTapGestures
@@ -666,9 +666,9 @@ fun ScannerScreen(
                 },
                 modifier = Modifier.semantics {
                     contentDescription = when (flash) {
-                        ImageCapture.FLASH_MODE_OFF -> "Flash is off. Tap to turn it on"
-                        ImageCapture.FLASH_MODE_ON -> "Flash is on. Tap for automatic"
-                        else -> "Flash is automatic. Tap to turn it off"
+                        ImageCapture.FLASH_MODE_OFF -> "Flash is off"
+                        ImageCapture.FLASH_MODE_ON -> "Flash is on"
+                        else -> "Flash is automatic"
                     }
                 },
             ) {
@@ -719,9 +719,9 @@ fun ScannerScreen(
                     onClick = { autoCrop = !autoCrop },
                     modifier = Modifier.semantics {
                         contentDescription = if (autoCrop) {
-                            "Crop to the page automatically is on. Tap to keep the whole photo"
+                            "Crop to the page automatically is on"
                         } else {
-                            "Keep the whole photo is on. Tap to crop to the page automatically"
+                            "Keep the whole photo is on"
                         }
                     },
                 ) {
@@ -735,7 +735,7 @@ fun ScannerScreen(
                     IconButton(
                         onClick = { photoMenu = true },
                         modifier = Modifier.semantics {
-                            contentDescription = "Photo size: ${shownSize?.label}. Tap to change"
+                            contentDescription = "Photo size: ${shownSize?.label}"
                         },
                     ) { Icon(Icons.Filled.PhotoSizeSelectLarge, contentDescription = null, tint = Color.White) }
                     androidx.compose.material3.DropdownMenu(
@@ -932,7 +932,7 @@ private fun PageStrip(
                     .clip(RoundedCornerShape(6.dp))
                     .background(Color.DarkGray)
                     .semantics {
-                        contentDescription = "Page ${index + 1}. Tap to see it, or hold and drag to move it."
+                        contentDescription = "Page ${index + 1}. Hold and drag to move it."
                         customActions = listOfNotNull(
                             androidx.compose.ui.semantics.CustomAccessibilityAction("Move page earlier") {
                                 onMovePage(index, index - 1); true
