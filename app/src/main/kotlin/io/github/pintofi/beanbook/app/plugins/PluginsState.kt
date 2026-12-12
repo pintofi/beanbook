@@ -331,7 +331,7 @@ class PluginsState(
                             "It was not tested with this app."
                     }
                 }
-                .onFailure { _message.value = "Couldn't check $project: ${it.message ?: "no answer"}." }
+                .onFailure { _message.value = "Could not check $project: ${it.message ?: "no answer"}." }
             _working.value = null
         }
     }

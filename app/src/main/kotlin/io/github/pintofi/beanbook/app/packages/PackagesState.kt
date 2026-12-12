@@ -103,7 +103,7 @@ class PackagesState(
                         "Updates available for ${found.size} ${if (found.size == 1) "package" else "packages"}."
                     }
                 }
-                .onFailure { _message.value = "Couldn't check for package updates: ${it.message ?: "no answer"}." }
+                .onFailure { _message.value = "Could not check for package updates: ${it.message ?: "no answer"}." }
             _checking.value = false
         }
     }
@@ -159,7 +159,7 @@ class PackagesState(
             _canGoBack.value = swap.hasPrevious()
             onEngineStale()
             Diagnostics.w(TAG, "package update did not import, rolled back: $reason")
-            "The updated packages didn't load ($reason), so the earlier ones are back in use."
+            "The updated packages did not load ($reason), so the earlier ones are back in use."
         }
     }
 
@@ -174,7 +174,7 @@ class PackagesState(
                     onEngineStale()
                     _message.value = "Went back to the earlier packages."
                 }
-                .onFailure { _message.value = "Couldn't go back: ${it.plainReason()}" }
+                .onFailure { _message.value = "Could not go back: ${it.plainReason()}" }
             refresh()
         }
     }

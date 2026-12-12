@@ -62,7 +62,7 @@ internal fun RemoteCard(
                     OutlinedTextField(
                         value = user,
                         onValueChange = { user = it },
-                        label = { Text(stringResource(R.string.user_name_optional)) },
+                        label = { Text(stringResource(R.string.username_optional)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )

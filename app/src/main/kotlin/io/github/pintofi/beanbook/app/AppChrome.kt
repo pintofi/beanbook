@@ -304,7 +304,7 @@ private fun Modifier.androidHeight(): Modifier = this.then(Modifier.height(20.dp
  * the same quiet line as everything else, and never as an error screen (docs/ux.md §2).
  */
 internal fun ledgerHealth(status: EngineStatus, ledger: LedgerSnapshot?): String? = when {
-    ledger == null && status is EngineStatus.Failed -> "Couldn't read the ledger"
+    ledger == null && status is EngineStatus.Failed -> "Could not read the ledger"
     ledger == null -> "Loading…"
     else -> listOfNotNull(
         // Beancount calls every directive an entry, so the total included each open and balance line. The
@@ -571,10 +571,10 @@ internal fun engineFailure(message: String): Pair<String, String> {
         "did not report", "not available",
     ).any { message.contains(it, ignoreCase = true) }
     return if (processTrouble) {
-        "Couldn't open your ledger" to
+        "Could not open your ledger" to
             "Android stopped the part of Beanbook that reads your ledger, usually to save memory. Your files are fine."
     } else {
-        "Couldn't open your ledger" to
+        "Could not open your ledger" to
             "Beancount could not read it: $message. Fix the file it names, then try again."
     }
 }
