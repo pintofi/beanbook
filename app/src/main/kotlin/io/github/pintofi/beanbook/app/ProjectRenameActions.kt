@@ -19,7 +19,7 @@ internal fun MainActivity.renameProject(app: BeancountApplication, projectId: St
         val updated = withContext(Dispatchers.IO) {
             runCatching { ProjectRename.apply(main.readBytes(), title).getOrThrow() }
         }.getOrElse {
-            app.undo.tell("Not renamed: ${it.message}. Your ledger is unchanged.")
+            app.undo.tell("Not renamed: ${it.plainReason()}. Your ledger is unchanged.")
             return@launch
         }
         val result = app.writer.replace(

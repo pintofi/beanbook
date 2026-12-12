@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.documents
 
+import io.github.pintofi.beanbook.app.plainReason
 import android.content.Context
 import android.util.Log
 import io.github.pintofi.beanbook.core.data.DocumentStore
@@ -200,7 +201,7 @@ class DocumentCapture(
             }
             .onFailure { error ->
                 Log.w(TAG, "could not attach a file", error)
-                _message.value = "Could not attach that file: ${error.message}"
+                _message.value = "Could not attach that file: ${error.plainReason()}"
             }
     }
 
@@ -344,7 +345,7 @@ class DocumentCapture(
                     // The reason, not "save failed": a document that cannot be assembled is
                     // usually a page that could not be read, and the user can act on that.
                     Log.w(TAG, "document assembly failed", error)
-                    _message.value = "Could not save the document: ${error.message}"
+                    _message.value = "Could not save the document: ${error.plainReason()}"
                 }
         }
     }

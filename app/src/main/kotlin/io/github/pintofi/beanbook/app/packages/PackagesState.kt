@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.packages
 
+import io.github.pintofi.beanbook.app.plainReason
 import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.getValue
@@ -173,7 +174,7 @@ class PackagesState(
                     onEngineStale()
                     _message.value = "Went back to the earlier packages."
                 }
-                .onFailure { _message.value = "Couldn't go back: ${it.message}" }
+                .onFailure { _message.value = "Couldn't go back: ${it.plainReason()}" }
             refresh()
         }
     }
