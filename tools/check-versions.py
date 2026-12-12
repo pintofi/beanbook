@@ -39,7 +39,7 @@ errors: list[str] = []
 
 
 from appversions import (  # noqa: E402  what the app uses, read from the build files
-    android_release, chaquopy, compile_sdk, gradle, jdk, min_sdk, norm, pin, pins, python_minor, read,
+    ROOT, android_release, chaquopy, compile_sdk, gradle, jdk, min_sdk, norm, pin, pins, python_minor, read,
 )
 
 # --- the claims ----------------------------------------------------------------------------------
@@ -122,6 +122,13 @@ for component in licences["components"]:
 expect(ARCH, r"^\|\s*protobuf\s*\|\s*(not pinned)", "not pinned", "protobuf in the pinned-versions table", "it is an on-demand package")
 if "protobuf" in pins:
     errors.append("protobuf is now pinned in the lock files; state its version in docs/architecture.md instead of 'not pinned'")
+
+# Links into Fava's own help pages are pinned to the version the app bundles, so what a person reads is what runs.
+for doc in ["README.md", "CONTRIBUTING.md", *sorted(str(f.relative_to(ROOT)) for f in (ROOT / "docs").glob("*.md")),
+            *sorted(str(f.relative_to(ROOT)) for f in (ROOT / "site").glob("*.html"))]:
+    for m in re.finditer(r"github\.com/beancount/fava/(?:blob|tree)/v([\d.]+)/", read(doc)):
+        if m.group(1) != pin("fava"):
+            errors.append(f"{doc}: a link into Fava's help is pinned to v{m.group(1)}, the app bundles Fava {pin('fava')}")
 
 try:
     import badges
