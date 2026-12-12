@@ -36,7 +36,7 @@ Each plugin has a switch that turns it on or off for the open ledger, with its b
 ## Updates
 
 **Check for updates** asks where each plugin came from whether there is a newer version, and shows when it
-last checked. Updating works the same way as replacing: your current copy is kept.
+last checked. Nothing checks on its own. Updating works the same way as replacing: your current copy is kept.
 
 If Beanbook does not know where a plugin came from, use **Set where it comes from** to name its project on
 [PyPI](https://docs.pypi.org/) (or **Forget source** to clear it). A plugin added from a file has no source
