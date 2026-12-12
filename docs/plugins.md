@@ -1,38 +1,68 @@
 # Plugins and safe mode
 
-Beancount plugins and Fava extensions are Python code that runs inside Beanbook, on the phone.
-This page is the short version of what to do. [Plugin compatibility](plugin-compatibility.md) lists which
-plugins were tested and how, and [on-demand packages](on-demand-packages.md) covers the packages some
-need.
+Beancount plugins and Fava extensions are Python code that runs inside Beanbook, on the phone. Open **More,
+Plugins** to add, update, hold back or remove them. This page walks through that screen.
+[Plugin compatibility](plugin-compatibility.md) lists which plugins were tested and how, and
+[on-demand packages](on-demand-packages.md) covers the packages some plugins need.
 
 ## What to know first
 
-Plugins are **not sandboxed**. A plugin you turn on can read and change your ledger and use the network,
-in both editions. Beanbook says so when you turn one on and asks you to confirm, and plugins are off by
-default for each ledger. Turn on only code you trust.
+Plugins are **not sandboxed**. A plugin you turn on can read and change your whole ledger and use the
+network, in both editions. Beanbook says so when you turn one on and asks you to confirm, and plugins are
+off by default for each ledger. Turn on only code you trust.
 
-## Adding one
+## Adding a plugin
 
-Open **More, Plugins**.
+- **Expert edition.** **Plugins you can install** lists tested plugins, and you can search the list.
+  **Install** first shows what it will download, from where and which packages come with it, and fetches
+  only after you agree. Once installed, the same row turns the plugin on for the open ledger.
+- **From a file, both editions.** **Install from a file** copies a plugin you choose into the app. It is
+  listed under **Added from a file**, and stays off until you turn it on.
+- **Play edition.** The list shows the plugins but cannot install them, because Google Play does not allow
+  downloading code. Add one from a file instead, or use the Expert edition.
 
-- **Expert edition.** **Plugins you can install** lists tested plugins. **Install** first shows what it
-  will download, from where and which packages come with it, and fetches only after you agree. Once
-  installed, the same row turns the plugin on for the open ledger. **Remove** takes it away without
-  affecting the others.
-- **Play edition.** The list shows the plugins but does not install them, because Google Play does not allow
-  downloading code. Add a plugin from a file instead, or use the Expert edition.
-
-Only pure-Python plugins work in Play. Plugins that need native packages or the Android bridge work in
+Only pure-Python plugins work in Play. Plugins that need native packages, or that call Android, work in
 Expert.
+
+## Changing or removing one
+
+Each plugin has a switch that turns it on or off for the open ledger, with its buttons underneath.
+
+- **Remove** takes that plugin away and leaves the others as they are, after you confirm.
+- **Replace with a file** picks a newer file. The new one stays off until you turn it on, and your current
+  copy is kept, so **Go back to the earlier copy** works.
+- If a plugin's files change after you added it, Beanbook does not load it. Add it again to use it.
+
+## Updates
+
+**Check for updates** asks where each plugin came from whether there is a newer version, and shows when it
+last checked. Updating works the same way as replacing: your current copy is kept.
+
+If Beanbook does not know where a plugin came from, use **Set where it comes from** to name its project on
+[PyPI](https://docs.pypi.org/) (or **Forget source** to clear it). A plugin added from a file has no source
+until you set one.
+
+## Extra Python packages (Expert edition)
+
+Some plugins need libraries the app does not carry, such as numpy or pandas. In **Extra Python packages**,
+type the name of the project, then **See what it needs**. Beanbook lists what would be downloaded and how
+much room it takes unpacked. **Download** fetches it, and **Not now** leaves things as they are. These
+packages are other people's code and run with the app's permissions, like a plugin.
+
+Fetched packages appear under **Fetched and available to plugins**. **Remove fetched packages** deletes
+them all; plugins that need them stop working until you fetch them again. **Check for package updates** works
+like the plugin check. **Update packages** keeps your current versions, and if the new ones do not load, the
+earlier ones come back by themselves.
+
+The Play edition installs no extra packages. A plugin that needs one names the missing module and stops.
 
 ## If something stops working
 
-- **A plugin changed.** Beanbook shows each plugin's origin, import date, size and SHA-256. If the file
-  changes, the plugin is turned off again until you confirm it.
-- **A plugin stops the ledger from loading.** Turn on **safe mode** in **More, Plugins**. The ledger then
-  loads with no plugins, and nothing is deleted. Turn safe mode off after you remove or
-  fix the plugin.
-- **Scripts.** A script has a time limit and can be cancelled.
+- **A plugin stops the ledger from loading.** Turn on **Safe mode** in **More, Plugins**. The ledger then
+  loads with no plugins, and nothing is deleted. Turn safe mode off after you remove or fix the plugin.
+- **An update does not load.** Use **Go back to the earlier copy** (a plugin) or **Go back to the earlier
+  packages**.
+- **Scripts.** A script has a time limit and can be cancelled. See [scripts](scripts.md).
 
 If a plugin or an extension you rely on is not listed, a report of what you tried helps: see
 [plugin compatibility](plugin-compatibility.md) for what a useful report contains.
