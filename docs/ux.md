@@ -81,6 +81,7 @@ commodities, tags, links), not from a parallel database that could drift.
 **Templates and recent values** prefill fields but never alter accounting semantics
 (no auto-rounding, no currency substitution, no implicit account creation without the
 `open` directive being written). A share rule fills in an account the same way: only when the ledger has it open, it is named in the form, and nothing is saved until the person saves.
+A template's reminder works the same way: it only brings the entry up on its day, filled in from the template, and nothing is saved until the person saves. Due entries are listed at the top of Home, one row per template, so a reminder is never only a notification.
 
 **Before writing**, guided entry shows the exact Beancount text that will be inserted,
 with the target file and line. For destructive or broad changes this preview is

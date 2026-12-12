@@ -466,8 +466,14 @@ fun QuickAddScreen(
         var ruleMade by rememberSaveable { mutableStateOf(false) }
         if (sharedNote != null) {
             MessageBox(
-                androidx.compose.ui.res.stringResource(R.string.shared_into_project, sharedNote.project) +
-                    sharedNote.ruleNote?.let { " $it" }.orEmpty(),
+                if (sharedNote.reminder != null) {
+                    androidx.compose.ui.res.stringResource(
+                        R.string.reminder_into_project, sharedNote.reminder, sharedNote.project,
+                    )
+                } else {
+                    androidx.compose.ui.res.stringResource(R.string.shared_into_project, sharedNote.project) +
+                        sharedNote.ruleNote?.let { " $it" }.orEmpty()
+                },
                 modifier = Modifier.padding(bottom = 8.dp),
                 kind = NoticeKind.INFO,
             )
@@ -945,6 +951,8 @@ data class SharedInto(
     val ruleNote: String? = null,
     /** Keeps a rule made from this form; null where rules do not apply (a remote server). */
     val onMakeRule: ((io.github.pintofi.beanbook.core.domain.ShareRule) -> Unit)? = null,
+    /** "Rent, due 1 January 2027" when the entry comes from a reminder rather than a share. */
+    val reminder: String? = null,
 )
 
 data class EntryEditing(
@@ -1307,9 +1315,11 @@ private fun TemplateDialog(
     onDismiss: () -> Unit,
 ) {
     var name by remember { mutableStateOf("") }
-    val candidate = EntryTemplate.from(name, draft, fallbackCurrency)
+    val replaced = existing.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }
+    // Saving over a template keeps its reminder: the form it was made from knows nothing about one.
+    val candidate = EntryTemplate.from(name, draft, fallbackCurrency).copy(repeat = replaced?.repeat)
     val problems = candidate.validate()
-    val replaces = existing.any { it.name.equals(name.trim(), ignoreCase = true) }
+    val replaces = replaced != null
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -1333,7 +1343,8 @@ private fun TemplateDialog(
                 )
                 if (replaces) {
                     Text(
-                        "Replaces the template already called \"${name.trim()}\".",
+                        "Replaces the template already called \"${name.trim()}\"." +
+                            if (replaced?.repeat != null) " ${stringResource(R.string.reminder_kept_note)}" else "",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }

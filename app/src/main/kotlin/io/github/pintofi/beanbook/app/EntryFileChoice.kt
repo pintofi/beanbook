@@ -194,14 +194,20 @@ internal fun MainActivity.saveEntryDraft(
     projectId: String,
     ledger: LedgerSnapshot?,
     draft: io.github.pintofi.beanbook.core.domain.TransactionDraft,
+    onCommitted: () -> Unit = {},
 ) {
     val format = ledger?.format ?: io.github.pintofi.beanbook.core.domain.LedgerFormat.PLAIN
     val text = draft.render(currencyColumn = format.currencyColumn, indent = format.indent)
     val choice = chosenPath(projectId) ?: entryDefaults(app, projectId)["TRANSACTION"]
     if (choice == null) {
-        saveText(app, projectId, text, ENTRY_OPERATION, target = entryTarget(app, projectId, ledger))
+        val target = entryTarget(app, projectId, ledger)
+        saveText(app, projectId, text, ENTRY_OPERATION, target = target, onCommitted = onCommitted)
         return
     }
-    val target = chosenFile(app, projectId, ledger, choice) { saveEntryDraft(app, projectId, ledger, draft) }
-    if (target != null) saveText(app, projectId, text, ENTRY_OPERATION, target = target)
+    val target = chosenFile(app, projectId, ledger, choice) {
+        saveEntryDraft(app, projectId, ledger, draft, onCommitted)
+    }
+    if (target != null) {
+        saveText(app, projectId, text, ENTRY_OPERATION, target = target, onCommitted = onCommitted)
+    }
 }

@@ -540,6 +540,7 @@ class MainActivity : ComponentActivity() {
                         if (restartNeeded && activeId != null) restartEngine(app, activeId)
                     }
                     FollowDiskChanges(app, activeId)
+                    FollowReminders(app, activeId)
                     val scriptRunning by app.scriptRunner.running.collectAsStateWithLifecycle()
                     val scriptOutcome by app.scriptRunner.outcome.collectAsStateWithLifecycle()
                     val scriptMessage by app.scriptRunner.message.collectAsStateWithLifecycle()
@@ -569,11 +570,9 @@ class MainActivity : ComponentActivity() {
                         openOn = requestedSurface,
                         addRequest = addRequests,
                         sharedEntry = share.entry?.let {
-                            if (remoteStatus is EngineStatus.Serving) {
-                                SharedPrefill(it)
-                            } else {
-                                withShareRule(it, shareRules, ledger, app.shareRulesState::add)
-                            }
+                            sharedPrefill(
+                                it, remoteStatus is EngineStatus.Serving, shareRules, ledger, app.shareRulesState::add,
+                            )
                         },
                         onSharedApplied = share::applied,
                         onEditEntry = { entry ->
@@ -591,11 +590,16 @@ class MainActivity : ComponentActivity() {
                             // Connected to a remote server means the ledger is over there.
                             // Writing to the local project instead would put the entry
                             // somewhere the user is not looking and cannot see it.
-                            if (remoteStatus is EngineStatus.Serving) {
+                            val remote = remoteStatus is EngineStatus.Serving
+                            val opened = reminderFor(draft, activeId, remote)
+                            if (remote) {
                                 app.remoteState.submit(draft)
                                 clearEntryDraft(app, activeId!!) // the server's pending store keeps it now
+                                opened?.let { reminderSaved(app, it) }
                             } else {
-                                saveEntryDraft(app, activeId!!, ledger, draft)
+                                saveEntryDraft(app, activeId!!, ledger, draft) {
+                                    opened?.let { reminderSaved(app, it) }
+                                }
                             }
                         },
                         // Built once and passed whole, and built *outside* this class: the

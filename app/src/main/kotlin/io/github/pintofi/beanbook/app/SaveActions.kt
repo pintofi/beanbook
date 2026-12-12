@@ -72,6 +72,8 @@ internal fun MainActivity.saveText(
     reload: Boolean = true,
     /** What the Undo offer says for a committed write that is not an entry ("opened Assets:Bank"); null offers none. */
     undoWhat: String? = null,
+    /** Called once an entry from the form is written, whether clean or kept with errors. */
+    onCommitted: () -> Unit = {},
     onResult: (String) -> Unit = { saveMessage = it },
 ) {
     val ledgerPath = app.workspace.mainFile(projectId).absolutePath
@@ -93,7 +95,10 @@ internal fun MainActivity.saveText(
             operation in ENTRY_OPERATIONS
         ) {
             entryCommits += 1
-            if (operation == ENTRY_OPERATION) clearEntryDraft(app, projectId)
+            if (operation == ENTRY_OPERATION) {
+                clearEntryDraft(app, projectId)
+                onCommitted()
+            }
             app.undo.offerFor(projectId, result, "saved the entry")
         } else if (result is io.github.pintofi.beanbook.core.data.WriteResult.Committed && undoWhat != null) {
             app.undo.offerFor(projectId, result, undoWhat)
@@ -109,7 +114,10 @@ internal fun MainActivity.saveText(
             app.heldWrites.ask(held) { kept ->
                 if (operation in ENTRY_OPERATIONS) {
                     entryCommits += 1
-                    if (operation == ENTRY_OPERATION) clearEntryDraft(app, projectId)
+                    if (operation == ENTRY_OPERATION) {
+                        clearEntryDraft(app, projectId)
+                        onCommitted()
+                    }
                     app.undo.offerFor(projectId, kept, "saved the entry with errors")
                 } else if (undoWhat != null) {
                     app.undo.offerFor(projectId, kept, "$undoWhat, with errors")

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A template can remind you every month, every few months or years, or every so many days or weeks; due entries show on Home and open the form filled in, and nothing is saved until you press Save. ([#562])
 - A shared message's form has a Make a rule button, and the entry form's extra buttons each have their own icon. ([#560])
 - A rule you write, such as text containing "Zomato" going to Expenses:Food, fills in the account of a shared message and is named in the form. Rules are kept per project and can be switched off. ([#283])
 - An attached photo has a Tidy as a scan button that crops it to the page and lets you pick how it is drawn. ([#556])
@@ -522,3 +523,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#554]: https://github.com/pintofi/beanbook/issues/554
 [#556]: https://github.com/pintofi/beanbook/issues/556
 [#560]: https://github.com/pintofi/beanbook/issues/560
+[#562]: https://github.com/pintofi/beanbook/issues/562
