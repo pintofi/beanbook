@@ -99,7 +99,7 @@ fun MirrorScreen(
                         detail = if (folder == null) {
                             "A synced folder works well: Syncthing, Nextcloud or Drive."
                         } else {
-                            "Mirroring to this folder. Tap to change it."
+                            "Mirroring to this folder."
                         },
                         icon = Icons.Outlined.Folder,
                         tone = if (folder == null) FolioTone.PLAIN else FolioTone.ACCENT,

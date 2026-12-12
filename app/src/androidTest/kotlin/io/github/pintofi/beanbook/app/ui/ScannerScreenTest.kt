@@ -79,11 +79,11 @@ class ScannerScreenTest {
         compose.onNodeWithContentDescription("Leave the scanner").assertIsDisplayed()
         // The viewfinder is only composed once CameraX has handed it a surface.
         compose.waitUntil(15_000) {
-            compose.onAllNodesWithContentDescription("Camera viewfinder. Tap to focus.")
+            compose.onAllNodesWithContentDescription("Camera viewfinder")
                 .fetchSemanticsNodes().isNotEmpty()
         }
         // The strip offers the same moves the drag makes, to accessibility services.
-        val node = compose.onNodeWithContentDescription("Page 2. Tap to see it, or hold and drag to move it.")
+        val node = compose.onNodeWithContentDescription("Page 2. Hold and drag to move it.")
             .fetchSemanticsNode()
         val actions = node.config[SemanticsActions.CustomActions]
         compose.runOnIdle { actions.first { it.label == "Move page later" }.action() }
@@ -91,7 +91,7 @@ class ScannerScreenTest {
 
         // And by hand: hold the first page, then drag it past the second.
         moves.clear()
-        compose.onNodeWithContentDescription("Page 1. Tap to see it, or hold and drag to move it.")
+        compose.onNodeWithContentDescription("Page 1. Hold and drag to move it.")
             .performTouchInput {
                 down(center)
                 advanceEventTime(LONG_PRESS_MILLIS)
@@ -154,7 +154,7 @@ class ScannerScreenTest {
         compose.onNodeWithContentDescription("Retake page 2").performClick()
         compose.onNodeWithText("Retake page 2").assertIsDisplayed()
         compose.onAllNodesWithContentDescription("Review the 2 pages").assertCountEquals(0)
-        compose.onAllNodesWithContentDescription("Page 1. Tap to see it, or hold and drag to move it.")
+        compose.onAllNodesWithContentDescription("Page 1. Hold and drag to move it.")
             .assertCountEquals(0)
 
         // Leaving a retake returns to the page with nothing changed.
@@ -198,9 +198,9 @@ class ScannerScreenTest {
 
     @Test fun croppingToThePageCanBeTurnedOff() {
         scanner(Session(CapturedPages()))
-        compose.onNodeWithContentDescription("Crop to the page automatically is on. Tap to keep the whole photo")
+        compose.onNodeWithContentDescription("Crop to the page automatically is on")
             .performClick()
-        compose.onNodeWithContentDescription("Keep the whole photo is on. Tap to crop to the page automatically")
+        compose.onNodeWithContentDescription("Keep the whole photo is on")
             .assertIsDisplayed()
     }
 
@@ -211,11 +211,11 @@ class ScannerScreenTest {
         scanner(Session(CapturedPages()))
 
         val first = PhotoSize.defaultOf(offered)!!
-        compose.onNodeWithContentDescription("Photo size: ${first.label}. Tap to change").performClick()
+        compose.onNodeWithContentDescription("Photo size: ${first.label}").performClick()
         // Every size the system lists is in the menu, with its pixels, and none that it does not.
         offered.forEach { compose.onNodeWithText(it.label, substring = true).assertIsDisplayed() }
         val other = offered.first { it.key != first.key }
         compose.onNodeWithText(other.label, substring = true).performClick()
-        compose.onNodeWithContentDescription("Photo size: ${other.label}. Tap to change").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Photo size: ${other.label}").assertIsDisplayed()
     }
 }

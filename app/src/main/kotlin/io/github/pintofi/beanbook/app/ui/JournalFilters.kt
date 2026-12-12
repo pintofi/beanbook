@@ -50,21 +50,21 @@ internal fun JournalFilterChips(
             label = stringResource(R.string.errors),
             on = chosen == JournalFilter.ERRORS,
             onChange = { onChoose(if (it) JournalFilter.ERRORS else null) },
-            describeOn = "Showing only entries with errors. Tap to show every entry",
+            describeOn = "Showing only entries with errors",
             describeOff = "Show only entries with errors",
         )
         JournalFilterChip(
             label = stringResource(R.string.pending),
             on = chosen == JournalFilter.PENDING,
             onChange = { onChoose(if (it) JournalFilter.PENDING else null) },
-            describeOn = "Showing pending entries. Tap to show every entry",
+            describeOn = "Showing pending entries",
             describeOff = "Show only pending entries, the ones with the flag !",
         )
         JournalFilterChip(
             label = stringResource(R.string.other_flags),
             on = chosen == JournalFilter.OTHER_FLAGS,
             onChange = { onChoose(if (it) JournalFilter.OTHER_FLAGS else null) },
-            describeOn = "Showing entries with another flag. Tap to show every entry",
+            describeOn = "Showing entries with another flag",
             describeOff = "Show only entries with a flag other than * and !",
         )
     }

@@ -270,7 +270,7 @@ private fun RootHeader(
             )
             .semantics {
                 contentDescription =
-                    if (expanded) "$root, expanded. Tap to collapse" else "$root, collapsed. Tap to expand"
+                    if (expanded) "$root, expanded" else "$root, collapsed"
             },
         label = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -397,7 +397,7 @@ private fun AccountRow(
     val spoken = buildString {
         append(node.name)
         if (node.hasChildren) {
-            append(if (expanded) ", expanded. Tap to collapse" else ", collapsed. Tap to expand")
+            append(if (expanded) ", expanded" else ", collapsed")
         }
     }
     LabelAndFigures(

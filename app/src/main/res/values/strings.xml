@@ -401,7 +401,7 @@
         <item quantity="other">%d entries are due</item>
     </plurals>
     <string name="reminder_notice_more">and %1$d more</string>
-    <string name="reminder_notice_public">Beanbook: an entry is due</string>
+    <string name="reminder_notice_public">An entry is due</string>
     <string name="reminder_notifications_off">Notifications are off for Beanbook. Due entries still show at the top of Home.</string>
     <string name="reminder_notification_settings">Notification settings</string>
     <string name="reminder_hours_note">On this phone, reminders come between %1$s and %2$s.</string>
@@ -460,4 +460,8 @@
     <string name="not_checked_yet">Not checked yet.</string>
     <string name="privacy_line">Your ledger never leaves this phone unless you share, sync or connect it.</string>
     <string name="privacy_highlight">Your ledger never leaves this phone unless you share, sync or connect it. Only a Fava server of your own needs the network.</string>
+    <string name="include_why_entry">Your ledger does not read %1$s yet. Beanbook can add this line to the end of %2$s.</string>
+    <string name="include_why_accounts">Accounts you open or close go to %1$s, which your ledger does not read yet. Beanbook can add this line to the end of %2$s.</string>
+    <string name="include_why_documents">Documents filed under an account go to %1$s, which your ledger does not read yet. Beanbook can add this line to the end of %2$s.</string>
+    <string name="include_creates"> It also creates %1$s.</string>
 </resources>

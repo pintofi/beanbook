@@ -155,10 +155,8 @@ internal fun MainActivity.chosenFile(
     pendingLedgerEdit = MainActivity.LedgerEdit(
         file = main.name,
         line = line,
-        why = "You chose to save this entry in $path, which your ledger does not read yet. Beanbook can add " +
-            "this line at the end of ${main.name}" +
-            (if (creating) ", and create $path with one comment line: ${ENTRY_FILE_HEADER.trim()}" else "") +
-            "; you can also add it yourself.",
+        why = getString(R.string.include_why_entry, path, main.name) +
+            (if (creating) getString(R.string.include_creates, path) else ""),
         apply = {
             lifecycleScope.launch {
                 // The include line points at the new file, so it is only added once the file is there.
