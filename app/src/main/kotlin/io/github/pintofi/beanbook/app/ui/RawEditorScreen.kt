@@ -47,6 +47,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import io.github.pintofi.beanbook.core.domain.TextFind
 import io.github.pintofi.beanbook.core.domain.LedgerError
 
 /** One file the user can edit, as the picker lists it. */
@@ -188,6 +193,29 @@ private fun Editor(
         onDispose { onTextChanged(latest) }
     }
 
+    // The field's selection is held here, so the find bar can select a match; the text itself stays the
+    // state's, which is what is saved and hashed.
+    var field by remember(state.file.absolutePath) { mutableStateOf(TextFieldValue(state.text)) }
+    val value = if (field.text == state.text) {
+        field
+    } else {
+        val end = state.text.length
+        val sel = TextRange(field.selection.start.coerceAtMost(end), field.selection.end.coerceAtMost(end))
+        TextFieldValue(state.text, sel)
+    }
+    var finding by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var matchCase by rememberSaveable { mutableStateOf(false) }
+    var current by rememberSaveable { mutableStateOf(-1) }
+    val matches = remember(state.text, query, matchCase, finding) {
+        if (finding) TextFind.find(state.text, query, matchCase) else emptyList()
+    }
+    val at = if (current in matches.indices) current else TextFind.firstFrom(matches, value.selection.start)
+    fun goTo(i: Int) {
+        current = i
+        if (i in matches.indices) field = value.copy(selection = TextRange(matches[i], matches[i] + query.length))
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier
@@ -210,7 +238,14 @@ private fun Editor(
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(top = 14.dp),
             )
-            Button(onClick = onSave) { Text(stringResource(R.string.save)) }
+            Row {
+                val findCd = stringResource(R.string.find_in_file)
+                IconButton(
+                    onClick = { finding = !finding },
+                    modifier = Modifier.semantics { contentDescription = findCd },
+                ) { Icon(Icons.Filled.Search, contentDescription = null) }
+                Button(onClick = onSave) { Text(stringResource(R.string.save)) }
+            }
         }
 
         if (state.restoredDraft) {
@@ -236,10 +271,14 @@ private fun Editor(
         if (errors.isNotEmpty()) ErrorBanner(errors)
 
         BasicTextField(
-            value = state.text,
-            onValueChange = onTextChanged,
+            value = value,
+            onValueChange = {
+                field = it
+                if (it.text != state.text) onTextChanged(it.text)
+            },
             modifier = Modifier
-                .fillMaxSize()
+                .weight(1f)
+                .fillMaxWidth()
                 .padding(12.dp)
                 .semantics { contentDescription = "Source of ${state.file.relativePath}" },
             textStyle = TextStyle(
@@ -248,8 +287,25 @@ private fun Editor(
                 color = MaterialTheme.colorScheme.onSurface,
             ),
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            visualTransformation = beancountHighlighting(),
+            visualTransformation = beancountHighlighting(
+                matches = if (finding) matches else emptyList(),
+                length = query.length,
+                current = at,
+            ),
         )
+        if (finding) {
+            EditorFindBar(
+                query = query,
+                onQuery = { query = it; current = -1 },
+                matchCase = matchCase,
+                onMatchCase = { matchCase = it; current = -1 },
+                count = matches.size,
+                current = at,
+                onPrevious = { goTo(TextFind.previous(matches.size, at)) },
+                onNext = { goTo(TextFind.next(matches.size, at)) },
+                onClose = { finding = false },
+            )
+        }
     }
 }
 
@@ -267,7 +323,11 @@ private fun Editor(
  * mode and under a dynamic palette.
  */
 @Composable
-internal fun beancountHighlighting(): VisualTransformation {
+internal fun beancountHighlighting(
+    matches: List<Int> = emptyList(),
+    length: Int = 0,
+    current: Int = -1,
+): VisualTransformation {
     val scheme = MaterialTheme.colorScheme
     val palette = mapOf(
         BeancountText.TokenKind.COMMENT to scheme.onSurfaceVariant,
@@ -290,6 +350,13 @@ internal fun beancountHighlighting(): VisualTransformation {
                     palette[token.kind]?.let { colour ->
                         addStyle(SpanStyle(color = colour), token.start, token.end)
                     }
+                }
+            }
+            // Matches over the colours, the current one stronger; only a background, so no offset moves.
+            matches.forEachIndexed { i, start ->
+                if (start + length <= text.text.length) {
+                    val tint = if (i == current) scheme.tertiaryContainer else scheme.secondaryContainer
+                    addStyle(SpanStyle(background = tint), start, start + length)
                 }
             }
         }

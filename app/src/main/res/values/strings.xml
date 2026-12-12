@@ -618,4 +618,14 @@
     <string name="new_features_title">New in Beanbook %1$s</string>
     <string name="new_features_skip_describe">Skip the new features. They are listed in What\'s new.</string>
     <string name="new_features_open">Open it</string>
+    <string name="find_in_file">Find in file</string>
+    <string name="find_close">Close find</string>
+    <string name="find_previous">Previous match</string>
+    <string name="find_next">Next match</string>
+    <string name="find_match_case">Match case</string>
+    <string name="find_case_on">Match case is on</string>
+    <string name="find_case_off">Match case is off</string>
+    <string name="find_none">No matches</string>
+    <string name="find_position">%1$d of %2$d</string>
+    <string name="find_capped">%1$d or more</string>
 </resources>
