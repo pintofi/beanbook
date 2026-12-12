@@ -321,6 +321,8 @@ QuickAddScreen(
                             onShare = diagnostics.onShare,
                             onClear = diagnostics.onClear,
                             message = diagnostics.message,
+                            readSystem = diagnostics.readSystem,
+                            onCopyLine = diagnostics.onCopyLine,
                             modifier = Modifier.padding(padding),
                         )
 

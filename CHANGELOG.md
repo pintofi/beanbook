@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A short tour of the app, shown once after setup, explains each part. ([#591])
 - Expert edition: Plugins can check for newer plugins and packages on its own, daily, weekly or monthly, and post a notice. ([#593])
+- Diagnostics shows each line with its time, a marked level and tag, and can search, filter by level, copy one line and show Android's own record. ([#594])
 - A Help button at the top of most screens opens the guide page for that screen. ([#585])
 - The app says ledger everywhere it used to say project, including More, Ledgers. ([#571])
 - A Help row in More opens the user guide on GitHub. ([#570])
@@ -542,3 +543,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#591]: https://github.com/pintofi/beanbook/issues/591
 [#592]: https://github.com/pintofi/beanbook/issues/592
 [#593]: https://github.com/pintofi/beanbook/issues/593
+[#594]: https://github.com/pintofi/beanbook/issues/594

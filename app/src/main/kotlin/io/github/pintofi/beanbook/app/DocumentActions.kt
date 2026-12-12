@@ -1037,7 +1037,7 @@ internal fun MainActivity.diagnosticsUi(): io.github.pintofi.beanbook.app.ui.Dia
         // for as long as the app runs.
         read = {
             io.github.pintofi.beanbook.app.ui.DiagnosticsRecord(
-                lines = diagnostics.tail(),
+                lines = diagnostics.tail(limit = Int.MAX_VALUE),
                 sizeBytes = diagnostics.sizeBytes(),
             )
         },
@@ -1051,6 +1051,13 @@ internal fun MainActivity.diagnosticsUi(): io.github.pintofi.beanbook.app.ui.Dia
         onShare = { shareDiagnostics() },
         onClear = { diagnostics.clear() },
         message = saveMessage,
+        readSystem = { diagnostics.systemLines() },
+        onCopyLine = { line ->
+            clipboard.setText(androidx.compose.ui.text.AnnotatedString(line))
+            if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.S_V2) {
+                saveMessage = getString(R.string.diagnostics_line_copied)
+            }
+        },
     )
 }
 

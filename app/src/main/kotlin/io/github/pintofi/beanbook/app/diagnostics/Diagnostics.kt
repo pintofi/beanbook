@@ -54,6 +54,9 @@ object Diagnostics {
     /** The lines a screen shows, newest last. */
     fun tail(limit: Int = DiagnosticLog.DEFAULT_TAIL): List<String> = log?.tail(limit).orEmpty()
 
+    /** What Android kept for this process, redacted like the report; the screen's System tab. */
+    fun systemLines(): List<String> = systemLog().lines().filter { it.isNotBlank() }
+
     fun sizeBytes(): Long = log?.sizeBytes() ?: 0L
 
     fun clear() {
