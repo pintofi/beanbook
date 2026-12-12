@@ -628,4 +628,5 @@
     <string name="find_none">No matches</string>
     <string name="find_position">%1$d of %2$d</string>
     <string name="find_capped">%1$d or more</string>
+    <string name="update_one_package">Update %1$s only</string>
 </resources>
