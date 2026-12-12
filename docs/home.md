@@ -14,7 +14,7 @@ Home is the first page you see. It answers questions the Journal cannot: where y
 - **Where the money went**: spending by category, against the period before. You choose the period and how many categories to list.
 - **Needs attention**: ledger errors, documents that are not linked, and the mirror, in one place.
 - **Uncleared and pending**: every entry marked with `!`.
-- **Due**: entries from [templates with a reminder](getting-started.md). It sits at the top of Home, whatever cards you choose.
+- **Due**: entries from [templates with a reminder](templates-and-reminders.md). It sits at the top of Home, whatever cards you choose.
 
 ## Good to know
 

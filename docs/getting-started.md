@@ -26,44 +26,7 @@ not opened has an *Open* button beside the message about it.
 
 ## Adding an entry from outside the app
 
-Three things open a new entry form without going through the app first:
-
-- **The launcher shortcut.** Long-press the Beanbook icon and choose **Add a new entry**.
-- **The Quick Settings tile.** Add **New entry** from the Quick Settings edit panel, then tap it from the
-  notification shade.
-- **Sharing.** Choose Beanbook in another app's Share sheet.
-
-With more than one project, each of these asks which project the entry goes into before the form opens. The
-open project is the first choice, and Cancel drops the share. Nothing is written until you press Save in the form.
-
-**Shared text.** A bank message or a note becomes the description of the entry (one line, at most 300
-characters). Beanbook also fills in the date if the text holds exactly one date written as `2026-12-10`, and the
-amount if it holds exactly one amount with a currency it can tell: a currency code such as `EUR` or `INR`, or the
-`€` or `£` sign. A bare `$` is not read, because it could be several currencies. Text that is empty, longer than
-10,000 characters or holds control characters is refused with a sentence.
-
-**Rules for shared text.** A rule is some words and an account: shared text that contains the words (any case) gets that
-account on the first posting, and the form says which rule did it. Write rules in More → Entry files, or press Make a
-rule in the form of a shared message. They are kept per project, can be switched off one by one or all at once, and an
-account the ledger does not have is never filled in. A rule only fills a gap: you still see the entry and save it yourself.
-
-**Reminders on templates.** The Templates list in More → Entry files (and the one in the form) has a bell on each template to set a reminder, and rename and delete buttons: every month, 3 months,
-6 months or year, or a number of days, weeks, months or years of your own, from a first day you pick. When a day comes, the
-entry shows under **Due** at the top of Home. **Enter** opens the form on that day, filled in from the template, and you
-save it yourself; **Mark done** clears it without adding an entry, for one you made elsewhere or want to skip. Days you
-missed queue up oldest first. A reminder is kept with its template, in backups too.
-
-On the day, Beanbook also posts one notice ("Rent is due"); tapping it opens the form for that entry, or the Due list when
-several are waiting. On the lock screen it says only that an entry is due, and it never shows an amount. Notices come between
-8:00 and 22:00 by default; **Change hours** in the reminder dialog sets the hours for this phone. If notifications are off, the
-dialog says so and Home still lists what is due.
-
-**Shared photos and PDFs.** A JPEG, PNG or PDF (up to ten at a time, each at most 25 MiB) opens the form with the
-files attached as they are, the same as **Attach file** in the form. They are filed with the entry when you save.
-A photo can be tidied with **Tidy as a scan** beside its name: it becomes a scanner page, cropped to the page found in it, with the style that suits it, and opens in the page editor to check. A PDF is never turned into a picture, because it would lose its text. Other file types are not
-offered. A file share is refused while documents are being worked on and while the app is connected to a
-server, because the server save carries no documents. Any share is refused while you have an entry open, so it
-cannot replace what you are typing.
+A launcher shortcut, a Quick Settings tile and Android's Share sheet each open a new entry form. See [Adding an entry from elsewhere](adding-from-elsewhere.md). Templates and their reminders are in [Templates and reminders](templates-and-reminders.md).
 
 ## Importing an existing ledger
 

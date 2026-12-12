@@ -4,7 +4,7 @@ An entry is one line item in your ledger: a purchase, a transfer, a balance chec
 
 ## Add an entry
 
-1. Tap **+** in the Journal or Home, or use the [shortcut, tile or Share sheet](getting-started.md).
+1. Tap **+** in the Journal or Home, or use the [shortcut, tile or Share sheet](adding-from-elsewhere.md).
 2. Pick **Transaction**, or **Other directives** for the rest (below).
 3. Fill in the **Date**, an optional flag, **Payee** and **Description**. Payees, accounts and descriptions are suggested from your own ledger.
 4. Give each posting an account and an amount. Leave the amount off one posting and Beancount fills in what balances it; the form says what it will put there.
@@ -19,7 +19,7 @@ An entry is one line item in your ledger: a purchase, a transfer, a balance chec
 - **Add posting** adds another account line. The form shows what is left unbalanced and never balances an entry silently.
 - **Attach file** and **Scan document** file a receipt with the entry. See [Documents and scanning](documents-and-scanning.md).
 - **Save to** chooses the file. See below.
-- **Templates** fills the form from a saved template. **Save as template** keeps the form's accounts, payee, description and amounts (not the date) for next time. A template can also [remind you](getting-started.md) when it is due.
+- **Templates** fills the form from a saved template. **Save as template** keeps the form's accounts, payee, description and amounts (not the date) for next time. A template can also [remind you](templates-and-reminders.md) when it is due.
 
 ## Other directives
 

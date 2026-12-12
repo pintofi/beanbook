@@ -1,0 +1,40 @@
+# Adding an entry from elsewhere
+
+Beanbook opens a new entry form from outside the app, so a bank message or a receipt becomes an entry in a few taps. Nothing is written until you press **Save** in the form.
+
+## Three ways in
+
+- **The launcher shortcut.** Long-press the Beanbook icon and choose **Add a new entry**.
+- **The Quick Settings tile.** Add **New entry** from the Quick Settings edit panel, then tap it from the notification shade. Android's own help: [edit Quick Settings](https://support.google.com/android/answer/9083864).
+- **Sharing.** Choose Beanbook in another app's Share sheet.
+
+With more than one ledger, each of these asks which ledger the entry goes into before the form opens. The open ledger is the first choice, and Cancel drops the share.
+
+## Shared text
+
+A bank message or a note becomes the description of the entry (one line, at most 300
+characters). Beanbook also fills in the date if the text holds exactly one date written as `2026-12-10`, and the
+amount if it holds exactly one amount with a currency it can tell: a currency code such as `EUR` or `INR`, or the
+`€` or `£` sign. A bare `$` is not read, because it could be several currencies. Text that is empty, longer than
+10,000 characters or holds control characters is refused with a sentence.
+
+## Rules for shared text
+
+A rule is some words and an account: shared text that contains the words (any case) gets that
+account on the first posting, and the form says which rule did it. Write rules in More → Entry files, or press Make a
+rule in the form of a shared message. They are kept per ledger, can be switched off one by one or all at once, and an
+account the ledger does not have is never filled in. A rule only fills a gap: you still see the entry and save it yourself.
+
+## Shared photos and PDFs
+
+A JPEG, PNG or PDF (up to ten at a time, each at most 25 MiB) opens the form with the
+files attached as they are, the same as **Attach file** in the form. They are filed with the entry when you save.
+A photo can be tidied with **Tidy as a scan** beside its name: it becomes a scanner page, cropped to the page found in it, with the style that suits it, and opens in the page editor to check. A PDF is never turned into a picture, because it would lose its text. Other file types are not
+offered. A file share is refused while documents are being worked on and while the app is connected to a
+server, because the server save carries no documents. Any share is refused while you have an entry open, so it
+cannot replace what you are typing.
+
+## If something goes wrong
+
+- **"Finish or discard the entry you have open first."** Close the open form, then share again.
+- **"Nothing in that share could be used."** The text was empty or the file type is not accepted. Photos and PDFs work; other files are not offered.
