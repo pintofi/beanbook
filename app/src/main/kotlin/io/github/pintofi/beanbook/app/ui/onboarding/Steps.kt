@@ -348,9 +348,7 @@ internal fun AccountsStep(draft: SetupDraft, update: Update) {
     FolioHeading("Add an account")
     FolioGroup { item { FolioBody { AddAccount(draft, update) } } }
     FolioNote(
-        "Pick the type first, then type the rest of the name. A custom account always starts with its " +
-            "type: Savings under Assets becomes Assets:Savings, and Car loan under Liabilities " +
-            "becomes Liabilities:Car-Loan. Accounts you add can be removed again with the bin.",
+        stringResource(R.string.custom_account_note),
     )
     if (!draft.accounts.any { it.on && it.name.startsWith("Assets:") }) {
         FolioNote("Choose at least one Assets account, so there is somewhere for money to be.")

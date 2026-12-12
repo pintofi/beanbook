@@ -522,4 +522,7 @@
     <string name="diagnostics_intro">What the app recorded while it ran, without passwords, keys or entries. Nothing is sent unless you share it.</string>
     <string name="diagnostics_clear_body">Removes what has been recorded so far. Your ledger, documents and settings are not changed.</string>
     <string name="help_for">Help with %1$s. Opens the guide on GitHub in your browser</string>
+    <string name="entry_files_note">Choose the file each kind of entry is saved to. If your ledger does not read a file yet, you see the line that will be added to %1$s first.</string>
+    <string name="custom_account_note">Pick the type, then type the rest of the name. A custom account always starts with its type: Savings under Assets becomes Assets:Savings.</string>
+    <string name="onboarding_remote_note">For a server you host yourself. Connect here, or set up or import a ledger above; documents and backups stay on this phone.</string>
 </resources>
