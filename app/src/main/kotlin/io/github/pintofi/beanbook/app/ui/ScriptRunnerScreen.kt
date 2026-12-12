@@ -132,8 +132,7 @@ fun ScriptRunnerScreen(
                 }
             }
             FolioNote(
-                "Kept when you ran them, so you do not have to find the file again. They are " +
-                    "copies: editing the original does not change these.",
+                stringResource(R.string.scripts_saved_note),
             )
         }
     }
@@ -161,8 +160,7 @@ private fun SavedScriptCard(
     if (confirming) {
         ConfirmRemoval(
             title = "Remove \"${script.name}\"?",
-            body = "The copy Beanbook kept is deleted. The file you picked it from is not touched, " +
-                "but you will have to pick it again to run it.",
+            body = stringResource(R.string.scripts_remove_body),
             action = "Remove",
             onConfirm = { onForget(script.id) },
             onDismiss = { confirming = false },
@@ -177,7 +175,7 @@ private fun SavedScriptCard(
             Column(verticalArrangement = Arrangement.spacedBy(Measure.tight)) {
                 Text(script.name, style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Kept ${dateOf(script.savedAtEpochMs)} · checksum ${script.sha256.take(12)}…",
+                    stringResource(R.string.scripts_kept, dateOf(script.savedAtEpochMs)),
                     style = LedgerType.small,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

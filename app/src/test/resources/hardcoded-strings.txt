@@ -39,7 +39,7 @@ ui/LicencesScreen.kt 4
 ui/MirrorScreen.kt 6
 ui/PageReviewParts.kt 9
 ui/PageReviewScreen.kt 6
-ui/PluginsScreen.kt 53
+ui/PluginsScreen.kt 46
 ui/ProjectScreens.kt 18
 ui/QuickAddScreen.kt 30
 ui/RawEditorScreen.kt 4
@@ -47,8 +47,8 @@ ui/RemoteScreen.kt 11
 ui/ReportsPane.kt 1
 ui/SaveToPicker.kt 3
 ui/ScannerScreen.kt 8
-ui/ScriptRunnerScreen.kt 12
-ui/SharingScreen.kt 8
+ui/ScriptRunnerScreen.kt 9
+ui/SharingScreen.kt 5
 ui/TemplatePicker.kt 8
 ui/ZoomControl.kt 1
 ui/onboarding/Introduction.kt 3

@@ -490,4 +490,18 @@
         <item quantity="one">%1$d needs your decision. Nothing was overwritten.</item>
         <item quantity="other">%1$d need your decision. Nothing was overwritten.</item>
     </plurals>
+    <string name="plugin_changed">Its files changed after you added it, so it is not loaded. Add it again to use it.</string>
+    <string name="plugin_replace_note">The new file stays off until you turn it on. Your current copy is kept.</string>
+    <string name="packages_none_here">This edition installs no extra packages. A plugin that needs one names it and stops.</string>
+    <string name="packages_unpacked">They take more room unpacked than they do to download.</string>
+    <string name="packages_source_warning">From the Python package index. Other people\'s code, running with this app\'s permissions like a plugin.</string>
+    <string name="packages_network_note">Some plugins need libraries such as numpy or pandas. They download only when you ask, after you see the list.</string>
+    <string name="plugins_no_download">This edition cannot download plugins. Add one from a file above.</string>
+    <string name="packages_update_note">Your current versions are kept. If the new ones do not load, the old ones come back. Plugins and scripts may behave differently.</string>
+    <string name="scripts_saved_note">Copies kept when you ran them. Editing the original does not change these.</string>
+    <string name="scripts_remove_body">Deletes the kept copy. The file you picked it from is not touched.</string>
+    <string name="sharing_restarted">Reports restarted, so the share is read only again. Stop and start sharing to allow editing.</string>
+    <string name="sharing_editing_on">Editing is on. Changes from the other device are saved to this ledger until you stop sharing.</string>
+    <string name="sharing_can_edit_detail">The other device can change your ledger in Fava\'s editor. Each change can be undone.</string>
+    <string name="scripts_kept">Kept %1$s</string>
 </resources>
