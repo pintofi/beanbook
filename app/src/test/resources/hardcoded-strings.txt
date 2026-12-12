@@ -39,7 +39,7 @@ ui/LicencesScreen.kt 4
 ui/MirrorScreen.kt 8
 ui/PageReviewParts.kt 9
 ui/PageReviewScreen.kt 6
-ui/PluginsScreen.kt 56
+ui/PluginsScreen.kt 54
 ui/ProjectScreens.kt 19
 ui/QuickAddScreen.kt 30
 ui/RawEditorScreen.kt 4
@@ -52,7 +52,7 @@ ui/SharingScreen.kt 8
 ui/TemplatePicker.kt 8
 ui/ZoomControl.kt 1
 ui/onboarding/Introduction.kt 3
-ui/onboarding/OnboardingFlow.kt 4
+ui/onboarding/OnboardingFlow.kt 3
 ui/onboarding/RemoteCard.kt 2
 ui/onboarding/SetupScaffold.kt 2
 ui/onboarding/Steps.kt 15

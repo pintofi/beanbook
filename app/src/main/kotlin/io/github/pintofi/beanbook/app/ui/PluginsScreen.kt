@@ -787,8 +787,7 @@ private fun PackageUpdates(packages: PackagesUi) {
                 modifier = Modifier.semantics { contentDescription = "Check the fetched packages for updates" },
             ) { Text(if (packages.checking) "Checking…" else "Check for package updates") }
             Text(
-                "Asks pypi.org and chaquo.com, where they were fetched from. " +
-                    (last?.let { "Last checked $it." } ?: "Not checked yet."),
+                last?.let { stringResource(R.string.last_checked, it) } ?: stringResource(R.string.not_checked_yet),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -849,8 +848,7 @@ private fun CheckForUpdates(catalogue: io.github.pintofi.beanbook.app.plugins.Ca
             modifier = Modifier.semantics { contentDescription = "Check installed plugins for updates" },
         ) { Text(if (catalogue.checking) "Checking…" else "Check for updates") }
         Text(
-            "Asks pypi.org and github.com, where the plugins came from. " +
-                (last?.let { "Last checked $it." } ?: "Not checked yet."),
+            last?.let { stringResource(R.string.last_checked, it) } ?: stringResource(R.string.not_checked_yet),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

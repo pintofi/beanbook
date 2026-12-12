@@ -363,8 +363,7 @@ internal fun WhatThisIs() {
         LedgerHairline()
         Highlight(
             "Works with the network off",
-            "Nothing is uploaded and nothing is tracked. Your ledger works with the network off; " +
-                "only connecting to your own Fava server needs it.",
+            stringResource(R.string.privacy_highlight),
         )
         LedgerHairline()
         Highlight(

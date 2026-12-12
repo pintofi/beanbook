@@ -456,4 +456,8 @@
     <string name="leave_edit_discards">Your changes are not saved. Leaving discards them.</string>
     <string name="leave_new_discards">Your entry is not saved. Leaving discards it.</string>
     <string name="restart_body">Unsaved form text is lost. Your ledger is not changed.</string>
+    <string name="last_checked">Last checked %1$s.</string>
+    <string name="not_checked_yet">Not checked yet.</string>
+    <string name="privacy_line">Your ledger never leaves this phone unless you share, sync or connect it.</string>
+    <string name="privacy_highlight">Your ledger never leaves this phone unless you share, sync or connect it. Only a Fava server of your own needs the network.</string>
 </resources>
