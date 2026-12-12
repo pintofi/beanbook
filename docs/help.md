@@ -12,6 +12,9 @@ The guide to using Beanbook. The app's **Help** row (More, Help) opens this page
 
 - [Home](home.md), [Entries](entries.md), [Journal](journal.md), [Balances](balances.md) and [Reports](reports.md): the five tabs.
 - [Ledgers](ledgers.md), [Files and the editor](files-and-editor.md), [Backup and restore](backup-and-restore.md) and [Mirror](mirror.md): where your data lives and how to move it.
+- [Adding an entry from elsewhere](adding-from-elsewhere.md), [Templates and reminders](templates-and-reminders.md), [Entry files](entry-files.md) and [Accounts](accounts.md).
+- [Remote server](remote.md), [Scripts](scripts.md) and [Appearance](appearance.md).
+- [Troubleshooting](troubleshooting.md): when something does not work.
 - [Documents and scanning](documents-and-scanning.md): filing receipts and other documents, and the scanner.
 - [Widgets](widgets.md): the Balances and Net worth widgets.
 - [Share on Wi-Fi](share-on-wifi.md): opening Reports from another device on your Wi-Fi.
