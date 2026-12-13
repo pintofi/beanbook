@@ -742,7 +742,7 @@ html:not(.js) .shot-cue { display: none; }
 .shot-close:focus-visible { border-radius: 50%; }
 
 .shot-dialog-body { position: relative; display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 4rem; align-items: start; }
-.shot-figure { position: relative; margin: 0; padding: 8px; border-radius: 16px; background: var(--paper); border: 1px solid var(--hair); }
+.shot-figure { position: relative; margin: 0; padding: 8px; border-radius: 16px; background: var(--paper); border: 1px solid var(--hair); container-type: inline-size; }
 .shot-figure img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 10px; max-height: calc(100dvh - 16rem); object-fit: contain; }
 .shot-marker {
   /* A dot on the component, from which the line to its note starts. */
@@ -752,9 +752,15 @@ html:not(.js) .shot-cue { display: none; }
   box-shadow: 0 0 0 2px var(--halo-ring);
 }
 .shot-marker span { display: none; }
-/* Beside the screenshot the line alone points at the component; the dot is only for a narrow
-   screen, where there are no lines. */
-@media (min-width: 56rem) { .shot-marker { display: none; } }
+/* The label sits on the picture right beside its dot, on screen the capture found free; it is sized from the
+   picture, so it scales with it. A narrow screen has no room for it and reads the list below instead. */
+.shot-tag {
+  position: absolute; z-index: 2; display: flex; align-items: center; box-sizing: border-box;
+  height: 4.6cqw; padding: 0 1.4cqw; border-radius: 2.3cqw; white-space: nowrap;
+  background: var(--pending); color: var(--on-pending); font: 700 2.6cqw/1 var(--sans, inherit);
+  box-shadow: 0 0 0 .3cqw var(--halo-ring);
+}
+@media (max-width: 55.99rem) { .shot-tag { display: none; } }
 .shot-notes { position: relative; margin: 0; padding: 0; list-style: none; counter-reset: note; display: grid; gap: 1rem; }
 .shot-notes li { counter-increment: note; display: grid; grid-template-columns: 1.6rem 1fr; column-gap: .75rem; row-gap: .15rem; }
 .shot-notes li::before {

@@ -213,38 +213,43 @@
         "overview": "The first screen: where the open ledger stands this month, and anything that needs attention.",
         "notes": [
           {
-            "x": 24.0,
+            "x": 9.0,
             "y": 8.6,
             "label": "Switch projects",
             "text": "The ledger you are in, its number of transactions and whether Beancount found errors. Tap to open another."
           },
           {
-            "x": 53.5,
-            "y": 20.7,
+            "x": 3.3,
+            "y": 20.6,
             "label": "Filters",
-            "text": "Narrow what Home, the Journal and Balances add up by period, text, tags, amount or account."
+            "text": "Narrow what Home, the Journal and Balances add up by period, text, tags, amount or account.",
+            "tag": {
+              "x": 6.11,
+              "y": 19.32,
+              "w": 13.8
+            }
           },
           {
-            "x": 35.5,
+            "x": 2.4,
             "y": 31.6,
             "label": "Totals from your entries",
             "text": "Net worth, income and expenses, worked out by Beancount and double-ruled like a closed column."
           },
           {
-            "x": 84.3,
+            "x": 2.4,
             "y": 43.2,
             "label": "Units, At cost or Market value",
             "text": "The same switch Fava has: the figures on Home, Balances and the widgets follow it."
           },
           {
-            "x": 43.7,
+            "x": 2.4,
             "y": 62.3,
             "label": "Where the money went",
             "text": "This month's spending by category, compared with the month before."
           },
           {
-            "x": 79.1,
-            "y": 81.1,
+            "x": 2.4,
+            "y": 81.0,
             "label": "Add an entry",
             "text": "Opens the entry form from any main screen."
           }
@@ -255,31 +260,36 @@
         "overview": "Every transaction in the ledger, newest first, with the accounts and amounts it moves.",
         "notes": [
           {
-            "x": 53.5,
+            "x": 3.3,
             "y": 19.0,
             "label": "Filters",
-            "text": "Find transactions by period, text, tags, amount or account."
+            "text": "Find transactions by period, text, tags, amount or account.",
+            "tag": {
+              "x": 6.11,
+              "y": 17.66,
+              "w": 13.8
+            }
           },
           {
-            "x": 83.7,
+            "x": 2.4,
             "y": 27.8,
             "label": "Units, At cost or Market value",
             "text": "Show the amounts as held, at what they cost, or at market value."
           },
           {
-            "x": 35.0,
+            "x": 96.7,
             "y": 36.6,
             "label": "Errors, Pending, Other flags",
             "text": "Choose one to narrow the list to entries with errors, pending entries, or entries with another flag."
           },
           {
-            "x": 36.2,
+            "x": 2.4,
             "y": 77.3,
             "label": "Open an entry",
             "text": "Tap to see a transaction and clone, edit or delete it. Hold to select several."
           },
           {
-            "x": 44.6,
+            "x": 2.4,
             "y": 80.2,
             "label": "Linked receipts",
             "text": "A transaction with a document says so, and its page opens the file."
@@ -291,32 +301,37 @@
         "overview": "A transaction opened from the Journal: everything about it, and what you can do with it.",
         "notes": [
           {
-            "x": 37.3,
+            "x": 2.4,
             "y": 20.8,
             "label": "The entry itself",
             "text": "Its flag, payee and description, and the date it happened."
           },
           {
-            "x": 85.6,
+            "x": 2.4,
             "y": 33.9,
             "label": "Postings",
             "text": "Each account the entry touches and the amount, as written in the file."
           },
           {
-            "x": 64.2,
+            "x": 2.4,
             "y": 51.1,
             "label": "Its receipt",
             "text": "A document filed against this entry. View it or share it from here."
           },
           {
-            "x": 31.9,
+            "x": 96.7,
             "y": 62.0,
             "label": "Where it lives",
-            "text": "The file and line the entry is on, so you can find it in your own text."
+            "text": "The file and line the entry is on, so you can find it in your own text.",
+            "tag": {
+              "x": 69.07,
+              "y": 60.73,
+              "w": 24.81
+            }
           },
           {
-            "x": 36.7,
-            "y": 69.7,
+            "x": 96.7,
+            "y": 69.6,
             "label": "Clone, edit or delete",
             "text": "Clone starts a new entry from this one. Edit and delete change the file, and delete can be undone."
           }
@@ -327,31 +342,36 @@
         "overview": "Recording a transaction with a form. This one was copied from an earlier grocery shop.",
         "notes": [
           {
-            "x": 73.2,
+            "x": 2.4,
             "y": 17.9,
             "label": "Transactions and more",
             "text": "Switch to other Beancount entries: balance checks, prices, notes, documents."
           },
           {
-            "x": 20.6,
+            "x": 96.7,
             "y": 36.2,
             "label": "Flag",
             "text": "Cleared, pending or another flag, as Beancount writes it."
           },
           {
-            "x": 24.1,
+            "x": 96.7,
             "y": 53.9,
             "label": "Reuse the last entry",
-            "text": "Fills in the accounts used the last time for this payee."
+            "text": "Fills in the accounts used the last time for this payee.",
+            "tag": {
+              "x": 59.63,
+              "y": 52.6,
+              "w": 34.26
+            }
           },
           {
-            "x": 42.5,
+            "x": 96.7,
             "y": 71.6,
             "label": "Tags, links and details",
             "text": "Everything that belongs to the whole transaction."
           },
           {
-            "x": 50.0,
+            "x": 2.4,
             "y": 62.8,
             "label": "Payee and description",
             "text": "Suggestions come from what your ledger already uses, so names stay the same from one entry to the next."
@@ -363,34 +383,49 @@
         "overview": "Before you save, the entry is shown as the text that will be added to your file.",
         "notes": [
           {
-            "x": 73.2,
+            "x": 2.4,
             "y": 17.9,
             "label": "Transactions and more",
             "text": "Switch to other Beancount entries: balance checks, prices, notes, documents."
           },
           {
-            "x": 24.9,
-            "y": 27.5,
+            "x": 96.7,
+            "y": 27.4,
             "label": "Postings",
-            "text": "Each posting is an account and an amount. The form says what does not balance before you save."
+            "text": "Each posting is an account and an amount. The form says what does not balance before you save.",
+            "tag": {
+              "x": 78.52,
+              "y": 26.15,
+              "w": 15.37
+            }
           },
           {
-            "x": 51.9,
+            "x": 2.4,
             "y": 46.4,
             "label": "Will be written as",
             "text": "The exact lines, in the source face. What you see is what lands in the file."
           },
           {
-            "x": 24.7,
-            "y": 58.2,
+            "x": 96.7,
+            "y": 58.1,
             "label": "Save as a template",
-            "text": "Keep this entry's shape, without its date, to start from next time."
+            "text": "Keep this entry's shape, without its date, to start from next time.",
+            "tag": {
+              "x": 62.78,
+              "y": 56.82,
+              "w": 31.11
+            }
           },
           {
-            "x": 50.0,
+            "x": 3.3,
             "y": 81.8,
             "label": "Save entry",
-            "text": "Adds the entry to the end of the file. Nothing is written until you press it."
+            "text": "Adds the entry to the end of the file. Nothing is written until you press it.",
+            "tag": {
+              "x": 6.11,
+              "y": 80.52,
+              "w": 18.52
+            }
           }
         ]
       },
@@ -399,25 +434,30 @@
         "overview": "Every account's balance, with the subtotals Beancount works out.",
         "notes": [
           {
-            "x": 53.5,
+            "x": 3.3,
             "y": 19.0,
             "label": "Filters",
-            "text": "Narrow the accounts by period, text, tags, amount or account."
+            "text": "Narrow the accounts by period, text, tags, amount or account.",
+            "tag": {
+              "x": 6.11,
+              "y": 17.66,
+              "w": 13.8
+            }
           },
           {
-            "x": 83.7,
+            "x": 2.4,
             "y": 27.8,
             "label": "Units, At cost or Market value",
             "text": "The same switch as on Home: how holdings in other commodities are shown."
           },
           {
-            "x": 79.5,
+            "x": 2.4,
             "y": 36.0,
             "label": "Totals per branch",
             "text": "Each branch of the account tree adds up its children, double-ruled."
           },
           {
-            "x": 22.4,
+            "x": 2.4,
             "y": 43.8,
             "label": "Open or close a branch",
             "text": "Tap a branch to see the accounts beneath it, or fold them away."
@@ -459,20 +499,20 @@
         "overview": "Receipts and statements in the project, each filed under an account or linked from an entry.",
         "notes": [
           {
-            "x": 72.5,
+            "x": 2.4,
             "y": 19.0,
             "label": "Add and organize",
             "text": "Scan or attach on Add; Organize lists every document in the project."
           },
           {
-            "x": 41.5,
+            "x": 2.4,
             "y": 34.9,
             "label": "Filed where it belongs",
             "text": "Each document with the account it is filed under, or the entry it is attached to."
           },
           {
-            "x": 36.9,
-            "y": 39.9,
+            "x": 2.4,
+            "y": 39.8,
             "label": "Actions on the file",
             "text": "View it, share it, move it to another account, unlink it, or delete the file."
           }
@@ -481,134 +521,22 @@
       "more": {
         "title": "More",
         "overview": "Everything that is not one of the five main screens, in one list. This is the first part.",
-        "notes": [
-          {
-            "x": 29.5,
-            "y": 24.2,
-            "label": "Ledgers",
-            "text": "Open, create, import or delete a ledger."
-          },
-          {
-            "x": 30.6,
-            "y": 36.1,
-            "label": "Accounts",
-            "text": "Open an account, or close one you no longer use."
-          },
-          {
-            "x": 31.2,
-            "y": 47.9,
-            "label": "Entry files",
-            "text": "Choose which file each kind of entry is saved to."
-          },
-          {
-            "x": 26.6,
-            "y": 59.8,
-            "label": "Files",
-            "text": "Read and edit the ledger's text files, and search them."
-          },
-          {
-            "x": 32.4,
-            "y": 71.7,
-            "label": "Documents",
-            "text": "Receipts and statements, filed against entries."
-          }
-        ]
+        "notes": []
       },
       "more_end": {
         "title": "More, continued",
         "overview": "The second part of More: keeping the ledger safe, reaching it from elsewhere, and adding to it.",
-        "notes": [
-          {
-            "x": 28.9,
-            "y": 18.3,
-            "label": "Backup",
-            "text": "Write a backup, restore one, or schedule them."
-          },
-          {
-            "x": 27.8,
-            "y": 30.2,
-            "label": "Mirror",
-            "text": "Keep a copy in a folder you choose, updated as you work."
-          },
-          {
-            "x": 29.2,
-            "y": 49.1,
-            "label": "Remote",
-            "text": "Show the reports from a Fava server you run yourself."
-          },
-          {
-            "x": 35.0,
-            "y": 58.0,
-            "label": "Share on Wi-Fi",
-            "text": "Open your Reports from a laptop on the same Wi-Fi."
-          },
-          {
-            "x": 28.9,
-            "y": 76.8,
-            "label": "Plugins",
-            "text": "Add checks, entries and report pages; the Expert edition can also look for updates."
-          }
-        ]
+        "notes": []
       },
       "more_app": {
         "title": "More, the app",
         "overview": "The third part of More: scripts, and the app itself.",
-        "notes": [
-          {
-            "x": 28.6,
-            "y": 19.2,
-            "label": "Scripts",
-            "text": "Run a Python script once against the open ledger."
-          },
-          {
-            "x": 26.5,
-            "y": 38.0,
-            "label": "Help",
-            "text": "The guide on GitHub, in your browser."
-          },
-          {
-            "x": 33.8,
-            "y": 49.9,
-            "label": "Take the tour",
-            "text": "A few short pages on what each part of the app does."
-          },
-          {
-            "x": 32.9,
-            "y": 61.9,
-            "label": "Appearance",
-            "text": "Theme, dark mode and colours."
-          },
-          {
-            "x": 32.7,
-            "y": 70.9,
-            "label": "Diagnostics",
-            "text": "What the app recorded, to copy or share when you report a problem."
-          }
-        ]
+        "notes": []
       },
       "more_last": {
         "title": "More, the end",
         "overview": "The last part of More.",
-        "notes": [
-          {
-            "x": 30.2,
-            "y": 50.6,
-            "label": "Licences",
-            "text": "This app's licence, and everything it is built on."
-          },
-          {
-            "x": 27.6,
-            "y": 62.6,
-            "label": "About",
-            "text": "Version, licence and contact."
-          },
-          {
-            "x": 35.8,
-            "y": 75.1,
-            "label": "Restart the app",
-            "text": "Close Beanbook and open it again, reading your files afresh."
-          }
-        ]
+        "notes": []
       }
     };
     // notes:end
@@ -653,29 +581,6 @@
         floor = top + li.offsetHeight + 12;
         return { li, y };
       });
-      leaders = document.createElementNS(svgNS, "svg");
-      leaders.setAttribute("class", "shot-leaders");
-      leaders.setAttribute("aria-hidden", "true");
-      leaders.setAttribute("width", box.width);
-      leaders.setAttribute("height", box.height);
-      placed.forEach(({ li, y }) => {
-        const mx = img.left - box.left + (Number(li.dataset.x) / 100) * img.width;
-        const my = img.top - box.top + (Number(li.dataset.y) / 100) * img.height;
-        const ex = img.right - box.left + 8;
-        const lx = listBox.left - box.left - 6;
-        const ly = listBox.top - box.top + li.offsetTop + 14;
-        const line = document.createElementNS(svgNS, "polyline");
-        // From the component itself, out past the screenshot's edge, to its note. A thin line
-        // hides nothing on the screen; it is drawn twice so it reads on light and dark screens.
-        const vy = listBox.top - box.top + y;
-        const points = `${mx},${my} ${mx},${vy} ${ex},${vy} ${ex + 14},${vy} ${lx},${ly}`;
-        const halo = document.createElementNS(svgNS, "polyline");
-        halo.setAttribute("class", "halo");
-        halo.setAttribute("points", points);
-        line.setAttribute("points", points);
-        leaders.append(halo, line);
-      });
-      body.appendChild(leaders);
       notesList.classList.remove("is-placing");
     };
 
@@ -688,7 +593,7 @@
       count.textContent = `Screen ${i + 1} of ${items.length}, ${theme} theme`;
       bigImage.alt = imgs[i].alt;
       bigImage.src = src(key, theme, 1080);
-      figure.querySelectorAll(".shot-marker").forEach((m) => m.remove());
+      figure.querySelectorAll(".shot-marker, .shot-tag").forEach((m) => m.remove());
       notesList.replaceChildren();
       notesList.classList.add("is-placing");
       data.notes.forEach((note, n) => {
@@ -701,6 +606,16 @@
         marker.style.left = `${note.x}%`;
         marker.style.top = `${note.y}%`;
         figure.appendChild(marker);
+        if (note.tag) {
+          // The label itself, on the picture right beside its marker, where the capture found free screen.
+          const tag = document.createElement("span");
+          tag.className = "shot-tag";
+          tag.setAttribute("aria-hidden", "true");
+          tag.textContent = `${n + 1} ${note.label}`;
+          tag.style.left = `${note.tag.x}%`;
+          tag.style.top = `${note.tag.y}%`;
+          figure.appendChild(tag);
+        }
         const li = document.createElement("li");
         li.dataset.x = note.x;
         li.dataset.y = note.y;

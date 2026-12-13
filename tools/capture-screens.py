@@ -126,6 +126,26 @@ class Device:
                     return tuple(map(int, bounds.groups()))
         return None
 
+    def item_boxes(self):
+        """The boxes of everything on the screen that a note marker must not cover: text, buttons and icons.
+
+        Reads the dump [rect] just took. A node that is only a container (a whole card, the list) is left out:
+        a marker may sit on a card, never on what is written or drawn in it.
+        """
+        xml = self.run("exec-out", "cat", "/sdcard/capture-ui.xml", binary=True)
+        boxes = []
+        for node in ET.fromstring(xml).iter("node"):
+            bounds = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+            if not bounds:
+                continue
+            box = tuple(map(int, bounds.groups()))
+            small = (box[2] - box[0]) < 480 and (box[3] - box[1]) < 330
+            if node.get("text", "").strip() or node.get("class", "").endswith("ImageView") or (
+                    small and (node.get("content-desc", "").strip() or node.get("clickable") == "true")):
+                boxes.append(tuple(v + d for v, d in zip(box, (-8, -8, 8, 8))))  # a little air round each
+        boxes.append((0, 1660, 1080, 1920))  # the bar of tabs and the gesture strip: never marked over
+        return boxes
+
     def wait_for(self, label, timeout=25, prefix=False):
         end = time.time() + timeout
         while time.time() < end:
@@ -494,6 +514,7 @@ def resolve_notes(dev, screen):
     tools/build-gallery.py.
     """
     width, height = map(int, SIZE.split("x"))
+    taken = []
     for note in screen.get("notes", []):
         if note.get("fixed"):
             continue
@@ -501,8 +522,62 @@ def resolve_notes(dev, screen):
         if not box:
             raise Stop(f'{screen["id"]}: the note "{note["label"]}" points at "{note["target"]}", which is not on the '
                        "screen; give the note a target that is, in site/assets/screenshots/manifest.json")
-        note["x"] = round((box[0] + box[2]) / 2 / width * 100, 1)
-        note["y"] = round((box[1] + box[3]) / 2 / height * 100, 1)
+        cx, cy, tag = place_note(box, dev.item_boxes(), taken, note["label"], width, height)
+        taken.append(tag)
+        note["x"] = round(cx / width * 100, 1)
+        note["y"] = round(cy / height * 100, 1)
+        if tag:
+            note["tag"] = {"x": round(tag[0] / width * 100, 2), "y": round(tag[1] / height * 100, 2),
+                           "w": round((tag[2] - tag[0]) / width * 100, 2)}
+        else:
+            note.pop("tag", None)
+
+
+MARKER = 26  # radius of a note marker on the 1080 pixel wide picture, with a little air
+TAG_HEIGHT = 50  # a label beside a marker: its height, and its width per letter, in the same pixels
+TAG_LETTER = 17
+TAG_PAD = 30
+
+
+def place_note(box, items, tags, label, width, height):
+    """The marker for the element at [box], and a label beside it, none of them on anything else.
+
+    The marker goes beside the element, the label right next to the marker, and both on free screen: clear of
+    every text, button and icon the screen reports and of the labels already placed. Where there is no room for
+    the label, the marker stands alone and the note is read in the list.
+    Returns (x, y, (left, top, right, bottom) or None), in pixels.
+    """
+    left, top, right, bottom = box
+    mid_x, mid_y = (left + right) // 2, (top + bottom) // 2
+    r = MARKER + 4
+    spots = [
+        (left - r, mid_y), (right + r, mid_y), (mid_x, top - r), (mid_x, bottom + r),
+        (r, mid_y), (width - r, mid_y),
+    ]
+    if left > 150:
+        # A row title has its icon to the left, which is not an element the dump lists: use the gutter beside the row.
+        spots.insert(0, (r, mid_y))
+    others = list(items) + [t for t in tags if t]
+    label_width = len(label) * TAG_LETTER + TAG_PAD
+
+    def clear(a):
+        return (a[0] >= 0 and a[1] >= 0 and a[2] <= width and a[3] <= height
+                and not any(a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1] for b in others))
+
+    def disc(x, y):
+        return (x - MARKER, y - MARKER, x + MARKER, y + MARKER)
+
+    for x, y in spots:
+        if not clear(disc(x, y)):
+            continue
+        for tag in ((x + MARKER, y - TAG_HEIGHT // 2, x + MARKER + label_width, y + TAG_HEIGHT // 2),
+                    (x - MARKER - label_width, y - TAG_HEIGHT // 2, x - MARKER, y + TAG_HEIGHT // 2)):
+            if clear(tag):
+                return x, y, tag
+    for x, y in spots:
+        if clear(disc(x, y)):
+            return x, y, None
+    return spots[0][0], spots[0][1], None
 
 
 def image_hash(path):
