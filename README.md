@@ -5,7 +5,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <img src="docs/assets/banner-light.svg" width="100%" alt="Beanbook: plain-text accounting for Beancount, on your phone. The app mark, two brackets around two equal rules, beside the name.">
+  <img src="docs/assets/banner-light.svg" width="100%" alt="Beanbook: Beancount's plain-text double-entry accounting, on your device. The app mark, two brackets around two equal rules, beside the name.">
 </picture>
 
 <br>
@@ -22,12 +22,13 @@
 &nbsp;
 <a href="https://github.com/pintofi/beanbook/releases/latest"><img src="docs/assets/badges/get-it-on-github.png" height="64" alt="Download the APK from GitHub Releases"></a>
 
-<h3>Your ledger stays a folder of Beancount text files.<br>Beanbook lets you work on it from your phone.</h3>
+<h3>Beancount's plain-text double-entry accounting, on your device</h3>
 
-The real Beancount and Fava run on the device, so the figures you see are the ones<br>
-`bean-check` and Fava give you on a desktop. No account, no sign-in, no server run by this project.
+Beancount and Fava running all on your device.<br>
+Take a glance at your net worth and account balances in your Beancount ledger, view Fava's reports,<br>
+and modify it with Beanbook's comprehensive entry form, all from the device in your hand.
 
-[**Website**](https://pintofi.github.io/beanbook/) &nbsp;·&nbsp; [**What it is**](#what-it-is) &nbsp;·&nbsp; [**See it**](#see-it) &nbsp;·&nbsp; [**What it does**](#what-it-does) &nbsp;·&nbsp; [**How a save works**](#how-a-save-is-written) &nbsp;·&nbsp; [**Editions**](#two-editions) &nbsp;·&nbsp; [**Privacy**](#privacy-and-network-use) &nbsp;·&nbsp; [**Build**](#build-and-test) &nbsp;·&nbsp; [**Docs**](#documentation)
+[**Website**](https://pintofi.github.io/beanbook/) &nbsp;·&nbsp; [**What it is**](#what-it-is) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**New to plain-text accounting**](#new-to-plain-text-double-entry-accounting) &nbsp;·&nbsp; [**How a save is written**](#how-a-save-is-written) &nbsp;·&nbsp; [**Two editions**](#two-editions) &nbsp;·&nbsp; [**Privacy**](#privacy-and-network-use) &nbsp;·&nbsp; [**Getting started**](#getting-started) &nbsp;·&nbsp; [**Performance tests**](#performance-tests) &nbsp;·&nbsp; [**Use of AI**](#use-of-ai) &nbsp;·&nbsp; [**Roadmap**](#roadmap) &nbsp;·&nbsp; [**Documentation**](#documentation)
 
 </div>
 
@@ -38,11 +39,20 @@ The real Beancount and Fava run on the device, so the figures you see are the on
 
 ## What it is
 
-Plain-text double-entry accounting on Android, for [Beancount](https://github.com/beancount/beancount)
-ledgers. The app embeds CPython and runs the real Beancount and
-[Fava](https://github.com/beancount/fava) on the device, so what you see on a phone is what
-`bean-check` and Fava produce on a desktop. It can also act as a client for a Fava server you
+Beanbook is an Android app for people who keep their accounts in
+[Beancount](https://github.com/beancount/beancount). Open your ledger, see where you stand, and add
+or change entries from your device, without going back to a computer. It runs Beancount and
+[Fava](https://github.com/beancount/fava) on the device, and can also connect to a Fava server you
 host yourself.
+
+- **[Your ledger at a glance](#your-ledger-at-a-glance)**: net worth, income, expenses and the balance of every account.
+- **[Work on your ledger](#work-on-your-ledger)**: add, edit, delete and clone entries with a form that shows the exact text it will write.
+- **[Still plain text](#still-plain-text)**: open and edit the ledger files themselves whenever you like.
+- **[Attach and link documents](#attach-and-link-documents)**: photograph a receipt and link it to its entry.
+- **[Fava dashboard and plugins](#fava-dashboard-and-plugins)**: Fava's reports, and the Fava plugins you use.
+- **[No third-party servers](#no-third-party-servers)**: your data stays on your device, or on your own server.
+
+New to plain-text accounting? See [New to plain-text double-entry accounting](#new-to-plain-text-double-entry-accounting).
 
 > [!NOTE]
 > Beanbook is in early development and changes often. There may be bugs and inconsistencies,
@@ -53,86 +63,6 @@ host yourself.
 
 Beanbook is an independent project. It is built on Beancount and Fava, and is not affiliated
 with or endorsed by them.
-
-Your books remain a folder of ordinary Beancount text files. There is no account to create, no
-sign-in, and no server run by this project.
-
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ledger-dark.svg">
-  <img src="docs/assets/ledger-light.svg" width="100%" alt="A transaction written onto a slip from transactions.beancount: 2026-09-12, Corner grocer, Weekly shop; Expenses:Food:Groceries 71.85 EUR; Assets:Bank:Checking -71.85 EUR. The postings sum to 0.00 EUR and the slip is stamped In balance. Beside it, the save steps in order: lock the project, keep a copy to go back to, note the change, write a temporary file to disk, swap it into place, Beancount reads it back, and only then Saved.">
-</picture>
-<sub>An invented ledger's transaction, and the order every save follows. The steps are explained <a href="#how-a-save-is-written">below</a>.</sub>
-</div>
-
-### Who it is for
-
-People who already keep, or want to keep, books in Beancount and want to work on them from a
-phone without converting to some app's private format. If you have never used plain-text
-accounting, the [Beancount documentation](https://beancount.github.io/docs/) is the place to
-start; this app assumes you know what a directive is.
-
-It is not a general expense tracker, and it will not guess your categories for you.
-
-### What makes it different
-
-Most mobile bookkeeping apps import your data into a database you cannot read. This one edits
-the files directly.
-
-<table>
-<tr>
-<td width="50%" valign="top">
-
-**The real engines, not a copy**<br>
-Upstream Beancount and Fava run in-process. The app does not reimplement the parser or the
-reports, so the numbers agree with your desktop.
-
-</td>
-<td width="50%" valign="top">
-
-**Nothing of yours is thrown away**<br>
-Includes, comments, metadata, whitespace outside an edited region, and directives the app
-has no editor for all survive editing, export, and backup.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-**A form when it helps, the file when it does not**<br>
-Guided entry covers common work. When a form is the wrong tool, you edit the file itself,
-with highlighting, search, validation, and stale-write detection.
-
-</td>
-<td width="50%" valign="top">
-
-**Getting your records out is free**<br>
-Import, export, backup, and restore are free in both editions, like everything else. Getting
-your records out is not a paid feature.
-
-</td>
-</tr>
-</table>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/rule-dark.svg">
-  <img src="docs/assets/rule-light.svg" width="100%" alt="">
-</picture>
-
-## See it
-
-**The figures are Beancount's and Fava's.** Beanbook runs the real Beancount 3.2.3 and Fava 1.30.15 on the phone, so a balance sheet there is the one the same file gives on a desktop. Below is one invented ledger, the same Balance Sheet in desktop Fava and in the app's Reports tab. The figures on the app's own screens (balances, rounding, prices) are checked against Beancount's own output by [differential tests](tools/gen-balance-cases.py).
-
-<div align="center">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/balance-sheet-compare-dark.webp">
-  <img src="docs/assets/screenshots/balance-sheet-compare-light.webp" width="94%" alt="The Balance Sheet of the same invented household ledger. On the left, Fava 1.30.15 on a desktop. On the right, Beanbook on Android, showing Fava's Balance Sheet in the Reports tab. Both show Assets 6581.90 EUR, with Bank and Checking 6568.65 and Cash 13.25, and Liabilities -18.50 EUR.">
-</picture>
-
-</div>
-
-<br>
 
 <div align="center">
 
@@ -208,83 +138,123 @@ your records out is not a paid feature.
   <img src="docs/assets/rule-light.svg" width="100%" alt="">
 </picture>
 
-## What it does
+## New to plain-text double-entry accounting
 
-<table>
-<tr>
-<td width="50%" valign="top">
+Beanbook works on Beancount ledgers, so a little background helps. The app has the same introduction:
+tap **New to plain-text double-entry accounting** on its first screen.
 
-#### Entries and editing
-Guided entry for common directives, plus editing, deleting, and duplicating existing entries.
-The form shows the exact text it will write before you save. Every included file is directly
-editable as text. Nothing is reported as saved until it has been written and read back
-successfully, and a write that fails leaves the previous version of the file in place. The last
-change can be undone.
+**Double-entry accounting.** Every entry records an amount leaving one account and arriving in
+another, and the two sides always add up to zero:
 
-</td>
-<td width="50%" valign="top">
+```beancount
+2026-10-21 * "Coffee"
+  Expenses:Food    4.50 USD
+  Assets:Cash     -4.50 USD
+```
 
-#### Reports
-The full Fava surface: balance sheet, income statement, trial balance, holdings,
-commodities, account and payee and tag views, charts, and BQL queries. Home, Balances and the
-widgets show figures in Units, At cost or Market value, the way Fava's own switch does.
+A simple tracker shows what you spent. Double-entry also shows where the money came from and where it
+went, so net worth, balances and reports all come from the same entries, and a typo shows up as an
+entry that stops balancing. For a plain explanation, read
+[The Double-Entry Counting Method](https://beancount.github.io/docs/the_double_entry_counting_method/).
 
-</td>
-</tr>
-<tr>
-<td valign="top">
+**Plain text.** Your books are ordinary text files. Beancount reads them and Fava shows them as
+reports; both are free, open source and written in Python. Any editor opens the files, Git keeps their
+history, plugins and scripts can read them, and no single app holds your books. To learn more, see
+[plaintextaccounting.org](https://plaintextaccounting.org/), the
+[Beancount documentation](https://beancount.github.io/docs/) and [Fava](https://beancount.github.io/fava/).
 
-#### Documents
-Capture receipts with the camera, crop them, assemble PDFs, and file them against entries.
-Documents live inside the portable ledger tree.
+Beanbook is not a general expense tracker, and it will not guess your categories for you.
 
-</td>
-<td valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/rule-dark.svg">
+  <img src="docs/assets/rule-light.svg" width="100%" alt="">
+</picture>
 
-#### Moving data
-Import a ledger by selecting its file (the files it links to come with it), export a copy to a folder you choose, write backup archives,
-and optionally mirror to a folder or schedule backups.
+## Features
 
-</td>
-</tr>
-<tr>
-<td valign="top">
+### Your ledger at a glance
 
-#### Remote mode
-A deliberately narrow client for a Fava server you host. It gives you reports and quick-add
-while the server is reachable. It does not keep an offline copy, edit existing remote entries,
-or attempt two-way sync.
+Home shows net worth, income and expenses, and where the money went this month. Balances lists every
+account, and Home, Balances and the widgets show figures in Units, At cost or Market value, the way
+Fava's own switch does. The Journal lists every transaction with search and filters for errors,
+pending entries and other flags. The figures come from Beancount and Fava themselves.
 
-</td>
-<td valign="top">
+### Work on your ledger
 
-#### Share on Wi-Fi
-Open your Reports from another device on the same private network, in a browser. Off until you
-turn it on, behind a username and password you set, with a notification for as long as it runs.
-Read only unless you choose Can edit when you start it.
+Guided entry for common directives, plus editing, deleting and duplicating existing entries, and
+templates for the ones you repeat. The form shows the exact text it will write before you save.
+Nothing is reported as saved until it has been written and read back successfully, and a write that
+fails leaves the previous version of the file in place. The last change can be undone.
 
-</td>
-</tr>
-<tr>
-<td valign="top">
+### Still plain text
 
-#### Plugins and scripts
-Beancount plugins and Fava extensions load with your ledger, and you can run your own Python
-scripts against it. A safe mode loads the ledger with no plugins.
+Every included file opens as text in the editor, with highlighting, find and replace (whole word and
+regular expressions), go to line, suggestions for accounts, payees, tags and links, and a wavy underline
+under any line Beancount cannot read. Includes, comments, metadata, whitespace outside an edited region and
+directives the app has no editor for all survive editing, export and backup. Keep the exported or mirrored
+folder in Git or any sync tool you like; the app works on the files and does not run Git itself.
+
+### Attach and link documents
+
+Capture receipts with the camera, crop them, assemble PDFs, and file them against entries or accounts. Documents live
+inside the portable ledger tree. Receipts are kept as PDFs; reading amounts off them automatically is not
+part of the app yet.
+
+### Fava dashboard and plugins
+
+Reports is Fava: the balance sheet, income statement, trial balance, holdings, commodities, account, payee
+and tag views, charts, and BQL queries. Beancount plugins and Fava extensions load with your ledger, and you can
+run your own Python scripts against it; a safe mode loads the ledger with no plugins. The Expert edition offers a
+catalogue of tested plugins, and the Play edition loads plugin files you provide.
 [docs/plugin-compatibility.md](docs/plugin-compatibility.md) says which were tested and how.
 
-</td>
-<td valign="top">
+### No third-party servers
 
-#### Widgets and appearance
-Home-screen widgets for net worth and balances. Light, Dark and AMOLED themes, optional dynamic
-colour.
+No third-party servers are involved. Your ledger stays on your device, or on your own Fava server if you connect
+one. [Privacy and network use](#privacy-and-network-use) lists the few times the app uses the network.
 
-</td>
-</tr>
-</table>
+### Moving data
+
+Import a ledger by selecting its file (the files it links to come with it), export a copy to a folder you choose, write
+backup archives, and optionally mirror to a folder or schedule backups. Import, export, backup and restore are free
+in both editions, like everything else.
+
+### Remote mode
+
+A deliberately narrow client for a Fava server you host. It shows your server's reports as they are right now and
+offers quick-add, so it needs a connection to that server. It does not keep an offline copy, edit existing remote
+entries, or attempt two-way sync.
+
+### Share on Wi-Fi
+
+Open your Reports from another device on the same private network, in a browser. Off until you turn it on, behind a
+username and password you set, with a notification for as long as it runs. Read only unless you choose Can edit when
+you start it.
+
+### Widgets and appearance
+
+Home-screen widgets for net worth and balances. Light, Dark and AMOLED themes, optional dynamic colour.
+
+### Limits
+
+Ledgers of about 25,000 transactions are what the app is designed and measured around (see
+[Performance tests](#performance-tests)); bigger ones work, with a longer first load after a change.
+[docs/known-limitations.md](docs/known-limitations.md) has the full list.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/rule-dark.svg">
+  <img src="docs/assets/rule-light.svg" width="100%" alt="">
+</picture>
 
 ## How a save is written
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/ledger-dark.svg">
+  <img src="docs/assets/ledger-light.svg" width="100%" alt="A transaction written onto a slip from a ledger file: 2026-09-12, Corner grocer, Weekly shop; Expenses:Food:Groceries 71.85 EUR; Assets:Bank:Checking -71.85 EUR. The postings sum to 0.00 EUR and the slip is stamped In balance. Beside it, the save steps in order: lock the ledger, keep a copy to go back to, note the change, write a temporary file to disk, swap it into place, Beancount reads it back, and only then Saved.">
+</picture>
+<sub>The order every save follows, from the entry form, the file editor or a delete.</sub>
+</div>
 
 Every change, from the entry form, the file editor or a delete, takes the same path. Success is
 reported only at the end, after Beancount has read the ledger back.
@@ -357,7 +327,11 @@ ledger in reach. The Play edition tells you the Expert edition exists and what i
 [docs/editions.md](docs/editions.md) explains which to pick.
 
 > [!NOTE]
-> The Play edition is planned but not published yet.
+> **The Play edition is not on Google Play yet.** Google requires 12 people to test it for 14 days in a row
+> before it can be published, so a closed test group is being gathered now. If you keep a Beancount ledger and
+> have an Android 10 or later phone,
+> [join the Play test](https://github.com/pintofi/beanbook/discussions/categories/play-test). Until then,
+> the Expert edition is the one to download.
 
 ## Privacy and network use
 
@@ -435,25 +409,32 @@ portable ledger tree, so an exported copy contains your ledger and nothing else.
 
 </details>
 
-## Good to know
+## Use of AI
 
-Beanbook is built for plain-text ledgers kept on your own device, and it is honest about where its
-edges are today:
+Beanbook was written with AI coding tools, with a regular power user directing the work and reviewing every change. The tools write fast, so the checks have to be strict; they are listed under [Testing and reliability](#testing-and-reliability).
 
-- **Version control is yours.** Keep the exported or mirrored folder in Git, or any sync tool you
-  like; the app works on the files and does not run Git itself.
-- **Remote mode is live.** It shows your own Fava server as it is right now, so it needs a
-  connection to that server.
-- **Receipts are kept as PDFs.** Reading amounts off them automatically is not part of the app yet.
-- **Plugins.** The Expert edition offers a catalogue of tested plugins; the Play edition loads plugin
-  files you provide.
-- **English.** The interface is in English.
-- **Large ledgers.** It is designed and measured around ledgers of about 25,000 transactions (figures below); bigger
-  ones work, with a longer first load after a change.
+## Testing and reliability
 
-[docs/known-limitations.md](docs/known-limitations.md) has the full list.
+Every pull request and every push to `main` runs the [verify workflow](.github/workflows/verify.yml):
+<!-- count:verify-jobs -->7<!-- /count --> jobs on plain GitHub runners. A release tag runs the same
+workflow first, and the job that builds and signs the APKs does not start until it has passed. Tests
+that need an emulator run once a week instead, and their failures do not block a merge.
 
-### How fast it is
+| Check | How much | What it protects | When |
+|---|---|---|---|
+| Kotlin unit tests | more than <!-- count:jvm-tests -->1,500<!-- /count --> test functions | Amounts, balancing, the save path, backups, import, the remote client | Every change |
+| Python engine tests | <!-- count:python-tests -->225<!-- /count --> test methods | What the on-device engine writes to a ledger, plugins, Share on Wi-Fi | Every change |
+| Balancing, against Beancount 3.2.3 | <!-- count:balance-cases -->900<!-- /count --> generated entries | An entry balances, and a blank posting gets its figure, as Beancount decides | Every change |
+| Display, against Beancount | <!-- count:display-cases -->600<!-- /count --> figures | Decimal places and thousands separators as Beancount prints them | Every change |
+| Prices, against Beancount | <!-- count:price-cases -->1,400<!-- /count --> conversions | Converted amounts to Beancount's digits, forwards and through the inverse | Every change |
+| Play edition boundary | Build gate | The Play build installs no native code, downloads no code and installs no packages | Every change |
+| detekt and Android lint | Static analysis | Every module; lint on both editions | Every change |
+| Same APK twice | Byte comparison | Two builds of one commit give an identical Expert APK | Every change |
+| On-device tests, API 29 and 36 | more than <!-- count:instrumentation-tests -->600<!-- /count --> test functions | Screens, the engine process, WebView settings, accessibility labels at 200% text, writes on a real file system | Weekly |
+| Golden corpus | <!-- count:corpus-ledgers -->6<!-- /count --> ledgers | The device reads each ledger the way desktop Beancount does | Weekly |
+| Wheels built twice | Byte comparison | The cross-built beancount and watchfiles wheels F-Droid rebuilds | Weekly |
+
+## Performance tests
 
 Times in seconds: median, with the fastest and slowest run in brackets. They come from a release build of
 Beanbook 1.0.7 (Expert), run five times after one warm-up run. The ledgers are generated, with
@@ -506,32 +487,6 @@ Some notes on reading these.
 - One device of each kind, one run of the method. Other phones will differ, and a slow one will differ a lot.
 
 The method is in the header of [`tools/measure-release.py`](tools/measure-release.py).
-
-
-## How it's made
-
-Beanbook was written with AI coding tools, with a regular power user directing the work and reviewing every change. The tools write fast, so the checks have to be strict; they are listed under [Testing and reliability](#testing-and-reliability).
-
-## Testing and reliability
-
-Every pull request and every push to `main` runs the [verify workflow](.github/workflows/verify.yml):
-<!-- count:verify-jobs -->7<!-- /count --> jobs on plain GitHub runners. A release tag runs the same
-workflow first, and the job that builds and signs the APKs does not start until it has passed. Tests
-that need an emulator run once a week instead, and their failures do not block a merge.
-
-| Check | How much | What it protects | When |
-|---|---|---|---|
-| Kotlin unit tests | more than <!-- count:jvm-tests -->1,500<!-- /count --> test functions | Amounts, balancing, the save path, backups, import, the remote client | Every change |
-| Python engine tests | <!-- count:python-tests -->225<!-- /count --> test methods | What the on-device engine writes to a ledger, plugins, Share on Wi-Fi | Every change |
-| Balancing, against Beancount 3.2.3 | <!-- count:balance-cases -->900<!-- /count --> generated entries | An entry balances, and a blank posting gets its figure, as Beancount decides | Every change |
-| Display, against Beancount | <!-- count:display-cases -->600<!-- /count --> figures | Decimal places and thousands separators as Beancount prints them | Every change |
-| Prices, against Beancount | <!-- count:price-cases -->1,400<!-- /count --> conversions | Converted amounts to Beancount's digits, forwards and through the inverse | Every change |
-| Play edition boundary | Build gate | The Play build installs no native code, downloads no code and installs no packages | Every change |
-| detekt and Android lint | Static analysis | Every module; lint on both editions | Every change |
-| Same APK twice | Byte comparison | Two builds of one commit give an identical Expert APK | Every change |
-| On-device tests, API 29 and 36 | more than <!-- count:instrumentation-tests -->600<!-- /count --> test functions | Screens, the engine process, WebView settings, accessibility labels at 200% text, writes on a real file system | Weekly |
-| Golden corpus | <!-- count:corpus-ledgers -->6<!-- /count --> ledgers | The device reads each ledger the way desktop Beancount does | Weekly |
-| Wheels built twice | Byte comparison | The cross-built beancount and watchfiles wheels F-Droid rebuilds | Weekly |
 
 ## Roadmap
 
