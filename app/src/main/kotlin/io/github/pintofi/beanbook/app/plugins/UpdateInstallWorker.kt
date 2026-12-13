@@ -12,6 +12,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.github.pintofi.beanbook.app.BeancountApplication
+import io.github.pintofi.beanbook.app.OpenPage
 import io.github.pintofi.beanbook.app.diagnostics.Diagnostics
 import io.github.pintofi.beanbook.app.packages.AutoPackages
 import io.github.pintofi.beanbook.app.packages.UpdateChecker
@@ -61,7 +62,7 @@ class UpdateInstallWorker(context: Context, parameters: WorkerParameters) : Coro
             tally.stopped = notQuiet(app)
             if (tally.stopped != null) return
             val key = plugins.updateKey(id) ?: continue
-            when (val outcome = plugins.updateNow(id)) {
+            when (val outcome = kept("Installing plugin updates") { plugins.updateNow(id) }) {
                 is UpdateOutcome.Kept -> tally.kept++
                 is UpdateOutcome.NotKept -> {
                     settings.recordFailed(key)
@@ -80,7 +81,7 @@ class UpdateInstallWorker(context: Context, parameters: WorkerParameters) : Coro
         if (AutoPackages.decide(found, settings.failed()) != AutoUpdate.Verdict.Install) return
         tally.stopped = notQuiet(app)
         if (tally.stopped != null) return
-        when (val outcome = packages.updateNow()) {
+        when (val outcome = kept("Installing package updates") { packages.updateNow() }) {
             is UpdateOutcome.Kept -> tally.kept++
             is UpdateOutcome.NotKept -> {
                 found.forEach { settings.recordFailed(AutoPackages.key(it)) }
@@ -90,6 +91,19 @@ class UpdateInstallWorker(context: Context, parameters: WorkerParameters) : Coro
             is UpdateOutcome.Skipped -> Diagnostics.i(TAG, "packages skipped: ${outcome.reason}")
         }
     }
+
+    /**
+     * Runs [block] under the same foreground service as a tapped install, so Android does not end the process
+     * half way. Android lets a job start it only for some apps (those excluded from battery optimisation, for
+     * one); where it refuses, the install carries on unprotected, and a kill is covered by the trial note and
+     * the package switch's own recovery.
+     */
+    private suspend fun <T> kept(what: String, block: suspend () -> T): T =
+        KeepWorking.around(
+            applicationContext, what, page = OpenPage.PLUGINS,
+            onUnprotected = { Diagnostics.w(TAG, "Android did not allow keeping the app alive for: $what") },
+            block = block,
+        )
 
     /** Tried again with backoff a few times, then left to the next check, so a busy phone is not polled for ever. */
     private fun later(why: String): Result {

@@ -58,8 +58,11 @@ without you seeing it first. An update installs only when all of this holds:
 Anything else is only announced, and you install it from this page. Plugins from GitHub and Chaquopy's
 Android builds publish no digest, so they are never installed by themselves. Plugins added from a file are not
 updated by themselves either. An update that does not load is undone, one notice says so, and that version is
-not tried by itself again. The earlier version is kept, as for a tap. Plugins and packages are decided
-separately: one can be on while the other is off.
+not tried by itself again. The earlier version is kept, as for a tap. While it installs, the same "keep working" notice as for a tapped install is shown, so
+Android does not end the app half way. Android only lets a background job show it for some apps, such as those
+excluded from battery optimisation. Where it refuses, the install carries on without it, and if Android ends the
+app anyway, the earlier version is put back at the next start. Plugins and packages are decided separately: one
+can be on while the other is off.
 
 If Beanbook does not know where a plugin came from, use **Set where it comes from** to name its project on
 [PyPI](https://docs.pypi.org/) (or **Forget source** to clear it). A plugin added from a file has no source
