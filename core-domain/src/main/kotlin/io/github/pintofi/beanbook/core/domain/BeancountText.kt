@@ -318,58 +318,86 @@ object BeancountText {
      * can be tested without a Compose runtime, and so the caller owns the palette.
      */
     fun highlight(source: String): List<Token> {
-        val tokens = mutableListOf<Token>()
+        val tokens = ArrayList<Token>(source.length / 8)
+        var claimed = BooleanArray(256)
         var lineStart = 0
-
-        source.split("\n").forEach { line ->
-            val claimed = BooleanArray(line.length)
-
-            fun claim(from: Int, to: Int, kind: TokenKind) {
-                if (from >= to) return
-                for (i in from until to) {
-                    if (claimed[i]) return
-                }
-                for (i in from until to) claimed[i] = true
-                tokens += Token(lineStart + from, lineStart + to, kind)
+        while (lineStart <= source.length) {
+            var lineEnd = source.indexOf('\n', lineStart)
+            if (lineEnd < 0) lineEnd = source.length
+            if (lineEnd > lineStart) {
+                if (claimed.size < lineEnd - lineStart) claimed = BooleanArray((lineEnd - lineStart) * 2)
+                highlightLine(source, lineStart, lineEnd, claimed, tokens)
             }
+            lineStart = lineEnd + 1
+        }
+        return tokens
+    }
 
-            // 1. A comment owns the rest of the line, including anything that looks like code.
-            val comment = line.indexOf(';')
-            if (comment >= 0) claim(comment, line.length, TokenKind.COMMENT)
+    // Built once: a new Regex per line, four times over, was most of the cost of colouring a big file.
+    private val KEYWORD_WORD = Regex("""\b[a-z]+\b""")
+    private val NUMBER_RUN = Regex("""-?\d[\d,]*\.?\d*""")
+    private val TAG_RUN = Regex("""#[A-Za-z0-9\-_/.]+|\^[A-Za-z0-9\-_/.]+""")
+    private val CURRENCY_RUN = Regex("""\b[A-Z][A-Z0-9'._\-]*\b""")
 
-            // 2. Quoted strings, before anything inside them can be mistaken for code.
-            var quote = line.indexOf('"')
-            while (quote >= 0 && (comment < 0 || quote < comment)) {
-                var end = quote + 1
-                while (end < line.length && line[end] != '"') {
-                    if (line[end] == '\\') end++
-                    end++
-                }
-                val close = if (end < line.length) end + 1 else line.length
-                claim(quote, close, TokenKind.STRING)
-                quote = line.indexOf('"', close)
-            }
+    /**
+     * Colours the line `[start, end)` of [source], in the order the KDoc of [highlight] gives, appending to
+     * [out] in position order. [claimed] is scratch space at least as long as the line, so a file of a hundred
+     * thousand lines allocates it once; it is cleared here.
+     */
+    private fun highlightLine(source: String, start: Int, end: Int, claimed: BooleanArray, out: MutableList<Token>) {
+        val length = end - start
+        java.util.Arrays.fill(claimed, 0, length, false)
+        val line = source.substring(start, end)
+        val found = ArrayList<Token>(8)
 
-            fun scan(pattern: Regex, kind: TokenKind, accept: (MatchResult) -> Boolean = { true }) {
-                pattern.findAll(line).forEach { match ->
-                    if (accept(match)) claim(match.range.first, match.range.last + 1, kind)
-                }
-            }
-
-            scan(DATE, TokenKind.DATE)
-            // Accounts before keywords: \b is ASCII-only on the JVM, so "Assets:Bänote" holds "note".
-            scan(ACCOUNT, TokenKind.ACCOUNT)
-            scan(Regex("""\b[a-z]+\b"""), TokenKind.KEYWORD) { it.value in DIRECTIVES }
-            scan(Regex("""-?\d[\d,]*\.?\d*"""), TokenKind.NUMBER)
-            scan(Regex("""#[A-Za-z0-9\-_/.]+|\^[A-Za-z0-9\-_/.]+"""), TokenKind.TAG)
-            // Currencies last: the pattern also matches a bare account root, so anything that
-            // was an account has already claimed its characters by now.
-            scan(Regex("""\b[A-Z][A-Z0-9'._\-]*\b"""), TokenKind.CURRENCY)
-
-            lineStart += line.length + 1
+        fun claim(from: Int, to: Int, kind: TokenKind) {
+            if (from >= to) return
+            for (i in from until to) if (claimed[i]) return
+            for (i in from until to) claimed[i] = true
+            found += Token(start + from, start + to, kind)
         }
 
-        return tokens.sortedBy { it.start }
+        // 1. A comment owns the rest of the line, including anything that looks like code.
+        val comment = line.indexOf(';')
+        if (comment >= 0) claim(comment, length, TokenKind.COMMENT)
+
+        // 2. Quoted strings, before anything inside them can be mistaken for code.
+        var quote = line.indexOf('"')
+        while (quote >= 0 && (comment < 0 || quote < comment)) {
+            var close = quote + 1
+            while (close < length && line[close] != '"') {
+                if (line[close] == '\\') close++
+                close++
+            }
+            val stop = if (close < length) close + 1 else length
+            claim(quote, stop, TokenKind.STRING)
+            quote = line.indexOf('"', stop)
+        }
+
+        // Most lines are blank, a comment, or only a string: nothing else to find.
+        if (comment == 0) {
+            out += found
+            return
+        }
+
+        fun scan(pattern: Regex, kind: TokenKind, accept: (MatchResult) -> Boolean = { true }) {
+            pattern.findAll(line).forEach { match ->
+                if (accept(match)) claim(match.range.first, match.range.last + 1, kind)
+            }
+        }
+
+        scan(DATE, TokenKind.DATE)
+        // Accounts before keywords: \b is ASCII-only on the JVM, so "Assets:Bänote" holds "note".
+        scan(ACCOUNT, TokenKind.ACCOUNT)
+        scan(KEYWORD_WORD, TokenKind.KEYWORD) { it.value in DIRECTIVES }
+        scan(NUMBER_RUN, TokenKind.NUMBER)
+        scan(TAG_RUN, TokenKind.TAG)
+        // Currencies last: the pattern also matches a bare account root, so anything that
+        // was an account has already claimed its characters by now.
+        scan(CURRENCY_RUN, TokenKind.CURRENCY)
+
+        found.sortBy { it.start }
+        out += found
     }
 
     /** Beancount strings are double-quoted; quotes and backslashes must be escaped. */

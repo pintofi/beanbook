@@ -340,10 +340,16 @@ internal fun beancountHighlighting(
         BeancountText.TokenKind.TAG to scheme.tertiary,
     )
 
+    // The colour runs of the text last seen: moving the caret or stepping through find matches asks for the
+    // same text again, and colouring a big ledger is the one expensive part.
+    val cache = remember { arrayOfNulls<Pair<String, List<BeancountText.Token>>>(1) }
+
     return VisualTransformation { text ->
+        val tokens = cache[0]?.takeIf { it.first == text.text }?.second
+            ?: BeancountText.highlight(text.text).also { cache[0] = text.text to it }
         val annotated = buildAnnotatedString {
             append(text.text)
-            BeancountText.highlight(text.text).forEach { token ->
+            tokens.forEach { token ->
                 // Defensive: a span past the end would throw inside the renderer, where the
                 // stack trace says nothing about the highlighter.
                 if (token.end <= text.text.length) {

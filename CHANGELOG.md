@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Typing in a long file in the editor is faster, and the draft is saved a moment after you stop typing. ([#601])
 - Importing a ledger asks for your main file, and the folder question lists the `include` lines it needs to read. ([#552])
 
 ### Fixed
@@ -548,3 +549,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#594]: https://github.com/pintofi/beanbook/issues/594
 [#595]: https://github.com/pintofi/beanbook/issues/595
 [#598]: https://github.com/pintofi/beanbook/issues/598
+[#601]: https://github.com/pintofi/beanbook/issues/601
