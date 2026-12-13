@@ -15,6 +15,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,7 +37,8 @@ import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.core.domain.TextFind
 
 /**
- * The find bar under the editor: a box, a count, previous and next, a match-case chip and close. It sits at
+ * The find bar under the editor: a box, a count, previous and next, chips for match case, whole word and regular
+ * expression, a replace box with Replace and Replace all, and close. It sits at
  * the bottom so it rides above the keyboard, and Enter on the keyboard goes to the next match.
  */
 @Composable
@@ -50,12 +52,22 @@ internal fun EditorFindBar(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onClose: () -> Unit,
+    wholeWord: Boolean,
+    onWholeWord: (Boolean) -> Unit,
+    regex: Boolean,
+    onRegex: (Boolean) -> Unit,
+    invalid: Boolean,
+    replacement: String,
+    onReplacement: (String) -> Unit,
+    onReplace: () -> Unit,
+    onReplaceAll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
     val counter = when {
         query.isEmpty() -> ""
+        invalid -> stringResource(R.string.find_invalid_pattern)
         count == 0 -> stringResource(R.string.find_none)
         count >= TextFind.CAP -> stringResource(R.string.find_capped, TextFind.CAP)
         else -> stringResource(R.string.find_position, current + 1, count)
@@ -91,6 +103,20 @@ internal fun EditorFindBar(
                 label = { Text(stringResource(R.string.find_match_case)) },
                 modifier = Modifier.semantics { stateDescription = if (matchCase) on else off },
             )
+            val stateOn = stringResource(R.string.find_option_on)
+            val stateOff = stringResource(R.string.find_option_off)
+            FilterChip(
+                selected = wholeWord,
+                onClick = { onWholeWord(!wholeWord) },
+                label = { Text(stringResource(R.string.find_whole_word)) },
+                modifier = Modifier.semantics { stateDescription = if (wholeWord) stateOn else stateOff },
+            )
+            FilterChip(
+                selected = regex,
+                onClick = { onRegex(!regex) },
+                label = { Text(stringResource(R.string.find_regex)) },
+                modifier = Modifier.semantics { stateDescription = if (regex) stateOn else stateOff },
+            )
             val prevCd = stringResource(R.string.find_previous)
             val nextCd = stringResource(R.string.find_next)
             IconButton(
@@ -106,6 +132,19 @@ internal fun EditorFindBar(
                 modifier = Modifier.semantics { contentDescription = nextCd },
             ) {
                 Icon(Icons.Filled.KeyboardArrowDown, null)
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            OutlinedTextField(
+                value = replacement,
+                onValueChange = onReplacement,
+                label = { Text(stringResource(R.string.find_replace_with)) },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedButton(onClick = onReplace, enabled = count > 0) { Text(stringResource(R.string.find_replace)) }
+            OutlinedButton(onClick = onReplaceAll, enabled = count > 0) {
+                Text(stringResource(R.string.find_replace_all))
             }
         }
     }

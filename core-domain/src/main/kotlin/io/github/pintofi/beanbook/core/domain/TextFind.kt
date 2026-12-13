@@ -1,6 +1,13 @@
 package io.github.pintofi.beanbook.core.domain
 
-/** Finds plain text in a file for the editor's find bar. No pattern syntax: what is typed is what is matched. */
+import java.util.regex.Matcher
+import java.util.regex.Pattern
+
+/**
+ * Finds text in a file for the editor's find bar, and replaces it. Plain by default: what is typed is what is
+ * matched. A regular expression and whole-word matching are options, and a pattern that is not valid matches
+ * nothing rather than failing.
+ */
 object TextFind {
     /** Past this many matches the bar says "10,000+" and stops looking, so a one-letter query stays quick. */
     const val CAP = 10_000
@@ -15,6 +22,85 @@ object TextFind {
             at = text.indexOf(query, at + query.length, ignoreCase = !matchCase)
         }
         return out
+    }
+
+    /** The compiled search, or null for an empty query or a regular expression that is not valid. */
+    private fun pattern(query: String, matchCase: Boolean, wholeWord: Boolean, regex: Boolean): Pattern? {
+        if (query.isEmpty()) return null
+        var source = if (regex) query else Pattern.quote(query)
+        if (wholeWord) source = "(?<![\\p{L}\\p{N}_])(?:$source)(?![\\p{L}\\p{N}_])"
+        val flags = if (matchCase) 0 else Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE
+        return runCatching { Pattern.compile(source, flags or Pattern.MULTILINE) }.getOrNull()
+    }
+
+    /** Whether [query] can be searched for: always for plain text, and for a regular expression only if it compiles. */
+    fun isValid(query: String, regex: Boolean): Boolean =
+        query.isEmpty() || pattern(query, matchCase = true, wholeWord = false, regex = regex) != null
+
+    /** Where [query] occurs in [text], as character ranges. Empty matches are skipped. */
+    fun findRanges(
+        text: String,
+        query: String,
+        matchCase: Boolean,
+        wholeWord: Boolean = false,
+        regex: Boolean = false,
+        cap: Int = CAP,
+    ): List<IntRange> {
+        val matcher = pattern(query, matchCase, wholeWord, regex)?.matcher(text) ?: return emptyList()
+        val out = ArrayList<IntRange>()
+        while (out.size < cap && matcher.find()) {
+            if (matcher.end() > matcher.start()) out += matcher.start() until matcher.end()
+        }
+        return out
+    }
+
+    /**
+     * [text] with the match at [range] replaced by [replacement], which for a regular expression may use groups
+     * (`$1`). Null when the replacement is not valid for the pattern.
+     */
+    fun replaceOne(
+        text: String,
+        range: IntRange,
+        query: String,
+        replacement: String,
+        matchCase: Boolean,
+        wholeWord: Boolean = false,
+        regex: Boolean = false,
+    ): String? {
+        val insert = if (regex) {
+            val matcher = pattern(query, matchCase, wholeWord, true)?.matcher(text) ?: return null
+            if (!matcher.find(range.first) || matcher.start() != range.first) return null
+            val out = StringBuffer()
+            runCatching { matcher.appendReplacement(out, replacement) }.getOrElse { return null }
+            out.substring(range.first)
+        } else {
+            replacement
+        }
+        return text.substring(0, range.first) + insert + text.substring(range.last + 1)
+    }
+
+    /** [text] with every match replaced, and how many there were; null when the replacement is not valid. */
+    fun replaceAll(
+        text: String,
+        query: String,
+        replacement: String,
+        matchCase: Boolean,
+        wholeWord: Boolean = false,
+        regex: Boolean = false,
+    ): Pair<String, Int>? {
+        val matcher = pattern(query, matchCase, wholeWord, regex)?.matcher(text) ?: return null
+        val with = if (regex) replacement else Matcher.quoteReplacement(replacement)
+        var count = 0
+        val out = StringBuffer()
+        runCatching {
+            while (matcher.find()) {
+                if (matcher.end() == matcher.start()) continue
+                count++
+                matcher.appendReplacement(out, with)
+            }
+            matcher.appendTail(out)
+        }.getOrElse { return null }
+        return out.toString() to count
     }
 
     /** The match after [current], wrapping to the first; -1 when there are none. */
