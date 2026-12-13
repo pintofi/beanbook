@@ -65,4 +65,25 @@ class LogLineTest {
         assertEquals("Tag", l.tag)
         assertEquals("something: odd", l.message)
     }
+
+    @Test fun `a selection joins oldest first whatever order it was picked in`() {
+        val lines = parseLogLines(
+            listOf(
+                "2026-01-01 10:00:00.000 I/A: one",
+                "2026-01-01 10:00:01.000 E/B: two",
+                "    at trace",
+                "2026-01-01 10:00:02.000 W/C: three",
+            ),
+        )
+        assertEquals(
+            "2026-01-01 10:00:01.000 E/B: two\n    at trace\n2026-01-01 10:00:02.000 W/C: three",
+            joinSelected(lines, setOf(2, 1)),
+        )
+    }
+
+    @Test fun `a range runs between two rows in either direction`() {
+        val shown = parseLogLines(List(5) { "2026-01-01 10:00:0$it.000 I/A: m$it" }).asReversed()
+        assertEquals(setOf(1, 2, 3), idsBetween(shown, 3, 1))
+        assertEquals(setOf(1, 2, 3), idsBetween(shown, 1, 3))
+    }
 }

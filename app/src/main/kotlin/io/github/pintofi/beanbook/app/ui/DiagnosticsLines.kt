@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,10 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -62,24 +65,46 @@ private fun markFor(level: LogLevel?): LevelMark = when (level) {
  */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
-internal fun LogRow(line: LogLine, expanded: Boolean, onToggle: () -> Unit, onCopyLine: (String) -> Unit) {
+internal fun LogRow(
+    line: LogLine,
+    expanded: Boolean,
+    selecting: Boolean,
+    selected: Boolean,
+    onToggle: () -> Unit,
+    onLongPress: () -> Unit,
+    onCopyLine: (String) -> Unit,
+) {
     val mark = markFor(line.level)
     val word = stringResource(mark.word)
     val copyLabel = stringResource(R.string.diagnostics_copy_line_action)
-    val state = stringResource(if (expanded) R.string.state_expanded else R.string.state_collapsed)
+    val state = stringResource(
+        when {
+            selecting && selected -> R.string.diagnostics_row_selected
+            selecting -> R.string.diagnostics_row_not_selected
+            expanded -> R.string.state_expanded
+            else -> R.string.state_collapsed
+        },
+    )
+    val scheme = MaterialTheme.colorScheme
+    val tint = when {
+        selected -> scheme.primaryContainer.copy(alpha = 0.5f)
+        line.level == LogLevel.ERROR -> scheme.errorContainer.copy(alpha = 0.2f)
+        else -> Color.Transparent
+    }
     val clock = line.time?.substringAfterLast(' ')
     val spoken = stringResource(R.string.diagnostics_row_cd, word, line.tag.orEmpty(), clock.orEmpty(), line.message)
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .background(tint)
             .heightIn(min = 48.dp)
             .combinedClickable(
                 onClick = onToggle,
-                onLongClick = { onCopyLine(line.raw) },
+                onLongClick = onLongPress,
                 onClickLabel = stringResource(
                     if (expanded) R.string.diagnostics_collapse else R.string.diagnostics_expand,
                 ),
-                onLongClickLabel = copyLabel,
+                onLongClickLabel = stringResource(R.string.diagnostics_select_row),
             )
             .padding(vertical = 6.dp, horizontal = Measure.tight)
             .semantics(mergeDescendants = true) {
@@ -95,6 +120,14 @@ internal fun LogRow(line: LogLine, expanded: Boolean, onToggle: () -> Unit, onCo
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (selecting) {
+                        Icon(
+                            if (selected) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                            null,
+                            tint = if (selected) scheme.primary else scheme.outline,
+                            modifier = Modifier.padding(end = 6.dp).size(18.dp),
+                        )
+                    }
                     mark.icon?.let { Icon(it, null, tint = mark.colour, modifier = Modifier.size(16.dp)) }
                     Text(
                         mark.letter,
@@ -104,7 +137,12 @@ internal fun LogRow(line: LogLine, expanded: Boolean, onToggle: () -> Unit, onCo
                     )
                 }
                 Text(clock.orEmpty(), style = LedgerType.small, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(line.tag.orEmpty(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    line.tag.orEmpty(),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = scheme.primary,
+                )
             }
         }
         if (expanded) {

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Diagnostics: hold a line to select several, then copy or share them; a notice appears after a crash. ([#603])
 - The file editor has a find bar: match count, next and previous, and match case. ([#595])
 - Each package with an update has its own Update button in Plugins, beside Update packages for all of them. ([#598])
 - A short tour of the app, shown once after setup, explains each part. ([#591])
@@ -32,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The diagnostic log now removes `access_token`, `client_secret` and similar values, a bare Bearer token and signed-URL parts. ([#603])
 - A plugin update that is stopped before it has loaded is undone, and two installs can no longer run at once. ([#592])
 - A plugin update that does not load, and other failed actions, now open in a dialog with the reason instead of a note far down the screen. ([#590])
 - The What's new sheet no longer shows empty brackets where an entry named an issue. ([#554])
@@ -550,3 +552,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#595]: https://github.com/pintofi/beanbook/issues/595
 [#598]: https://github.com/pintofi/beanbook/issues/598
 [#601]: https://github.com/pintofi/beanbook/issues/601
+[#603]: https://github.com/pintofi/beanbook/issues/603

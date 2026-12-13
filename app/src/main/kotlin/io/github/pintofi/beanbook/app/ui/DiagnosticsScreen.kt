@@ -28,7 +28,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.foundation.layout.size
 import io.github.pintofi.beanbook.core.data.LogLevel
 import io.github.pintofi.beanbook.core.data.LogLine
+import io.github.pintofi.beanbook.core.data.idsBetween
+import io.github.pintofi.beanbook.core.data.joinSelected
 import io.github.pintofi.beanbook.core.data.parseLogLines
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -69,7 +74,7 @@ import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
  * when they choose it. The app itself uploads nothing, in any edition, which is the promise
  * this screen has to be built around rather than an obstacle to work past.
  */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun DiagnosticsScreen(
     read: () -> DiagnosticsRecord,
@@ -80,6 +85,8 @@ fun DiagnosticsScreen(
     message: String? = null,
     readSystem: () -> List<String> = { emptyList() },
     onCopyLine: (String) -> Unit = {},
+    onCopyLines: (String) -> Unit = {},
+    onShareText: (String) -> Unit = {},
 ) {
     var confirmingClear by remember { mutableStateOf(false) }
     var reads by rememberSaveable { mutableStateOf(0) }
@@ -87,6 +94,12 @@ fun DiagnosticsScreen(
     var query by rememberSaveable { mutableStateOf("") }
     var hidden by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var expanded by remember { mutableStateOf(emptySet<Int>()) }
+    var selected by remember { mutableStateOf(emptySet<Int>()) }
+    var anchor by remember { mutableStateOf<Int?>(null) }
+    val selecting = selected.isNotEmpty()
+    // Anything that changes which rows are on screen ends the selection, so it never holds rows out of sight.
+    LaunchedEffect(system, query, hidden, reads) { selected = emptySet(); anchor = null }
+    BackHandler(enabled = selecting) { selected = emptySet(); anchor = null }
 
     // Read and parsed off the main thread, when the screen opens, after Clear, and when System is first opened.
     val record by produceState<DiagnosticsRecord?>(null, reads) {
@@ -148,6 +161,14 @@ fun DiagnosticsScreen(
                         modifier = Modifier.semantics { contentDescription = clearCd },
                     ) { Text(stringResource(R.string.clear)) }
                 }
+                if (!system) {
+                    lines.lastOrNull { it.tag == "Diagnostics" && it.message.startsWith("crash on ") }?.let {
+                        MessageBox(
+                            stringResource(R.string.diagnostics_crash_banner, it.time.orEmpty()),
+                            kind = NoticeKind.ERROR,
+                        )
+                    }
+                }
                 message?.let { StatusLine(it) }
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                     listOf(false, true).forEachIndexed { i, isSystem ->
@@ -194,21 +215,44 @@ fun DiagnosticsScreen(
                     )
                 }
                 if (loaded) {
-                    FolioHeading(
-                        when {
-                            lines.isEmpty() -> stringResource(
-                                if (system) R.string.diagnostics_system_empty else R.string.diagnostics_empty,
-                            )
-                            shown.isEmpty() -> stringResource(R.string.diagnostics_no_match)
-                            system -> pluralStringResource(R.plurals.diagnostics_lines, lines.size, lines.size)
-                            else -> stringResource(
-                                R.string.diagnostics_summary,
-                                pluralStringResource(R.plurals.diagnostics_lines, lines.size, lines.size),
-                                describeSize(record?.sizeBytes ?: 0L),
-                            )
-                        },
-                    )
+                    val none = lines.isEmpty() || shown.isEmpty()
+                    if (none) {
+                        MessageBox(
+                            stringResource(
+                                when {
+                                    lines.isNotEmpty() -> R.string.diagnostics_no_match
+                                    system -> R.string.diagnostics_system_empty
+                                    else -> R.string.diagnostics_empty
+                                },
+                            ),
+                            kind = NoticeKind.INFO,
+                        )
+                    } else {
+                        FolioHeading(
+                            if (system) {
+                                pluralStringResource(R.plurals.diagnostics_lines, lines.size, lines.size)
+                            } else {
+                                stringResource(
+                                    R.string.diagnostics_summary,
+                                    pluralStringResource(R.plurals.diagnostics_lines, lines.size, lines.size),
+                                    describeSize(record?.sizeBytes ?: 0L),
+                                )
+                            },
+                        )
+                    }
                 }
+            }
+        }
+        if (selecting) {
+            stickyHeader(key = "selection") {
+                SelectionBar(
+                    count = selected.size,
+                    allSelected = shown.isNotEmpty() && shown.all { it.id in selected },
+                    onSelectAll = { selected = shown.map { it.id }.toSet() },
+                    onDeselect = { selected = emptySet(); anchor = null },
+                    onCopy = { onCopyLines(joinSelected(lines, selected)) },
+                    onShare = { onShareText(joinSelected(lines, selected)) },
+                )
             }
         }
         // Each entry keeps its own row, with a hairline between (device audit 2026-10-10: lines that scrolled
@@ -217,7 +261,25 @@ fun DiagnosticsScreen(
             LogRow(
                 line,
                 expanded = line.id in expanded,
-                onToggle = { expanded = if (line.id in expanded) expanded - line.id else expanded + line.id },
+                selecting = selecting,
+                selected = line.id in selected,
+                onToggle = {
+                    if (selecting) {
+                        selected = if (line.id in selected) selected - line.id else selected + line.id
+                        anchor = line.id
+                    } else {
+                        expanded = if (line.id in expanded) expanded - line.id else expanded + line.id
+                    }
+                },
+                onLongPress = {
+                    val from = anchor
+                    if (selecting && from != null) {
+                        selected = selected + idsBetween(shown, from, line.id)
+                    } else {
+                        selected = setOf(line.id)
+                    }
+                    anchor = line.id
+                },
                 onCopyLine = onCopyLine,
             )
             LedgerHairline()
@@ -236,6 +298,7 @@ fun DiagnosticsScreen(
     }
 
     if (confirmingClear) {
+        val confirmCd = stringResource(R.string.diagnostics_clear_confirm_cd)
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { confirmingClear = false },
             title = { Text(stringResource(R.string.clear_the_log)) },
@@ -251,7 +314,7 @@ fun DiagnosticsScreen(
                         onClear()
                         reads++
                     },
-                    modifier = Modifier.semantics { contentDescription = "Confirm clearing the log" },
+                    modifier = Modifier.semantics { contentDescription = confirmCd },
                 ) { Text(stringResource(R.string.clear_it)) }
             },
             dismissButton = {
@@ -297,8 +360,51 @@ private fun LevelChips(lines: List<LogLine>, hidden: List<String>, onChange: (Li
 }
 
 /** Bytes as a person reads them, so a small log does not report itself as "0 KB". */
+@Composable
 private fun describeSize(bytes: Long): String =
-    if (bytes < 1024) "$bytes bytes" else "${bytes / 1024} KB"
+    if (bytes < 1024) stringResource(R.string.diagnostics_size_bytes, bytes.toInt())
+    else stringResource(R.string.diagnostics_size_kb, (bytes / 1024).toInt())
+
+/** Pinned above the rows while some are selected: how many, and what can be done with them. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun SelectionBar(
+    count: Int,
+    allSelected: Boolean,
+    onSelectAll: () -> Unit,
+    onDeselect: () -> Unit,
+    onCopy: () -> Unit,
+    onShare: () -> Unit,
+) {
+    androidx.compose.material3.Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth().padding(vertical = Measure.snug),
+    ) {
+        androidx.compose.foundation.layout.FlowRow(
+            modifier = Modifier.padding(horizontal = Measure.tight, vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                pluralStringResource(R.plurals.diagnostics_selected, count, count),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            OutlinedButton(onClick = if (allSelected) onDeselect else onSelectAll) {
+                Text(
+                    stringResource(
+                        if (allSelected) R.string.diagnostics_deselect else R.string.diagnostics_select_all,
+                    ),
+                )
+            }
+            Button(onClick = onCopy) { Text(stringResource(R.string.diagnostics_copy_selected)) }
+            Button(onClick = onShare) { Text(stringResource(R.string.diagnostics_share_selected)) }
+            OutlinedButton(onClick = onDeselect) { Text(stringResource(R.string.diagnostics_selection_done)) }
+        }
+    }
+}
 
 /** What the log holds right now: the lines to show, and what they cost on the device. */
 data class DiagnosticsRecord(val lines: List<String>, val sizeBytes: Long)
@@ -317,4 +423,6 @@ data class DiagnosticsUi(
     val message: String? = null,
     val readSystem: () -> List<String> = { emptyList() },
     val onCopyLine: (String) -> Unit = {},
+    val onCopyLines: (String) -> Unit = {},
+    val onShareText: (String) -> Unit = {},
 )

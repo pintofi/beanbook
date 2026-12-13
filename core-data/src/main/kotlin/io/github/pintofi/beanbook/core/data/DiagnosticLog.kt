@@ -115,8 +115,12 @@ class DiagnosticLog(
             Regex("""(?i)\b(set-cookie|cookie)\s*[:=]\s*[^\r\n]+""") to "$1: <redacted>",
             // What the user typed as a secret, however it was labelled. A passphrase can be
             // several words, so for those the rest of the line goes; a token is one.
-            Regex("""(?i)\b(pass(?:word|phrase)|secret)\s*[:=]\s*[^\r\n]+""") to "$1=<redacted>",
-            Regex("""(?i)\b(token|api[_-]?key)\s*[:=]\s*\S+""") to "$1=<redacted>",
+            Regex("""(?i)\b([\w-]*(?:pass(?:word|phrase)|secret))\s*[:=]\s*[^\r\n]+""") to "$1=<redacted>",
+            // The word may sit inside a longer name (`access_token`, `client_secret`), where `\b` finds no edge.
+            Regex("""(?i)([\w-]*(?:token|api[_-]?key))\s*[:=]\s*\S+""") to "$1=<redacted>",
+            // A bearer token on its own, and the query parameters of a signed URL.
+            Regex("""(?i)\bbearer\s+[A-Za-z0-9._~+/=-]{8,}""") to "Bearer <redacted>",
+            Regex("""(?i)([?&](?:sig|signature|x-amz-[a-z-]+))=[^&\s]+""") to "$1=<redacted>",
             // Basic auth inside a URL, which is a password in a string that looks like a path.
             Regex("""://[^/\s:@]+:[^/\s@]+@""") to "://<redacted>@",
             // A home directory names a person. Upstream tracebacks carry them.

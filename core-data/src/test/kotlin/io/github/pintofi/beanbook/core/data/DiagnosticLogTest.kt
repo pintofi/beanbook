@@ -42,6 +42,18 @@ class DiagnosticLogTest {
         assertFalse(log.text().contains("hunter2"))
     }
 
+    @Test fun `tokens inside longer names, bare bearer tokens and signed URL parts are taken out`() {
+        val out = DiagnosticLog.redact(
+            "access_token=abc123 refresh_token: r1 Bearer abcdefghijkl1234 " +
+                "https://h/f?X-Amz-Signature=deadbeef&sig=cafe&id=7",
+        )
+        listOf("abc123", "r1", "abcdefghijkl1234", "deadbeef", "cafe").forEach {
+            assertTrue(it !in out, "$it survived: $out")
+        }
+        assertTrue("id=7" in out)
+        assertTrue("xyz" !in DiagnosticLog.redact("client_secret=xyz"))
+    }
+
     @Test fun `credentials inside a URL are taken out`() {
         log.append(LogLevel.INFO, "Remote", "connecting to https://ann:s3cret@fava.example/x")
         val written = log.text()

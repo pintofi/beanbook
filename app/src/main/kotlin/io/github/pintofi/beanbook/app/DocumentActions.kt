@@ -1045,10 +1045,11 @@ internal fun MainActivity.diagnosticsUi(): io.github.pintofi.beanbook.app.ui.Dia
             clipboard.setText(androidx.compose.ui.text.AnnotatedString(diagnostics.report()))
             // Android 13 and later shows its own "Copied" confirmation, so the app's would say it twice.
             if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.S_V2) {
-                saveMessage = "The report is on the clipboard."
+                saveMessage = getString(R.string.diagnostics_report_copied)
             }
         },
         onShare = { shareDiagnostics() },
+        onShareText = { text -> shareDiagnostics(text) },
         onClear = { diagnostics.clear() },
         message = saveMessage,
         readSystem = { diagnostics.systemLines() },
@@ -1058,12 +1059,18 @@ internal fun MainActivity.diagnosticsUi(): io.github.pintofi.beanbook.app.ui.Dia
                 saveMessage = getString(R.string.diagnostics_line_copied)
             }
         },
+        onCopyLines = { text ->
+            clipboard.setText(androidx.compose.ui.text.AnnotatedString(text))
+            if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.S_V2) {
+                saveMessage = getString(R.string.diagnostics_lines_copied)
+            }
+        },
     )
 }
 
 /** Hands the report to whatever the user picks, and to nothing otherwise. */
-internal fun MainActivity.shareDiagnostics() {
-    val report = io.github.pintofi.beanbook.app.diagnostics.Diagnostics.report()
+internal fun MainActivity.shareDiagnostics(text: String? = null) {
+    val report = text ?: io.github.pintofi.beanbook.app.diagnostics.Diagnostics.report()
     val file = java.io.File(cacheDir, "diagnostics").apply { mkdirs() }
         .resolve("beanbook-diagnostics.txt")
     val shared = runCatching {
@@ -1071,17 +1078,18 @@ internal fun MainActivity.shareDiagnostics() {
         androidx.core.content.FileProvider.getUriForFile(this, "$packageName.documents", file)
     }.getOrNull()
     if (shared == null) {
-        saveMessage = "The report could not be written, so nothing was shared."
+        saveMessage = getString(R.string.diagnostics_report_failed)
         return
     }
     val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(android.content.Intent.EXTRA_STREAM, shared)
-        putExtra(android.content.Intent.EXTRA_SUBJECT, "Beanbook diagnostics")
+        putExtra(android.content.Intent.EXTRA_SUBJECT, getString(R.string.diagnostics_share_subject))
         addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    runCatching { startActivity(android.content.Intent.createChooser(intent, "Share the report")) }
-        .onFailure { saveMessage = "Nothing on this device could take the report." }
+    val chooser = android.content.Intent.createChooser(intent, getString(R.string.diagnostics_share_chooser))
+    runCatching { startActivity(chooser) }
+        .onFailure { saveMessage = getString(R.string.diagnostics_nothing_to_share) }
 }
 
 /**
