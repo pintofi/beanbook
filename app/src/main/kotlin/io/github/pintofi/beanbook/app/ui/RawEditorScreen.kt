@@ -397,7 +397,8 @@ private fun Editor(
             )
         }
         val here = problems.firstOrNull { it.line == caretLine }
-        if (here != null) {
+        // The find bar needs the room: the text stays marked, and the strip returns when it closes.
+        if (finding) Unit else if (here != null) {
             MessageBox(
                 stringResource(R.string.editor_error_at_line, caretLine, here.message),
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
@@ -464,7 +465,7 @@ private fun Editor(
             }
         }
         if (goingToLine) {
-            var number by remember { mutableStateOf(1) }
+            var number by remember { mutableStateOf(caretLine) }
             androidx.compose.material3.AlertDialog(
                 onDismissRequest = { goingToLine = false },
                 title = { Text(stringResource(R.string.find_go_to_line)) },
