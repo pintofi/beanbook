@@ -118,11 +118,11 @@ class UpdateInstallWorkerTest {
     /**
      * The package path with nothing in front: `tabulate` is fetched, made to look like an older version, and
      * the job updates it from PyPI, which switches the packages, restarts the engine and proves the new ones
-     * import, all with no activity. The earlier packages are kept to go back to. Needs PyPI to still offer
+     * import, all with no activity. The earlier version is kept, and is gone back to by itself. Needs PyPI to still offer
      * a pure-Python `tabulate` wheel newer than 0.1.0.
      */
     @Test
-    fun olderPackagesAreUpdatedByTheJobAndTheEarlierOnesAreKept() {
+    fun olderPackagesAreUpdatedByTheJobAndCanGoBackOnTheirOwn() {
         val packages = app.packagesState
         val root = packages.root
         try {
@@ -146,7 +146,19 @@ class UpdateInstallWorkerTest {
 
             assertTrue("the job did not update it", File(root, "tabulate-$installedVersion.dist-info").isDirectory)
             assertFalse(old.exists())
-            waitUntil("the earlier packages were not kept") { packages.canGoBack.value }
+            packages.refresh()
+            waitUntil("the earlier version was not kept") { packages.kept.value["tabulate"] == "0.1.0" }
+            assertFalse("the whole-set copy should be freed once proved", packages.canGoBack.value)
+
+            // Going back to it, on its own: the earlier files return, the newer ones go, nothing is downloaded.
+            packages.goBackOne("tabulate")
+            waitUntil("it did not go back: ${packages.message.value}") {
+                packages.status.value is PackagesStatus.Idle && File(root, "tabulate-0.1.0.dist-info").isDirectory
+            }
+            assertFalse(File(root, "tabulate-$installedVersion.dist-info").exists())
+            assertEquals("Went back to tabulate 0.1.0.", packages.message.value)
+            packages.refresh()
+            waitUntil("the kept copy should be used up") { packages.kept.value.isEmpty() }
         } finally {
             packages.removeAll()
         }

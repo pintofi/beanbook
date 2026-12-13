@@ -332,7 +332,8 @@ class CatalogueState(
                     val release = if (upgrade) _updates.value[id] else null
                     if (release == null) {
                         val resolution = withContext(Dispatchers.IO) { resolve(entry) }
-                        install(entry, resolution, upgrade)
+                        // An update to the version the app carries is tried like any other: it stays only if it loads.
+                        install(entry, resolution, upgrade, trial = upgrade)
                     } else {
                         updateFromUpstream(entry, release)
                     }

@@ -124,4 +124,20 @@ class PackageSwapTest {
         swap.discardPrevious()
         assertFalse(swap.previous.exists())
     }
+
+    @Test
+    fun `an earlier version kept inside the folder travels with every switch`() {
+        folder(root, "old")
+        File(root, ".kept/numpy").mkdirs()
+        File(root, ".kept/numpy/marker").writeText("1.26")
+        val staged = swap.stageCopy()
+        assertEquals("1.26", File(staged, ".kept/numpy/marker").readText())
+        File(staged, ".kept/numpy/marker").writeText("2.1")
+
+        swap.commit().getOrThrow()
+        assertEquals("2.1", File(root, ".kept/numpy/marker").readText())
+
+        swap.rollback().getOrThrow()
+        assertEquals("1.26", File(root, ".kept/numpy/marker").readText())
+    }
 }

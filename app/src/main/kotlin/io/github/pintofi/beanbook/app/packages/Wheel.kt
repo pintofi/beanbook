@@ -140,6 +140,9 @@ sealed interface PackagesStatus {
     data class Resolving(val request: String) : PackagesStatus
     data class Confirming(val request: String, val resolution: Resolution) : PackagesStatus
     data class Fetching(val request: String) : PackagesStatus
+
+    /** A change that downloads nothing, such as going back to an earlier version; [text] says what it is doing. */
+    data class Working(val text: String) : PackagesStatus
 }
 
 /**
@@ -171,4 +174,7 @@ data class PackagesUi(
     val onUpdateOne: (String) -> Unit = {},
     val onDismissUpdates: () -> Unit = {},
     val onGoBack: () -> Unit = {},
+    /** The earlier version kept for each updated package, by package name, and the control to go back to it. */
+    val kept: Map<String, String> = emptyMap(),
+    val onGoBackOne: (String) -> Unit = {},
 )

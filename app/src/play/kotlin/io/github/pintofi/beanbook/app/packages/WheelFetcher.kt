@@ -46,6 +46,12 @@ class WheelFetcher(
 
     fun importNames(@Suppress("UNUSED_PARAMETER") wheels: List<Wheel>): List<String> = emptyList()
 
+    fun importNamesOf(@Suppress("UNUSED_PARAMETER") names: Collection<String>): List<String> = emptyList()
+
+    fun keptVersions(): Map<String, String> = emptyMap()
+
+    fun goBack(@Suppress("UNUSED_PARAMETER") name: String): FetchResult = FetchResult.Refused(REASON)
+
     fun preloadNativeLibraries(): List<String> = emptyList()
 
     private companion object {

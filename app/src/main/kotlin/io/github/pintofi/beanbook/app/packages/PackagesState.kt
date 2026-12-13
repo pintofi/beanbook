@@ -88,6 +88,11 @@ class PackagesState(
     )
     val lastChecked: StateFlow<Long?> = _lastChecked.asStateFlow()
 
+    private val _kept = MutableStateFlow<Map<String, String>>(emptyMap())
+
+    /** The earlier version kept of each package that was updated, by package name. */
+    val kept: StateFlow<Map<String, String>> = _kept.asStateFlow()
+
     private val _canGoBack = MutableStateFlow(swap.hasPrevious())
     val canGoBack: StateFlow<Boolean> = _canGoBack.asStateFlow()
 
@@ -178,32 +183,90 @@ class PackagesState(
             is FetchResult.Installed -> Unit
         }
         // The new packages are switched to: from here it ends kept or rolled back, even if the caller is cancelled.
-        return withContext(NonCancellable) { proveOrRollBack(fetcher, found) }
+        return withContext(NonCancellable) {
+            proveOrRollBack(
+                fetcher, found.map { it.name },
+                kept = "Updated ${found.size} ${if (found.size == 1) "package" else "packages"}. " +
+                    "The earlier ones are kept to go back to.",
+                notKept = { "The updated packages did not load ($it), so the earlier ones are back in use." },
+            ).also { if (it.second is UpdateOutcome.Kept) _updates.value = emptyList() }
+        }
     }
 
+    /**
+     * Tries the packages in [names] (and those that need them) in a fresh engine process. Kept, the switch is
+     * proved and the folder the earlier packages sat in is freed, because each package now has its own earlier
+     * version inside the folder; not kept, the earlier packages are back.
+     */
     private suspend fun proveOrRollBack(
         fetcher: WheelFetcher,
-        found: List<PackageUpdate>,
+        names: List<String>,
+        kept: String,
+        notKept: (String) -> String,
     ): Pair<String, UpdateOutcome> {
-        val modules = withContext(Dispatchers.IO) { fetcher.importNames(found.map { it.wheel }) }
+        val modules = withContext(Dispatchers.IO) { fetcher.importNamesOf(names) }
         restartEngine()
         val reason = if (modules.isEmpty()) null else probeFailure(probe(root, modules))
         return if (reason == null) {
-            withContext(Dispatchers.IO) { swap.proven() }
-            _updates.value = emptyList()
-            _canGoBack.value = true
+            withContext(Dispatchers.IO) {
+                swap.proven()
+                swap.discardPrevious()
+            }
+            _canGoBack.value = swap.hasPrevious()
             onEngineStale()
-            Diagnostics.i(TAG, "package update kept: ${found.size}")
-            "Updated ${found.size} ${if (found.size == 1) "package" else "packages"}. " +
-                "The earlier ones are kept to go back to." to UpdateOutcome.Kept("packages")
+            Diagnostics.i(TAG, "package change kept: ${names.size}")
+            kept to UpdateOutcome.Kept("packages")
         } else {
             withContext(Dispatchers.IO) { swap.rollback() }
             restartEngine()
             _canGoBack.value = swap.hasPrevious()
             onEngineStale()
-            Diagnostics.w(TAG, "package update did not import, rolled back: $reason")
-            "The updated packages did not load ($reason), so the earlier ones are back in use." to
-                UpdateOutcome.NotKept(reason)
+            Diagnostics.w(TAG, "package change did not import, rolled back: $reason")
+            notKept(reason) to UpdateOutcome.NotKept(reason)
+        }
+    }
+
+    /**
+     * Puts back the version [name] had before its last update, and nothing else. Downloads nothing; the change
+     * is tried like an update, and refused when a package that is there needs the newer one.
+     */
+    fun goBackOne(name: String) {
+        if (_status.value !is PackagesStatus.Idle || name !in _kept.value) return
+        if (!CodeChanges.tryStart()) {
+            _message.value = CodeChanges.BUSY
+            return
+        }
+        val earlier = _kept.value.getValue(name)
+        _status.value = PackagesStatus.Working("Going back to $name $earlier…")
+        scope.launch {
+            try {
+                _message.value = io.github.pintofi.beanbook.app.work.KeepWorking.around(
+                    context,
+                    "Going back to $name $earlier",
+                    page = io.github.pintofi.beanbook.app.OpenPage.PLUGINS,
+                    onUnprotected = { _message.value = io.github.pintofi.beanbook.app.work.KeepWorking.KEEP_OPEN },
+                ) { goBackAndProve(name, earlier) }
+                refresh()
+            } finally {
+                _status.value = PackagesStatus.Idle
+                CodeChanges.finish()
+            }
+        }
+    }
+
+    private suspend fun goBackAndProve(name: String, earlier: String): String {
+        val fetcher = fetcher()
+        when (val done = withContext(Dispatchers.IO) { fetcher.goBack(name) }) {
+            is FetchResult.Refused -> return done.reason
+            is FetchResult.Failed -> return "Could not go back to $name $earlier: ${done.reason}"
+            is FetchResult.Installed -> Unit
+        }
+        return withContext(NonCancellable) {
+            proveOrRollBack(
+                fetcher, listOf(name),
+                kept = "Went back to $name $earlier.",
+                notKept = { "$name $earlier did not load ($it), so the newer version is back in use." },
+            ).first
         }
     }
 
@@ -274,6 +337,7 @@ class PackagesState(
     fun refresh() {
         scope.launch {
             _installed.value = withContext(Dispatchers.IO) { fetcher().installed().sorted() }
+            _kept.value = withContext(Dispatchers.IO) { fetcher().keptVersions() }
         }
     }
 
@@ -405,12 +469,14 @@ class PackagesState(
         checking: Boolean = false,
         canGoBack: Boolean = false,
         lastChecked: Long? = null,
+        kept: Map<String, String> = emptyMap(),
     ) = PackagesUi(
         installed, status, message, ::request, ::confirm, ::cancel, ::removeAll,
         updates = updates, checking = checking, canCheck = policy.allowsPackageDownload,
         canGoBack = canGoBack, lastChecked = lastChecked, onCheck = ::checkForUpdates,
         onUpdate = { updatePackages() }, onUpdateOne = { updatePackages(it) },
         onDismissUpdates = ::dismissUpdates, onGoBack = ::goBack,
+        kept = kept, onGoBackOne = ::goBackOne,
     )
 
     fun clearMessage() {
@@ -432,5 +498,6 @@ fun PackagesState.collectUi(): PackagesUi {
     val checkingNow by checking.collectAsStateWithLifecycle()
     val canGoBackNow by canGoBack.collectAsStateWithLifecycle()
     val lastCheckedNow by lastChecked.collectAsStateWithLifecycle()
-    return ui(installedNow, statusNow, messageNow, updatesNow, checkingNow, canGoBackNow, lastCheckedNow)
+    val keptNow by kept.collectAsStateWithLifecycle()
+    return ui(installedNow, statusNow, messageNow, updatesNow, checkingNow, canGoBackNow, lastCheckedNow, keptNow)
 }

@@ -78,8 +78,10 @@ packages are other people's code and run with the app's permissions, like a plug
 
 Fetched packages appear under **Fetched and available to plugins**. **Remove fetched packages** deletes
 them all; plugins that need them stop working until you fetch them again. **Check for package updates** works
-like the plugin check. **Update packages** keeps your current versions, and if the new ones do not load, the
-earlier ones come back by themselves.
+like the plugin check. **Update packages**, or **Update** on one package, keeps the version you had, and if the
+new ones do not load, the earlier ones come back by themselves. Under an updated package, **Go back to**
+the earlier version puts back that package alone. It is refused, and says why, if a package that is there
+needs the newer one.
 
 The Play edition installs no extra packages. A plugin that needs one names the missing module and stops.
 
@@ -87,8 +89,8 @@ The Play edition installs no extra packages. A plugin that needs one names the m
 
 - **A plugin stops the ledger from loading.** Turn on **Safe mode** in **More, Plugins**. The ledger then
   loads with no plugins, and nothing is deleted. Turn safe mode off after you remove or fix the plugin.
-- **An update does not load.** Use **Go back to the earlier copy** (a plugin) or **Go back to the earlier
-  packages**.
+- **An update does not load.** Use **Go back to the earlier copy** (a plugin) or **Go back to** the
+  earlier version under the package.
 - **Scripts.** A script has a time limit and can be cancelled. See [scripts](scripts.md).
 
 If a plugin or an extension you rely on is not listed, a report of what you tried helps: see
