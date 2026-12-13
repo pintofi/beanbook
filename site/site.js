@@ -512,6 +512,24 @@
     let current = 0;
     let opener = null;
 
+    // Dots go by percent of the picture as drawn. The picture is fitted inside its box, so on a short
+    // window it can be narrower than the box and sit in the middle of it.
+    const place = () => {
+      const box = bigImage.getBoundingClientRect();
+      const ratio = bigImage.naturalWidth ? bigImage.naturalWidth / bigImage.naturalHeight : 9 / 16;
+      const w = Math.min(box.width, box.height * ratio);
+      const h = w / ratio;
+      const edge = figure.getBoundingClientRect();
+      const left = box.left - edge.left - figure.clientLeft + (box.width - w) / 2;
+      const top = box.top - edge.top - figure.clientTop + (box.height - h) / 2;
+      figure.querySelectorAll(".shot-marker").forEach((m) => {
+        m.style.left = `${left + (w * m.dataset.x) / 100}px`;
+        m.style.top = `${top + (h * m.dataset.y) / 100}px`;
+      });
+    };
+    bigImage.addEventListener("load", place);
+    window.addEventListener("resize", () => { if (dialog.open) place(); });
+
     const fill = (i) => {
       current = i;
       const key = items[i].dataset.shot;
@@ -532,9 +550,8 @@
         const badge = document.createElement("span");
         badge.textContent = String(n + 1);
         marker.appendChild(badge);
-        // Percent of the picture itself: the figure has 8px of padding round it.
-        marker.style.left = `calc(8px + (100% - 16px) * ${note.x / 100})`;
-        marker.style.top = `calc(8px + (100% - 16px) * ${note.y / 100})`;
+        marker.dataset.x = note.x;
+        marker.dataset.y = note.y;
         figure.appendChild(marker);
         const li = document.createElement("li");
         const label = document.createElement("strong");
@@ -546,6 +563,7 @@
       });
       const before = items[i - 1] && NOTES[items[i - 1].dataset.shot];
       const after = items[i + 1] && NOTES[items[i + 1].dataset.shot];
+      place();
       prev.disabled = !before;
       next.disabled = !after;
       prev.textContent = before ? `Previous: ${before.title}` : "Previous";
@@ -558,6 +576,7 @@
       fill(i);
       root.classList.add("dialog-open");
       dialog.showModal();
+      place();
       dialog.querySelector("[data-shot-close]").focus();
     };
 
