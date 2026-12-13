@@ -399,67 +399,91 @@
           "label": "Backup",
           "text": "Write a backup, restore one, or schedule them.",
           "x": 28.9,
-          "y": 23.4
+          "y": 18.3
         },
         {
           "target": "Mirror",
           "label": "Mirror",
           "text": "Keep a copy in a folder you choose, updated as you work.",
           "x": 27.8,
-          "y": 35.2
+          "y": 30.2
         },
         {
           "target": "Remote",
           "label": "Remote",
           "text": "Show the reports from a Fava server you run yourself.",
           "x": 29.2,
-          "y": 54.1
+          "y": 49.1
         },
         {
           "target": "Share on Wi-Fi",
           "label": "Share on Wi-Fi",
           "text": "Open your Reports from a laptop on the same Wi-Fi.",
           "x": 35.0,
-          "y": 63.1
+          "y": 58.0
         },
         {
           "target": "Plugins",
           "label": "Plugins",
           "text": "Add checks, entries and report pages; the Expert edition can also look for updates.",
           "x": 28.9,
-          "y": 81.9
+          "y": 76.8
         }
       ],
-      "notes_image": "0a0e294abcccb2251b7498a06e5d60266fcd2d8c97d3b9fde50f95d242a9f422"
+      "notes_image": "8e1a164a2647245c7ce31fe46af895d30a4b694a52dd95a716bb2dc845bf82fd"
     },
     {
       "id": "more_app",
-      "alt": "The end of the More menu under This app: Take the tour, Appearance, Diagnostics, Licences, About and Restart the app.",
-      "title": "More, the app itself",
-      "caption": "The tour, appearance, the recorded log, licences and version.",
-      "overview": "The last part of More: the app itself.",
+      "alt": "The next part of the More menu: Scripts, then Help, Take the tour, Appearance and Diagnostics under This app.",
+      "title": "More, the app",
+      "caption": "Scripts, the guide, the tour, appearance and the recorded log.",
+      "overview": "The third part of More: scripts, and the app itself.",
       "notes": [
+        {
+          "target": "Scripts",
+          "label": "Scripts",
+          "text": "Run a Python script once against the open ledger.",
+          "x": 28.6,
+          "y": 19.2
+        },
+        {
+          "target": "Help",
+          "label": "Help",
+          "text": "The guide on GitHub, in your browser.",
+          "x": 26.5,
+          "y": 38.0
+        },
         {
           "target": "Take the tour",
           "label": "Take the tour",
           "text": "A few short pages on what each part of the app does.",
           "x": 33.8,
-          "y": 17.8
+          "y": 49.9
         },
         {
           "target": "Appearance",
           "label": "Appearance",
           "text": "Theme, dark mode and colours.",
           "x": 32.9,
-          "y": 29.8
+          "y": 61.9
         },
         {
           "target": "Diagnostics",
           "label": "Diagnostics",
           "text": "What the app recorded, to copy or share when you report a problem.",
           "x": 32.7,
-          "y": 38.7
-        },
+          "y": 70.9
+        }
+      ],
+      "notes_image": "e4e3aa6e70f207e2fbb2f4903a1e01ce55a83b1b9bcb8ea9ee7da6f2b9577437"
+    },
+    {
+      "id": "more_last",
+      "alt": "The end of the More menu: Licences, About and Restart the app.",
+      "title": "More, the end",
+      "caption": "Licences, version and restarting the app.",
+      "overview": "The last part of More.",
+      "notes": [
         {
           "target": "Licences",
           "label": "Licences",
@@ -488,7 +512,7 @@
   "capture": {
     "on": "2026-12-13",
     "app": "1.0.8",
-    "commit": "d52c25e2f2d4dc0f1dcb29a0653a74c2b4314746",
+    "commit": "1b8d7340c7c9745c2dce51b77d16747af3e9520c",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",
