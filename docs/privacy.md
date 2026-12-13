@@ -121,8 +121,8 @@ No third-party component in the app talks to anyone.
 
 ## Deleting your data
 
-Uninstalling removes app-private storage, including any stored server password. Your exported copies, backups, and mirrored folders are yours and are left alone, because
-they are your records and they live where you put them. There is no account to close.
+Uninstalling removes app-private storage, including any stored server password. Your exported copies, backups, and mirrored folders are left alone, because
+they live where you put them. There is no account to close.
 
 ## Further reading
 

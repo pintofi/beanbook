@@ -178,19 +178,23 @@ Behaviour rules:
 
 ## 9. Onboarding
 
-No account, no network. The first run is a welcome page, two introduction pages, a page of ways in, and three steps.
+No account, no network. The first run is a welcome page, three introduction pages, a page of ways in, and three steps.
 
-**Welcome.** What the app is, in four plain facts and one line about privacy: everything runs on
-your device, nothing is uploaded or tracked, files stay plain text and exportable at any time.
-A setup left half done offers to pick up where it was. **I already keep a Beancount ledger** goes
-straight to the ways in.
+**Welcome.** What the app runs and what it is for: a line on Beancount and Fava running on the device, then
+six plain facts, each one something the app does: the ledger at a glance, working on it with the entry
+form, plain text files, attached documents, Fava's dashboard and plugins, and no third-party servers. That
+the app runs Beancount and Fava is said here once and then taken as read. A setup left half done offers to
+pick up where it was. **I already keep a Beancount ledger** goes straight to the ways in, and **Introduction to
+plain-text accounting** opens the introduction.
 
-**Introduction.** Two plain pages after the welcome, one on Beancount (a ledger is text, an entry adds
-up to zero, five kinds of account, the files are yours) and one on Fava (what Reports shows, which
-screens are Beanbook's own, a server of your own). Each has **Skip to setup**, and Back steps one page
-back. The page being read is kept across rotation and a killed process but is not part of the setup
-draft, so reading it never counts as a setup in progress. The same two pages open from About, under
-**Beancount and Fava**.
+**Introduction.** Three plain pages after the welcome: double-entry accounting (an entry adds up to zero,
+what it gives over simple tracking, five kinds of account, and a link to learn more), plain-text
+double-entry accounting (what Beancount and Fava are, why plain text and Python tooling are versatile,
+links to plaintextaccounting.org and the project documentation), and your first ledger (the files, the
+everyday screens against Reports, a server of your own, and where the files live). Each has **Skip to
+setup**, and Back steps one page back. The page being read is kept across rotation and a killed process
+but is not part of the setup draft, so reading it never counts as a setup in progress. The same three
+pages open from About, under **Beancount and Fava**.
 
 **Ways in.** Name the ledger and either **Set it up** (the three steps) or **Create with
 defaults** (the device's currency, a short list of everyday accounts, the usual checks).

@@ -276,7 +276,7 @@
       "id": "reports",
       "alt": "Fava's Income Statement inside the app: monthly income and expenses as stacked bars.",
       "title": "Reports",
-      "caption": "Fava's reports, such as the income statement, run on the phone against your own ledger.",
+      "caption": "Fava's reports, such as the income statement, run against your ledger.",
       "overview": "Fava, the web interface for Beancount, running on the phone and reading the same files.",
       "notes": [
         {

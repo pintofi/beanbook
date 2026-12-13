@@ -13,7 +13,7 @@ Nothing on this page is a surprise to us. That is the point of writing it down.
 ## The ledger
 
 **Your files are the database.** There is no import step and no internal copy: the app reads
-and writes the same Beancount text you would edit on a desktop. That is the design, and it
+and writes ordinary Beancount text. That is the design, and it
 means the app inherits Beancount's rules exactly, including that a file which does not parse
 cannot be shown, only reported on with a file, line and column.
 

@@ -28,7 +28,7 @@ Beancount and Fava running all on your device.<br>
 Take a glance at your net worth and account balances in your Beancount ledger, view Fava's reports,<br>
 and modify it with Beanbook's comprehensive entry form, all from the device in your hand.
 
-[**Website**](https://pintofi.github.io/beanbook/) &nbsp;·&nbsp; [**What it is**](#what-it-is) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**New to plain-text accounting**](#new-to-plain-text-double-entry-accounting) &nbsp;·&nbsp; [**How a save is written**](#how-a-save-is-written) &nbsp;·&nbsp; [**Two editions**](#two-editions) &nbsp;·&nbsp; [**Privacy**](#privacy-and-network-use) &nbsp;·&nbsp; [**Getting started**](#getting-started) &nbsp;·&nbsp; [**Performance tests**](#performance-tests) &nbsp;·&nbsp; [**Use of AI**](#use-of-ai) &nbsp;·&nbsp; [**Roadmap**](#roadmap) &nbsp;·&nbsp; [**Documentation**](#documentation)
+[**Website**](https://pintofi.github.io/beanbook/) &nbsp;·&nbsp; [**What it is**](#what-it-is) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Introduction**](#introduction-to-plain-text-accounting) &nbsp;·&nbsp; [**How a save is written**](#how-a-save-is-written) &nbsp;·&nbsp; [**Two editions**](#two-editions) &nbsp;·&nbsp; [**Privacy**](#privacy-and-network-use) &nbsp;·&nbsp; [**Getting started**](#getting-started) &nbsp;·&nbsp; [**Performance tests**](#performance-tests) &nbsp;·&nbsp; [**Use of AI**](#use-of-ai) &nbsp;·&nbsp; [**Roadmap**](#roadmap) &nbsp;·&nbsp; [**Documentation**](#documentation)
 
 </div>
 
@@ -52,7 +52,7 @@ host yourself.
 - **[Fava dashboard and plugins](#fava-dashboard-and-plugins)**: Fava's reports, and the Fava plugins you use.
 - **[No third-party servers](#no-third-party-servers)**: your data stays on your device, or on your own server.
 
-New to plain-text accounting? See [New to plain-text double-entry accounting](#new-to-plain-text-double-entry-accounting).
+New to plain-text accounting? See the [Introduction to plain-text accounting](#introduction-to-plain-text-accounting).
 
 > [!NOTE]
 > Beanbook is in early development and changes often. There may be bugs and inconsistencies,
@@ -138,10 +138,7 @@ with or endorsed by them.
   <img src="docs/assets/rule-light.svg" width="100%" alt="">
 </picture>
 
-## New to plain-text double-entry accounting
-
-Beanbook works on Beancount ledgers, so a little background helps. The app has the same introduction:
-tap **New to plain-text double-entry accounting** on its first screen.
+## Introduction to plain-text accounting
 
 **Double-entry accounting.** Every entry records an amount leaving one account and arriving in
 another, and the two sides always add up to zero:

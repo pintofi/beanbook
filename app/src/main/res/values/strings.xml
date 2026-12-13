@@ -350,7 +350,7 @@
     <string name="welcome_fava_detail">Open Fava\'s dashboard and reports, and use Fava plugins.</string>
     <string name="welcome_servers">No third-party servers</string>
     <string name="welcome_servers_detail">Your data stays on your device, or on your own Fava server.</string>
-    <string name="welcome_new_title">New to plain-text double-entry accounting</string>
+    <string name="welcome_new_title">Introduction to plain-text accounting</string>
     <string name="welcome_new_detail">A short introduction, then set up your first ledger.</string>
     <string name="intro_double_entry_title">Double-entry accounting</string>
     <string name="intro_double_entry_lead">Every entry records where the money came from and where it went.</string>
@@ -608,7 +608,7 @@
     <string name="tour_appearance">Theme, dark mode, colours and text size options. Each ledger can have its own colour.</string>
     <string name="tour_diagnostics">What the app recorded, ready to copy when you report a problem.</string>
     <string name="tour_help">The full guide on GitHub, in your browser. The Help button at the top of a page opens the part for that page.</string>
-    <string name="tour_end">Take it again from More, under This app. Your ledger never leaves this phone unless you share, sync or connect it.</string>
+    <string name="tour_end">Take it again from More, under This app.</string>
     <string name="update_channel">Plugin updates</string>
     <string name="update_channel_description">Says when newer plugins or packages are found.</string>
     <string name="update_notice_available">Updates available</string>
