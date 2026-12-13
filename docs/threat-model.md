@@ -237,11 +237,12 @@ no success is reported before a durable, re-parsed write.
 
 ## 4. Privacy posture
 
-- Local mode makes **zero** network requests. Verifiable by the user with airplane mode. Buttons such as Help, Source code and Read more hand a link to the browser when tapped; the app itself sends nothing.
+- Local mode makes **zero** network requests unless you turn on update checks (Expert only, off by default). Verifiable by the user with airplane mode. Buttons such as Help, Source code and Read more hand a link to the browser when tapped; the app itself sends nothing.
 - No analytics, telemetry, crash reporting, ad SDKs, or attribution SDKs in any edition.
 - Nothing is sold, so there is no licence check of any kind.
 - The Play edition never checks for updates. In the Expert edition a background check is off until the user
-  picks an interval; it asks only the hosts below and installs nothing. **Check for updates** on the Plugins page asks `pypi.org` and `api.github.com` (over HTTPS, no
+  picks an interval; it asks only the hosts below. Installing by itself is two further switches, one for plugins and
+  one for packages, both off and each behind a confirmation (see "Unattended code updates" below). **Check for updates** on the Plugins page asks `pypi.org` and `api.github.com` (over HTTPS, no
   redirects, nothing else) where each installed catalogue plugin came from, only when it is tapped,
   and the page says so before and shows when it last ran. What it sends is a project name or a
   repository name and a version; no account, device or ledger data. The Play edition does not check.
@@ -251,6 +252,14 @@ no success is reported before a durable, re-parsed write.
   is kept only if the new version imports in the engine (a probe that leaves the running interpreter
   as it was); otherwise the earlier version goes back by itself. That proves it loads, not that it is
   right, and the plugin card says it was not tested with this app.
+  **Unattended code updates.** With **Install plugin updates by themselves** or **Install package updates by
+  themselves** on, upstream code is installed without being seen first. The risk is a compromised upstream
+  account publishing a release that imports cleanly and is malicious; the safeguards limit when it lands and
+  what can land, not whether it is safe. They are: Expert edition only; off by default; confirmed when turned on;
+  a SHA-256 published by PyPI, so GitHub and Chaquopy releases are never installed this way; the same project or
+  repository as the install; no new required package, and for packages only newer versions of ones already
+  fetched; an unmetered network, battery and storage not low, and Beanbook not open, with no save, script or
+  Share on Wi-Fi in progress; and an update that does not import is undone and never tried by itself again.
   A plugin added from a file can be given a PyPI project as its source (Expert only); **Check for a newer
   version** asks `pypi.org`, and replacing downloads from `files.pythonhosted.org`, checks PyPI's published
   SHA-256, and goes through the same read, policy check and kept earlier copy as any replacement, starting

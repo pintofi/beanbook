@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pintofi.beanbook.app.plugins.CodeChanges
+import io.github.pintofi.beanbook.app.plugins.UpdateOutcome
 import io.github.pintofi.beanbook.app.plugins.probeFailure
 import io.github.pintofi.beanbook.core.domain.PluginPolicy
 import java.io.File
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import io.github.pintofi.beanbook.app.diagnostics.Diagnostics
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -91,7 +93,7 @@ class PackagesState(
 
     /**
      * Asks PyPI and Chaquopy's index whether the packages that were fetched have newer versions.
-     * Only on a tap; the answer is kept until the next check.
+     * On a tap, or at the interval the person chose; the answer is kept until the next check.
      */
     fun checkForUpdates() {
         if (!policy.allowsPackageDownload || _checking.value || _status.value !is PackagesStatus.Idle) return
@@ -154,7 +156,7 @@ class PackagesState(
                     "Updating packages",
                     page = io.github.pintofi.beanbook.app.OpenPage.PLUGINS,
                     onUnprotected = { _message.value = io.github.pintofi.beanbook.app.work.KeepWorking.KEEP_OPEN },
-                ) { applyAndProve(found) }
+                ) { applyAndProve(found).first }
                 _message.value = message
                 refresh()
             } finally {
@@ -164,15 +166,25 @@ class PackagesState(
         }
     }
 
-    private suspend fun applyAndProve(found: List<PackageUpdate>): String {
+    /** What to tell the person, and how it ended. */
+    private suspend fun applyAndProve(found: List<PackageUpdate>): Pair<String, UpdateOutcome> {
         val fetcher = fetcher()
         val applied = withContext(Dispatchers.IO) { fetcher.applyUpdates(found) }
         when (applied) {
-            is FetchResult.Refused -> return applied.reason
+            is FetchResult.Refused -> return applied.reason to UpdateOutcome.Failed(applied.reason)
             is FetchResult.Failed ->
-                return "Nothing changed: ${applied.reason}. The packages you had are still in use."
+                return "Nothing changed: ${applied.reason}. The packages you had are still in use." to
+                    UpdateOutcome.Failed(applied.reason)
             is FetchResult.Installed -> Unit
         }
+        // The new packages are switched to: from here it ends kept or rolled back, even if the caller is cancelled.
+        return withContext(NonCancellable) { proveOrRollBack(fetcher, found) }
+    }
+
+    private suspend fun proveOrRollBack(
+        fetcher: WheelFetcher,
+        found: List<PackageUpdate>,
+    ): Pair<String, UpdateOutcome> {
         val modules = withContext(Dispatchers.IO) { fetcher.importNames(found.map { it.wheel }) }
         restartEngine()
         val reason = if (modules.isEmpty()) null else probeFailure(probe(root, modules))
@@ -183,14 +195,38 @@ class PackagesState(
             onEngineStale()
             Diagnostics.i(TAG, "package update kept: ${found.size}")
             "Updated ${found.size} ${if (found.size == 1) "package" else "packages"}. " +
-                "The earlier ones are kept to go back to."
+                "The earlier ones are kept to go back to." to UpdateOutcome.Kept("packages")
         } else {
             withContext(Dispatchers.IO) { swap.rollback() }
             restartEngine()
             _canGoBack.value = swap.hasPrevious()
             onEngineStale()
             Diagnostics.w(TAG, "package update did not import, rolled back: $reason")
-            "The updated packages did not load ($reason), so the earlier ones are back in use."
+            "The updated packages did not load ($reason), so the earlier ones are back in use." to
+                UpdateOutcome.NotKept(reason)
+        }
+    }
+
+    /**
+     * Installs the packages the last check found, for the scheduled run: says nothing on screen, does not ask
+     * for the "keep working" service (Android refuses it to a background start), and refuses rather than waits
+     * when another change holds the turn. A set that does not import is rolled back, as for a tap.
+     */
+    suspend fun updateNow(): UpdateOutcome {
+        val found = _updates.value
+        if (found.isEmpty()) return UpdateOutcome.Skipped("no update found")
+        if (!policy.allowsPackageDownload) return UpdateOutcome.Skipped("cannot install here")
+        if (_status.value !is PackagesStatus.Idle || !CodeChanges.tryStart()) {
+            return UpdateOutcome.Skipped("another install is running")
+        }
+        _status.value = PackagesStatus.Fetching("updates")
+        try {
+            val (_, outcome) = applyAndProve(found)
+            refresh()
+            return outcome
+        } finally {
+            _status.value = PackagesStatus.Idle
+            CodeChanges.finish()
         }
     }
 

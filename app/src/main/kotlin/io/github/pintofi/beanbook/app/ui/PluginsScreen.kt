@@ -360,6 +360,7 @@ private fun PackagesSection(
     var wanted by remember { mutableStateOf("") }
 
     if (installed.isNotEmpty() || packages.canGoBack) PackageUpdates(packages)
+    if (packages.canCheck && installed.isNotEmpty()) PackageAutoInstall()
 
     FolioGroup {
         item {
@@ -943,7 +944,21 @@ private fun AutomaticChecks() {
             }) { Text(stringResource(R.string.updates_notifications_settings)) }
         }
     }
+    if (interval != io.github.pintofi.beanbook.app.plugins.UpdateInterval.OFF) {
+        AutoInstallSwitch(
+            title = stringResource(R.string.auto_install_plugins_title),
+            detail = stringResource(R.string.auto_install_plugins_detail),
+            confirmText = stringResource(R.string.auto_install_plugins_confirm),
+            checked = settings.autoPlugins,
+            onChange = { runCatching { settings.saveAutoPlugins(it) }; applyUpdateWork(context, settings) },
+        )
+    }
 }
+
+private fun applyUpdateWork(
+    context: android.content.Context,
+    settings: io.github.pintofi.beanbook.app.plugins.UpdateSettings,
+) = io.github.pintofi.beanbook.app.plugins.UpdateWorker.apply(context, settings)
 
 /** The name the provider gives a picked document, for the label shown against the plugin. */
 private fun displayNameOf(context: android.content.Context, uri: android.net.Uri): String =
@@ -951,3 +966,19 @@ private fun displayNameOf(context: android.content.Context, uri: android.net.Uri
         val column = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
         if (column >= 0 && cursor.moveToFirst()) cursor.getString(column) else null
     } ?: uri.lastPathSegment?.substringAfterLast('/').orEmpty()
+
+/** The switch for package updates, shown once checks are on: the interval is chosen under Installed plugins. */
+@Composable
+private fun PackageAutoInstall() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val app = context.applicationContext as? io.github.pintofi.beanbook.app.BeancountApplication ?: return
+    val settings = app.updateSettings
+    if (settings.interval == io.github.pintofi.beanbook.app.plugins.UpdateInterval.OFF) return
+    AutoInstallSwitch(
+        title = stringResource(R.string.auto_install_packages_title),
+        detail = stringResource(R.string.auto_install_packages_detail),
+        confirmText = stringResource(R.string.auto_install_packages_confirm),
+        checked = settings.autoPackages,
+        onChange = { runCatching { settings.saveAutoPackages(it) }; applyUpdateWork(context, settings) },
+    )
+}

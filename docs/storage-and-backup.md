@@ -309,6 +309,10 @@ names a file the archive does not hold, is refused. Restoring sets the project's
 the backup's (and forgets one the backup does not have), whether it restores over a project or as a
 new one.
 
+**Update settings are not part of a backup.** How often plugins and packages are checked, whether either installs by
+itself, and which versions failed to install that way are kept on the phone only (`state/plugin-updates`,
+`state/plugin-updates-notified`, `state/plugin-updates-failed`), so a restore never turns installing on.
+
 **Reminder timing is not part of a backup.** The hours reminders may come between and the day of the last notice are kept
 on the phone only (`state/reminders-window`, `state/reminders-notified`), so a restore on another phone starts with the
 default hours. A reminder itself is a line in the template's file and does travel; an older app that restores a backup

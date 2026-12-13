@@ -111,7 +111,7 @@ fetched is shown, and anything that does reach for it fails at import with its n
 
 **Check for package updates** (Expert only, under Extra Python packages) asks PyPI and Chaquopy's index,
 the two places a package is fetched from, whether the packages you asked for have newer versions, and what
-they now need. It runs only when you tap it, and the page says which hosts it asks and when it last ran.
+they now need. It runs when you tap it, or at the interval you chose under **Check for updates by itself**, and the page says which hosts it asks and when it last ran. With **Install package updates by themselves** on, a set whose packages are all newer versions from PyPI installs when the phone is on an unmetered network, not low on battery and Beanbook is closed; see [plugins](plugins.md#updates).
 
 - **What is checked.** The packages this app fetched, each against the source it came from, never across
   sources: PyPI's numpy is newer than Chaquopy's but has no Android build. Packages the APK carries

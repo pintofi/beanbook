@@ -19,26 +19,67 @@ enum class UpdateInterval(val key: String, val days: Long) {
 }
 
 /**
- * The background update check's settings, on this phone only: one line for the interval and one file for
- * what has been announced already. Neither is in a backup, so a restore never turns checking on.
+ * The background update settings, on this phone only: one line for the interval and whether plugins and
+ * packages install by themselves (`weekly auto-plugins auto-packages`), one file for what has been
+ * announced already, and one for the versions that failed to install on their own. None is in a backup,
+ * so a restore never turns checking or installing on.
  */
 class UpdateSettings(private val stateDir: File) {
     private val intervalFile get() = File(stateDir, "plugin-updates")
     private val notifiedFile get() = File(stateDir, "plugin-updates-notified")
+    private val failedFile get() = File(stateDir, "plugin-updates-failed")
 
     /** Observable, so the Plugins screen follows a change. An unreadable file reads as off. */
-    var interval: UpdateInterval by mutableStateOf(readInterval())
+    var interval: UpdateInterval by mutableStateOf(read().interval)
         private set
 
-    private fun readInterval(): UpdateInterval =
-        UpdateInterval.of(runCatching { intervalFile.takeIf { it.isFile }?.readText() }.getOrNull())
+    /** Whether found plugin updates install by themselves. Only ever on with an interval chosen. */
+    var autoPlugins: Boolean by mutableStateOf(read().plugins)
+        private set
 
-    fun saveInterval(value: UpdateInterval) {
+    /** Whether found package updates install by themselves. Only ever on with an interval chosen. */
+    var autoPackages: Boolean by mutableStateOf(read().packages)
+        private set
+
+    private class Words(val interval: UpdateInterval, val plugins: Boolean, val packages: Boolean)
+
+    private fun read(): Words {
+        val words = runCatching { intervalFile.takeIf { it.isFile }?.readText() }.getOrNull()
+            ?.trim()?.split(Regex("\\s+")).orEmpty()
+        val interval = UpdateInterval.of(words.firstOrNull())
+        val on = interval != UpdateInterval.OFF
+        return Words(interval, on && "auto-plugins" in words.drop(1), on && "auto-packages" in words.drop(1))
+    }
+
+    private fun write(value: UpdateInterval, plugins: Boolean, packages: Boolean) {
+        val on = value != UpdateInterval.OFF
+        val keepPlugins = on && plugins
+        val keepPackages = on && packages
         stateDir.mkdirs()
         val tmp = File(stateDir, "plugin-updates.tmp")
-        tmp.writeText("${value.key}\n")
+        val flags = listOfNotNull("auto-plugins".takeIf { keepPlugins }, "auto-packages".takeIf { keepPackages })
+        tmp.writeText((listOf(value.key) + flags).joinToString(" ") + "\n")
         check(tmp.renameTo(intervalFile)) { "could not record the update setting" }
         interval = value
+        autoPlugins = keepPlugins
+        autoPackages = keepPackages
+    }
+
+    /** Choosing off also turns installing by themselves off: it has nothing to run on. */
+    fun saveInterval(value: UpdateInterval) = write(value, autoPlugins, autoPackages)
+
+    fun saveAutoPlugins(value: Boolean) = write(interval, value, autoPackages)
+
+    fun saveAutoPackages(value: Boolean) = write(interval, autoPlugins, value)
+
+    /** The `id@version` keys that failed to install on their own; they are never tried that way again. */
+    fun failed(): Set<String> =
+        runCatching { failedFile.takeIf { it.isFile }?.readLines().orEmpty().filter { it.isNotBlank() }.toSet() }
+            .getOrDefault(emptySet())
+
+    fun recordFailed(key: String) {
+        stateDir.mkdirs()
+        runCatching { failedFile.writeText((failed() + key).sorted().joinToString("\n")) }
     }
 
     /** The updates already announced, as `id@version` keys. */

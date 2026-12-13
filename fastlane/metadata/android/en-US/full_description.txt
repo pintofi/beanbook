@@ -18,6 +18,6 @@ Beancount's plain-text double-entry accounting, on your device. Beancount and Fa
 • Nothing is sold, and there is nothing to subscribe to.
 
 <b>Two editions</b>
-The Expert edition adds plugins and packages that include native code, fetched only when you ask. The Play edition does without them. Both are free.
+The Expert edition adds plugins and packages that include native code, fetched when you ask, or by themselves if you turn that on. The Play edition does without them. Both are free.
 
 Beanbook is an independent project. It is built on Beancount and Fava and is not affiliated with or endorsed by them. It comes with no warranty, as its GPL-2.0 licence states: keep backups of your ledger.

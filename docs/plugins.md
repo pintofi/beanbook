@@ -40,9 +40,26 @@ last checked. Updating works the same way as replacing: your current copy is kep
 
 **Check for updates by itself** is off until you pick Daily, Weekly or Monthly. Android decides the exact time, so
 the interval is a floor, and only with a network and a battery that is not low. It asks the same hosts as the
-button, installs nothing, and posts one notice, without names, that opens this page when something is newer. If
-notifications are off, a newer version shows only here. The setting stays on this phone and is not in a backup.
-The Play edition has no such setting.
+button, and posts one notice, without names, that opens this page when something is newer. If notifications are
+off, a newer version shows only here. The setting stays on this phone and is not in a backup. The Play edition
+has no such setting.
+
+**Install plugin updates by themselves** and **Install package updates by themselves** are two more switches, both
+off, and they appear only once a check interval is chosen. Each asks you to confirm, because new code then runs
+without you seeing it first. An update installs only when all of this holds:
+
+- the phone is on an unmetered network, the battery and storage are not low, and Beanbook is not open;
+- no install, save, script or Share on Wi-Fi is running;
+- the update comes from the same project or repository as the install, from the host that published its digest
+  (PyPI), and the digest matches;
+- it adds no package the installed version did not already need, and for packages every one in the set is a
+  newer version of a package you fetched, never a new one.
+
+Anything else is only announced, and you install it from this page. Plugins from GitHub and Chaquopy's
+Android builds publish no digest, so they are never installed by themselves. Plugins added from a file are not
+updated by themselves either. An update that does not load is undone, one notice says so, and that version is
+not tried by itself again. The earlier version is kept, as for a tap. Plugins and packages are decided
+separately: one can be on while the other is off.
 
 If Beanbook does not know where a plugin came from, use **Set where it comes from** to name its project on
 [PyPI](https://docs.pypi.org/) (or **Forget source** to clear it). A plugin added from a file has no source
