@@ -85,7 +85,7 @@ class WheelFetcher(
      * before anything crosses the network — which is the difference between a download the
      * user chose and one that happened to them.
      */
-    fun resolve(names: List<String>): Result<Resolution> = runCatching {
+    fun resolve(names: List<String>, strict: Boolean = true): Result<Resolution> = runCatching {
         val resolved = LinkedHashMap<String, Wheel>()
         val unavailable = mutableListOf<String>()
         val queue = ArrayDeque(names)
@@ -108,7 +108,7 @@ class WheelFetcher(
                 // No Android build exists. Recorded rather than fatal: see [Resolution].
                 // The one exception is a package the *user* asked for by name — failing
                 // silently on that would install nothing and say nothing.
-                if (name in names.map(::normalise)) {
+                if (strict && name in names.map(::normalise)) {
                     error("no Android-compatible wheel for $name")
                 }
                 unavailable += name
@@ -243,7 +243,8 @@ class WheelFetcher(
         val installed = records().current().associateBy { it.name }
         val asked = installed.values.filter { it.asked }.map { it.name }
         if (asked.isEmpty()) return@runCatching emptyList()
-        resolve(asked).getOrThrow().wheels.mapNotNull { wheel ->
+        // Not strict: one package its source no longer offers must not stop the check of all the others.
+        resolve(asked, strict = false).getOrThrow().wheels.mapNotNull { wheel ->
             val have = installed[wheel.name]?.version
             val newer = when {
                 have == null -> true
@@ -661,6 +662,8 @@ class WheelFetcher(
         val files = root.getJSONArray("urls")
         for (index in 0 until files.length()) {
             val file = files.getJSONObject(index)
+            // A release its author withdrew is never offered, as pip does not pick one for a plain install.
+            if (file.optBoolean("yanked")) continue
             val filename = file.getString("filename")
             val pure = filename.endsWith("-py3-none-any.whl") ||
                 filename.endsWith("-py2.py3-none-any.whl")

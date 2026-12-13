@@ -27,7 +27,10 @@ class WheelFetcher(
     @Suppress("UNUSED_PARAMETER") allowNative: Boolean,
     @Suppress("UNUSED_PARAMETER") assets: android.content.res.AssetManager? = null,
 ) {
-    fun resolve(names: List<String>): Result<Resolution> =
+    fun resolve(
+        names: List<String>,
+        @Suppress("UNUSED_PARAMETER") strict: Boolean = true,
+    ): Result<Resolution> =
         Result.failure(UnsupportedOperationException(REASON))
 
     fun install(
