@@ -115,8 +115,11 @@ internal object UpdateNotice {
 
     /** Off, or refused: nothing is posted, and the Plugins screen still lists what is newer. */
     private fun show(context: Context, id: Int, notice: Notification) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        // What the first notice announced has been dealt with, so it does not stay beside the answer.
+        if (id == DONE) manager.cancel(FOUND)
         if (!ReminderNotice.notificationsOn(context)) return
-        context.getSystemService(NotificationManager::class.java).notify(id, notice)
+        manager.notify(id, notice)
     }
 
     fun post(context: Context) = show(context, FOUND, build(context))

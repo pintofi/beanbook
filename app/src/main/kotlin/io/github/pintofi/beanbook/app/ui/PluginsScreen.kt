@@ -379,7 +379,9 @@ private fun PackagesSection(
                         val resolution = status.resolution
                         run {
                             Text(
-                                "${resolution.wheels.size} packages to download",
+                                pluralStringResource(
+                                    R.plurals.packages_to_download, resolution.wheels.size, resolution.wheels.size,
+                                ),
                                 style = MaterialTheme.typography.titleSmall,
                             )
                             Text(
