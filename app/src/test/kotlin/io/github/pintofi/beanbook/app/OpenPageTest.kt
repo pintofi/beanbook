@@ -44,4 +44,11 @@ class OpenPageTest {
         assertNull(OpenPage.known(""))
         assertNull(OpenPage.known(null))
     }
+
+    @Test fun updatesIsAPageOfItsOwnAndAForgedOneIsNot() {
+        assertEquals("UPDATES", OpenPage.known(OpenPage.UPDATES))
+        assertEquals("UPDATES", OpenPage.known("UPDATES#4"))
+        assertNull(OpenPage.known("UPDATES:PLUGINS"))
+        assertNull(OpenPage.known("updates"))
+    }
 }

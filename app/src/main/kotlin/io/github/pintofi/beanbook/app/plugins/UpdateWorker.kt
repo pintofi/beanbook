@@ -83,7 +83,7 @@ internal object UpdateNotice {
     private const val FOUND = 7204
     private const val DONE = 7205
 
-    private fun build(context: Context, title: Int, text: Int): Notification {
+    private fun build(context: Context, title: Int, text: Int, page: String = OpenPage.PLUGINS): Notification {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
@@ -106,12 +106,12 @@ internal object UpdateNotice {
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(hidden)
             .setAutoCancel(true)
-            .setContentIntent(OpenPage.pending(context, OpenPage.PLUGINS))
+            .setContentIntent(OpenPage.pending(context, page))
             .build()
     }
 
     fun build(context: Context): Notification =
-        build(context, R.string.update_notice_available, R.string.update_notice_available_text)
+        build(context, R.string.update_notice_available, R.string.update_notice_available_text, OpenPage.UPDATES)
 
     /** Off, or refused: nothing is posted, and the Plugins screen still lists what is newer. */
     private fun show(context: Context, id: Int, notice: Notification) {
