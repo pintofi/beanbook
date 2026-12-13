@@ -76,7 +76,7 @@ def notes_js(manifest):
                 + ("; its `fixed` notes need looking at: run --preview, check them, then --accept " + sid
                    if any(n.get("fixed") for n in notes) else ""))
         out[sid] = {"title": s["title"], "overview": s["overview"],
-                    "notes": [{k: n[k] for k in ("x", "y", "via", "label", "text") if k in n} for n in notes]}
+                    "notes": [{k: n[k] for k in ("x", "y", "label", "text") if k in n} for n in notes]}
     body = json.dumps(out, indent=2, ensure_ascii=False)
     return "    const NOTES = " + body.replace("\n", "\n    ") + ";\n"
 

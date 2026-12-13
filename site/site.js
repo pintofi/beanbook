@@ -213,37 +213,37 @@
         "overview": "The first screen: where the open ledger stands this month, and anything that needs attention.",
         "notes": [
           {
-            "x": 2.8,
+            "x": 38.4,
             "y": 8.6,
             "label": "Switch projects",
             "text": "The ledger you are in, its number of transactions and whether Beancount found errors. Tap to open another."
           },
           {
-            "x": 2.8,
+            "x": 61.3,
             "y": 20.6,
             "label": "Filters",
             "text": "Narrow what Home, the Journal and Balances add up by period, text, tags, amount or account."
           },
           {
-            "x": 2.8,
+            "x": 64.9,
             "y": 31.6,
             "label": "Totals from your entries",
             "text": "Net worth, income and expenses, worked out by Beancount and double-ruled like a closed column."
           },
           {
-            "x": 2.8,
+            "x": 94.9,
             "y": 43.2,
             "label": "Units, At cost or Market value",
             "text": "The same switch Fava has: the figures on Home, Balances and the widgets follow it."
           },
           {
-            "x": 2.8,
+            "x": 81.3,
             "y": 62.3,
             "label": "Where the money went",
             "text": "This month's spending by category, compared with the month before."
           },
           {
-            "x": 2.8,
+            "x": 97.6,
             "y": 81.0,
             "label": "Add an entry",
             "text": "Opens the entry form from any main screen."
@@ -255,31 +255,31 @@
         "overview": "Every transaction in the ledger, newest first, with the accounts and amounts it moves.",
         "notes": [
           {
-            "x": 3.3,
+            "x": 61.3,
             "y": 19.0,
             "label": "Filters",
             "text": "Find transactions by period, text, tags, amount or account."
           },
           {
-            "x": 2.4,
+            "x": 94.9,
             "y": 27.8,
             "label": "Units, At cost or Market value",
             "text": "Show the amounts as held, at what they cost, or at market value."
           },
           {
-            "x": 96.7,
+            "x": 44.4,
             "y": 36.6,
             "label": "Errors, Pending, Other flags",
             "text": "Choose one to narrow the list to entries with errors, pending entries, or entries with another flag."
           },
           {
-            "x": 2.4,
+            "x": 63.1,
             "y": 77.3,
             "label": "Open an entry",
             "text": "Tap to see a transaction and clone, edit or delete it. Hold to select several."
           },
           {
-            "x": 2.4,
+            "x": 58.2,
             "y": 80.2,
             "label": "Linked receipts",
             "text": "A transaction with a document says so, and its page opens the file."
@@ -291,31 +291,31 @@
         "overview": "A transaction opened from the Journal: everything about it, and what you can do with it.",
         "notes": [
           {
-            "x": 2.4,
+            "x": 68.5,
             "y": 20.8,
             "label": "The entry itself",
             "text": "Its flag, payee and description, and the date it happened."
           },
           {
-            "x": 2.4,
+            "x": 97.6,
             "y": 33.9,
             "label": "Postings",
             "text": "Each account the entry touches and the amount, as written in the file."
           },
           {
-            "x": 2.4,
+            "x": 70.9,
             "y": 51.1,
             "label": "Its receipt",
             "text": "A document filed against this entry. View it or share it from here."
           },
           {
-            "x": 96.7,
+            "x": 57.9,
             "y": 62.0,
             "label": "Where it lives",
             "text": "The file and line the entry is on, so you can find it in your own text."
           },
           {
-            "x": 96.7,
+            "x": 42.6,
             "y": 69.6,
             "label": "Clone, edit or delete",
             "text": "Clone starts a new entry from this one. Edit and delete change the file, and delete can be undone."
@@ -327,31 +327,31 @@
         "overview": "Recording a transaction with a form. This one was copied from an earlier grocery shop.",
         "notes": [
           {
-            "x": 2.4,
+            "x": 88.8,
             "y": 17.9,
             "label": "Transactions and more",
             "text": "Switch to other Beancount entries: balance checks, prices, notes, documents."
           },
           {
-            "x": 96.7,
+            "x": 30.8,
             "y": 36.2,
             "label": "Flag",
             "text": "Cleared, pending or another flag, as Beancount writes it."
           },
           {
-            "x": 96.7,
+            "x": 42.1,
             "y": 53.9,
             "label": "Reuse the last entry",
             "text": "Fills in the accounts used the last time for this payee."
           },
           {
-            "x": 96.7,
+            "x": 48.6,
             "y": 71.6,
             "label": "Tags, links and details",
             "text": "Everything that belongs to the whole transaction."
           },
           {
-            "x": 2.4,
+            "x": 97.6,
             "y": 62.8,
             "label": "Payee and description",
             "text": "Suggestions come from what your ledger already uses, so names stay the same from one entry to the next."
@@ -363,31 +363,31 @@
         "overview": "Before you save, the entry is shown as the text that will be added to your file.",
         "notes": [
           {
-            "x": 2.4,
+            "x": 88.8,
             "y": 17.9,
             "label": "Transactions and more",
             "text": "Switch to other Beancount entries: balance checks, prices, notes, documents."
           },
           {
-            "x": 96.7,
+            "x": 37.4,
             "y": 27.4,
             "label": "Postings",
             "text": "Each posting is an account and an amount. The form says what does not balance before you save."
           },
           {
-            "x": 2.4,
+            "x": 97.6,
             "y": 46.4,
             "label": "Will be written as",
             "text": "The exact lines, in the source face. What you see is what lands in the file."
           },
           {
-            "x": 96.7,
+            "x": 41.4,
             "y": 58.1,
             "label": "Save as a template",
             "text": "Keep this entry's shape, without its date, to start from next time."
           },
           {
-            "x": 3.3,
+            "x": 61.3,
             "y": 81.8,
             "label": "Save entry",
             "text": "Adds the entry to the end of the file. Nothing is written until you press it."
@@ -399,25 +399,25 @@
         "overview": "Every account's balance, with the subtotals Beancount works out.",
         "notes": [
           {
-            "x": 3.3,
+            "x": 61.3,
             "y": 19.0,
             "label": "Filters",
             "text": "Narrow the accounts by period, text, tags, amount or account."
           },
           {
-            "x": 2.4,
+            "x": 94.9,
             "y": 27.8,
             "label": "Units, At cost or Market value",
             "text": "The same switch as on Home: how holdings in other commodities are shown."
           },
           {
-            "x": 2.4,
+            "x": 97.6,
             "y": 36.0,
             "label": "Totals per branch",
             "text": "Each branch of the account tree adds up its children, double-ruled."
           },
           {
-            "x": 2.4,
+            "x": 29.4,
             "y": 43.8,
             "label": "Open or close a branch",
             "text": "Tap a branch to see the accounts beneath it, or fold them away."
@@ -459,19 +459,19 @@
         "overview": "Receipts and statements in the project, each filed under an account or linked from an entry.",
         "notes": [
           {
-            "x": 2.4,
+            "x": 82.0,
             "y": 19.0,
             "label": "Add and organize",
             "text": "Scan or attach on Add; Organize lists every document in the project."
           },
           {
-            "x": 2.4,
+            "x": 80.8,
             "y": 34.9,
             "label": "Filed where it belongs",
             "text": "Each document with the account it is filed under, or the entry it is attached to."
           },
           {
-            "x": 2.4,
+            "x": 44.4,
             "y": 39.8,
             "label": "Actions on the file",
             "text": "View it, share it, move it to another account, unlink it, or delete the file."
@@ -509,40 +509,8 @@
     const notesList = dialog.querySelector("[data-shot-notes]");
     const prev = dialog.querySelector("[data-shot-prev]");
     const next = dialog.querySelector("[data-shot-next]");
-    const wide = window.matchMedia("(min-width: 56rem)");
     let current = 0;
     let opener = null;
-
-    const svgNS = "http://www.w3.org/2000/svg";
-    let leaders = null;
-
-    // On a wide screen each note sits beside the screenshot at the height it points to, joined
-    // by a thin rule; notes that would collide are nudged apart. On a narrow one the notes are
-    // an ordered list under the image and only the numbered markers remain on it.
-    const layout = () => {
-      // A closed dialog has no size to measure; open() lays out again once it is shown.
-      if (!dialog.open) return;
-      const notes = [...notesList.children];
-      if (leaders) { leaders.remove(); leaders = null; }
-      notes.forEach((li) => { li.style.top = ""; });
-      // The image box has its shape from the start (9:16 in the stylesheet), so the notes do not
-      // wait for the picture itself. Until they are placed they stay hidden, so they never show
-      // piled up in one spot.
-      if (!wide.matches) { notesList.classList.remove("is-placing"); return; }
-      const body = figure.parentElement;
-      const box = body.getBoundingClientRect();
-      const img = bigImage.getBoundingClientRect();
-      const listBox = notesList.getBoundingClientRect();
-      let floor = 0;
-      const placed = notes.map((li) => {
-        const y = img.top - listBox.top + (Number(li.dataset.via) / 100) * img.height;
-        const top = Math.max(y - 14, floor);
-        li.style.top = `${top}px`;
-        floor = top + li.offsetHeight + 12;
-        return { li, y };
-      });
-      notesList.classList.remove("is-placing");
-    };
 
     const fill = (i) => {
       current = i;
@@ -557,7 +525,6 @@
       notesList.replaceChildren();
       // A picture with no notes stands alone, in the middle.
       figure.parentElement.classList.toggle("no-notes", data.notes.length === 0);
-      notesList.classList.add("is-placing");
       data.notes.forEach((note, n) => {
         const marker = document.createElement("span");
         marker.className = "shot-marker";
@@ -565,15 +532,11 @@
         const badge = document.createElement("span");
         badge.textContent = String(n + 1);
         marker.appendChild(badge);
-        marker.style.left = `${note.x}%`;
-        marker.style.top = `${note.y}%`;
+        // Percent of the picture itself: the figure has 8px of padding round it.
+        marker.style.left = `calc(8px + (100% - 16px) * ${note.x / 100})`;
+        marker.style.top = `calc(8px + (100% - 16px) * ${note.y / 100})`;
         figure.appendChild(marker);
         const li = document.createElement("li");
-        li.dataset.x = note.x;
-        li.dataset.y = note.y;
-        // Where the line leaves the component, when going straight across would strike through
-        // text: first to the blank gap at this height, then out to the edge.
-        li.dataset.via = note.via ?? note.y;
         const label = document.createElement("strong");
         label.textContent = note.label;
         const text = document.createElement("span");
@@ -587,9 +550,6 @@
       next.disabled = !after;
       prev.textContent = before ? `Previous: ${before.title}` : "Previous";
       next.textContent = after ? `Next: ${after.title}` : "Next";
-      // Placed now, and again when the picture arrives in case its box moved a pixel.
-      layout();
-      if (!bigImage.complete) bigImage.addEventListener("load", layout, { once: true });
     };
 
     const open = (i) => {
@@ -598,7 +558,6 @@
       fill(i);
       root.classList.add("dialog-open");
       dialog.showModal();
-      layout();
       dialog.querySelector("[data-shot-close]").focus();
     };
 
@@ -620,13 +579,8 @@
     });
     dialog.addEventListener("close", () => {
       root.classList.remove("dialog-open");
-      if (leaders) { leaders.remove(); leaders = null; }
       if (opener) opener.focus();
     });
-    window.addEventListener("resize", () => { if (dialog.open) layout(); });
-    wide.addEventListener("change", () => { if (dialog.open) layout(); });
-    // The notes' heights depend on the page's fonts; place them again if those arrive late.
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (dialog.open) layout(); });
   })();
 
   /* ---------------------------------------------------------------- motion */

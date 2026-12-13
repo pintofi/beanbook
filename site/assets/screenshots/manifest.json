@@ -11,42 +11,42 @@
           "target": "Household",
           "label": "Switch projects",
           "text": "The ledger you are in, its number of transactions and whether Beancount found errors. Tap to open another.",
-          "x": 2.8,
+          "x": 38.4,
           "y": 8.6
         },
         {
           "target": "Filters",
           "label": "Filters",
           "text": "Narrow what Home, the Journal and Balances add up by period, text, tags, amount or account.",
-          "x": 2.8,
+          "x": 61.3,
           "y": 20.6
         },
         {
           "target": "6563.40 EUR",
           "label": "Totals from your entries",
           "text": "Net worth, income and expenses, worked out by Beancount and double-ruled like a closed column.",
-          "x": 2.8,
+          "x": 64.9,
           "y": 31.6
         },
         {
           "target": "Market value",
           "label": "Units, At cost or Market value",
           "text": "The same switch Fava has: the figures on Home, Balances and the widgets follow it.",
-          "x": 2.8,
+          "x": 94.9,
           "y": 43.2
         },
         {
           "target": "Where the money went",
           "label": "Where the money went",
           "text": "This month's spending by category, compared with the month before.",
-          "x": 2.8,
+          "x": 81.3,
           "y": 62.3
         },
         {
           "target": "Add an entry",
           "label": "Add an entry",
           "text": "Opens the entry form from any main screen.",
-          "x": 2.8,
+          "x": 97.6,
           "y": 81.0
         }
       ],
@@ -63,35 +63,35 @@
           "target": "Filters",
           "label": "Filters",
           "text": "Find transactions by period, text, tags, amount or account.",
-          "x": 3.3,
+          "x": 61.3,
           "y": 19.0
         },
         {
           "target": "Market value",
           "label": "Units, At cost or Market value",
           "text": "Show the amounts as held, at what they cost, or at market value.",
-          "x": 2.4,
+          "x": 94.9,
           "y": 27.8
         },
         {
           "target": "Pending",
           "label": "Errors, Pending, Other flags",
           "text": "Choose one to narrow the list to entries with errors, pending entries, or entries with another flag.",
-          "x": 96.7,
+          "x": 44.4,
           "y": 36.6
         },
         {
           "target": "Corner grocer · Weekly shop",
           "label": "Open an entry",
           "text": "Tap to see a transaction and clone, edit or delete it. Hold to select several.",
-          "x": 2.4,
+          "x": 63.1,
           "y": 77.3
         },
         {
           "target": "Has a document",
           "label": "Linked receipts",
           "text": "A transaction with a document says so, and its page opens the file.",
-          "x": 2.4,
+          "x": 58.2,
           "y": 80.2
         }
       ],
@@ -108,35 +108,35 @@
           "target": "Corner grocer · Weekly shop",
           "label": "The entry itself",
           "text": "Its flag, payee and description, and the date it happened.",
-          "x": 2.4,
+          "x": 68.5,
           "y": 20.8
         },
         {
           "target": "71.85 EUR",
           "label": "Postings",
           "text": "Each account the entry touches and the amount, as written in the file.",
-          "x": 2.4,
+          "x": 97.6,
           "y": 33.9
         },
         {
           "target": "View",
           "label": "Its receipt",
           "text": "A document filed against this entry. View it or share it from here.",
-          "x": 2.4,
+          "x": 70.9,
           "y": 51.1
         },
         {
           "target": "transactions.beancount:62",
           "label": "Where it lives",
           "text": "The file and line the entry is on, so you can find it in your own text.",
-          "x": 96.7,
+          "x": 57.9,
           "y": 62.0
         },
         {
           "target": "Edit",
           "label": "Clone, edit or delete",
           "text": "Clone starts a new entry from this one. Edit and delete change the file, and delete can be undone.",
-          "x": 96.7,
+          "x": 42.6,
           "y": 69.6
         }
       ],
@@ -153,14 +153,14 @@
           "target": "Other directives",
           "label": "Transactions and more",
           "text": "Switch to other Beancount entries: balance checks, prices, notes, documents.",
-          "x": 2.4,
+          "x": 88.8,
           "y": 17.9
         },
         {
           "target": "Cleared *",
           "label": "Flag",
           "text": "Cleared, pending or another flag, as Beancount writes it.",
-          "x": 96.7,
+          "x": 30.8,
           "y": 36.2
         },
         {
@@ -168,21 +168,21 @@
           "label": "Reuse the last entry",
           "text": "Fills in the accounts used the last time for this payee.",
           "prefix": true,
-          "x": 96.7,
+          "x": 42.1,
           "y": 53.9
         },
         {
           "target": "Link",
           "label": "Tags, links and details",
           "text": "Everything that belongs to the whole transaction.",
-          "x": 96.7,
+          "x": 48.6,
           "y": 71.6
         },
         {
           "target": "Weekly shop",
           "label": "Payee and description",
           "text": "Suggestions come from what your ledger already uses, so names stay the same from one entry to the next.",
-          "x": 2.4,
+          "x": 97.6,
           "y": 62.8
         }
       ],
@@ -199,14 +199,14 @@
           "target": "Other directives",
           "label": "Transactions and more",
           "text": "Switch to other Beancount entries: balance checks, prices, notes, documents.",
-          "x": 2.4,
+          "x": 88.8,
           "y": 17.9
         },
         {
           "target": "Add posting",
           "label": "Postings",
           "text": "Each posting is an account and an amount. The form says what does not balance before you save.",
-          "x": 96.7,
+          "x": 37.4,
           "y": 27.4
         },
         {
@@ -214,21 +214,21 @@
           "label": "Will be written as",
           "text": "The exact lines, in the source face. What you see is what lands in the file.",
           "prefix": true,
-          "x": 2.4,
+          "x": 97.6,
           "y": 46.4
         },
         {
           "target": "Save as template",
           "label": "Save as a template",
           "text": "Keep this entry's shape, without its date, to start from next time.",
-          "x": 96.7,
+          "x": 41.4,
           "y": 58.1
         },
         {
           "target": "Save entry",
           "label": "Save entry",
           "text": "Adds the entry to the end of the file. Nothing is written until you press it.",
-          "x": 3.3,
+          "x": 61.3,
           "y": 81.8
         }
       ],
@@ -245,28 +245,28 @@
           "target": "Filters",
           "label": "Filters",
           "text": "Narrow the accounts by period, text, tags, amount or account.",
-          "x": 3.3,
+          "x": 61.3,
           "y": 19.0
         },
         {
           "target": "Market value",
           "label": "Units, At cost or Market value",
           "text": "The same switch as on Home: how holdings in other commodities are shown.",
-          "x": 2.4,
+          "x": 94.9,
           "y": 27.8
         },
         {
           "target": "6581.90 EUR",
           "label": "Totals per branch",
           "text": "Each branch of the account tree adds up its children, double-ruled.",
-          "x": 2.4,
+          "x": 97.6,
           "y": 36.0
         },
         {
           "target": "Bank",
           "label": "Open or close a branch",
           "text": "Tap a branch to see the accounts beneath it, or fold them away.",
-          "x": 2.4,
+          "x": 29.4,
           "y": 43.8
         }
       ],
@@ -321,7 +321,7 @@
           "target": "Organize",
           "label": "Add and organize",
           "text": "Scan or attach on Add; Organize lists every document in the project.",
-          "x": 2.4,
+          "x": 82.0,
           "y": 19.0
         },
         {
@@ -329,14 +329,14 @@
           "label": "Filed where it belongs",
           "text": "Each document with the account it is filed under, or the entry it is attached to.",
           "prefix": true,
-          "x": 2.4,
+          "x": 80.8,
           "y": 34.9
         },
         {
           "target": "Share",
           "label": "Actions on the file",
           "text": "View it, share it, move it to another account, unlink it, or delete the file.",
-          "x": 2.4,
+          "x": 44.4,
           "y": 39.8
         }
       ],
@@ -358,7 +358,7 @@
       "caption": "Backup and mirror, your own Fava server, reports on your Wi-Fi, and plugins.",
       "overview": "The second part of More: keeping the ledger safe, reaching it from elsewhere, and adding to it.",
       "notes": [],
-      "notes_image": "8ac30ea25cfdd959cb0f31832da18873bee4337b10cae398c08201ddc5f9222f"
+      "notes_image": "70dcd862acca65132ca116bb95e102fb86084e35f8376eac1c50e4dc262e0377"
     },
     {
       "id": "more_app",
@@ -367,7 +367,7 @@
       "caption": "Scripts, the guide, the tour, appearance and the recorded log.",
       "overview": "The third part of More: scripts, and the app itself.",
       "notes": [],
-      "notes_image": "35d3a7d267d16b6324c53ebdd3b480d648e3931a4f753786d8820bd83b277455"
+      "notes_image": "115e302e9e963ab782bc43cab1a475db86aa10cd92f92ed609ae75cf8cbcfc91"
     },
     {
       "id": "more_last",
@@ -382,7 +382,7 @@
   "capture": {
     "on": "2026-12-13",
     "app": "1.0.8",
-    "commit": "eef290aed3d2173a0f062e1aff1ac27a55692b29",
+    "commit": "ae9dc1d05640e60a07f532c6fd469a4219261443",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",

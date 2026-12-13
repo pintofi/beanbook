@@ -126,26 +126,6 @@ class Device:
                     return tuple(map(int, bounds.groups()))
         return None
 
-    def item_boxes(self):
-        """The boxes of everything on the screen that a note marker must not cover: text, buttons and icons.
-
-        Reads the dump [rect] just took. A node that is only a container (a whole card, the list) is left out:
-        a marker may sit on a card, never on what is written or drawn in it.
-        """
-        xml = self.run("exec-out", "cat", "/sdcard/capture-ui.xml", binary=True)
-        boxes = []
-        for node in ET.fromstring(xml).iter("node"):
-            bounds = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
-            if not bounds:
-                continue
-            box = tuple(map(int, bounds.groups()))
-            small = (box[2] - box[0]) < 480 and (box[3] - box[1]) < 330
-            if node.get("text", "").strip() or node.get("class", "").endswith("ImageView") or (
-                    small and (node.get("content-desc", "").strip() or node.get("clickable") == "true")):
-                boxes.append(tuple(v + d for v, d in zip(box, (-8, -8, 8, 8))))  # a little air round each
-        boxes.append((0, 1660, 1080, 1920))  # the bar of tabs and the gesture strip: never marked over
-        return boxes
-
     def wait_for(self, label, timeout=25, prefix=False):
         end = time.time() + timeout
         while time.time() < end:
@@ -522,38 +502,30 @@ def resolve_notes(dev, screen):
         if not box:
             raise Stop(f'{screen["id"]}: the note "{note["label"]}" points at "{note["target"]}", which is not on the '
                        "screen; give the note a target that is, in site/assets/screenshots/manifest.json")
-        cx, cy = place_note(box, dev.item_boxes(), taken, width, height)
-        taken.append((cx - MARKER, cy - MARKER, cx + MARKER, cy + MARKER))
+        cx, cy = place_note(box, taken, width)
+        taken.append((cx, cy))
         note["x"] = round(cx / width * 100, 1)
         note["y"] = round(cy / height * 100, 1)
         note.pop("tag", None)
 
 
-MARKER = 26  # radius of a note marker on the 1080 pixel wide picture, with a little air
+MARKER = 26  # radius of a note marker on the 1080 pixel wide picture
 
 
-def place_note(box, items, taken, width, height):
-    """The centre of the marker for the element at [box]: right beside it, on free screen.
+def place_note(box, taken, width):
+    """The centre of the marker for the element at [box]: always right beside it, on its right.
 
-    Candidates are tried in order: left of the element, right of it, above, below, then the screen edge at the
-    element's height. A spot is free when the marker's disc is clear of every text, button and icon the screen
-    reports, of the tab bar, and of the markers already placed. Returns (x, y) in pixels.
+    The marker sits just past the element's right edge at its middle height, or against the picture's right edge
+    for an element that runs that far. It may lie over text or a button the note does not name. Two markers never
+    overlap: a later one is moved down until clear.
+    Returns (x, y) in pixels.
     """
     left, top, right, bottom = box
-    mid_x, mid_y = (left + right) // 2, (top + bottom) // 2
-    r = MARKER + 4
-    spots = [(left - r, mid_y), (right + r, mid_y), (mid_x, top - r), (mid_x, bottom + r), (r, mid_y), (width - r, mid_y)]
-    if left > 150:
-        # A row title has its icon to the left, which the dump does not list: use the edge beside the row.
-        spots.insert(0, (r, mid_y))
-    others = list(items) + list(taken)
-
-    def clear(x, y):
-        disc = (x - MARKER, y - MARKER, x + MARKER, y + MARKER)
-        return (disc[0] >= 0 and disc[1] >= 0 and disc[2] <= width and disc[3] <= height
-                and not any(disc[0] < b[2] and disc[2] > b[0] and disc[1] < b[3] and disc[3] > b[1] for b in others))
-
-    return next(((x, y) for x, y in spots if clear(x, y)), spots[0])
+    x = min(right + MARKER + 4, width - MARKER)
+    y = (top + bottom) // 2
+    while any(abs(x - t[0]) < 2 * MARKER and abs(y - t[1]) < 2 * MARKER for t in taken):
+        y += MARKER
+    return x, y
 
 
 def image_hash(path):
