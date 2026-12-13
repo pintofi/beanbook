@@ -4,7 +4,7 @@ body:
     attributes:
       value: |
         Thank you for testing. Please do not paste your own ledger or any email address: this page is public.
-        A few invented lines that show the problem are enough.
+        A few lines that show the problem are enough.
   - type: input
     id: device
     attributes:

@@ -608,7 +608,7 @@
     <string name="tour_appearance">Theme, dark mode, colours and text size options. Each ledger can have its own colour.</string>
     <string name="tour_diagnostics">What the app recorded, ready to copy when you report a problem.</string>
     <string name="tour_help">The full guide on GitHub, in your browser. The Help button at the top of a page opens the part for that page.</string>
-    <string name="tour_end">Take it again from More, under This app. Your ledger never leaves this phone unless you share, sync or connect it.</string>
+    <string name="tour_end">Take it again from More, under This app.</string>
     <string name="update_channel">Plugin updates</string>
     <string name="update_channel_description">Says when newer plugins or packages are found.</string>
     <string name="update_notice_available">Updates available</string>

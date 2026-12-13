@@ -23,7 +23,7 @@ without it; see the quick start.
 ## Ways to help
 
 - **Report a bug.** Use the bug report form (**New issue** on the Issues tab). It asks for the app
-  version, the edition and the steps. Do not paste your own ledger: a few invented lines that show the
+  version, the edition and the steps. Do not paste your own ledger: a few lines that show the
   problem are better, and nobody has to read your accounts.
 - **Report a security problem privately.** Follow [SECURITY.md](SECURITY.md). Do not open a public issue.
 - **Suggest a feature.** Use the feature request form, and say what you were trying to do, not only what
@@ -283,7 +283,7 @@ again" ticked) can only be started by someone with write access to this reposito
 are redrawn they go into the same pull request as the code, so a reviewer sees them.
 
 The pictures in the README (`docs/assets/screenshots`) and the store listing
-(`fastlane/metadata/android/en-US/images/phoneScreenshots`) are drawn from the same invented ledger as
+(`fastlane/metadata/android/en-US/images/phoneScreenshots`) are drawn from the same sample ledger as
 the site's, on an emulator, with one command each: `python3 tools/capture-screens.py --profile readme` and `--profile fdroid`
 (see `fixtures/site-screenshots/README.md` for what the emulator needs). Run both before a release, and after
 a change that you can see in them, and commit the new pictures with it. After the README pictures, run
@@ -372,7 +372,7 @@ A release is a tag, but the text is written before it. For version `x.y.z`:
 
 1. Raise `versionName` and `versionCode` in `app/build.gradle.kts` (the code by one). For `x.y.0`, also replace
    `NEW_FEATURES` in `app/.../about/NewFeatures.kt` with this release's page: its strings and pictures (taken
-   from `tools/capture-screens.py`, on the invented ledger only), and delete the previous page's. The
+   from `tools/capture-screens.py`, on the sample ledger only), and delete the previous page's. The
    unit test `NewFeaturesTest` fails without it.
 2. Move the `[Unreleased]` entries of `CHANGELOG.md` under a new `## [x.y.z] - YYYY-MM-DD`
    heading, newest version first, and leave `[Unreleased]` empty at the top. The file follows

@@ -1,1 +1,1 @@
-Plain-text accounting for Beancount, on your phone, with no account.
+Beancount's plain-text double-entry accounting, on your device.

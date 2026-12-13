@@ -16,7 +16,7 @@ caused it. More, Diagnostics lists what the app did recently. It stays on your p
 share it, and it is shown on screen first. It can include file names, so read it before you send it.
 
 **Never post your ledger, your passwords or your server address** in an issue or a discussion. A few
-invented lines that show the problem are enough.
+lines that show the problem are enough.
 
 **You found a security problem.** Do not open a public issue. Follow the [security policy](SECURITY.md).
 
