@@ -275,8 +275,10 @@ no success is reported before a durable, re-parsed write.
 - Permissions requested: `CAMERA` (at point of use), `INTERNET`, `POST_NOTIFICATIONS`
   (the notice while work or sharing continues, and the reminders you set), `FOREGROUND_SERVICE` (with the data-sync and
   special-use types), `WAKE_LOCK` (held with a timeout while a save or install finishes),
-  `ACCESS_NETWORK_STATE` (to find the Wi-Fi address when sharing) and `RECEIVE_BOOT_COMPLETED`
-  (added by the scheduler library for backups). No storage permissions; SAF only. No
+  `ACCESS_NETWORK_STATE` (to find the Wi-Fi address when sharing), `RECEIVE_BOOT_COMPLETED`
+  (added by the scheduler library for backups, reminders and update checks) and, in the Expert edition only,
+  `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (asked for on the last setup step and when installing updates by
+  themselves is turned on, so those installs are not cut short; refusing it changes nothing else). No storage permissions; SAF only. No
   location, contacts, or account access.
 
 **About `INTERNET`, stated plainly.** Android refuses socket creation without it,

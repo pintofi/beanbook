@@ -218,7 +218,7 @@ when it is not valid.
 
 **Step 3, get set.** Optional opening balances (written as a `pad` and a `balance` on the day
 before the books begin, so the figure is checked and can be corrected by editing one line),
-appearance, the notification permission, and a folder for a mirror copy.
+appearance, the notification permission, in the Expert edition the battery permission for background installs, and a folder for a mirror copy.
 
 **Finish.** The ledger is written into a staging folder, read by Beancount, and only then put in
 place; a failure leaves nothing behind and offers to try again or create with defaults. Success

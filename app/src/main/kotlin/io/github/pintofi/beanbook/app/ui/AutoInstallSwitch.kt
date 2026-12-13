@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
@@ -10,7 +12,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.work.BatteryExemption
 
 /**
  * A switch for installing updates by themselves. Turning it off is one tap; turning it on asks first, because
@@ -25,6 +29,11 @@ fun AutoInstallSwitch(
     onChange: (Boolean) -> Unit,
 ) {
     var asking by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val askBattery = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { }
+    val needsBattery = BatteryExemption.available && !BatteryExemption.granted(context)
     FolioGroup {
         item {
             FolioSwitchRow(
@@ -40,9 +49,21 @@ fun AutoInstallSwitch(
         AlertDialog(
             onDismissRequest = { asking = false },
             title = { Text(stringResource(R.string.auto_install_confirm_title)) },
-            text = { Text(confirmText) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(confirmText)
+                    if (needsBattery) Text(stringResource(R.string.auto_install_battery_note))
+                }
+            },
             confirmButton = {
-                Button(onClick = { asking = false; onChange(true) }) { Text(stringResource(R.string.turn_on)) }
+                Button(
+                    onClick = {
+                        asking = false
+                        onChange(true)
+                        // Only after Turn on, and only where Android may still ask; a refusal changes nothing.
+                        if (needsBattery) runCatching { askBattery.launch(BatteryExemption.request(context)) }
+                    },
+                ) { Text(stringResource(R.string.turn_on)) }
             },
             dismissButton = {
                 OutlinedButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) }
