@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Plugins: an updated package keeps its earlier version, and Go back under it puts that one back alone. ([#618])
 - Tapping the plugin updates notice after the app was closed checks again, so the updates are listed. ([#617])
 - The editor's find bar can replace one match or all, match whole words or a regular expression, and jump to a line. ([#608])
 - The file editor underlines lines Beancount cannot read with a red wave and says why, and Save asks first when an edit adds errors. ([#606])
@@ -567,3 +568,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#610]: https://github.com/pintofi/beanbook/issues/610
 [#615]: https://github.com/pintofi/beanbook/issues/615
 [#617]: https://github.com/pintofi/beanbook/issues/617
+[#618]: https://github.com/pintofi/beanbook/issues/618
