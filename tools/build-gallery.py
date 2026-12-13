@@ -4,7 +4,7 @@
     python3 tools/build-gallery.py          rewrite the gallery cards, the version label and the structured data
     python3 tools/build-gallery.py --check  exit 1 if site/index.html is not what the manifest says
 
-Adding or dropping a screen is a manifest edit (id, title, caption, alt, overview, notes) and a recapture
+Adding or dropping a screen is a manifest edit (id, title, caption, alt, overview, notes; notes may be empty) and a recapture
 with tools/capture-screens.py, then this script. Each numbered note in the open dialog names the element it is
 about (`target`); the capture reads where that element is on the screen and writes the note's x and y, so the
 notes follow the layout. This script writes them into site/site.js, and refuses a picture that is not the one
@@ -46,7 +46,7 @@ def card(i, s):
                 <span class="shot-text">
                   <strong>{esc(s['title'])}</strong>
                   <span>{esc(s['caption'])}</span>
-                  <span class="shot-cue" aria-hidden="true">Open with notes</span>
+                  <span class="shot-cue" aria-hidden="true">{'Open with notes' if s.get('notes') else 'Open'}</span>
                 </span>
               </a>
             </li>"""
@@ -61,21 +61,22 @@ def notes_js(manifest):
     for s in manifest["screens"]:
         sid = s["id"]
         notes = s.get("notes") or []
-        if not notes or not s.get("overview", "").strip():
-            raise SystemExit(f"build-gallery: {sid}: needs an overview and at least one note")
+        # A screen may have no notes at all (a list whose rows already say what they are); it is then a plain picture.
+        if not s.get("overview", "").strip():
+            raise SystemExit(f"build-gallery: {sid}: needs an overview")
         for n in notes:
             if not n.get("label", "").strip() or not n.get("text", "").strip():
                 raise SystemExit(f"build-gallery: {sid}: a note has no label or text")
             if "x" not in n or "y" not in n:
                 raise SystemExit(f'build-gallery: {sid}: the note "{n["label"]}" has no position; run tools/capture-screens.py')
-        if s.get("notes_image") != image_hash(sid):
+        if notes and s.get("notes_image") != image_hash(sid):
             raise SystemExit(
                 f"build-gallery: the notes of {sid} were not placed on this picture. Recapture it with "
                 "tools/capture-screens.py (notes with a target move by themselves)"
                 + ("; its `fixed` notes need looking at: run --preview, check them, then --accept " + sid
                    if any(n.get("fixed") for n in notes) else ""))
         out[sid] = {"title": s["title"], "overview": s["overview"],
-                    "notes": [{k: n[k] for k in ("x", "y", "via", "label", "text") if k in n} for n in notes]}
+                    "notes": [{k: n[k] for k in ("x", "y", "label", "text") if k in n} for n in notes]}
     body = json.dumps(out, indent=2, ensure_ascii=False)
     return "    const NOTES = " + body.replace("\n", "\n    ") + ";\n"
 
@@ -104,7 +105,7 @@ def preview(manifest, folder):
     folder.mkdir(parents=True, exist_ok=True)
     for s in manifest["screens"]:
         args = ["magick", str(ROOT / "site" / "assets" / "screenshots" / f"{s['id']}-light-1080.webp"),
-                "-fill", "#d81b60", "-stroke", "white", "-strokewidth", "3", "-pointsize", "44", "-gravity", "NorthWest"]
+                "-fill", "#d81b60", "-stroke", "white", "-strokewidth", "3", "-font", "/usr/share/fonts/TTF/Roboto-Bold.ttf", "-pointsize", "44", "-gravity", "NorthWest"]
         for i, n in enumerate(s["notes"], 1):
             cx, cy = n["x"] / 100 * 1080, n["y"] / 100 * 1920
             args += ["-draw", f"circle {cx:.0f},{cy:.0f} {cx + 26:.0f},{cy:.0f}"]

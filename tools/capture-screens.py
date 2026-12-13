@@ -494,6 +494,7 @@ def resolve_notes(dev, screen):
     tools/build-gallery.py.
     """
     width, height = map(int, SIZE.split("x"))
+    taken = []
     for note in screen.get("notes", []):
         if note.get("fixed"):
             continue
@@ -501,8 +502,30 @@ def resolve_notes(dev, screen):
         if not box:
             raise Stop(f'{screen["id"]}: the note "{note["label"]}" points at "{note["target"]}", which is not on the '
                        "screen; give the note a target that is, in site/assets/screenshots/manifest.json")
-        note["x"] = round((box[0] + box[2]) / 2 / width * 100, 1)
-        note["y"] = round((box[1] + box[3]) / 2 / height * 100, 1)
+        cx, cy = place_note(box, taken, width)
+        taken.append((cx, cy))
+        note["x"] = round(cx / width * 100, 1)
+        note["y"] = round(cy / height * 100, 1)
+        note.pop("tag", None)
+
+
+MARKER = 26  # radius of a note marker on the 1080 pixel wide picture
+
+
+def place_note(box, taken, width):
+    """The centre of the marker for the element at [box]: always right beside it, on its right.
+
+    The marker sits just past the element's right edge at its middle height, or against the picture's right edge
+    for an element that runs that far. It may lie over text or a button the note does not name. Two markers never
+    overlap: a later one is moved down until clear.
+    Returns (x, y) in pixels.
+    """
+    left, top, right, bottom = box
+    x = min(right + MARKER + 4, width - MARKER)
+    y = (top + bottom) // 2
+    while any(abs(x - t[0]) < 2 * MARKER and abs(y - t[1]) < 2 * MARKER for t in taken):
+        y += MARKER
+    return x, y
 
 
 def image_hash(path):
