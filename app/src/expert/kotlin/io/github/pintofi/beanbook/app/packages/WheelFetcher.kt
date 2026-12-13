@@ -669,6 +669,9 @@ class WheelFetcher(
 
     private fun isBundled(name: String): Boolean = name in BUNDLED || name in shipped
 
+    /** Whether the APK already carries [name], so a requirement on it needs nothing fetched. */
+    fun isProvided(name: String): Boolean = isBundled(normalise(name))
+
     private fun normalise(name: String) = name.lowercase().replace('_', '-').trim()
 
     private inline fun <T> HttpURLConnection.use(block: (HttpURLConnection) -> T): T =

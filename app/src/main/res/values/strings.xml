@@ -540,7 +540,7 @@
     <string name="packages_none_here">This edition installs no extra packages. A plugin that needs one names it and stops.</string>
     <string name="packages_unpacked">They take more room unpacked than they do to download.</string>
     <string name="packages_source_warning">From the Python package index. Other people\'s code, running with this app\'s permissions like a plugin.</string>
-    <string name="packages_network_note">Some plugins need libraries such as numpy or pandas. They download only when you ask, after you see the list.</string>
+    <string name="packages_network_note">Some plugins need libraries such as numpy or pandas. They download when you ask, after you see the list, and update by themselves if you turn that on.</string>
     <string name="plugins_no_download">This edition cannot download plugins. Add one from a file above.</string>
     <string name="packages_update_note">Your current versions are kept, and come back if the new ones do not load. Plugins and scripts may behave differently.</string>
     <string name="scripts_saved_note">Copies kept when you ran them. Editing the original does not change these.</string>
@@ -613,6 +613,18 @@
     <string name="update_channel_description">Says when newer plugins or packages are found.</string>
     <string name="update_notice_available">Updates available</string>
     <string name="update_notice_available_text">Open Plugins to install them.</string>
+    <string name="update_notice_installed">Updates installed</string>
+    <string name="update_notice_installed_text">Open Plugins to see what changed.</string>
+    <string name="update_notice_not_kept">An update was not kept</string>
+    <string name="update_notice_not_kept_text">It did not load, so the earlier version is back. Open Plugins.</string>
+    <string name="auto_install_confirm_title">Install updates by themselves?</string>
+    <string name="turn_on">Turn on</string>
+    <string name="auto_install_plugins_title">Install plugin updates by themselves</string>
+    <string name="auto_install_plugins_detail">Only on Wi-Fi with battery to spare, and never while Beanbook is open.</string>
+    <string name="auto_install_plugins_confirm">New plugin code will run without you seeing it first, and plugins can read and change your whole ledger. An update that does not load is undone.</string>
+    <string name="auto_install_packages_title">Install package updates by themselves</string>
+    <string name="auto_install_packages_detail">Only newer versions of packages you fetched, from PyPI, on the same terms.</string>
+    <string name="auto_install_packages_confirm">New package code will run without you seeing it first, and plugins that use it can read and change your whole ledger. Packages that do not load are undone.</string>
     <string name="update_check_interval">Check for updates by itself</string>
     <string name="interval_off">Off</string>
     <string name="interval_daily">Daily</string>

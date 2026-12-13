@@ -22,7 +22,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Looks, at the interval the person chose, for newer plugins and packages, and posts one notice when there are
- * new ones. It never installs anything: opening the notice goes to Plugins, where the update is a tap.
+ * new ones. It never installs anything itself: opening the notice goes to Plugins, where the update is a tap, and
+ * when the person turned on installing by themselves it hands the rest to [UpdateInstallWorker].
  *
  * Android decides when this runs, as for backups and reminders, so the interval is a floor and the screen says
  * "when Android allows". The Play edition cannot download, so there it is never scheduled and returns at once.
@@ -40,6 +41,10 @@ class UpdateWorker(context: Context, parameters: WorkerParameters) : CoroutineWo
             return Result.retry()
         }
         val found = plugins.getOrDefault(emptySet()) + packages.getOrDefault(emptySet())
+        // Installing is a job of its own, with its own constraints; it asks again and decides for itself.
+        if (found.isNotEmpty() && (settings.autoPlugins || settings.autoPackages)) {
+            UpdateInstallWorker.enqueue(applicationContext)
+        }
         if ((found - settings.notified()).isNotEmpty()) UpdateNotice.post(applicationContext)
         settings.recordNotified(found)
         Diagnostics.i(TAG, "background update check: ${found.size} newer")
@@ -53,6 +58,7 @@ class UpdateWorker(context: Context, parameters: WorkerParameters) : CoroutineWo
         /** Makes the schedule match [settings]: off, or the Play edition, cancels it; asking again changes nothing. */
         fun apply(context: Context, settings: UpdateSettings) {
             val work = WorkManager.getInstance(context)
+            if (!settings.autoPlugins && !settings.autoPackages) work.cancelUniqueWork(UpdateInstallWorker.WORK_NAME)
             if (settings.interval == UpdateInterval.OFF || !UpdateChecker.AVAILABLE) {
                 work.cancelUniqueWork(WORK_NAME)
                 return
@@ -71,12 +77,13 @@ class UpdateWorker(context: Context, parameters: WorkerParameters) : CoroutineWo
     }
 }
 
-/** The notice: no plugin or package names, on the lock screen or off it, and a tap opens Plugins. */
+/** The notices: no plugin or package names, on the lock screen or off it, and a tap opens Plugins. */
 internal object UpdateNotice {
     private const val CHANNEL = "updates"
-    private const val ID = 7204
+    private const val FOUND = 7204
+    private const val DONE = 7205
 
-    fun build(context: Context): Notification {
+    private fun build(context: Context, title: Int, text: Int): Notification {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
@@ -89,12 +96,12 @@ internal object UpdateNotice {
         }
         val hidden = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_beanbook)
-            .setContentTitle(context.getString(R.string.update_notice_available))
+            .setContentTitle(context.getString(title))
             .build()
         return Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_beanbook)
-            .setContentTitle(context.getString(R.string.update_notice_available))
-            .setContentText(context.getString(R.string.update_notice_available_text))
+            .setContentTitle(context.getString(title))
+            .setContentText(context.getString(text))
             .setCategory(Notification.CATEGORY_RECOMMENDATION)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setPublicVersion(hidden)
@@ -103,9 +110,22 @@ internal object UpdateNotice {
             .build()
     }
 
-    fun post(context: Context) {
-        // Off, or refused: nothing is posted, and the Plugins screen still lists what is newer.
+    fun build(context: Context): Notification =
+        build(context, R.string.update_notice_available, R.string.update_notice_available_text)
+
+    /** Off, or refused: nothing is posted, and the Plugins screen still lists what is newer. */
+    private fun show(context: Context, id: Int, notice: Notification) {
         if (!ReminderNotice.notificationsOn(context)) return
-        context.getSystemService(NotificationManager::class.java).notify(ID, build(context))
+        context.getSystemService(NotificationManager::class.java).notify(id, notice)
     }
+
+    fun post(context: Context) = show(context, FOUND, build(context))
+
+    /** Updates went in on their own. */
+    fun postInstalled(context: Context) =
+        show(context, DONE, build(context, R.string.update_notice_installed, R.string.update_notice_installed_text))
+
+    /** An update did not load, so the earlier version is back. Said once: that version is not tried again. */
+    fun postNotKept(context: Context) =
+        show(context, DONE, build(context, R.string.update_notice_not_kept, R.string.update_notice_not_kept_text))
 }

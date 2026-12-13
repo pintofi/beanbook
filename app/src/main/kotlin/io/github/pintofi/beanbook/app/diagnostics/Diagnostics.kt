@@ -11,7 +11,8 @@ import java.io.File
 /**
  * The app's record of what it did, and the report a user can hand over.
  *
- * Nothing here leaves the device on its own. The app makes no network request in local mode
+ * Nothing here leaves the device on its own. The app makes no network request in local mode,
+ * unless update checks are on,
  * and reports nothing anywhere, which is the promise on the website and in the store
  * listing; a log that uploaded itself would break it. So the record is written locally, shown
  * on a screen, and **sent by the user, deliberately, through the share sheet** -- or not at

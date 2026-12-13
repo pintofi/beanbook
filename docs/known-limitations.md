@@ -49,7 +49,7 @@ with no way to continue past it. `http://` is accepted for a server on your own 
 VPN, is never inferred or substituted, and is named as unencrypted on screen before you
 connect.
 
-**Local mode makes no network requests at all.** Fava is bound to `127.0.0.1` on an ephemeral
+**Local mode makes no network requests**, unless you turn on update checks (Expert only, off by default). Fava is bound to `127.0.0.1` on an ephemeral
 port behind a per-process token. The one exception to "nothing listens on the network" is
 Share on Wi-Fi, which is off until you turn it on, answers only private addresses behind a
 sign-in, and shows a notification while it runs (see [threat-model.md](threat-model.md) §3.3a).
@@ -186,7 +186,8 @@ widths, with a negative control that fails if the checks stop biting. Two honest
 **Reminder notices can be late or missing.** They come from a check Android runs every few hours, so a notice may
 arrive some time after the hour opens. Phones that restrict background work (some vendors' battery savers, deep Doze)
 can delay it further or skip it, and a narrow window of hours can be missed altogether. Home always lists what is due,
-whether or not a notice arrived.
+whether or not a notice arrived. Update checks and installing updates by themselves are delayed the same way, and
+the Plugins page shows when the last check ran.
 
 ---
 

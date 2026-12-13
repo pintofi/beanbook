@@ -61,6 +61,9 @@ object KeepWorking {
         if (idle) service.stopSelf()
     }
 
+    /** Whether an install or a save is being kept alive right now. */
+    fun busy(): Boolean = synchronized(lock) { running.isNotEmpty() }
+
     internal fun onServiceDestroyed() {
         synchronized(lock) { serviceStarted = false }
     }

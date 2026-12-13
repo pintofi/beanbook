@@ -37,6 +37,8 @@ class WheelFetcher(
 
     fun installed(): Set<String> = emptySet()
 
+    fun isProvided(@Suppress("UNUSED_PARAMETER") name: String): Boolean = false
+
     fun checkUpdates(): Result<List<PackageUpdate>> = Result.failure(UnsupportedOperationException(REASON))
 
     fun applyUpdates(@Suppress("UNUSED_PARAMETER") updates: List<PackageUpdate>): FetchResult =
