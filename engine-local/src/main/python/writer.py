@@ -66,6 +66,44 @@ def validate(main_file: str) -> str:
     )
 
 
+def check_source(text_path: str, report_filename: str, main_file: str, out_path: str) -> str:
+    """Syntax errors in one file's unsaved text, written as JSON to [out_path]; returns "ok".
+
+    Only parses: no booking, no plugins, no balance checks, which is why it is cheap enough to run while
+    someone types. The `name_*` options of the main file are put in front of the text, because without them
+    every account of a ledger that renamed its roots would be an invalid name. Errors raised by that prefix, and
+    whole-file ones with no line (an unbalanced pushtag, when a file is read on its own), are dropped.
+    """
+    from beancount.parser import parser
+
+    with open(text_path, encoding="utf-8") as handle:
+        text = handle.read()
+    prefix = ""
+    try:
+        with open(main_file, encoding="utf-8") as handle:
+            prefix = "".join(
+                line if line.endswith("\n") else line + "\n"
+                for line in handle
+                if line.lstrip().startswith("option") and '"name_' in line
+            )
+    except OSError:
+        pass
+    offset = prefix.count("\n")
+    _entries, errors, _options = parser.parse_string(prefix + text, report_filename=report_filename)
+    found = []
+    for e in errors:
+        line = (getattr(e, "source", None) or {}).get("lineno")
+        if not isinstance(line, int) or line - offset < 1:
+            continue
+        found.append(
+            {"message": str(getattr(e, "message", e)), "file": report_filename, "line": line - offset,
+             "type": type(e).__name__}
+        )
+    with open(out_path, "w", encoding="utf-8") as handle:
+        json.dump(found[:50], handle)
+    return "ok"
+
+
 def replace_lines(file_path: str, start_line: int, end_line: int, new_text: str) -> str:
     """Compute — but do not write — the file content with a line range replaced.
 

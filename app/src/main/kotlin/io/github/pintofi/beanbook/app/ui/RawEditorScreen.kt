@@ -4,6 +4,12 @@ import io.github.pintofi.beanbook.app.R
 
 import androidx.compose.ui.res.stringResource
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,6 +57,9 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.res.pluralStringResource
+import io.github.pintofi.beanbook.app.engine.EditorChecks
 import io.github.pintofi.beanbook.core.domain.EditorCompletion
 import io.github.pintofi.beanbook.core.domain.LedgerVocabulary
 import io.github.pintofi.beanbook.core.domain.TextFind
@@ -103,6 +112,7 @@ fun RawEditorScreen(
     modifier: Modifier = Modifier,
     twoPane: Boolean = false,
     vocabulary: LedgerVocabulary? = null,
+    checks: EditorChecks = EditorChecks(),
 ) {
     if (twoPane) {
         // List and editor side by side. On a wide window the one-at-a-time flow means
@@ -127,6 +137,7 @@ fun RawEditorScreen(
                         onSave = onSave,
                         onDiscardDraft = onDiscardDraft,
                         vocabulary = vocabulary,
+                        checks = checks,
                         modifier = Modifier,
                     )
                 }
@@ -146,6 +157,7 @@ fun RawEditorScreen(
             onSave = onSave,
             onDiscardDraft = onDiscardDraft,
             vocabulary = vocabulary,
+            checks = checks,
             modifier = modifier,
         )
     }
@@ -190,6 +202,7 @@ private fun Editor(
     onSave: () -> Unit,
     onDiscardDraft: () -> Unit,
     vocabulary: LedgerVocabulary?,
+    checks: EditorChecks,
     modifier: Modifier,
 ) {
     // The draft is written when the editor leaves the screen — including when the process
@@ -220,6 +233,33 @@ private fun Editor(
     fun goTo(i: Int) {
         current = i
         if (i in matches.indices) field = value.copy(selection = TextRange(matches[i], matches[i] + query.length))
+    }
+
+    // Errors to mark: the live syntax check of this text, and what the last load found in this file while the
+    // text is still the one that was loaded (after that their line numbers no longer match).
+    val loadedText = remember(state.file.absolutePath) { state.text }
+    val problems = remember(checks, errors, state.text, state.file) {
+        val fromLoad = if (state.text == loadedText) {
+            errors.filter { it.line != null && it.file == state.file.absolutePath }
+        } else {
+            emptyList()
+        }
+        (checks.problems + fromLoad)
+            .filter { it.line != null }
+            .distinctBy { it.line to it.message }
+            .sortedBy { it.line }
+    }
+    val errorLines = remember(problems) { problems.mapNotNull { it.line }.toSet() }
+    val caretLine = remember(value.text, value.selection.start) {
+        1 + value.text.take(value.selection.start.coerceAtMost(value.text.length)).count { it == '\n' }
+    }
+    var confirmingSave by remember { mutableStateOf(false) }
+    val newErrors = checks.lines > checks.atOpen
+    var showErrorScroll by remember { mutableStateOf<(Int) -> Unit>({}) }
+    fun showError() {
+        val first = problems.firstOrNull()?.line ?: return
+        field = value.copy(selection = TextRange(TextFind.offsetOfLine(value.text, first)))
+        showErrorScroll(first)
     }
 
     // What the caret is completing, from the line before it. Hidden after a pick until the text changes again.
@@ -262,7 +302,9 @@ private fun Editor(
                     onClick = { finding = !finding },
                     modifier = Modifier.semantics { contentDescription = findCd },
                 ) { Icon(Icons.Filled.Search, contentDescription = null) }
-                Button(onClick = onSave) { Text(stringResource(R.string.save)) }
+                Button(onClick = { if (newErrors) confirmingSave = true else onSave() }) {
+                    Text(stringResource(R.string.save))
+                }
             }
         }
 
@@ -288,29 +330,87 @@ private fun Editor(
 
         if (errors.isNotEmpty()) ErrorBanner(errors)
 
-        BasicTextField(
-            value = value,
-            onValueChange = {
-                field = it
-                if (it.text != state.text) onTextChanged(it.text)
-            },
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .padding(12.dp)
-                .semantics { contentDescription = "Source of ${state.file.relativePath}" },
-            textStyle = TextStyle(
-                fontFamily = FontFamily.Monospace,
-                fontSize = 13.sp,
-                color = MaterialTheme.colorScheme.onSurface,
-            ),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            visualTransformation = beancountHighlighting(
-                matches = if (finding) matches else emptyList(),
-                length = query.length,
-                current = at,
-            ),
-        )
+        // The field does not scroll itself: the column around it does, so the squiggles drawn behind the text (from
+        // the text layout, in the field's own coordinates) stay on their lines while it scrolls.
+        val scroll = rememberScrollState()
+        var layout by remember { mutableStateOf<androidx.compose.ui.text.TextLayoutResult?>(null) }
+        val error = MaterialTheme.colorScheme.error
+        val squiggle = with(androidx.compose.ui.platform.LocalDensity.current) { 1.5.dp.toPx() }
+        val scope = rememberCoroutineScope()
+        showErrorScroll = { line ->
+            layout?.let { l ->
+                val index = TextFind.offsetOfLine(value.text, line)
+                scope.launch { scroll.animateScrollTo(l.getLineTop(l.getLineForOffset(index)).toInt()) }
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
+            BasicTextField(
+                value = value,
+                onValueChange = {
+                    field = it
+                    if (it.text != state.text) onTextChanged(it.text)
+                },
+                onTextLayout = { layout = it },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 240.dp)
+                    .padding(12.dp)
+                    .drawBehind {
+                        val l = layout ?: return@drawBehind
+                        if (errorLines.isEmpty() || l.layoutInput.text.length != value.text.length) return@drawBehind
+                        drawSquiggles(l, TextFind.lineRanges(value.text, errorLines), error, squiggle)
+                    }
+                    .semantics { contentDescription = "Source of ${state.file.relativePath}" },
+                textStyle = TextStyle(
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                ),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                visualTransformation = beancountHighlighting(
+                    matches = if (finding) matches else emptyList(),
+                    length = query.length,
+                    current = at,
+                ),
+            )
+        }
+        val here = problems.firstOrNull { it.line == caretLine }
+        if (here != null) {
+            MessageBox(
+                stringResource(R.string.editor_error_at_line, caretLine, here.message),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                kind = NoticeKind.ERROR,
+            )
+        } else if (problems.isNotEmpty()) {
+            MessageBox(
+                pluralStringResource(R.plurals.editor_error_count, errorLines.size, errorLines.size),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                kind = NoticeKind.ERROR,
+            )
+        }
+        if (confirmingSave) {
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { confirmingSave = false },
+                title = { Text(stringResource(R.string.editor_save_with_errors_title)) },
+                text = {
+                    Text(
+                        pluralStringResource(
+                            R.plurals.editor_save_with_errors_body, checks.lines, checks.lines,
+                        ),
+                    )
+                },
+                confirmButton = {
+                    Button(onClick = { confirmingSave = false; onSave() }) {
+                        Text(stringResource(R.string.editor_save_anyway))
+                    }
+                },
+                dismissButton = {
+                    OutlinedButton(onClick = { confirmingSave = false; showError() }) {
+                        Text(stringResource(R.string.editor_show_error))
+                    }
+                },
+            )
+        }
         completion?.let { (context, options) ->
             CompletionRow(options) { choice ->
                 val insert = EditorCompletion.insertion(context, choice)
@@ -336,6 +436,39 @@ private fun Editor(
     }
 }
 
+
+/** A wavy line under each of [ranges] (character ranges of one line each), from the first letter to the line end. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSquiggles(
+    layout: androidx.compose.ui.text.TextLayoutResult,
+    ranges: List<IntRange>,
+    colour: androidx.compose.ui.graphics.Color,
+    width: Float,
+) {
+    val text = layout.layoutInput.text.text
+    for (range in ranges) {
+        val first = range.first + text.substring(range.first, range.last + 1).indexOfFirst { !it.isWhitespace() }
+            .coerceAtLeast(0)
+        val topLine = layout.getLineForOffset(first)
+        val lastLine = layout.getLineForOffset(range.last)
+        for (line in topLine..lastLine) {
+            val from = if (line == topLine) layout.getHorizontalPosition(first, true) else layout.getLineLeft(line)
+            val to = layout.getLineRight(line)
+            val y = layout.getLineBottom(line) - width
+            val step = width * 2f
+            val path = androidx.compose.ui.graphics.Path().apply {
+                moveTo(from, y)
+                var x = from
+                var up = true
+                while (x < to) {
+                    x = minOf(x + step, to)
+                    lineTo(x, if (up) y - width else y + width)
+                    up = !up
+                }
+            }
+            drawPath(path, colour, style = androidx.compose.ui.graphics.drawscope.Stroke(width = width))
+        }
+    }
+}
 
 /**
  * The suggestions for what is being typed, in a row that sits above the keyboard. Not a popup: a popup over the

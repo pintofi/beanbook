@@ -10,6 +10,7 @@ import io.github.pintofi.beanbook.core.data.ProjectWriter
 import io.github.pintofi.beanbook.core.data.WriteJournal
 import io.github.pintofi.beanbook.core.data.WriteResult
 import java.io.File
+import io.github.pintofi.beanbook.core.domain.LedgerError
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -19,6 +20,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+/** The syntax check of the open text: its [problems], and how many lines with an error the file had at [atOpen]. */
+data class EditorChecks(val problems: List<LedgerError> = emptyList(), val atOpen: Int = 0) {
+    /** How many lines have an error; one bad line often gives several errors. */
+    val lines: Int get() = problems.mapNotNull { it.line }.distinct().size
+}
 
 /**
  * Drives the raw editor: opening a file, keeping drafts, and saving through the write protocol.
@@ -35,9 +42,36 @@ class EditorController(
     private val scope: CoroutineScope,
     /** Told when a save committed, so an Undo can be offered for it. */
     private val onCommitted: (projectId: String, result: WriteResult.Committed) -> Unit = { _, _ -> },
+    /** The syntax errors of unsaved text, or null when the engine could not say. */
+    private val check: suspend (text: String, relativePath: String, mainFile: String) -> List<LedgerError>? =
+        { _, _, _ -> null },
 ) {
     private val _state = MutableStateFlow<EditorState>(EditorState.Idle)
     val state: StateFlow<EditorState> = _state.asStateFlow()
+
+    private val _checks = MutableStateFlow(EditorChecks())
+
+    /** What the last syntax check found in the open text, and how many errors the file had when it was opened. */
+    val checks: StateFlow<EditorChecks> = _checks.asStateFlow()
+
+    private var checkJob: Job? = null
+
+    /** Checks [text] after [delayMs], and keeps the answer only if it is still the text being edited. */
+    private fun scheduleCheck(projectId: String, file: EditableFile, text: String, delayMs: Long, atOpen: Boolean) {
+        checkJob?.cancel()
+        checkJob = scope.launch {
+            delay(delayMs)
+            val found = withContext(Dispatchers.IO) {
+                check(text, file.relativePath, workspace.mainFile(projectId).absolutePath)
+            } ?: return@launch
+            val current = _state.value as? EditorState.Editing
+            if (current?.file != file || current.text != text) return@launch
+            _checks.value = _checks.value.copy(
+                problems = found,
+                atOpen = if (atOpen) found.mapNotNull { it.line }.distinct().size else _checks.value.atOpen,
+            )
+        }
+    }
 
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
@@ -84,6 +118,8 @@ class EditorController(
                 // would revert whatever changed in between, so the UI says so.
                 draftIsStale = draft?.isStaleAgainst(currentSha) == true,
             )
+            _checks.value = EditorChecks()
+            scheduleCheck(projectId, file, draft?.text ?: diskText, 0L, atOpen = true)
         }
     }
 
@@ -92,6 +128,7 @@ class EditorController(
         _state.value = editing.copy(text = text)
         // One save a moment after the last keystroke, not one per key: the writes shared a temp file and could
         // land out of order, and a big file was rewritten for every character.
+        scheduleCheck(projectId, editing.file, text, CHECK_DELAY_MS, atOpen = false)
         draftJob?.cancel()
         draftJob = scope.launch {
             delay(DRAFT_DELAY_MS)
@@ -119,6 +156,8 @@ class EditorController(
                 }
             }
         }
+        checkJob?.cancel()
+        _checks.value = EditorChecks()
         _state.value = EditorState.Idle
     }
 
@@ -180,5 +219,6 @@ class EditorController(
         const val TAG = "EditorController"
         const val SAVING = "Saving…"
         const val DRAFT_DELAY_MS = 300L
+        const val CHECK_DELAY_MS = 600L
     }
 }

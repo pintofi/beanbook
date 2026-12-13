@@ -118,9 +118,11 @@ class BeancountApplication : Application() {
     val drafts: DraftStore by lazy { DraftStore(workspace) }
 
     val editorController: EditorController by lazy {
-        EditorController(workspace, writer, drafts, appScope) { id, result ->
-            undo.offerFor(id, result, "saved the file")
-        }
+        EditorController(
+            workspace, writer, drafts, appScope,
+            onCommitted = { id, result -> undo.offerFor(id, result, "saved the file") },
+            check = { text, file, main -> editor.checkSource(text, file, main).getOrNull() },
+        )
     }
 
     /** Offers to take back the last save, delete or file edit. */

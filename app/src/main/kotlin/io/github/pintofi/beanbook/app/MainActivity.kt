@@ -503,6 +503,7 @@ class MainActivity : ComponentActivity() {
                     val projectMessage by app.projectsState.message.collectAsStateWithLifecycle()
                     val editorState by app.editorController.state.collectAsStateWithLifecycle()
                     val editorMessage by app.editorController.message.collectAsStateWithLifecycle()
+                    val editorChecks by app.editorController.checks.collectAsStateWithLifecycle()
                     val templates by app.templatesState.templates.collectAsStateWithLifecycle()
                     val shareRules by app.shareRulesState.rules.collectAsStateWithLifecycle()
                     val documentPages by app.documentCapture.pages.collectAsStateWithLifecycle()
@@ -692,7 +693,7 @@ class MainActivity : ComponentActivity() {
                         projects = projects,
                         activeProjectId = activeId,
                         projectsUi = projectsUi(app, projectMessage, trashedProjects),
-                        editor = editorUi(app, activeId!!, editorState, editorMessage, ledger),
+                        editor = editorUi(app, activeId!!, editorState, editorMessage, ledger, editorChecks),
                         refreshing = ledgerLoading,
                         onRefresh = {
                             app.ledgerState.reload()

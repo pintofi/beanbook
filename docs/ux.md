@@ -109,12 +109,11 @@ before that.
 ## 5. Raw editor
 
 Syntax highlighting, search, account/payee completion, formatting (aligned amounts,
-opt-in), inline error markers with line/column from Beancount itself, large-file
+opt-in), wavy red underlines under lines Beancount cannot read (Beancount reports lines, not columns, so the whole line is marked, as in Fava), large-file
 handling, and drafts persisted on `onStop`.
 
 Save is refused when the on-disk hash changed since open, with a diff-based conflict UI.
-Save is also refused when the result does not parse; the error appears at the exact
-location, and the buffer is kept. A guided change (the entry form, editing or deleting an entry, a directive from
+Save asks first when the edit adds lines Beancount cannot read: **Save anyway** keeps the text and the errors stay marked, **Show the error** goes to the first one. A file that already had errors saves without asking. A guided change (the entry form, editing or deleting an entry, a directive from
 the Add form, opening an account or changing its details, refiling a document) that would add errors to the ledger raises a dialog that says how many, lists the first few
 as the ledger reports them, and says nothing has been saved: **Don't save** (the first button, and what
 Back does) leaves the ledger as it was and the form as typed; **Save anyway** makes the change with the

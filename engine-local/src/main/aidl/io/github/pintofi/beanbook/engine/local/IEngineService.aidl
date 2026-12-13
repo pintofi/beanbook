@@ -143,4 +143,10 @@ interface IEngineService {
      * outPath. op is "replace" or "delete".
      */
     String transformToFile(String op, String filePath, int fromLine, int toLine, String newText, String outPath);
+
+    /**
+     * Parses the text in textPath alone, as the file reportFilename, and writes the syntax errors it
+     * finds as JSON to outPath. Returns "ok" or "error: ...".
+     */
+    String checkSourceToFile(String textPath, String reportFilename, String mainFile, String outPath);
 }

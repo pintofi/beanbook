@@ -228,6 +228,16 @@ class EngineService : Service() {
             python().getModule("writer").callAttr("validate", mainFile).toString()
         }
 
+        override fun checkSourceToFile(
+            textPath: String,
+            reportFilename: String,
+            mainFile: String,
+            outPath: String,
+        ): String = guarded {
+            python().getModule("writer").callAttr("check_source", textPath, reportFilename, mainFile, outPath)
+            "ok"
+        }
+
         override fun transformToFile(
             op: String,
             filePath: String,
