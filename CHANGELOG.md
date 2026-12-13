@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The package update check no longer fails when one fetched package is gone upstream, and skips withdrawn releases. ([#619])
 - Plugins: an updated package keeps its earlier version, and Go back under it puts that one back alone. ([#618])
 - Tapping the plugin updates notice after the app was closed checks again, so the updates are listed. ([#617])
 - The editor's find bar can replace one match or all, match whole words or a regular expression, and jump to a line. ([#608])
@@ -569,3 +570,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#615]: https://github.com/pintofi/beanbook/issues/615
 [#617]: https://github.com/pintofi/beanbook/issues/617
 [#618]: https://github.com/pintofi/beanbook/issues/618
+[#619]: https://github.com/pintofi/beanbook/issues/619
