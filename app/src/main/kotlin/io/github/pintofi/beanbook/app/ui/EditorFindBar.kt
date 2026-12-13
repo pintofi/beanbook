@@ -1,6 +1,8 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -95,6 +97,29 @@ internal fun EditorFindBar(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
             )
+            val prevCd = stringResource(R.string.find_previous)
+            val nextCd = stringResource(R.string.find_next)
+            IconButton(
+                onClick = onPrevious,
+                enabled = count > 0,
+                modifier = Modifier.semantics { contentDescription = prevCd },
+            ) {
+                Icon(Icons.Filled.KeyboardArrowUp, null)
+            }
+            IconButton(
+                onClick = onNext,
+                enabled = count > 0,
+                modifier = Modifier.semantics { contentDescription = nextCd },
+            ) {
+                Icon(Icons.Filled.KeyboardArrowDown, null)
+            }
+        }
+        // The options scroll sideways on a narrow screen rather than squeezing the count.
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             val on = stringResource(R.string.find_case_on)
             val off = stringResource(R.string.find_case_off)
             FilterChip(
@@ -117,22 +142,6 @@ internal fun EditorFindBar(
                 label = { Text(stringResource(R.string.find_regex)) },
                 modifier = Modifier.semantics { stateDescription = if (regex) stateOn else stateOff },
             )
-            val prevCd = stringResource(R.string.find_previous)
-            val nextCd = stringResource(R.string.find_next)
-            IconButton(
-                onClick = onPrevious,
-                enabled = count > 0,
-                modifier = Modifier.semantics { contentDescription = prevCd },
-            ) {
-                Icon(Icons.Filled.KeyboardArrowUp, null)
-            }
-            IconButton(
-                onClick = onNext,
-                enabled = count > 0,
-                modifier = Modifier.semantics { contentDescription = nextCd },
-            ) {
-                Icon(Icons.Filled.KeyboardArrowDown, null)
-            }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             OutlinedTextField(

@@ -310,7 +310,9 @@ private fun Editor(
             Text(
                 state.file.relativePath,
                 style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(top = 14.dp),
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(top = 14.dp),
             )
             Row {
                 val findCd = stringResource(R.string.find_in_file)
@@ -324,7 +326,7 @@ private fun Editor(
                     modifier = Modifier.semantics { contentDescription = lineCd },
                 ) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) }
                 Button(onClick = { if (newErrors) confirmingSave = true else onSave() }) {
-                    Text(stringResource(R.string.save))
+                    Text(stringResource(R.string.save), maxLines = 1, softWrap = false)
                 }
             }
         }
