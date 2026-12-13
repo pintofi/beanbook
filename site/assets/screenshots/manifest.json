@@ -11,47 +11,42 @@
           "target": "Household",
           "label": "Switch projects",
           "text": "The ledger you are in, its number of transactions and whether Beancount found errors. Tap to open another.",
-          "x": 9.0,
+          "x": 2.8,
           "y": 8.6
         },
         {
           "target": "Filters",
           "label": "Filters",
           "text": "Narrow what Home, the Journal and Balances add up by period, text, tags, amount or account.",
-          "x": 3.3,
-          "y": 20.6,
-          "tag": {
-            "x": 6.11,
-            "y": 19.32,
-            "w": 13.8
-          }
+          "x": 2.8,
+          "y": 20.6
         },
         {
           "target": "6563.40 EUR",
           "label": "Totals from your entries",
           "text": "Net worth, income and expenses, worked out by Beancount and double-ruled like a closed column.",
-          "x": 2.4,
+          "x": 2.8,
           "y": 31.6
         },
         {
           "target": "Market value",
           "label": "Units, At cost or Market value",
           "text": "The same switch Fava has: the figures on Home, Balances and the widgets follow it.",
-          "x": 2.4,
+          "x": 2.8,
           "y": 43.2
         },
         {
           "target": "Where the money went",
           "label": "Where the money went",
           "text": "This month's spending by category, compared with the month before.",
-          "x": 2.4,
+          "x": 2.8,
           "y": 62.3
         },
         {
           "target": "Add an entry",
           "label": "Add an entry",
           "text": "Opens the entry form from any main screen.",
-          "x": 2.4,
+          "x": 2.8,
           "y": 81.0
         }
       ],
@@ -69,12 +64,7 @@
           "label": "Filters",
           "text": "Find transactions by period, text, tags, amount or account.",
           "x": 3.3,
-          "y": 19.0,
-          "tag": {
-            "x": 6.11,
-            "y": 17.66,
-            "w": 13.8
-          }
+          "y": 19.0
         },
         {
           "target": "Market value",
@@ -140,12 +130,7 @@
           "label": "Where it lives",
           "text": "The file and line the entry is on, so you can find it in your own text.",
           "x": 96.7,
-          "y": 62.0,
-          "tag": {
-            "x": 69.07,
-            "y": 60.73,
-            "w": 24.81
-          }
+          "y": 62.0
         },
         {
           "target": "Edit",
@@ -184,12 +169,7 @@
           "text": "Fills in the accounts used the last time for this payee.",
           "prefix": true,
           "x": 96.7,
-          "y": 53.9,
-          "tag": {
-            "x": 59.63,
-            "y": 52.6,
-            "w": 34.26
-          }
+          "y": 53.9
         },
         {
           "target": "Link",
@@ -227,12 +207,7 @@
           "label": "Postings",
           "text": "Each posting is an account and an amount. The form says what does not balance before you save.",
           "x": 96.7,
-          "y": 27.4,
-          "tag": {
-            "x": 78.52,
-            "y": 26.15,
-            "w": 15.37
-          }
+          "y": 27.4
         },
         {
           "target": "2026-09-18 * ",
@@ -247,24 +222,14 @@
           "label": "Save as a template",
           "text": "Keep this entry's shape, without its date, to start from next time.",
           "x": 96.7,
-          "y": 58.1,
-          "tag": {
-            "x": 62.78,
-            "y": 56.82,
-            "w": 31.11
-          }
+          "y": 58.1
         },
         {
           "target": "Save entry",
           "label": "Save entry",
           "text": "Adds the entry to the end of the file. Nothing is written until you press it.",
           "x": 3.3,
-          "y": 81.8,
-          "tag": {
-            "x": 6.11,
-            "y": 80.52,
-            "w": 18.52
-          }
+          "y": 81.8
         }
       ],
       "notes_image": "f43ee7c6bc215ede63e67952ca70a1a6109c152e2011c8cf1906999443ab7716"
@@ -281,12 +246,7 @@
           "label": "Filters",
           "text": "Narrow the accounts by period, text, tags, amount or account.",
           "x": 3.3,
-          "y": 19.0,
-          "tag": {
-            "x": 6.11,
-            "y": 17.66,
-            "w": 13.8
-          }
+          "y": 19.0
         },
         {
           "target": "Market value",

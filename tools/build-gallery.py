@@ -76,7 +76,7 @@ def notes_js(manifest):
                 + ("; its `fixed` notes need looking at: run --preview, check them, then --accept " + sid
                    if any(n.get("fixed") for n in notes) else ""))
         out[sid] = {"title": s["title"], "overview": s["overview"],
-                    "notes": [{k: n[k] for k in ("x", "y", "via", "label", "text", "tag") if k in n} for n in notes]}
+                    "notes": [{k: n[k] for k in ("x", "y", "via", "label", "text") if k in n} for n in notes]}
     body = json.dumps(out, indent=2, ensure_ascii=False)
     return "    const NOTES = " + body.replace("\n", "\n    ") + ";\n"
 
@@ -109,16 +109,7 @@ def preview(manifest, folder):
         for i, n in enumerate(s["notes"], 1):
             cx, cy = n["x"] / 100 * 1080, n["y"] / 100 * 1920
             args += ["-draw", f"circle {cx:.0f},{cy:.0f} {cx + 26:.0f},{cy:.0f}"]
-        for n in s["notes"]:
-            t = n.get("tag")
-            if t:
-                x0, y0, w = t["x"] / 100 * 1080, t["y"] / 100 * 1920, t["w"] / 100 * 1080
-                args += ["-draw", f"roundrectangle {x0:.0f},{y0:.0f} {x0 + w:.0f},{y0 + 50:.0f} 25,25"]
         args += ["-stroke", "none", "-fill", "white"]
-        for i, n in enumerate(s["notes"], 1):
-            t = n.get("tag")
-            if t:
-                args += ["-pointsize", "30", "-annotate", f"+{t['x'] / 100 * 1080 + 12:.0f}+{t['y'] / 100 * 1920 + 8:.0f}", f"{i} {n['label']}", "-pointsize", "44"]
         for i, n in enumerate(s["notes"], 1):
             cx, cy = n["x"] / 100 * 1080, n["y"] / 100 * 1920
             args += ["-annotate", f"+{cx - 11:.0f}+{cy - 24:.0f}", str(i)]

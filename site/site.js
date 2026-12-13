@@ -213,42 +213,37 @@
         "overview": "The first screen: where the open ledger stands this month, and anything that needs attention.",
         "notes": [
           {
-            "x": 9.0,
+            "x": 2.8,
             "y": 8.6,
             "label": "Switch projects",
             "text": "The ledger you are in, its number of transactions and whether Beancount found errors. Tap to open another."
           },
           {
-            "x": 3.3,
+            "x": 2.8,
             "y": 20.6,
             "label": "Filters",
-            "text": "Narrow what Home, the Journal and Balances add up by period, text, tags, amount or account.",
-            "tag": {
-              "x": 6.11,
-              "y": 19.32,
-              "w": 13.8
-            }
+            "text": "Narrow what Home, the Journal and Balances add up by period, text, tags, amount or account."
           },
           {
-            "x": 2.4,
+            "x": 2.8,
             "y": 31.6,
             "label": "Totals from your entries",
             "text": "Net worth, income and expenses, worked out by Beancount and double-ruled like a closed column."
           },
           {
-            "x": 2.4,
+            "x": 2.8,
             "y": 43.2,
             "label": "Units, At cost or Market value",
             "text": "The same switch Fava has: the figures on Home, Balances and the widgets follow it."
           },
           {
-            "x": 2.4,
+            "x": 2.8,
             "y": 62.3,
             "label": "Where the money went",
             "text": "This month's spending by category, compared with the month before."
           },
           {
-            "x": 2.4,
+            "x": 2.8,
             "y": 81.0,
             "label": "Add an entry",
             "text": "Opens the entry form from any main screen."
@@ -263,12 +258,7 @@
             "x": 3.3,
             "y": 19.0,
             "label": "Filters",
-            "text": "Find transactions by period, text, tags, amount or account.",
-            "tag": {
-              "x": 6.11,
-              "y": 17.66,
-              "w": 13.8
-            }
+            "text": "Find transactions by period, text, tags, amount or account."
           },
           {
             "x": 2.4,
@@ -322,12 +312,7 @@
             "x": 96.7,
             "y": 62.0,
             "label": "Where it lives",
-            "text": "The file and line the entry is on, so you can find it in your own text.",
-            "tag": {
-              "x": 69.07,
-              "y": 60.73,
-              "w": 24.81
-            }
+            "text": "The file and line the entry is on, so you can find it in your own text."
           },
           {
             "x": 96.7,
@@ -357,12 +342,7 @@
             "x": 96.7,
             "y": 53.9,
             "label": "Reuse the last entry",
-            "text": "Fills in the accounts used the last time for this payee.",
-            "tag": {
-              "x": 59.63,
-              "y": 52.6,
-              "w": 34.26
-            }
+            "text": "Fills in the accounts used the last time for this payee."
           },
           {
             "x": 96.7,
@@ -392,12 +372,7 @@
             "x": 96.7,
             "y": 27.4,
             "label": "Postings",
-            "text": "Each posting is an account and an amount. The form says what does not balance before you save.",
-            "tag": {
-              "x": 78.52,
-              "y": 26.15,
-              "w": 15.37
-            }
+            "text": "Each posting is an account and an amount. The form says what does not balance before you save."
           },
           {
             "x": 2.4,
@@ -409,23 +384,13 @@
             "x": 96.7,
             "y": 58.1,
             "label": "Save as a template",
-            "text": "Keep this entry's shape, without its date, to start from next time.",
-            "tag": {
-              "x": 62.78,
-              "y": 56.82,
-              "w": 31.11
-            }
+            "text": "Keep this entry's shape, without its date, to start from next time."
           },
           {
             "x": 3.3,
             "y": 81.8,
             "label": "Save entry",
-            "text": "Adds the entry to the end of the file. Nothing is written until you press it.",
-            "tag": {
-              "x": 6.11,
-              "y": 80.52,
-              "w": 18.52
-            }
+            "text": "Adds the entry to the end of the file. Nothing is written until you press it."
           }
         ]
       },
@@ -437,12 +402,7 @@
             "x": 3.3,
             "y": 19.0,
             "label": "Filters",
-            "text": "Narrow the accounts by period, text, tags, amount or account.",
-            "tag": {
-              "x": 6.11,
-              "y": 17.66,
-              "w": 13.8
-            }
+            "text": "Narrow the accounts by period, text, tags, amount or account."
           },
           {
             "x": 2.4,
@@ -593,8 +553,10 @@
       count.textContent = `Screen ${i + 1} of ${items.length}, ${theme} theme`;
       bigImage.alt = imgs[i].alt;
       bigImage.src = src(key, theme, 1080);
-      figure.querySelectorAll(".shot-marker, .shot-tag").forEach((m) => m.remove());
+      figure.querySelectorAll(".shot-marker").forEach((m) => m.remove());
       notesList.replaceChildren();
+      // A picture with no notes stands alone, in the middle.
+      figure.parentElement.classList.toggle("no-notes", data.notes.length === 0);
       notesList.classList.add("is-placing");
       data.notes.forEach((note, n) => {
         const marker = document.createElement("span");
@@ -606,16 +568,6 @@
         marker.style.left = `${note.x}%`;
         marker.style.top = `${note.y}%`;
         figure.appendChild(marker);
-        if (note.tag) {
-          // The label itself, on the picture right beside its marker, where the capture found free screen.
-          const tag = document.createElement("span");
-          tag.className = "shot-tag";
-          tag.setAttribute("aria-hidden", "true");
-          tag.textContent = `${n + 1} ${note.label}`;
-          tag.style.left = `${note.tag.x}%`;
-          tag.style.top = `${note.tag.y}%`;
-          figure.appendChild(tag);
-        }
         const li = document.createElement("li");
         li.dataset.x = note.x;
         li.dataset.y = note.y;
