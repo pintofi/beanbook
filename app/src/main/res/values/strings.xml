@@ -511,6 +511,10 @@
     <string name="include_why_accounts">Accounts you open or close go to %1$s, which your ledger does not read yet. Beanbook can add this line to the end of %2$s.</string>
     <string name="include_why_documents">Documents filed under an account go to %1$s, which your ledger does not read yet. Beanbook can add this line to the end of %2$s.</string>
     <string name="include_creates"> It also creates %1$s.</string>
+    <plurals name="packages_to_download">
+        <item quantity="one">%1$d package to download</item>
+        <item quantity="other">%1$d packages to download</item>
+    </plurals>
     <plurals name="fetched_packages">
         <item quantity="one">%1$d fetched package</item>
         <item quantity="other">%1$d fetched packages</item>
