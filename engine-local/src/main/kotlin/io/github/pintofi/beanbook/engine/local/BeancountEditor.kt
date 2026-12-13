@@ -4,6 +4,7 @@ import android.content.Context
 import io.github.pintofi.beanbook.core.data.LedgerUnavailable
 import io.github.pintofi.beanbook.core.data.LedgerValidator
 import io.github.pintofi.beanbook.core.domain.EntrySlices
+import io.github.pintofi.beanbook.core.domain.LedgerError
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -98,6 +99,35 @@ class BeancountEditor(
 
     suspend fun contentWithDeletion(file: String, from: Int, to: Int): String =
         transform("delete", file, from, to, null)
+
+    /**
+     * The syntax errors in [text] as the file [reportFilename], parsed on its own. Cheap enough to run after a
+     * pause in typing, and the only kind of check that can see text that is not saved yet.
+     */
+    suspend fun checkSource(text: String, reportFilename: String, mainFile: String): Result<List<LedgerError>> =
+        withContext(io) {
+            val input = connection.payloadFile("check-in").apply { writeText(text) }
+            val output = connection.payloadFile("check-out")
+            try {
+                connection
+                    .withEngine {
+                        it.checkSourceToFile(input.absolutePath, reportFilename, mainFile, output.absolutePath)
+                    }
+                    .mapCatching { result ->
+                        check(result == "ok") { result.removePrefix("error: ") }
+                        val array = org.json.JSONArray(output.readText())
+                        (0 until array.length()).map { i ->
+                            val e = array.getJSONObject(i)
+                            LedgerError(
+                                e.optString("message"), e.optString("file"), e.optInt("line"), e.optString("type"),
+                            )
+                        }
+                    }
+            } finally {
+                input.delete()
+                output.delete()
+            }
+        }
 
     /**
      * The edited content comes back through a file in the app's cache, not through Binder:

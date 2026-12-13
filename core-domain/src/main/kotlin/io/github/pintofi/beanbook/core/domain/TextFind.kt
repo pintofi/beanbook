@@ -26,4 +26,32 @@ object TextFind {
     /** The first match at or after [caret], so opening the bar mid-file starts where the person is. */
     fun firstFrom(matches: List<Int>, caret: Int): Int =
         if (matches.isEmpty()) -1 else matches.indexOfFirst { it >= caret }.let { if (it < 0) 0 else it }
+
+    /** The offset where the 1-based [line] starts in [text], or the end of the text if there are fewer lines. */
+    fun offsetOfLine(text: String, line: Int): Int {
+        var offset = 0
+        repeat(line - 1) {
+            val next = text.indexOf('\n', offset)
+            if (next < 0) return text.length
+            offset = next + 1
+        }
+        return offset
+    }
+
+    /** The character ranges of the 1-based [lines] of [text], without their line breaks, in one pass. */
+    fun lineRanges(text: String, lines: Set<Int>): List<IntRange> {
+        if (lines.isEmpty()) return emptyList()
+        val last = lines.max()
+        val out = ArrayList<IntRange>(lines.size)
+        var start = 0
+        var number = 1
+        while (number <= last && start <= text.length) {
+            var end = text.indexOf('\n', start)
+            if (end < 0) end = text.length
+            if (number in lines && end > start) out += start until end
+            start = end + 1
+            number++
+        }
+        return out
+    }
 }

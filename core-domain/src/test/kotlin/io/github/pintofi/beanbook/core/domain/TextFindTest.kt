@@ -36,4 +36,11 @@ class TextFindTest {
         assertEquals(0, TextFind.firstFrom(m, 41))
         assertEquals(-1, TextFind.firstFrom(emptyList(), 0))
     }
+
+    @Test fun `a line starts and ends where its breaks are`() {
+        val text = "one\ntwo\n\nfour"
+        assertEquals(4, TextFind.offsetOfLine(text, 2))
+        assertEquals(text.length, TextFind.offsetOfLine(text, 9))
+        assertEquals(listOf(4 until 7, 9 until 13), TextFind.lineRanges(text, setOf(2, 4, 3)))
+    }
 }

@@ -350,6 +350,7 @@ QuickAddScreen(
                             onTextChanged = editor.onTextChanged,
                             onSave = editor.onSaveFile,
                             onDiscardDraft = editor.onDiscardDraft,
+                            checks = editor.checks,
                             vocabulary = androidx.compose.runtime.remember(ledger) {
                                 ledger?.let { LedgerVocabulary.from(it) }
                             },

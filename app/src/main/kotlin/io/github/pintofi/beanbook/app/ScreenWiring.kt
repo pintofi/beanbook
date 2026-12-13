@@ -33,8 +33,10 @@ internal fun editorUi(
     state: EditorState,
     message: String?,
     ledger: LedgerSnapshot?,
+    checks: io.github.pintofi.beanbook.app.engine.EditorChecks,
 ) = EditorUi(
     state = state,
+    checks = checks,
     message = message,
     files = app.editorController.filesFor(activeId, ledger?.includedFiles.orEmpty()),
     onOpenFile = { file -> app.editorController.open(activeId, file) },

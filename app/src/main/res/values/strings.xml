@@ -637,6 +637,12 @@
     <string name="new_features_title">New in Beanbook %1$s</string>
     <string name="new_features_skip_describe">Skip the new features. They are listed in What\'s new.</string>
     <string name="new_features_open">Open it</string>
+    <string name="editor_error_at_line">Line %1$d: %2$s</string>
+    <plurals name="editor_error_count"><item quantity="one">%1$d line in this file has an error.</item><item quantity="other">%1$d lines in this file have errors.</item></plurals>
+    <string name="editor_save_with_errors_title">Save with errors?</string>
+    <plurals name="editor_save_with_errors_body"><item quantity="one">Beancount cannot read %1$d line in this file and will skip it.</item><item quantity="other">Beancount cannot read %1$d lines in this file and will skip them.</item></plurals>
+    <string name="editor_save_anyway">Save anyway</string>
+    <string name="editor_show_error">Show the error</string>
     <string name="editor_insert_suggestion">Insert %1$s</string>
     <string name="find_in_file">Find in file</string>
     <string name="find_close">Close find</string>
