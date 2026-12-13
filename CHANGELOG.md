@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The editor's find bar can replace one match or all, match whole words or a regular expression, and jump to a line. ([#608])
 - The file editor underlines lines Beancount cannot read with a red wave and says why, and Save asks first when an edit adds errors. ([#606])
 - Diagnostics: hold a line to select several, then copy or share them; a notice appears after a crash. ([#603])
 - The file editor suggests accounts, payees, tags, links, currencies and directives as you type, following Fava's rules. ([#605])
@@ -559,3 +560,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#603]: https://github.com/pintofi/beanbook/issues/603
 [#605]: https://github.com/pintofi/beanbook/issues/605
 [#606]: https://github.com/pintofi/beanbook/issues/606
+[#608]: https://github.com/pintofi/beanbook/issues/608

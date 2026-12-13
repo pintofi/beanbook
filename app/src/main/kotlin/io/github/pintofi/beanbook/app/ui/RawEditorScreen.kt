@@ -33,6 +33,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +45,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
@@ -225,14 +227,28 @@ private fun Editor(
     var finding by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var matchCase by rememberSaveable { mutableStateOf(false) }
+    var wholeWord by rememberSaveable { mutableStateOf(false) }
+    var regex by rememberSaveable { mutableStateOf(false) }
+    var replacement by rememberSaveable { mutableStateOf("") }
     var current by rememberSaveable { mutableStateOf(-1) }
-    val matches = remember(state.text, query, matchCase, finding) {
-        if (finding) TextFind.find(state.text, query, matchCase) else emptyList()
+    // The text before the last Replace all, for one Undo.
+    var beforeReplaceAll by remember(state.file.absolutePath) { mutableStateOf<String?>(null) }
+    var replacedCount by remember { mutableStateOf(0) }
+    var goingToLine by remember { mutableStateOf(false) }
+    val matches = remember(state.text, query, matchCase, wholeWord, regex, finding) {
+        if (finding) TextFind.findRanges(state.text, query, matchCase, wholeWord, regex) else emptyList()
     }
-    val at = if (current in matches.indices) current else TextFind.firstFrom(matches, value.selection.start)
+    val at = if (current in matches.indices) current else {
+        TextFind.firstFrom(matches.map { it.first }, value.selection.start)
+    }
     fun goTo(i: Int) {
         current = i
-        if (i in matches.indices) field = value.copy(selection = TextRange(matches[i], matches[i] + query.length))
+        if (i in matches.indices) field = value.copy(selection = TextRange(matches[i].first, matches[i].last + 1))
+    }
+    fun apply(text: String, caret: Int) {
+        field = TextFieldValue(text, TextRange(caret))
+        current = -1
+        onTextChanged(text)
     }
 
     // Errors to mark: the live syntax check of this text, and what the last load found in this file while the
@@ -294,7 +310,9 @@ private fun Editor(
             Text(
                 state.file.relativePath,
                 style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(top = 14.dp),
+                maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(top = 14.dp),
             )
             Row {
                 val findCd = stringResource(R.string.find_in_file)
@@ -302,28 +320,32 @@ private fun Editor(
                     onClick = { finding = !finding },
                     modifier = Modifier.semantics { contentDescription = findCd },
                 ) { Icon(Icons.Filled.Search, contentDescription = null) }
+                val lineCd = stringResource(R.string.find_go_to_line)
+                IconButton(
+                    onClick = { goingToLine = true },
+                    modifier = Modifier.semantics { contentDescription = lineCd },
+                ) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) }
                 Button(onClick = { if (newErrors) confirmingSave = true else onSave() }) {
-                    Text(stringResource(R.string.save))
+                    Text(stringResource(R.string.save), maxLines = 1, softWrap = false)
                 }
             }
         }
 
         if (state.restoredDraft) {
-            Text(
-                text = if (state.draftIsStale) {
+            MessageBox(
+                if (state.draftIsStale) {
                     "Restored unsaved changes, but the file has changed since. Saving will be " +
                         "refused; copy what you need first."
                 } else {
                     "Restored unsaved changes from your last session."
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
-                    .padding(12.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                kind = if (state.draftIsStale) NoticeKind.ERROR else NoticeKind.INFO,
             )
-            OutlinedButton(onClick = onDiscardDraft) { Text(stringResource(R.string.discard_restored_changes)) }
+            OutlinedButton(
+                onClick = onDiscardDraft,
+                modifier = Modifier.padding(horizontal = 12.dp),
+            ) { Text(stringResource(R.string.discard_restored_changes)) }
         }
 
         message?.let { StatusLine(it, Modifier.padding(horizontal = 12.dp)) }
@@ -369,13 +391,13 @@ private fun Editor(
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 visualTransformation = beancountHighlighting(
                     matches = if (finding) matches else emptyList(),
-                    length = query.length,
                     current = at,
                 ),
             )
         }
         val here = problems.firstOrNull { it.line == caretLine }
-        if (here != null) {
+        // The find bar needs the room: the text stays marked, and the strip returns when it closes.
+        if (finding) Unit else if (here != null) {
             MessageBox(
                 stringResource(R.string.editor_error_at_line, caretLine, here.message),
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
@@ -420,6 +442,51 @@ private fun Editor(
                 onTextChanged(text)
             }
         }
+        beforeReplaceAll?.let { before ->
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                MessageBox(
+                    pluralStringResource(R.plurals.find_replaced, replacedCount, replacedCount),
+                    modifier = Modifier.weight(1f),
+                    kind = NoticeKind.SUCCESS,
+                )
+                OutlinedButton(
+                    onClick = {
+                        beforeReplaceAll = null
+                        apply(before, minOf(value.selection.start, before.length))
+                    },
+                ) {
+                    Text(stringResource(R.string.find_undo))
+                }
+            }
+        }
+        if (goingToLine) {
+            var number by remember { mutableStateOf(caretLine) }
+            androidx.compose.material3.AlertDialog(
+                onDismissRequest = { goingToLine = false },
+                title = { Text(stringResource(R.string.find_go_to_line)) },
+                text = {
+                    NumberField(
+                        value = number,
+                        onValueChange = { number = it },
+                        range = 1..9_999_999,
+                        label = stringResource(R.string.find_line_number),
+                    )
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            goingToLine = false
+                            field = value.copy(selection = TextRange(TextFind.offsetOfLine(value.text, number)))
+                            showErrorScroll(number)
+                        },
+                    ) { Text(stringResource(R.string.find_go)) }
+                },
+            )
+        }
         if (finding) {
             EditorFindBar(
                 query = query,
@@ -431,6 +498,30 @@ private fun Editor(
                 onPrevious = { goTo(TextFind.previous(matches.size, at)) },
                 onNext = { goTo(TextFind.next(matches.size, at)) },
                 onClose = { finding = false },
+                wholeWord = wholeWord,
+                onWholeWord = { wholeWord = it; current = -1 },
+                regex = regex,
+                onRegex = { regex = it; current = -1 },
+                invalid = !TextFind.isValid(query, regex),
+                replacement = replacement,
+                onReplacement = { replacement = it },
+                onReplace = {
+                    val range = matches.getOrNull(at)
+                    val done = range?.let {
+                        TextFind.replaceOne(state.text, it, query, replacement, matchCase, wholeWord, regex)
+                    }
+                    if (range != null && done != null) {
+                        beforeReplaceAll = null
+                        apply(done, range.first + (done.length - state.text.length + range.last + 1 - range.first))
+                    }
+                },
+                onReplaceAll = {
+                    TextFind.replaceAll(state.text, query, replacement, matchCase, wholeWord, regex)?.let { (done, n) ->
+                        beforeReplaceAll = state.text
+                        replacedCount = n
+                        apply(done, minOf(value.selection.start, done.length))
+                    }
+                },
             )
         }
     }
@@ -506,8 +597,7 @@ private fun CompletionRow(options: List<String>, onPick: (String) -> Unit) {
  */
 @Composable
 internal fun beancountHighlighting(
-    matches: List<Int> = emptyList(),
-    length: Int = 0,
+    matches: List<IntRange> = emptyList(),
     current: Int = -1,
 ): VisualTransformation {
     val scheme = MaterialTheme.colorScheme
@@ -541,10 +631,10 @@ internal fun beancountHighlighting(
                 }
             }
             // Matches over the colours, the current one stronger; only a background, so no offset moves.
-            matches.forEachIndexed { i, start ->
-                if (start + length <= text.text.length) {
+            matches.forEachIndexed { i, range ->
+                if (range.last < text.text.length) {
                     val tint = if (i == current) scheme.tertiaryContainer else scheme.secondaryContainer
-                    addStyle(SpanStyle(background = tint), start, start + length)
+                    addStyle(SpanStyle(background = tint), range.first, range.last + 1)
                 }
             }
         }

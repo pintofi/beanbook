@@ -43,4 +43,25 @@ class TextFindTest {
         assertEquals(text.length, TextFind.offsetOfLine(text, 9))
         assertEquals(listOf(4 until 7, 9 until 13), TextFind.lineRanges(text, setOf(2, 4, 3)))
     }
+
+    @Test fun `whole word and regex change what matches`() {
+        val text = "cat concat Cat cat."
+        assertEquals(listOf(0..2, 7..9, 11..13, 15..17), TextFind.findRanges(text, "cat", false))
+        assertEquals(listOf(0..2, 11..13, 15..17), TextFind.findRanges(text, "cat", false, wholeWord = true))
+        assertEquals(listOf(0..2, 15..17), TextFind.findRanges(text, "cat", true, wholeWord = true))
+        assertEquals(listOf(0..2, 7..9), TextFind.findRanges("cat 12 car 7", "ca.", true, regex = true))
+        assertEquals(emptyList<IntRange>(), TextFind.findRanges("a(b", "(", true, regex = true))
+        assertEquals(false, TextFind.isValid("(", regex = true))
+        assertEquals(true, TextFind.isValid("(", regex = false))
+    }
+
+    @Test fun `replacing one or all keeps the rest and reads groups in a regex`() {
+        val text = "USD 10, USD 20"
+        assertEquals("EUR 10, USD 20", TextFind.replaceOne(text, 0..2, "USD", "EUR", true))
+        assertEquals("USD 10, EUR 20", TextFind.replaceOne(text, 8..10, "USD", "EUR", true))
+        assertEquals("EUR 10, EUR 20" to 2, TextFind.replaceAll(text, "USD", "EUR", true))
+        assertEquals("10 USD, 20 USD" to 2, TextFind.replaceAll(text, """(USD) (\d+)""", "$2 $1", true, regex = true))
+        assertEquals("a\$1b" to 1, TextFind.replaceAll("axb", "x", "\$1", true))
+        assertEquals(null, TextFind.replaceAll(text, "(USD)", "$3", true, regex = true))
+    }
 }
