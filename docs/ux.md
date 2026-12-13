@@ -184,8 +184,8 @@ No account, no network. The first run is a welcome page, three introduction page
 six plain facts, each one something the app does: the ledger at a glance, working on it with the entry
 form, plain text files, attached documents, Fava's dashboard and plugins, and no third-party servers. That
 the app runs Beancount and Fava is said here once and then taken as read. A setup left half done offers to
-pick up where it was. **I already keep a Beancount ledger** goes straight to the ways in, and **New to
-plain-text double-entry accounting** opens the introduction.
+pick up where it was. **I already keep a Beancount ledger** goes straight to the ways in, and **Introduction to
+plain-text accounting** opens the introduction.
 
 **Introduction.** Three plain pages after the welcome: double-entry accounting (an entry adds up to zero,
 what it gives over simple tracking, five kinds of account, and a link to learn more), plain-text

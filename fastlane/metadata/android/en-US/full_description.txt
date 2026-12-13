@@ -1,7 +1,5 @@
 Beancount's plain-text double-entry accounting, on your device. Beancount and Fava run all on the device: take a glance at your net worth and account balances, view Fava's reports, and modify your ledger with Beanbook's comprehensive entry form, all from the device in your hand.
 
-New to plain-text double-entry accounting? The first screen has a short introduction.
-
 <b>What you can do</b>
 • Your ledger at a glance: a Home page with net worth and where the money went, a searchable Journal, and Balances for every account.
 • Show figures three ways, as Fava does: Units, At cost, or Market value.

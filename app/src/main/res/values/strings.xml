@@ -350,7 +350,7 @@
     <string name="welcome_fava_detail">Open Fava\'s dashboard and reports, and use Fava plugins.</string>
     <string name="welcome_servers">No third-party servers</string>
     <string name="welcome_servers_detail">Your data stays on your device, or on your own Fava server.</string>
-    <string name="welcome_new_title">New to plain-text double-entry accounting</string>
+    <string name="welcome_new_title">Introduction to plain-text accounting</string>
     <string name="welcome_new_detail">A short introduction, then set up your first ledger.</string>
     <string name="intro_double_entry_title">Double-entry accounting</string>
     <string name="intro_double_entry_lead">Every entry records where the money came from and where it went.</string>
