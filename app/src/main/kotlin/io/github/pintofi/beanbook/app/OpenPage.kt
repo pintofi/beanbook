@@ -33,6 +33,12 @@ internal object OpenPage {
      */
     const val DUE = "DUE"
 
+    /**
+     * What the "updates found" notice opens: Plugins, with the check run again if the answer was lost. The
+     * found updates live in memory only, and the app may have been closed since the scheduled check.
+     */
+    const val UPDATES = "UPDATES"
+
     /** The page the intent asks for, if it names one the app has. */
     fun from(intent: Intent?): String? = known(intent?.getStringExtra(EXTRA))
 
@@ -48,7 +54,7 @@ internal object OpenPage {
     /** [raw] when it is a surface or a More section of this app, otherwise null. */
     fun known(raw: String?): String? {
         val name = raw?.substringBefore('#') ?: return null
-        if (name == ADD || name == DUE) return name
+        if (name == ADD || name == DUE || name == UPDATES) return name
         val surface = name.substringBefore(':')
         val section = name.substringAfter(':', "")
         val surfaceOk = Surface.entries.any { it.name == surface }

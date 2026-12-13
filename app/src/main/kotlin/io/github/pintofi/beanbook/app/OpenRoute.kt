@@ -14,6 +14,8 @@ internal fun MainActivity.route(page: String?) {
         OpenPage.ADD -> addRequests++
         // A recreated activity or a replay from Recents only shows Home: a rotation must not reopen the form.
         OpenPage.DUE -> requestedSurface = page.replaceFirst(OpenPage.DUE, Surface.HOME.name)
+        // A replay only shows Plugins: the check is run again only by the tap itself (see openUpdates).
+        OpenPage.UPDATES -> requestedSurface = page.replaceFirst(OpenPage.UPDATES, OpenPage.PLUGINS)
         else -> requestedSurface = page
     }
 }
@@ -26,6 +28,7 @@ internal fun MainActivity.routeFromOutside(page: String?) {
     when (page?.substringBefore('#')) {
         OpenPage.ADD -> share.takeAdd()
         OpenPage.DUE -> openDue(page)
+        OpenPage.UPDATES -> openUpdates(page)
         else -> route(page)
     }
 }
@@ -44,6 +47,20 @@ internal fun MainActivity.openDue(page: String) {
         } else {
             route(page)
         }
+    }
+}
+
+/**
+ * The "updates found" notice was tapped. Plugins opens, and if the app was closed since the scheduled check, so
+ * the found updates are gone, the check runs again: the tap counts as the person asking. Otherwise the buttons
+ * would fall back to the version the catalogue pins.
+ */
+internal fun MainActivity.openUpdates(page: String) {
+    val app = applicationContext as BeancountApplication
+    route(page)
+    if (app.catalogueState.updates.value.isEmpty() && app.packagesState.updates.value.isEmpty()) {
+        app.catalogueState.checkForUpdates()
+        app.packagesState.checkForUpdates()
     }
 }
 

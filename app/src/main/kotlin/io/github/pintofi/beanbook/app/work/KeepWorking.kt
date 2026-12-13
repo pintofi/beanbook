@@ -143,9 +143,12 @@ object KeepWorking {
         val manager = context.getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "Work in progress", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Shown while Beanbook finishes something you started, such as " +
-                        "installing a plugin or saving an entry."
+                NotificationChannel(
+                    CHANNEL,
+                    context.getString(R.string.keep_working_channel),
+                    NotificationManager.IMPORTANCE_LOW,
+                ).apply {
+                    description = context.getString(R.string.keep_working_channel_description)
                     setShowBadge(false)
                 },
             )

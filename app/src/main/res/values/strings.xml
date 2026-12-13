@@ -620,6 +620,8 @@
     <string name="auto_install_confirm_title">Install updates by themselves?</string>
     <string name="turn_on">Turn on</string>
     <string name="auto_install_battery_note">Next, Android asks to let Beanbook run without battery limits, so an install is not cut short.</string>
+    <string name="keep_working_channel">Work in progress</string>
+    <string name="keep_working_channel_description">Shown while Beanbook finishes an install or a save.</string>
     <string name="battery_heading">Battery</string>
     <string name="battery_title">Allow background work</string>
     <string name="battery_granted">Granted</string>
