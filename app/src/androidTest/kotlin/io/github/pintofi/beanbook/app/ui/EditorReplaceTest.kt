@@ -6,6 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -76,5 +82,43 @@ class EditorReplaceTest {
         compose.onNodeWithText("Find in file").performTextInput("(")
         compose.onNodeWithText("Not a valid pattern").assertIsDisplayed()
         assertEquals("10 USD\n20 USD\ncat concat", text)
+    }
+
+    @Test fun aRegexReplacementCanUseGroups() {
+        show()
+        compose.onNodeWithText("Regex").performClick()
+        compose.onNodeWithText("Find in file").performTextInput("(\\d+) USD")
+        compose.onNodeWithText("Replace with").performTextInput("USD $1")
+        compose.onNodeWithText("Replace all").performClick()
+        assertEquals("USD 10\nUSD 20\ncat concat", text)
+    }
+
+    @Test fun goToLineStartsAtTheLineOfTheCaret() {
+        show()
+        compose.onAllNodes(hasSetTextAction())[0]
+            .performTextInputSelection(TextRange(text.indexOf("cat concat")))
+        compose.onNodeWithContentDescription("Go to line").performClick()
+        compose.onNode(hasSetTextAction() and hasText("3", substring = false)).assertIsDisplayed()
+    }
+
+    @Test fun theDiscardButtonOfARestoredDraftIsNotFlushWithTheEdge() {
+        compose.setContent {
+            MaterialTheme {
+                RawEditorScreen(
+                    files = listOf(file),
+                    state = EditorState.Editing(file, text, "sha", restoredDraft = true, draftIsStale = false),
+                    errors = emptyList(),
+                    message = null,
+                    onOpen = {},
+                    onClose = {},
+                    onTextChanged = {},
+                    onSave = {},
+                    onDiscardDraft = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Restored unsaved changes from your last session.").assertIsDisplayed()
+        val left = compose.onNodeWithText("Discard restored changes").getUnclippedBoundsInRoot().left
+        assertEquals("the button starts ${left} from the edge", true, left >= 12.dp)
     }
 }

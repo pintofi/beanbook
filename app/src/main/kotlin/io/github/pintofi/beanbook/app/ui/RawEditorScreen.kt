@@ -332,21 +332,20 @@ private fun Editor(
         }
 
         if (state.restoredDraft) {
-            Text(
-                text = if (state.draftIsStale) {
+            MessageBox(
+                if (state.draftIsStale) {
                     "Restored unsaved changes, but the file has changed since. Saving will be " +
                         "refused; copy what you need first."
                 } else {
                     "Restored unsaved changes from your last session."
                 },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.secondaryContainer)
-                    .padding(12.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                kind = if (state.draftIsStale) NoticeKind.ERROR else NoticeKind.INFO,
             )
-            OutlinedButton(onClick = onDiscardDraft) { Text(stringResource(R.string.discard_restored_changes)) }
+            OutlinedButton(
+                onClick = onDiscardDraft,
+                modifier = Modifier.padding(horizontal = 12.dp),
+            ) { Text(stringResource(R.string.discard_restored_changes)) }
         }
 
         message?.let { StatusLine(it, Modifier.padding(horizontal = 12.dp)) }
