@@ -39,7 +39,7 @@ ui/MirrorScreen.kt 6
 ui/PageReviewParts.kt 9
 ui/PageReviewScreen.kt 6
 ui/PluginsScreen.kt 46
-ui/ProjectScreens.kt 18
+ui/ProjectScreens.kt 17
 ui/QuickAddScreen.kt 28
 ui/RawEditorScreen.kt 4
 ui/RemoteScreen.kt 11

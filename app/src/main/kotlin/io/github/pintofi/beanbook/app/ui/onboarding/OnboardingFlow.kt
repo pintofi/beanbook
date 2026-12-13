@@ -102,9 +102,9 @@ fun OnboardingFlow(
     val update = setup::update
     when (draft.step) {
         SetupStep.WELCOME -> {
-            // Which page of the welcome is showing: 0 the welcome, 1 Beancount, 2 Fava. Kept across rotation and
-            // a killed process by saved state and never written to the setup draft, so reading a page is not
-            // taken for a setup in progress.
+            // Which page of the welcome is showing: 0 the welcome, then the three introduction pages. Kept across
+            // rotation and a killed process by saved state and never written to the setup draft, so reading a
+            // page is not taken for a setup in progress.
             var intro by rememberSaveable { mutableIntStateOf(0) }
             val toWays = { setup.go(SetupStep.WAYS_IN) }
             when (intro) {
@@ -114,12 +114,12 @@ fun OnboardingFlow(
                     onAlreadyKeepOne = toWays,
                     modifier = modifier,
                 )
-                1 -> IntroductionPage(
-                    IntroPage.BEANCOUNT, "Next", onPrimary = { intro = 2 }, onBack = { intro = 0 },
+                1, 2 -> IntroductionPage(
+                    IntroPage.entries[intro - 1], "Next", onPrimary = { intro += 1 }, onBack = { intro -= 1 },
                     modifier = modifier, skipLabel = "Skip to setup", onSkip = toWays,
                 )
                 else -> IntroductionPage(
-                    IntroPage.FAVA, "Set up a ledger", onPrimary = toWays, onBack = { intro = 1 },
+                    IntroPage.FIRST_LEDGER, "Set up a ledger", onPrimary = toWays, onBack = { intro = 2 },
                     modifier = modifier, skipLabel = "Skip to setup", onSkip = toWays,
                 )
             }
@@ -241,9 +241,9 @@ private fun WelcomePage(
             WhatThisIs()
             if (!resumable) {
                 WelcomeRow(
-                    "New to plain-text accounting",
-                    "Learn how Beancount works, then set up your first ledger.",
-                    "Get started. Opens a short introduction to Beancount and Fava.",
+                    stringResource(R.string.welcome_new_title),
+                    stringResource(R.string.welcome_new_detail),
+                    "Get started. Opens a short introduction to double-entry and plain-text accounting.",
                     onContinue,
                 )
                 WelcomeRow(
@@ -259,11 +259,6 @@ private fun WelcomePage(
                     onAlreadyKeepOne,
                 )
             }
-            Text(
-                stringResource(R.string.privacy_line),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             androidx.compose.foundation.layout.Spacer(Modifier.padding(bottom = 56.dp))
         }
     }

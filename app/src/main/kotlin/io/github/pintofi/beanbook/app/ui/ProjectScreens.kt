@@ -324,7 +324,7 @@ internal fun WelcomeHeader(mark: @Composable () -> Unit = { BeanbookMark(size = 
         mark()
         Text(stringResource(R.string.beanbook), style = MaterialTheme.typography.displaySmall)
         Text(
-            "Plain-text double-entry accounting, on your device.",
+            stringResource(R.string.welcome_tagline),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -332,45 +332,37 @@ internal fun WelcomeHeader(mark: @Composable () -> Unit = { BeanbookMark(size = 
 }
 
 /**
- * What the app does, before asking for anything.
- *
- * The screen used to open on two cards headed "Open an existing project" and "Start a new
- * project", which asks a decision of somebody who has not been told what they are deciding
- * about. These four lines are the answer, and they are deliberately **facts rather than
- * claims**: each one is either a property of the file format or something the app provably
- * does, so none of it is marketing that a user could later find untrue.
+ * What the app does, before asking for anything: one line on what it runs, then what it is
+ * good for. Each row is something the app provably does, so none of it is a claim a person
+ * could later find untrue.
  *
  * No illustrations and no screenshots of itself. The audience keeps books in a text editor;
- * a carousel of stock imagery would be the wrong register, and a tour of screens they have
- * not reached yet teaches nothing they can act on.
+ * a carousel of stock imagery would be the wrong register.
  */
 @Composable
 internal fun WhatThisIs() {
-    // Four facts hung off one rule, separated by hairlines: the same page the app uses for
+    Column(verticalArrangement = Arrangement.spacedBy(Measure.gap)) {
+        Text(stringResource(R.string.welcome_subhead), style = MaterialTheme.typography.titleMedium)
+        Text(
+            stringResource(R.string.welcome_lead),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    // Facts hung off one rule, separated by hairlines: the same page the app uses for
     // everything it states, so the first screen already teaches the second.
     RuledColumn {
-        Highlight(
-            "Your ledger is plain text",
-            "Ordinary Beancount files, kept in the app's storage on this phone. Export a copy or keep a mirror " +
-                "in a folder you choose, and Beancount on a computer reads them as they are.",
-        )
+        Highlight(stringResource(R.string.welcome_glance), stringResource(R.string.welcome_glance_detail))
         LedgerHairline()
-        Highlight(
-            "Beancount and Fava, running here",
-            "The same Beancount and the same Fava reports you would run on a computer. " +
-                "No account to make and no server to trust.",
-        )
+        Highlight(stringResource(R.string.welcome_work), stringResource(R.string.welcome_work_detail))
         LedgerHairline()
-        Highlight(
-            "Works with the network off",
-            stringResource(R.string.privacy_highlight),
-        )
+        Highlight(stringResource(R.string.welcome_text), stringResource(R.string.welcome_text_detail))
         LedgerHairline()
-        Highlight(
-            "Receipts kept with the entry",
-            "Photograph a receipt and file it against the transaction it belongs to, so the " +
-                "paper and the books stay together.",
-        )
+        Highlight(stringResource(R.string.welcome_documents), stringResource(R.string.welcome_documents_detail))
+        LedgerHairline()
+        Highlight(stringResource(R.string.welcome_fava), stringResource(R.string.welcome_fava_detail))
+        LedgerHairline()
+        Highlight(stringResource(R.string.welcome_servers), stringResource(R.string.welcome_servers_detail))
     }
 }
 

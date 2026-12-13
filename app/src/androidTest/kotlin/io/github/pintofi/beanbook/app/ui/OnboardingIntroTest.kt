@@ -26,7 +26,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The two pages on Beancount and Fava that sit between the welcome and the ways to add a ledger. */
+/** The three introduction pages that sit between the welcome and the ways to add a ledger. */
 @RunWith(AndroidJUnit4::class)
 class OnboardingIntroTest {
 
@@ -59,27 +59,31 @@ class OnboardingIntroTest {
         context.contentResolver.openOutputStream(uri)?.use { bitmap.compress(format, 100, it) }
     }
 
-    @Test fun getStartedLeadsThroughBothPagesToTheWaysIn() {
+    @Test fun getStartedLeadsThroughAllThreePagesToTheWaysIn() {
         flow(newSetup())
         picture("intro-welcome")
-        compose.onNodeWithContentDescription("Get started", substring = true).performClick()
-        compose.onNodeWithText("Free, open-source accounting software", substring = true).assertIsDisplayed()
-        picture("intro-beancount")
+        compose.onNodeWithContentDescription("Get started", substring = true).performScrollTo().performClick()
+        compose.onNodeWithText("Every entry records where", substring = true).assertIsDisplayed()
+        picture("intro-double-entry")
         compose.onNodeWithContentDescription("Next").performClick()
-        compose.onNodeWithText("The web interface made for Beancount", substring = true).assertIsDisplayed()
-        picture("intro-fava")
+        compose.onNodeWithText("Your books are ordinary text files", substring = true).assertIsDisplayed()
+        picture("intro-plain-text")
+        compose.onNodeWithContentDescription("Next").performClick()
+        compose.onNodeWithText("Setup creates the files", substring = true).assertIsDisplayed()
+        picture("intro-first-ledger")
         compose.onNodeWithContentDescription("Set up a ledger").performClick()
         compose.onNodeWithText("Choose your main Beancount file").performScrollTo().assertIsDisplayed()
     }
 
-    @Test fun eachPageEndsWithAReadMoreLink() {
+    @Test fun theFirstTwoPagesEndWithLinksToLearnMore() {
         flow(newSetup())
-        compose.onNodeWithContentDescription("Get started", substring = true).performClick()
-        compose.onNodeWithContentDescription("Read more about Beancount")
+        compose.onNodeWithContentDescription("Get started", substring = true).performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Read more about double-entry")
             .performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("Next").performClick()
-        compose.onNodeWithContentDescription("Read more about Fava")
-            .performScrollTo().assertIsDisplayed()
+        for (link in listOf("Read more about Beancount", "Read more about Fava", "Plain Text Accounting")) {
+            compose.onNodeWithContentDescription(link).performScrollTo().assertIsDisplayed()
+        }
     }
 
     @Test fun aPersonWhoKeepsALedgerIsOneTapFromTheWaysIn() {
@@ -88,30 +92,30 @@ class OnboardingIntroTest {
         compose.onNodeWithText("Choose your main Beancount file").performScrollTo().assertIsDisplayed()
     }
 
-    @Test fun skipToSetupWorksFromTheBeancountPage() {
+    @Test fun skipToSetupWorksFromTheFirstPage() {
         flow(newSetup())
-        compose.onNodeWithContentDescription("Get started", substring = true).performClick()
+        compose.onNodeWithContentDescription("Get started", substring = true).performScrollTo().performClick()
         compose.onNodeWithContentDescription("Skip to setup").performClick()
         compose.onNodeWithText("Choose your main Beancount file").performScrollTo().assertIsDisplayed()
     }
 
-    @Test fun skipToSetupWorksFromTheFavaPage() {
+    @Test fun skipToSetupWorksFromTheSecondPage() {
         flow(newSetup())
-        compose.onNodeWithContentDescription("Get started", substring = true).performClick()
-        compose.onNodeWithText("Free, open-source accounting software", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Get started", substring = true).performScrollTo().performClick()
+        compose.onNodeWithText("Every entry records where", substring = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("Next").performClick()
         compose.onNodeWithContentDescription("Skip to setup").performClick()
         compose.onNodeWithText("Choose your main Beancount file").performScrollTo().assertIsDisplayed()
     }
 
-    @Test fun backFromFavaGoesToBeancountAndTheIntroIsNotASetupInProgress() {
+    @Test fun backGoesOnePageAndTheIntroIsNotASetupInProgress() {
         val setup = newSetup()
         flow(setup)
-        compose.onNodeWithContentDescription("Get started", substring = true).performClick()
-        compose.onNodeWithText("Free, open-source accounting software", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Get started", substring = true).performScrollTo().performClick()
+        compose.onNodeWithText("Every entry records where", substring = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("Next").performClick()
         compose.onNodeWithContentDescription("Back").performClick()
-        compose.onNodeWithText("Free, open-source accounting software", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Every entry records where", substring = true).assertIsDisplayed()
         assertFalse("reading the pages is not a setup to pick up", setup.resumable)
     }
 
@@ -121,18 +125,20 @@ class OnboardingIntroTest {
         tester.setContent {
             MaterialTheme { OnboardingFlow(setup = setup, actions = actions, themeChoice = ThemeChoice.SYSTEM) }
         }
-        compose.onNodeWithContentDescription("Get started", substring = true).performClick()
-        compose.onNodeWithText("Free, open-source accounting software", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Get started", substring = true).performScrollTo().performClick()
+        compose.onNodeWithText("Every entry records where", substring = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("Next").performClick()
         tester.emulateSavedInstanceStateRestore()
-        compose.onNodeWithText("The web interface made for Beancount", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Your books are ordinary text files", substring = true).assertIsDisplayed()
     }
 
     @Test fun aboutReopensThePagesAndBackReturns() {
         compose.setContent { MaterialTheme { AboutSection(onOpenLicences = {}) } }
         compose.onNodeWithText("Beancount and Fava").performScrollTo().performClick()
-        compose.onNodeWithText("Free, open-source accounting software", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Every entry records where", substring = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("Next").performClick()
+        compose.onNodeWithContentDescription("Next").performClick()
+        compose.onNodeWithText("Setup creates the files", substring = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("Done").performClick()
         compose.onNodeWithText("Beancount and Fava").assertIsDisplayed()
     }
