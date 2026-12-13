@@ -152,6 +152,10 @@
     <string name="formproblems" translatable="false">formProblems</string>
     <string name="get_set">Get set</string>
     <string name="go_back_to_the_earlier_copy">Go back to the earlier copy</string>
+    <string name="update_busy">Could not start: another install is running. Try again when it ends.</string>
+    <string name="package_version">Version %1$s</string>
+    <string name="package_update_available">Update available: %1$s</string>
+    <string name="package_also_adds">Also adds %1$s</string>
     <string name="go_back_to_version">Go back to %1$s</string>
     <string name="go_back_to_version_of">Go back to %1$s of %2$s</string>
     <string name="go_back_to_the_earlier_packages">Go back to the earlier packages</string>

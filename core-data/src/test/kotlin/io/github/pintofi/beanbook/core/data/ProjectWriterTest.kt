@@ -7,6 +7,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -334,5 +336,35 @@ class ProjectWriterTest {
         val projectFiles = workspace.projectDir(projectId).walkTopDown().map { it.name }.toList()
         assertFalse(projectFiles.any { it.endsWith(".tmp") }, "temp files must not survive")
         assertFalse(projectFiles.contains("state"), "journal state must not live in the project")
+    }
+
+    @Test
+    fun `a save waits for an exclusive block, and the block waits for a save`() = runBlocking {
+        val file = newProject()
+        val w = writer()
+        val order = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val inside = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val release = kotlinx.coroutines.CompletableDeferred<Unit>()
+
+        val block = launch {
+            w.exclusive {
+                order += "block starts"
+                inside.complete(Unit)
+                release.await()
+                order += "block ends"
+            }
+        }
+        inside.await()
+        val save = launch {
+            w.append(projectId, file, "2026-01-02 note Assets:Cash \"after\"")
+            order += "save done"
+        }
+        delay(150)
+        assertEquals(listOf("block starts"), order.toList(), "the save must not run inside the block")
+        release.complete(Unit)
+        block.join()
+        save.join()
+
+        assertEquals(listOf("block starts", "block ends", "save done"), order.toList())
     }
 }

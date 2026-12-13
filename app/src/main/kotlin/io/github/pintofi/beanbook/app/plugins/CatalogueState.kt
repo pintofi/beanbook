@@ -312,7 +312,7 @@ class CatalogueState(
         if (_status.value is CatalogueStatus.Installing) return
         if (upgrade && id !in installer.installed()) return
         if (!CodeChanges.tryStart()) {
-            _message.value = CodeChanges.BUSY
+            _message.value = context.getString(io.github.pintofi.beanbook.app.R.string.update_busy)
             return
         }
         _status.value = CatalogueStatus.Installing(id)
@@ -505,7 +505,7 @@ class CatalogueState(
         val entry = catalogue.entries.firstOrNull { it.id == id }
         if (_status.value is CatalogueStatus.Installing) return
         if (!CodeChanges.tryStart()) {
-            _message.value = CodeChanges.BUSY
+            _message.value = context.getString(io.github.pintofi.beanbook.app.R.string.update_busy)
             return
         }
         scope.launch {
@@ -533,7 +533,7 @@ class CatalogueState(
         val entry = catalogue.entries.firstOrNull { it.id == id }
         if (_status.value is CatalogueStatus.Installing) return
         if (!CodeChanges.tryStart()) {
-            _message.value = CodeChanges.BUSY
+            _message.value = context.getString(io.github.pintofi.beanbook.app.R.string.update_busy)
             return
         }
         scope.launch {

@@ -464,9 +464,15 @@ private fun PackagesSection(
             grouped.forEach { pkg ->
                 item {
                     Column {
+                        val newer = packages.updates.firstOrNull { it.name == UpstreamRef.normalise(pkg.name) }
+                        val alsoAdds = if (newer == null) emptyList() else packages.updates.filter { it.from == null }
+                        val version = pkg.version?.let { stringResource(R.string.package_version, it) }
+                        val update = newer?.let { stringResource(R.string.package_update_available, it.to) }
+                        val adds = alsoAdds.takeIf { it.isNotEmpty() }
+                            ?.let { stringResource(R.string.package_also_adds, it.joinToString { a -> a.name }) }
                         FolioRow(
                             title = pkg.name,
-                            detail = pkg.version?.let { "Version $it" },
+                            detail = listOfNotNull(version, update, adds).joinToString("\n").ifEmpty { null },
                             icon = Icons.Outlined.Inventory2,
                         )
                         // The version this package had before it was last updated, kept for this button.
@@ -888,7 +894,7 @@ private fun CheckForUpdates(catalogue: io.github.pintofi.beanbook.app.plugins.Ca
  * stopped is followed by a check when this screen opens, so what it announced is listed here.
  */
 @Composable
-private fun AutomaticChecks(pluginSwitch: Boolean) {
+internal fun AutomaticChecks(pluginSwitch: Boolean, notificationsOn: Boolean? = null) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val app = context.applicationContext as? io.github.pintofi.beanbook.app.BeancountApplication ?: return
     val settings = app.updateSettings
@@ -931,6 +937,7 @@ private fun AutomaticChecks(pluginSwitch: Boolean) {
             label = { names.getValue(it) },
             describe = { "Check for updates ${names.getValue(it).lowercase()}" },
             maxLines = 1,
+            showCheck = false,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
@@ -946,7 +953,7 @@ private fun AutomaticChecks(pluginSwitch: Boolean) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (interval != io.github.pintofi.beanbook.app.plugins.UpdateInterval.OFF &&
-            !io.github.pintofi.beanbook.app.reminders.ReminderNotice.notificationsOn(context)
+            !(notificationsOn ?: io.github.pintofi.beanbook.app.reminders.ReminderNotice.notificationsOn(context))
         ) {
             Text(
                 stringResource(R.string.updates_notifications_off),

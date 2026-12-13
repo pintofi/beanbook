@@ -69,6 +69,9 @@ class PackagesState(
     private val restartEngine: suspend () -> Unit = {},
     /** Imports [modules] from [dir] as a fresh copy in the engine, and returns its answer as text. */
     private val probe: suspend (dir: File, modules: List<String>) -> String? = { _, _ -> null },
+    /** Runs the engine restart and import check with no save in progress; a save waits for it, and it for a save. */
+    private val withoutSaves: suspend (suspend () -> Pair<String, UpdateOutcome>) -> Pair<String, UpdateOutcome> =
+        { it() },
 ) {
     init {
         OnDemandPackages.recoverOnce(root)?.let { Diagnostics.i(TAG, it) }
@@ -150,7 +153,7 @@ class PackagesState(
         val found = selectUpdates(_updates.value, only)
         if (found.isEmpty() || _status.value !is PackagesStatus.Idle) return
         if (!CodeChanges.tryStart()) {
-            _message.value = CodeChanges.BUSY
+            _message.value = context.getString(io.github.pintofi.beanbook.app.R.string.update_busy)
             return
         }
         _status.value = PackagesStatus.Fetching("updates")
@@ -203,11 +206,11 @@ class PackagesState(
         names: List<String>,
         kept: String,
         notKept: (String) -> String,
-    ): Pair<String, UpdateOutcome> {
+    ): Pair<String, UpdateOutcome> = withoutSaves {
         val modules = withContext(Dispatchers.IO) { fetcher.importNamesOf(names) }
         restartEngine()
         val reason = if (modules.isEmpty()) null else probeFailure(probe(root, modules))
-        return if (reason == null) {
+        if (reason == null) {
             withContext(Dispatchers.IO) {
                 swap.proven()
                 swap.discardPrevious()
@@ -233,7 +236,7 @@ class PackagesState(
     fun goBackOne(name: String) {
         if (_status.value !is PackagesStatus.Idle || name !in _kept.value) return
         if (!CodeChanges.tryStart()) {
-            _message.value = CodeChanges.BUSY
+            _message.value = context.getString(io.github.pintofi.beanbook.app.R.string.update_busy)
             return
         }
         val earlier = _kept.value.getValue(name)
@@ -297,7 +300,7 @@ class PackagesState(
     fun goBack() {
         if (_status.value !is PackagesStatus.Idle) return
         if (!CodeChanges.tryStart()) {
-            _message.value = CodeChanges.BUSY
+            _message.value = context.getString(io.github.pintofi.beanbook.app.R.string.update_busy)
             return
         }
         scope.launch {
@@ -387,7 +390,7 @@ class PackagesState(
         val pending = _status.value as? PackagesStatus.Confirming ?: return
         if (!CodeChanges.tryStart()) {
             _status.value = PackagesStatus.Idle
-            _message.value = CodeChanges.BUSY
+            _message.value = context.getString(io.github.pintofi.beanbook.app.R.string.update_busy)
             return
         }
         _status.value = PackagesStatus.Fetching(pending.request)
@@ -433,7 +436,7 @@ class PackagesState(
     fun removeAll() {
         if (_status.value !is PackagesStatus.Idle) return
         if (!CodeChanges.tryStart()) {
-            _message.value = CodeChanges.BUSY
+            _message.value = context.getString(io.github.pintofi.beanbook.app.R.string.update_busy)
             return
         }
         scope.launch {

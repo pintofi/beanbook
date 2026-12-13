@@ -162,6 +162,12 @@ class ProjectWriter(
     private val lock = Mutex()
 
     /**
+     * Runs [block] while no save is running and none can start: they wait for it. For what must not meet a
+     * save half way, such as restarting the engine that validates it. [block] must not save, or it waits on itself.
+     */
+    suspend fun <T> exclusive(block: suspend () -> T): T = lock.withLock { block() }
+
+    /**
      * Replaces [expectedText] at [file] with [newText], refusing if the file changed
      * underneath (invariant 6: a retry must not duplicate or clobber).
      */

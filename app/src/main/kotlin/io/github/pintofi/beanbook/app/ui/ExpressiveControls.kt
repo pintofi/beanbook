@@ -80,6 +80,8 @@ fun <T> ConnectedChoiceRow(
     colors: ToggleButtonColors = connectedChoiceColours(),
     border: BorderStroke? = null,
     maxLines: Int = Int.MAX_VALUE,
+    /** False for a short row, where the tick would take the room the label needs; the colour still says which. */
+    showCheck: Boolean = true,
 ) {
     BoxWithConstraints(modifier = modifier) {
         // A label may wrap between words, but never inside one: "Mar / ket / val / ue" is not a
@@ -93,7 +95,7 @@ fun <T> ConnectedChoiceRow(
             ) {
                 options.forEach { option ->
                     ChoiceButton(
-                        option, option == selected, onSelect, label, describe, colors, border, maxLines,
+                        option, option == selected, onSelect, label, describe, colors, border, maxLines, showCheck,
                         shapes = connectedShapes(0, 1),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -111,7 +113,7 @@ fun <T> ConnectedChoiceRow(
             ) {
                 options.forEachIndexed { index, option ->
                     ChoiceButton(
-                        option, option == selected, onSelect, label, describe, colors, border, maxLines,
+                        option, option == selected, onSelect, label, describe, colors, border, maxLines, showCheck,
                         shapes = connectedShapes(index, options.size),
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
@@ -145,6 +147,7 @@ private fun <T> ChoiceButton(
     colors: ToggleButtonColors,
     border: BorderStroke?,
     maxLines: Int,
+    showCheck: Boolean,
     shapes: ToggleButtonShapes,
     modifier: Modifier,
 ) {
@@ -165,7 +168,7 @@ private fun <T> ChoiceButton(
         elevation = null,
         border = border,
         contentPadding = ConnectedChoicePadding,
-        icon = if (chosen) {
+        icon = if (chosen && showCheck) {
             { Icon(Icons.Filled.Check, contentDescription = null) }
         } else {
             null

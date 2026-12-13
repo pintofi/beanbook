@@ -144,4 +144,19 @@ class WheelFetcherTest {
         assertEquals(listOf(missing), checked.unavailable)
         assertTrue(checked.wheels.isEmpty())
     }
+
+    private fun pypiAnswer(yanked: Boolean) = """
+        {"info": {"version": "2.0"}, "urls": [
+          {"filename": "demo-2.0-py3-none-any.whl", "url": "https://files.pythonhosted.org/demo-2.0.whl",
+           "yanked": $yanked, "digests": {"sha256": "ab"}}
+        ]}
+    """.trimIndent()
+
+    @Test fun aWithdrawnReleaseIsNotOfferedButAnOrdinaryOneIs() {
+        val withdrawn = io.github.pintofi.beanbook.app.packages.pypiWheel("demo", pypiAnswer(true)) { false }
+        val ordinary = io.github.pintofi.beanbook.app.packages.pypiWheel("demo", pypiAnswer(false)) { false }
+
+        assertEquals(null, withdrawn)
+        assertEquals("2.0", ordinary?.version)
+    }
 }
