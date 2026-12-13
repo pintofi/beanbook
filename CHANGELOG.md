@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The diagnostic log now removes `access_token`, `client_secret` and similar values, a bare Bearer token and signed-URL parts. ([#603])
+- Updating fava-portfolio-returns no longer fails on a missing SciPy, for this release and for later ones that keep the same file. ([#600])
 - A plugin update that is stopped before it has loaded is undone, and two installs can no longer run at once. ([#592])
 - A plugin update that does not load, and other failed actions, now open in a dialog with the reason instead of a note far down the screen. ([#590])
 - The What's new sheet no longer shows empty brackets where an entry named an issue. ([#554])
@@ -551,5 +552,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#594]: https://github.com/pintofi/beanbook/issues/594
 [#595]: https://github.com/pintofi/beanbook/issues/595
 [#598]: https://github.com/pintofi/beanbook/issues/598
+[#600]: https://github.com/pintofi/beanbook/issues/600
 [#601]: https://github.com/pintofi/beanbook/issues/601
 [#603]: https://github.com/pintofi/beanbook/issues/603
