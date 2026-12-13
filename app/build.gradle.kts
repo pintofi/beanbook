@@ -285,6 +285,8 @@ dependencies {
     implementation(libs.telephoto.zoomable)
     implementation(libs.reorderable)
     implementation(libs.androidx.work.runtime)
+    // Tests only: lets a test run the update jobs by hand, with time and constraints set. Not in the app.
+    androidTestImplementation(libs.androidx.work.testing)
     implementation(libs.argon2kt)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime)
