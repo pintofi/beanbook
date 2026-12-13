@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -64,5 +66,15 @@ class AutoInstallSwitchTest {
         compose.onNodeWithText("Install plugin updates by themselves").performClick()
         compose.waitForIdle()
         assertEquals(listOf(false), changes)
+    }
+
+    @Test
+    fun theSwitchReportsItsStateToTalkBack() {
+        render(startOn = false)
+        compose.onNodeWithText("Install plugin updates by themselves").assertIsOff()
+        compose.onNodeWithText("Install plugin updates by themselves").performClick()
+        compose.onNodeWithText("Turn on").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Install plugin updates by themselves").assertIsOn()
     }
 }

@@ -316,6 +316,7 @@ class BeancountApplication : Application() {
                     .probe(dir.absolutePath, modules.joinToString(","), currentPluginPolicy().allowsAndroidBridge)
                     .getOrNull()
             },
+            withoutSaves = { writer.exclusive(it) },
         )
     }
 

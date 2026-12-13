@@ -12,8 +12,6 @@ import kotlinx.coroutines.sync.Mutex
 object CodeChanges {
     private val turn = Mutex()
 
-    const val BUSY = "Could not start: another install is running. Try again when it ends."
-
     fun tryStart(): Boolean = turn.tryLock()
 
     fun finish() {

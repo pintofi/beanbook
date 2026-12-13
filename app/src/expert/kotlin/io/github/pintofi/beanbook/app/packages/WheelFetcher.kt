@@ -657,27 +657,7 @@ class WheelFetcher(
      */
     private fun fromPyPI(name: String): Wheel? {
         val body = get("https://pypi.org/pypi/$name/json") ?: return null
-        val root = JSONObject(body)
-        val version = root.getJSONObject("info").getString("version")
-        val files = root.getJSONArray("urls")
-        for (index in 0 until files.length()) {
-            val file = files.getJSONObject(index)
-            // A release its author withdrew is never offered, as pip does not pick one for a plain install.
-            if (file.optBoolean("yanked")) continue
-            val filename = file.getString("filename")
-            val pure = filename.endsWith("-py3-none-any.whl") ||
-                filename.endsWith("-py2.py3-none-any.whl")
-            val android = isAndroidWheelForThisDevice(filename)
-            if (!pure && !android) continue
-            return Wheel(
-                name = name,
-                version = version,
-                url = file.getString("url"),
-                sha256 = file.getJSONObject("digests").getString("sha256"),
-                native = !pure,
-            )
-        }
-        return null
+        return pypiWheel(name, body, ::isAndroidWheelForThisDevice)
     }
 
     /**
@@ -827,3 +807,28 @@ internal fun androidWheelFits(filename: String, arch: String): Boolean {
 /** The oldest Android this app runs on; a wheel needing a newer one would fail to load. */
 private const val MIN_API = 29
 
+/**
+ * The wheel to take from PyPI's answer for [name]: the first file of the latest release that is pure Python or
+ * built for this device ([androidFits]), skipping any file its author withdrew (`yanked`).
+ */
+internal fun pypiWheel(name: String, body: String, androidFits: (String) -> Boolean): Wheel? {
+    val root = JSONObject(body)
+    val version = root.getJSONObject("info").getString("version")
+    val files = root.getJSONArray("urls")
+    for (index in 0 until files.length()) {
+        val file = files.getJSONObject(index)
+        // A release its author withdrew is never offered, as pip does not pick one for a plain install.
+        if (file.optBoolean("yanked")) continue
+        val filename = file.getString("filename")
+        val pure = filename.endsWith("-py3-none-any.whl") || filename.endsWith("-py2.py3-none-any.whl")
+        if (!pure && !androidFits(filename)) continue
+        return Wheel(
+            name = name,
+            version = version,
+            url = file.getString("url"),
+            sha256 = file.getJSONObject("digests").getString("sha256"),
+            native = !pure,
+        )
+    }
+    return null
+}
