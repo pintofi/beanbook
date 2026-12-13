@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Diagnostics: hold a line to select several, then copy or share them; a notice appears after a crash. ([#603])
+- The file editor suggests accounts, payees, tags, links, currencies and directives as you type, following Fava's rules. ([#605])
 - The file editor has a find bar: match count, next and previous, and match case. ([#595])
 - Each package with an update has its own Update button in Plugins, beside Update packages for all of them. ([#598])
 - A short tour of the app, shown once after setup, explains each part. ([#591])
@@ -553,3 +554,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#598]: https://github.com/pintofi/beanbook/issues/598
 [#601]: https://github.com/pintofi/beanbook/issues/601
 [#603]: https://github.com/pintofi/beanbook/issues/603
+[#605]: https://github.com/pintofi/beanbook/issues/605

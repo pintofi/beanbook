@@ -51,6 +51,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import io.github.pintofi.beanbook.core.domain.EditorCompletion
+import io.github.pintofi.beanbook.core.domain.LedgerVocabulary
 import io.github.pintofi.beanbook.core.domain.TextFind
 import io.github.pintofi.beanbook.core.domain.LedgerError
 
@@ -100,6 +102,7 @@ fun RawEditorScreen(
     onDiscardDraft: () -> Unit,
     modifier: Modifier = Modifier,
     twoPane: Boolean = false,
+    vocabulary: LedgerVocabulary? = null,
 ) {
     if (twoPane) {
         // List and editor side by side. On a wide window the one-at-a-time flow means
@@ -123,6 +126,7 @@ fun RawEditorScreen(
                         onTextChanged = onTextChanged,
                         onSave = onSave,
                         onDiscardDraft = onDiscardDraft,
+                        vocabulary = vocabulary,
                         modifier = Modifier,
                     )
                 }
@@ -141,6 +145,7 @@ fun RawEditorScreen(
             onTextChanged = onTextChanged,
             onSave = onSave,
             onDiscardDraft = onDiscardDraft,
+            vocabulary = vocabulary,
             modifier = modifier,
         )
     }
@@ -184,6 +189,7 @@ private fun Editor(
     onTextChanged: (String) -> Unit,
     onSave: () -> Unit,
     onDiscardDraft: () -> Unit,
+    vocabulary: LedgerVocabulary?,
     modifier: Modifier,
 ) {
     // The draft is written when the editor leaves the screen — including when the process
@@ -214,6 +220,18 @@ private fun Editor(
     fun goTo(i: Int) {
         current = i
         if (i in matches.indices) field = value.copy(selection = TextRange(matches[i], matches[i] + query.length))
+    }
+
+    // What the caret is completing, from the line before it. Hidden after a pick until the text changes again.
+    var picked by remember(state.file.absolutePath) { mutableStateOf<String?>(null) }
+    val completion = remember(value.text, value.selection, vocabulary, picked) {
+        if (vocabulary == null || !value.selection.collapsed || picked == value.text) {
+            null
+        } else {
+            EditorCompletion.at(value.text, value.selection.start)?.let { context ->
+                EditorCompletion.suggestions(context, vocabulary).takeIf { it.isNotEmpty() }?.let { context to it }
+            }
+        }
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -293,6 +311,15 @@ private fun Editor(
                 current = at,
             ),
         )
+        completion?.let { (context, options) ->
+            CompletionRow(options) { choice ->
+                val insert = EditorCompletion.insertion(context, choice)
+                val text = value.text.substring(0, context.from) + insert + value.text.substring(value.selection.start)
+                field = TextFieldValue(text, TextRange(context.from + insert.length))
+                picked = text
+                onTextChanged(text)
+            }
+        }
         if (finding) {
             EditorFindBar(
                 query = query,
@@ -309,6 +336,28 @@ private fun Editor(
     }
 }
 
+
+/**
+ * The suggestions for what is being typed, in a row that sits above the keyboard. Not a popup: a popup over the
+ * soft keyboard is where the entry form's suggestions broke, and a row cannot cover the line being typed.
+ */
+@Composable
+private fun CompletionRow(options: List<String>, onPick: (String) -> Unit) {
+    androidx.compose.foundation.lazy.LazyRow(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(options, key = { it }) { option ->
+            val cd = stringResource(R.string.editor_insert_suggestion, option)
+            androidx.compose.material3.AssistChip(
+                onClick = { onPick(option) },
+                label = { Text(option, maxLines = 1) },
+                modifier = Modifier.semantics { contentDescription = cd },
+            )
+        }
+    }
+}
 
 /**
  * Colours Beancount source in the editor without touching a character of it.
