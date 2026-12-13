@@ -46,3 +46,15 @@ fun parseLogLines(lines: List<String>): List<LogLine> {
     }
     return out
 }
+
+/** The entries with these [ids] as written, oldest first, so a copied selection reads like the log. */
+fun joinSelected(lines: List<LogLine>, ids: Set<Int>): String =
+    lines.filter { it.id in ids }.sortedBy { it.id }.joinToString("\n") { it.raw }
+
+/** The ids of the rows from [a] to [b] inclusive in the order [shown] lists them, whichever comes first. */
+fun idsBetween(shown: List<LogLine>, a: Int, b: Int): Set<Int> {
+    val from = shown.indexOfFirst { it.id == a }
+    val to = shown.indexOfFirst { it.id == b }
+    if (from < 0 || to < 0) return setOfNotNull(shown.getOrNull(to)?.id)
+    return shown.subList(minOf(from, to), maxOf(from, to) + 1).map { it.id }.toSet()
+}

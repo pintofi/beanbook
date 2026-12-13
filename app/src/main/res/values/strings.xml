@@ -594,6 +594,25 @@
     <string name="diagnostics_no_match">No lines match. Clear the search or turn on more levels.</string>
     <string name="diagnostics_newest">Newest</string>
     <string name="diagnostics_newest_cd">Jump to the newest line</string>
+    <string name="diagnostics_select_row">Select</string>
+    <string name="diagnostics_lines_copied">The lines are on the clipboard.</string>
+    <string name="diagnostics_report_copied">The report is on the clipboard.</string>
+    <string name="diagnostics_report_failed">The report could not be written, so nothing was shared.</string>
+    <string name="diagnostics_nothing_to_share">Nothing on this device could take the report.</string>
+    <string name="diagnostics_share_subject">Beanbook diagnostics</string>
+    <string name="diagnostics_share_chooser">Share the report</string>
+    <string name="diagnostics_crash_banner">The app stopped unexpectedly at %1$s. Share the report so the cause can be found.</string>
+    <string name="diagnostics_select_all">Select all</string>
+    <string name="diagnostics_deselect">Deselect</string>
+    <string name="diagnostics_copy_selected">Copy</string>
+    <string name="diagnostics_share_selected">Share</string>
+    <string name="diagnostics_selection_done">Done</string>
+    <string name="diagnostics_row_selected">Selected</string>
+    <string name="diagnostics_row_not_selected">Not selected</string>
+    <string name="diagnostics_clear_confirm_cd">Confirm clearing the log</string>
+    <string name="diagnostics_size_bytes">%1$d bytes</string>
+    <string name="diagnostics_size_kb">%1$d KB</string>
+    <plurals name="diagnostics_selected"><item quantity="one">%1$d selected</item><item quantity="other">%1$d selected</item></plurals>
     <string name="diagnostics_line_copied">The line is on the clipboard.</string>
     <string name="diagnostics_summary">%1$s · %2$s kept on this device</string>
     <string name="diagnostics_chip_on">Showing %1$s</string>

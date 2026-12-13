@@ -37,6 +37,8 @@ class DiagnosticsScreenTest {
     private var reads = 0
 
     private val copied = mutableListOf<String>()
+    private val copiedLines = mutableListOf<String>()
+    private val shared = mutableListOf<String>()
     private var systemReads = 0
 
     private fun show() {
@@ -55,6 +57,8 @@ class DiagnosticsScreenTest {
                         listOf("12-12 19:20:53.706 W/Other( 12): from android")
                     },
                     onCopyLine = { copied += it },
+                    onCopyLines = { copiedLines += it },
+                    onShareText = { shared += it },
                 )
             }
         }
@@ -94,16 +98,61 @@ class DiagnosticsScreenTest {
         lines += "2026-12-12 19:14:49.000 I/Ledger: ledger loaded"
     }
 
-    @Test fun tapOpensTheWholeLineAndLongPressCopiesItAsWritten() {
+    @Test fun tapOpensTheWholeLineAndTheButtonCopiesItAsWritten() {
         entries()
         show()
         compose.waitUntilAtLeastOneExists(hasText("ledger loaded"))
 
         compose.onNodeWithText("engine failed", substring = true).performClick()
-        compose.onNodeWithText("Copy line").assertIsDisplayed()
-        compose.onNodeWithText("engine failed", substring = true).performTouchInput { longClick() }
+        compose.onNodeWithText("Copy line").performClick()
 
         assertEquals(listOf(lines.take(2).joinToString("\n")), copied)
+    }
+
+    @Test fun longPressSelectsAndCopyJoinsTheChosenLinesOldestFirst() {
+        entries()
+        show()
+        compose.waitUntilAtLeastOneExists(hasText("ledger loaded"))
+
+        compose.onNodeWithText("ledger loaded").performTouchInput { longClick() }
+        compose.onNodeWithText("1 selected").assertIsDisplayed()
+        compose.onNodeWithText("engine failed", substring = true).performClick()
+        compose.onNodeWithText("2 selected").assertIsDisplayed()
+        compose.onNodeWithText("Copy").performClick()
+
+        assertEquals(listOf(lines.joinToString("\n")), copiedLines)
+        compose.onNodeWithText("Share").performClick()
+        assertEquals(listOf(lines.joinToString("\n")), shared)
+        assertEquals("a selection copies nothing as a single line", emptyList<String>(), copied)
+    }
+
+    @Test fun doneAndSwitchingTabsEndTheSelection() {
+        entries()
+        show()
+        compose.waitUntilAtLeastOneExists(hasText("ledger loaded"))
+
+        compose.onNodeWithText("ledger loaded").performTouchInput { longClick() }
+        compose.onNodeWithText("Done").performClick()
+        compose.onAllNodesWithText("1 selected").assertCountEquals(0)
+
+        compose.onNodeWithText("ledger loaded").performTouchInput { longClick() }
+        compose.onNodeWithText("System").performClick()
+        compose.onAllNodesWithText("1 selected").assertCountEquals(0)
+    }
+
+    @Test fun aCrashInTheLogShowsABannerAboveTheLines() {
+        lines.clear()
+        lines += "2026-12-12 19:14:48.266 E/Diagnostics: crash on main: boom"
+        show()
+
+        compose.waitUntilAtLeastOneExists(hasText("The app stopped unexpectedly", substring = true))
+    }
+
+    @Test fun anEmptyLogSaysSoInANotice() {
+        lines.clear()
+        show()
+
+        compose.waitUntilAtLeastOneExists(hasText("Nothing recorded yet."))
     }
 
     @Test fun turningOffAnErrorChipHidesErrors() {
