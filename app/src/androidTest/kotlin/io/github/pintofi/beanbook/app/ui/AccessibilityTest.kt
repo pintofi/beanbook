@@ -304,13 +304,16 @@ class AccessibilityTest {
         // so it is on screen whatever the content does.
         compose.onNodeWithContentDescription("Get started", substring = true).assertExists()
         assertAccessible()
-        compose.onNodeWithContentDescription("Get started", substring = true).performClick()
+        compose.onNodeWithContentDescription("Get started", substring = true).performScrollTo().performClick()
 
-        // The two introduction pages sit between the welcome and the ways in.
-        compose.onNodeWithText("Free, open-source accounting software", substring = true).assertExists()
+        // The three introduction pages sit between the welcome and the ways in.
+        compose.onNodeWithText("Every entry records where", substring = true).assertExists()
         assertAccessible()
         compose.onNodeWithContentDescription("Next").performClick()
-        compose.onNodeWithText("The web interface made for Beancount", substring = true).assertExists()
+        compose.onNodeWithText("Your books are ordinary text files", substring = true).assertExists()
+        assertAccessible()
+        compose.onNodeWithContentDescription("Next").performClick()
+        compose.onNodeWithText("Setup creates the files", substring = true).assertExists()
         assertAccessible()
         compose.onNodeWithContentDescription("Set up a ledger").performClick()
 
