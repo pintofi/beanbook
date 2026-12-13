@@ -359,11 +359,13 @@ class WheelFetcher(
     }
 
     /** Copies the files [name]'s own RECORD lists, and its metadata, to `.kept/<name>` in [into], with its record. */
-    private fun keepCopy(into: File, name: String) {
+    internal fun keepCopy(into: File, name: String) {
         val dists = distInfos(into, name)
-        if (dists.isEmpty()) return
         val kept = File(into, "$KEPT/$name")
         kept.deleteRecursively()
+        // With no RECORD there is no telling which files are the package's, so nothing is kept and no Go back is
+        // offered; the update itself still goes ahead.
+        if (dists.isEmpty() || recordedFiles(into, name).isEmpty()) return
         runCatching {
             recordedFiles(into, name).forEach { relative ->
                 val from = File(into, relative)

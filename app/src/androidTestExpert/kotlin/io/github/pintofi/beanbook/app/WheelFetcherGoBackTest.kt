@@ -80,4 +80,25 @@ class WheelFetcherGoBackTest {
 
         assertEquals(setOf("numpy", "pandas"), fetcher.importNamesOf(listOf("numpy")).toSet())
     }
+
+    @Test
+    fun aPackageWithNoRecordIsNotKeptSoNoGoBackIsOffered() {
+        pkg(root, "numpy", "2.1.0")
+        File(root, "numpy-2.1.0.dist-info/RECORD").delete()
+
+        fetcher.keepCopy(root, "numpy")
+
+        assertTrue(fetcher.keptVersions().isEmpty())
+        assertFalse(File(root, ".kept/numpy").exists())
+    }
+
+    @Test
+    fun aPackageWithARecordIsKeptWithItsFiles() {
+        pkg(root, "numpy", "2.1.0")
+
+        fetcher.keepCopy(root, "numpy")
+
+        assertEquals(mapOf("numpy" to "2.1.0"), fetcher.keptVersions())
+        assertTrue(File(root, ".kept/numpy/numpy/__init__.py").isFile)
+    }
 }
