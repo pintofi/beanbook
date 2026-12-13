@@ -619,6 +619,11 @@
     <string name="update_notice_not_kept_text">It did not load, so the earlier version is back. Open Plugins.</string>
     <string name="auto_install_confirm_title">Install updates by themselves?</string>
     <string name="turn_on">Turn on</string>
+    <string name="auto_install_battery_note">Next, Android asks to let Beanbook run without battery limits, so an install is not cut short.</string>
+    <string name="battery_heading">Battery</string>
+    <string name="battery_title">Allow background work</string>
+    <string name="battery_granted">Granted</string>
+    <string name="battery_detail">Lets installs and checks you turn on finish without Android stopping them. Optional.</string>
     <string name="auto_install_plugins_title">Install plugin updates by themselves</string>
     <string name="auto_install_plugins_detail">Only on Wi-Fi with battery to spare, and never while Beanbook is open.</string>
     <string name="auto_install_plugins_confirm">New plugin code will run without you seeing it first, and plugins can read and change your whole ledger. An update that does not load is undone.</string>

@@ -60,7 +60,8 @@ Android builds publish no digest, so they are never installed by themselves. Plu
 updated by themselves either. An update that does not load is undone, one notice says so, and that version is
 not tried by itself again. The earlier version is kept, as for a tap. While it installs, the same "keep working" notice as for a tapped install is shown, so
 Android does not end the app half way. Android only lets a background job show it for some apps, such as those
-excluded from battery optimisation. Where it refuses, the install carries on without it, and if Android ends the
+excluded from battery optimisation, so the setup's last step and the confirmation for either switch offer to
+ask for that. Where it refuses, the install carries on without it, and if Android ends the
 app anyway, the earlier version is put back at the next start. Plugins and packages are decided separately: one
 can be on while the other is off.
 

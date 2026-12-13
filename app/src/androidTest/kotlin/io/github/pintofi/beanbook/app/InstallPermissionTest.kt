@@ -3,6 +3,7 @@ package io.github.pintofi.beanbook.app
 import android.content.pm.PackageManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +41,16 @@ class InstallPermissionTest {
                 "updating a sideloaded build is download-and-open. $install is declared, " +
                 "so something reintroduced it. Declared: $declared",
             declared.contains(install),
+        )
+    }
+
+    /** Only the Expert edition installs in the background, so only it may ask to be left out of battery limits. */
+    @Test fun onlyExpertMayAskToIgnoreBatteryOptimisation() {
+        val declared = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+            .requestedPermissions?.toList().orEmpty()
+        assertEquals(
+            io.github.pintofi.beanbook.app.work.BatteryExemption.available,
+            declared.contains("android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"),
         )
     }
 }

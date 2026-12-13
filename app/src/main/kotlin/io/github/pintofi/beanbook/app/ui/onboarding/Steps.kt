@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
@@ -515,6 +516,11 @@ internal fun GetSetStep(
         }
     }
 
+    if (io.github.pintofi.beanbook.app.work.BatteryExemption.available) {
+        FolioHeading(stringResource(R.string.battery_heading))
+        FolioGroup { item { BatteryRow() } }
+    }
+
     FolioHeading("A copy in a folder")
     FolioGroup {
         item {
@@ -603,3 +609,27 @@ private fun factsLine(f: LedgerFacts, imported: Boolean): String {
 }
 
 private fun Modifier.fillMaxSize(): Modifier = this.then(Modifier.fillMaxWidth())
+
+/**
+ * The row that lets Beanbook's background work run without battery limits. Greyed and saying so once it is
+ * given; read again when the person comes back from Android's prompt.
+ */
+@Composable
+private fun BatteryRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var granted by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(io.github.pintofi.beanbook.app.work.BatteryExemption.granted(context))
+    }
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
+    ) { granted = io.github.pintofi.beanbook.app.work.BatteryExemption.granted(context) }
+    FolioRow(
+        title = stringResource(if (granted) R.string.battery_granted else R.string.battery_title),
+        detail = stringResource(R.string.battery_detail),
+        icon = androidx.compose.material.icons.Icons.Outlined.Sync,
+        onClick = {
+            runCatching { ask.launch(io.github.pintofi.beanbook.app.work.BatteryExemption.request(context)) }
+        },
+        enabled = !granted,
+    )
+}
