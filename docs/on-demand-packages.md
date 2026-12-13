@@ -127,12 +127,22 @@ they now need. It runs when you tap it, or at the interval you chose under **Che
 - **How an update is applied.** It is built in a copy of the packages beside the folder in use. Every wheel's
   digest is checked before it is unpacked, the old files of a replaced package are removed from the copy by
   its `RECORD`, and only then does the copy take the folder's place, with the folder it replaced kept as
-  `ondemand-previous`. The folder in use is not touched until that switch.
+  `ondemand-previous` until the new packages are proved. The folder in use is not touched until that switch.
+  Before a package's files are removed from the copy, they are kept, one earlier version per package, in
+  `ondemand/.kept/<name>`, listed by the same `RECORD`.
+- **Needs are checked first.** The packages' own `Requires-Dist` lines are compared with what would be
+  installed, and a change that would newly leave a package without a version it states it needs is refused
+  and names both packages, so nothing changes. Lines with markers, specifiers that cannot be read and packages
+  the app carries are not checked; the import check below is what is left to catch those. If there is not
+  enough free space to prepare the copy, nothing changes either.
 - **Proved before it is kept.** The engine restarts, and the changed packages' top-level modules are imported
-  in the new process (`probePlugins`). If they import, the update is kept. If they do not, or the app is
-  stopped before the answer, the earlier packages come back by themselves.
-- **Going back** swaps the two folders and downloads nothing. One earlier copy is kept, which costs the
-  space of the packages that changed; Remove every fetched package removes both.
+  in the new process (`probePlugins`), together with the packages whose metadata says they need one of them.
+  If they import, the update is kept and `ondemand-previous` is deleted. If they do not, or the app is stopped
+  before the answer, the earlier packages come back by themselves.
+- **Going back** is per package: **Go back to <version>** under a package puts its earlier files back and
+  downloads nothing. It is tried the same way, and refused when a package that is there needs the newer
+  version ("Go back the other package first"). The kept version costs the space of that package alone, and
+  is used up by going back; Remove every fetched package removes all of them. It is never backed up.
 
 What this cannot tell you: where a Chaquopy wheel actually came from (only HTTPS stands behind it), whether
 a plugin of yours still works with a newer package (the probe proves the package imports, not that your code

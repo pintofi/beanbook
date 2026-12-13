@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.core.data.PluginIntegrity
+import io.github.pintofi.beanbook.core.data.UpstreamRef
 import io.github.pintofi.beanbook.core.domain.PluginPolicy
 import io.github.pintofi.beanbook.app.packages.PackagesStatus
 import io.github.pintofi.beanbook.app.packages.PackagesUi
@@ -370,6 +371,8 @@ private fun PackagesSection(
 
                     is PackagesStatus.Fetching -> StatusLine("Downloading ${status.request}…")
 
+                    is PackagesStatus.Working -> StatusLine(status.text)
+
                     is PackagesStatus.Confirming -> Notice(
                         NoticeTone.ATTENTION,
                         modifier = Modifier.semantics {
@@ -458,11 +461,24 @@ private fun PackagesSection(
         ) {
             grouped.forEach { pkg ->
                 item {
-                    FolioRow(
-                        title = pkg.name,
-                        detail = pkg.version?.let { "Version $it" },
-                        icon = Icons.Outlined.Inventory2,
-                    )
+                    Column {
+                        FolioRow(
+                            title = pkg.name,
+                            detail = pkg.version?.let { "Version $it" },
+                            icon = Icons.Outlined.Inventory2,
+                        )
+                        // The version this package had before it was last updated, kept for this button.
+                        packages.kept[UpstreamRef.normalise(pkg.name)]?.let { earlier ->
+                            val spoken = stringResource(R.string.go_back_to_version_of, earlier, pkg.name)
+                            FolioBody {
+                                OutlinedButton(
+                                    onClick = { packages.onGoBackOne(UpstreamRef.normalise(pkg.name)) },
+                                    enabled = status is PackagesStatus.Idle,
+                                    modifier = Modifier.semantics { contentDescription = spoken },
+                                ) { Text(stringResource(R.string.go_back_to_version, earlier)) }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -675,6 +691,7 @@ private fun CatalogueRow(
                 }
                 OutlinedButton(
                     onClick = { catalogue.onRemove(entry.id) },
+                    enabled = working is io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Idle,
                     modifier = Modifier.semantics { contentDescription = "Remove ${entry.name}" },
                 ) { Text(stringResource(R.string.remove)) }
             }

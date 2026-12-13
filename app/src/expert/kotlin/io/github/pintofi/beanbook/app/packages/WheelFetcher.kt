@@ -9,6 +9,7 @@ import java.util.zip.ZipInputStream
 import org.json.JSONObject
 import io.github.pintofi.beanbook.core.data.PackageRecord
 import io.github.pintofi.beanbook.core.data.PackageRecords
+import io.github.pintofi.beanbook.core.data.PackageRequirements
 import io.github.pintofi.beanbook.core.data.PackageSwap
 import io.github.pintofi.beanbook.core.data.Pep440
 
@@ -265,7 +266,7 @@ class WheelFetcher(
     fun applyUpdates(updates: List<PackageUpdate>): FetchResult {
         if (!allowed) return FetchResult.Refused("this edition does not download packages")
         val swap = PackageSwap(root)
-        val next = swap.stageCopy()
+        val next = stage(swap) ?: return FetchResult.Failed(noRoom())
         fun abandon(reason: String): FetchResult {
             next.deleteRecursively()
             spool.deleteRecursively()
@@ -282,43 +283,134 @@ class WheelFetcher(
             }
             val digest = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
             if (digest != wheel.sha256) return abandon("${wheel.name} did not match the digest its index published")
-            if (update.from != null) removePackage(next, wheel.name)
+            if (update.from != null) {
+                // The version being replaced is kept, one per package, so it can be gone back to on its own.
+                keepCopy(next, wheel.name)
+                removePackage(next, wheel.name)
+            }
             runCatching { unpack(bytes, next) }.onFailure { return abandon("${wheel.name} could not be unpacked") }
             overlay(wheel, next)
             total += bytes.size
         }
         runCatching { recordInstall(updates.map { it.wheel }, emptySet(), into = next) }
             .onFailure { return abandon("the new packages could not be recorded") }
+        breakage(next)?.let { return abandon(it + " Update the other package too, or update all.") }
         swap.commit().onFailure { return abandon(it.message ?: "the new packages could not be switched to") }
         spool.deleteRecursively()
         return FetchResult.Installed(updates.map { it.wheel }, total)
     }
 
+    /** The versions kept to go back to, by package name. Nothing is downloaded to use one. */
+    fun keptVersions(): Map<String, String> =
+        File(root, KEPT).listFiles().orEmpty().filter { it.isDirectory }
+            .mapNotNull { dir -> PackageRecords.Legacy.read(dir).firstOrNull()?.let { dir.name to it.version } }
+            .toMap()
+
+    /**
+     * Puts back the version of [name] that its last update replaced, in a copy that then takes the folder's
+     * place on trial, like an update. Refuses when that would break a package that needs the newer one.
+     */
+    fun goBack(name: String): FetchResult {
+        if (!allowed) return FetchResult.Refused("this edition does not download packages")
+        val key = normalise(name)
+        val kept = File(root, "$KEPT/$key")
+        if (!kept.isDirectory) return FetchResult.Failed("no earlier version of $key is kept")
+        val swap = PackageSwap(root)
+        val next = stage(swap) ?: return FetchResult.Failed(noRoom())
+        fun abandon(reason: String): FetchResult {
+            next.deleteRecursively()
+            return FetchResult.Failed(reason)
+        }
+        val keptHere = File(next, "$KEPT/$key")
+        val earlier = runCatching { PackageRecords(keptHere, File(keptHere, RECORDS)).current().firstOrNull() }.getOrNull()
+        removePackage(next, key)
+        runCatching {
+            keptHere.listFiles().orEmpty().filter { it.name != RECORDS }
+                .forEach { it.copyRecursively(File(next, it.name), overwrite = true) }
+        }.onFailure { return abandon("the earlier version could not be put back") }
+        keptHere.deleteRecursively()
+        runCatching {
+            val here = PackageRecords(next, File(next, RECORDS))
+            val others = here.current().filterNot { it.name == key }
+            here.write(others + listOfNotNull(earlier ?: here.current().firstOrNull { it.name == key }))
+        }.onFailure { return abandon("the packages could not be recorded") }
+        breakage(next)?.let { return abandon(it + " Go back the other package first.") }
+        swap.commit().onFailure { return abandon(it.message ?: "the earlier version could not be switched to") }
+        return FetchResult.Installed(emptyList(), 0)
+    }
+
+    /** A copy to build in, or null when there is no room or it could not be made. */
+    private fun stage(swap: PackageSwap): File? {
+        if (root.isDirectory && (root.parentFile ?: root).usableSpace < sizeOf(root) * 11 / 10) return null
+        return runCatching { swap.stageCopy() }.getOrElse { swap.next.deleteRecursively(); null }
+    }
+
+    private fun noRoom() = "there is not enough free space to prepare it (about ${sizeOf(root) / MEGABYTE + 1} MB)"
+
+    private fun sizeOf(dir: File): Long = dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+
+    /** What the change in [next] would newly break between packages, in words, or null when it breaks nothing. */
+    private fun breakage(next: File): String? {
+        val added = PackageRequirements.added(PackageRequirements.unmet(root), PackageRequirements.unmet(next))
+        val first = added.firstOrNull() ?: return null
+        return "${first.dependant} ${first.dependantVersion} needs ${first.needs}${first.spec}, " +
+            "and that would leave ${first.installed}."
+    }
+
+    /** Copies the files [name]'s own RECORD lists, and its metadata, to `.kept/<name>` in [into], with its record. */
+    private fun keepCopy(into: File, name: String) {
+        val dists = distInfos(into, name)
+        if (dists.isEmpty()) return
+        val kept = File(into, "$KEPT/$name")
+        kept.deleteRecursively()
+        runCatching {
+            recordedFiles(into, name).forEach { relative ->
+                val from = File(into, relative)
+                if (from.isFile) from.copyTo(File(kept, relative).also { it.parentFile?.mkdirs() }, overwrite = true)
+            }
+            dists.forEach { it.copyRecursively(File(kept, it.name), overwrite = true) }
+            PackageRecords(into, File(into, RECORDS)).current().firstOrNull { it.name == name }
+                ?.let { PackageRecords(kept, File(kept, RECORDS)).write(listOf(it)) }
+        }.onFailure {
+            Log.w(TAG, "could not keep the earlier $name", it)
+            kept.deleteRecursively()
+        }
+    }
+
+    private fun distInfos(into: File, name: String): List<File> = into.listFiles().orEmpty()
+        .filter { it.isDirectory && it.name.endsWith(".dist-info") }
+        .filter { normalise(it.name.removeSuffix(".dist-info").substringBeforeLast('-')) == name }
+
+    /** The relative paths in [name]'s RECORD that are safe to touch: inside [into], never absolute. */
+    private fun recordedFiles(into: File, name: String): List<String> = distInfos(into, name).flatMap { dist ->
+        runCatching { File(dist, "RECORD").readLines() }.getOrDefault(emptyList())
+            .map { it.substringBefore(',') }
+            .filter { it.isNotEmpty() && !it.startsWith("/") && ".." !in it.split('/') }
+    }
+
     /** Deletes the files an installed package's own RECORD lists, then its metadata folder. */
     private fun removePackage(into: File, name: String) {
-        into.listFiles().orEmpty()
-            .filter { it.isDirectory && it.name.endsWith(".dist-info") }
-            .filter { normalise(it.name.removeSuffix(".dist-info").substringBeforeLast('-')) == name }
-            .forEach { dist ->
-                runCatching { File(dist, "RECORD").readLines() }.getOrDefault(emptyList())
-                    .map { it.substringBefore(',') }
-                    .filter { it.isNotEmpty() && !it.startsWith("/") && ".." !in it.split('/') }
-                    .forEach { relative ->
-                        val file = File(into, relative)
-                        file.delete()
-                        var parent = file.parentFile
-                        while (parent != null && parent != into && parent.list()?.isEmpty() == true) {
-                            parent.delete()
-                            parent = parent.parentFile
-                        }
-                    }
-                dist.deleteRecursively()
+        recordedFiles(into, name).forEach { relative ->
+            val file = File(into, relative)
+            file.delete()
+            var parent = file.parentFile
+            while (parent != null && parent != into && parent.list()?.isEmpty() == true) {
+                parent.delete()
+                parent = parent.parentFile
             }
+        }
+        distInfos(into, name).forEach { it.deleteRecursively() }
     }
 
     /** The names `import` uses for [wheels], read from the installed packages' own `top_level.txt`. */
-    fun importNames(wheels: List<Wheel>): List<String> {
-        val wanted = wheels.map { it.name }.toSet()
+    fun importNames(wheels: List<Wheel>): List<String> = importNamesOf(wheels.map { it.name })
+
+    /**
+     * The import names of [names] and of the packages that declare they need one of them: a change in numpy can
+     * break pandas at import, so a check of the change covers both.
+     */
+    fun importNamesOf(names: Collection<String>): List<String> {
+        val wanted = names.map(::normalise).toSet() + PackageRequirements.dependantsOf(root, names.toSet())
         return root.listFiles().orEmpty()
             .filter { it.isDirectory && it.name.endsWith(".dist-info") }
             .filter { normalise(it.name.removeSuffix(".dist-info").substringBeforeLast('-')) in wanted }
@@ -682,6 +774,9 @@ class WheelFetcher(
         }
 
     private companion object {
+        const val KEPT = ".kept"
+        const val RECORDS = ".records.json"
+        const val MEGABYTE = 1_000_000L
         const val TAG = "WheelFetcher"
 
         const val MAX_DOWNLOAD_BYTES = 250_000_000
