@@ -227,10 +227,15 @@ class CatalogueState(
     /** The plugins whose newer version [AutoUpdate] allows to install without asking. */
     fun autoInstallable(failed: Set<String>): List<String> = _updates.value.mapNotNull { (id, release) ->
         val entry = catalogue.entries.firstOrNull { it.id == id }
-        id.takeIf {
-            id in installer.installed() &&
-                AutoUpdate.decide(id, entry, installer.record(id, entry), release, failed) == AutoUpdate.Verdict.Install
+        val verdict = if (id in installer.installed()) {
+            AutoUpdate.decide(
+                id, entry, installer.record(id, entry), release, failed, isProvided = fetcher(id)::isProvided,
+            )
+        } else {
+            AutoUpdate.Verdict.Announce("not installed")
         }
+        if (verdict is AutoUpdate.Verdict.Announce) Diagnostics.i(TAG, "$id is announced only: ${verdict.reason}")
+        id.takeIf { verdict == AutoUpdate.Verdict.Install }
     }
 
     /** The `id@version` key of the update found for [id], as the worker records it. */

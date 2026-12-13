@@ -521,7 +521,7 @@ internal fun CatalogueSection(
         FolioHeading("Installed plugins")
         if (catalogue.canCheck) {
             CheckForUpdates(catalogue)
-            AutomaticChecks()
+            AutomaticChecks(pluginSwitch = true)
         }
         FolioGroup {
             installed.forEach { entry -> item { CatalogueRow(entry, catalogue, status(entry.id)) } }
@@ -869,7 +869,7 @@ private fun CheckForUpdates(catalogue: io.github.pintofi.beanbook.app.plugins.Ca
  * stopped is followed by a check when this screen opens, so what it announced is listed here.
  */
 @Composable
-private fun AutomaticChecks() {
+private fun AutomaticChecks(pluginSwitch: Boolean) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val app = context.applicationContext as? io.github.pintofi.beanbook.app.BeancountApplication ?: return
     val settings = app.updateSettings
@@ -944,7 +944,7 @@ private fun AutomaticChecks() {
             }) { Text(stringResource(R.string.updates_notifications_settings)) }
         }
     }
-    if (interval != io.github.pintofi.beanbook.app.plugins.UpdateInterval.OFF) {
+    if (pluginSwitch && interval != io.github.pintofi.beanbook.app.plugins.UpdateInterval.OFF) {
         AutoInstallSwitch(
             title = stringResource(R.string.auto_install_plugins_title),
             detail = stringResource(R.string.auto_install_plugins_detail),
@@ -967,12 +967,16 @@ private fun displayNameOf(context: android.content.Context, uri: android.net.Uri
         if (column >= 0 && cursor.moveToFirst()) cursor.getString(column) else null
     } ?: uri.lastPathSegment?.substringAfterLast('/').orEmpty()
 
-/** The switch for package updates, shown once checks are on: the interval is chosen under Installed plugins. */
+/** The switch for package updates, shown once checks are on. */
 @Composable
 private fun PackageAutoInstall() {
     val context = androidx.compose.ui.platform.LocalContext.current
     val app = context.applicationContext as? io.github.pintofi.beanbook.app.BeancountApplication ?: return
     val settings = app.updateSettings
+    // The interval is chosen under Installed plugins; with no plugin installed that section is not there, so
+    // it is offered here, and packages can be checked and updated on their own.
+    val pluginsInstalled by app.catalogueState.installed.collectAsStateWithLifecycle()
+    if (pluginsInstalled.isEmpty()) AutomaticChecks(pluginSwitch = false)
     if (settings.interval == io.github.pintofi.beanbook.app.plugins.UpdateInterval.OFF) return
     AutoInstallSwitch(
         title = stringResource(R.string.auto_install_packages_title),

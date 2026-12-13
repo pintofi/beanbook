@@ -37,7 +37,8 @@ class AutoUpdateTest {
         entry: PluginCatalogue.Entry? = entry(),
         record: InstallRecord? = record(),
         failed: Set<String> = emptySet(),
-    ) = AutoUpdate.decide("auto", entry, record, release, failed)
+        provided: Set<String> = emptySet(),
+    ) = AutoUpdate.decide("auto", entry, record, release, failed) { it in provided }
 
     private fun refused(verdict: AutoUpdate.Verdict, reason: String) {
         assertTrue(verdict is AutoUpdate.Verdict.Announce, "expected a refusal, got $verdict")
@@ -99,6 +100,13 @@ class AutoUpdateTest {
     @Test
     fun `a release that adds a required package is only announced`() {
         refused(decide(release = release(requires = listOf("numpy", "pandas"))), "more packages")
+    }
+
+    @Test
+    fun `a requirement the app already carries is not a new package`() {
+        val rel = release(requires = listOf("numpy", "beancount"))
+        refused(decide(release = rel), "more packages")
+        assertEquals(AutoUpdate.Verdict.Install, decide(release = rel, provided = setOf("beancount")))
     }
 
     @Test

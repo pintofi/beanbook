@@ -13,7 +13,8 @@ package io.github.pintofi.beanbook.core.data
  *    catalogue has not moved the plugin elsewhere since;
  *  - the file is on the source's own file host, and the source published its digest, which was checked.
  *    A GitHub archive has no published digest, so those are always announced only;
- *  - the release names its requirements and adds no package the installed version did not need.
+ *  - the release names its requirements and adds no package the installed version did not need, other than
+ *    ones the app already carries;
  *
  * Pure, so each refusal is tested without a network.
  */
@@ -35,6 +36,8 @@ object AutoUpdate {
         record: InstallRecord?,
         release: UpstreamRelease,
         failed: Set<String>,
+        /** Whether the app already carries a package, so a requirement on it needs nothing fetched. */
+        isProvided: (String) -> Boolean = { false },
     ): Verdict {
         if (entry == null) return Verdict.Announce("not a catalogue plugin")
         if (record == null || record.source.isBlank() || record.upstream == null) {
@@ -50,7 +53,7 @@ object AutoUpdate {
         }
         val offered = release.requires ?: return Verdict.Announce("the release did not name its requirements")
         val had = entry.install?.requires.orEmpty().map(::requirementName).toSet()
-        val added = offered.map(::requirementName).filterNot { it in had }
+        val added = offered.map(::requirementName).filterNot { it in had || isProvided(it) }
         if (added.isNotEmpty()) return Verdict.Announce("it needs more packages")
         return Verdict.Install
     }
