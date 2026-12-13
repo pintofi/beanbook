@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The file editor has a find bar: match count, next and previous, and match case. ([#595])
 - Each package with an update has its own Update button in Plugins, beside Update packages for all of them. ([#598])
 - A short tour of the app, shown once after setup, explains each part. ([#591])
+- Expert edition: Plugins can install plugin updates and package updates by themselves, each behind its own switch and a confirmation. ([#615])
 - Expert edition: Plugins can check for newer plugins and packages on its own, daily, weekly or monthly, and post a notice. ([#593])
 - Diagnostics shows each line with its time, a marked level and tag, and can search, filter by level, copy one line and show Android's own record. ([#594])
 - A Help button at the top of most screens opens the guide page for that screen. ([#585])
@@ -563,3 +564,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#606]: https://github.com/pintofi/beanbook/issues/606
 [#608]: https://github.com/pintofi/beanbook/issues/608
 [#610]: https://github.com/pintofi/beanbook/issues/610
+[#615]: https://github.com/pintofi/beanbook/issues/615
