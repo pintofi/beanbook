@@ -44,8 +44,12 @@ fun StatusLine(
         WorkingBanner(text, modifier)
         return
     }
-    // A failure is also put in a dialog, when the caller can clear it, so it is not missed below the fold.
-    onDismissError?.let { ErrorDialog(text, it) }
+    // A failure the caller can clear is told in a dialog only, so it is not missed below the fold and not
+    // repeated in a box behind it; Close clears it.
+    if (onDismissError != null && noticeKindOf(text) == NoticeKind.ERROR) {
+        ErrorDialog(text, onDismissError)
+        return
+    }
     // A box of its own, in the colours of what it says, never a bare line of text. A new message
     // fades in over the last, unless the reader has motion off.
     androidx.compose.animation.Crossfade(
