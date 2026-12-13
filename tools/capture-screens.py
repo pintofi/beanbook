@@ -309,15 +309,35 @@ def more_top(dev):
     dev.wait_for("Ledgers", prefix=True)
 
 
-def more_end(dev):
-    """More scrolled down once: Backup and Mirror, then Remote, Share on Wi-Fi and Plugins."""
+def more_from(dev, label):
+    """More scrolled so that [label] is the first row under the top bar.
+
+    The pages of More are taken one after another: each starts at the row after the last one the page before
+    showed whole, so every row appears in a picture and none is cut off at an edge.
+    """
     more_top(dev)
-    dev.swipe_up()
-    time.sleep(1.0)
+    for _ in range(80):
+        box = dev.rect(label)
+        if box and box[1] <= 350:
+            time.sleep(0.8)
+            return
+        dev.shell("input swipe 540 1300 540 1200 400")
+        time.sleep(0.6)
+    raise Stop(f'More could not be scrolled so that "{label}" is at the top')
+
+
+def more_end(dev):
+    """The second page of More, from Backup."""
+    more_from(dev, "Backup")
 
 
 def more_app(dev):
-    """More scrolled to the end: the This app group, from Help to Restart the app."""
+    """The third page of More, from Scripts."""
+    more_from(dev, "Scripts")
+
+
+def more_last(dev):
+    """The last page of More: scrolled to the end, so the rows after Diagnostics are all in view."""
     more_top(dev)
     dev.scroll_to("Restart the app", prefix=True)
     time.sleep(1.0)
@@ -344,6 +364,7 @@ SCREENS = {
     "more": (more, None),
     "more_end": (more_end, None),
     "more_app": (more_app, None),
+    "more_last": (more_last, None),
     "plugins": (plugins, None),
 }
 ORDER = list(SCREENS)
@@ -356,7 +377,7 @@ FDROID_DIR = ROOT / "fastlane" / "metadata" / "android" / "en-US" / "images" / "
 STAMP = README_DIR / "capture.json"
 # What the README calls each screen it shows.
 README_NAMES = {"home": "home", "detail": "entry", "preview": "form4", "balances": "balances", "journal": "journal",
-                "reports": "reports", "documents": "documents", "more": "more", "more_end": "more2", "more_app": "more3", "plugins": "plugins"}
+                "reports": "reports", "documents": "documents", "more": "more", "more_end": "more2", "more_app": "more3", "more_last": "more4", "plugins": "plugins"}
 # The store listing, in the order it shows: (file number, screen, theme).
 FDROID_SET = [(1, "home", "light"), (2, "journal", "light"), (3, "preview", "light"), (4, "balances", "light"),
               (5, "reports", "light"), (6, "documents", "light"), (7, "more", "light"), (8, "home", "dark")]

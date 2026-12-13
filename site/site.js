@@ -520,58 +520,76 @@
         "notes": [
           {
             "x": 28.9,
-            "y": 23.4,
+            "y": 18.3,
             "label": "Backup",
             "text": "Write a backup, restore one, or schedule them."
           },
           {
             "x": 27.8,
-            "y": 35.2,
+            "y": 30.2,
             "label": "Mirror",
             "text": "Keep a copy in a folder you choose, updated as you work."
           },
           {
             "x": 29.2,
-            "y": 54.1,
+            "y": 49.1,
             "label": "Remote",
             "text": "Show the reports from a Fava server you run yourself."
           },
           {
             "x": 35.0,
-            "y": 63.1,
+            "y": 58.0,
             "label": "Share on Wi-Fi",
             "text": "Open your Reports from a laptop on the same Wi-Fi."
           },
           {
             "x": 28.9,
-            "y": 81.9,
+            "y": 76.8,
             "label": "Plugins",
             "text": "Add checks, entries and report pages; the Expert edition can also look for updates."
           }
         ]
       },
       "more_app": {
-        "title": "More, the app itself",
-        "overview": "The last part of More: the app itself.",
+        "title": "More, the app",
+        "overview": "The third part of More: scripts, and the app itself.",
         "notes": [
           {
+            "x": 28.6,
+            "y": 19.2,
+            "label": "Scripts",
+            "text": "Run a Python script once against the open ledger."
+          },
+          {
+            "x": 26.5,
+            "y": 38.0,
+            "label": "Help",
+            "text": "The guide on GitHub, in your browser."
+          },
+          {
             "x": 33.8,
-            "y": 17.8,
+            "y": 49.9,
             "label": "Take the tour",
             "text": "A few short pages on what each part of the app does."
           },
           {
             "x": 32.9,
-            "y": 29.8,
+            "y": 61.9,
             "label": "Appearance",
             "text": "Theme, dark mode and colours."
           },
           {
             "x": 32.7,
-            "y": 38.7,
+            "y": 70.9,
             "label": "Diagnostics",
             "text": "What the app recorded, to copy or share when you report a problem."
-          },
+          }
+        ]
+      },
+      "more_last": {
+        "title": "More, the end",
+        "overview": "The last part of More.",
+        "notes": [
           {
             "x": 30.2,
             "y": 50.6,
