@@ -637,6 +637,7 @@
     <string name="new_features_title">New in Beanbook %1$s</string>
     <string name="new_features_skip_describe">Skip the new features. They are listed in What\'s new.</string>
     <string name="new_features_open">Open it</string>
+    <string name="editor_insert_suggestion">Insert %1$s</string>
     <string name="find_in_file">Find in file</string>
     <string name="find_close">Close find</string>
     <string name="find_previous">Previous match</string>
