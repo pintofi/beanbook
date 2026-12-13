@@ -12,6 +12,8 @@ import io.github.pintofi.beanbook.core.data.WriteResult
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -88,12 +90,18 @@ class EditorController(
     fun updateText(projectId: String, text: String) {
         val editing = _state.value as? EditorState.Editing ?: return
         _state.value = editing.copy(text = text)
-        scope.launch {
+        // One save a moment after the last keystroke, not one per key: the writes shared a temp file and could
+        // land out of order, and a big file was rewritten for every character.
+        draftJob?.cancel()
+        draftJob = scope.launch {
+            delay(DRAFT_DELAY_MS)
             withContext(Dispatchers.IO) {
                 drafts.save(projectId, editing.file.relativePath, text, editing.baseSha)
             }
         }
     }
+
+    private var draftJob: Job? = null
 
     fun discardDraft(projectId: String) {
         val editing = _state.value as? EditorState.Editing ?: return
@@ -171,5 +179,6 @@ class EditorController(
     private companion object {
         const val TAG = "EditorController"
         const val SAVING = "Saving…"
+        const val DRAFT_DELAY_MS = 300L
     }
 }
