@@ -15,13 +15,14 @@ data class ProjectsUi(
     val trash: ProjectTrash,
 )
 
-/** What the raw editor needs: the open file's state, the files it can open, and what each button does. */
+/** What the raw editor needs: the open file's state, the folder being shown, and what each button does. */
 data class EditorUi(
     val state: EditorState,
     val checks: EditorChecks = EditorChecks(),
     val message: String?,
-    val files: List<EditableFile>,
-    val onOpenFile: (EditableFile) -> Unit,
+    val folder: FolderView?,
+    val onShowFolder: (String) -> Unit,
+    val onOpenFile: (io.github.pintofi.beanbook.core.data.FolderEntry) -> Unit,
     val onCloseFile: () -> Unit,
     val onTextChanged: (String) -> Unit,
     val onSaveFile: () -> Unit,

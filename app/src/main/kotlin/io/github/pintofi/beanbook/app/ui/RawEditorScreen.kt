@@ -40,6 +40,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,6 +74,8 @@ data class EditableFile(
     val relativePath: String,
     val absolutePath: String,
     val sizeBytes: Long,
+    /** False for a file Beancount does not read (a config, a CSV, a script): no ledger checks or colouring. */
+    val ledger: Boolean = true,
 )
 
 /** What the editor is currently doing, so the UI never guesses. */
@@ -84,6 +88,10 @@ sealed interface EditorState {
         val restoredDraft: Boolean,
         val draftIsStale: Boolean,
     ) : EditorState
+
+    /** A file that is not opened for editing, with the reason, so the screen can say what it is. */
+    data class Details(val entry: io.github.pintofi.beanbook.core.data.FolderEntry, val reason: DetailsReason) :
+        EditorState
 }
 
 /**
@@ -102,11 +110,10 @@ sealed interface EditorState {
  */
 @Composable
 fun RawEditorScreen(
-    files: List<EditableFile>,
     state: EditorState,
     errors: List<LedgerError>,
     message: String?,
-    onOpen: (EditableFile) -> Unit,
+    onOpen: (io.github.pintofi.beanbook.core.data.FolderEntry) -> Unit,
     onClose: () -> Unit,
     onTextChanged: (String) -> Unit,
     onSave: () -> Unit,
@@ -115,21 +122,57 @@ fun RawEditorScreen(
     twoPane: Boolean = false,
     vocabulary: LedgerVocabulary? = null,
     checks: EditorChecks = EditorChecks(),
+    folder: FolderView? = null,
+    onShowFolder: (String) -> Unit = {},
 ) {
+    // The folder shown is kept across rotation and a restarted process, as a path from the ledger's folder.
+    var path by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(path) { onShowFolder(path) }
+    // Back reads as one step at a time: out of the file, then up a folder, and only then out of the page.
+    androidx.activity.compose.BackHandler(enabled = state != EditorState.Idle || path.isNotEmpty()) {
+        when {
+            state != EditorState.Idle -> onClose()
+            else -> path = path.substringBeforeLast('/', "")
+        }
+    }
+    // A folder that has gone (deleted by a script or the mirror) falls back to the nearest one that is there.
+    val shown = folder?.takeIf { it.path == path }
+    LaunchedEffect(folder, path) {
+        if (folder != null && folder.path == path && folder.gone && path.isNotEmpty()) {
+            path = path.substringBeforeLast('/', "")
+        }
+    }
+    val browser: @Composable (Modifier) -> Unit = { m ->
+        FolderBrowser(
+            folder = shown,
+            onShowFolder = { path = it },
+            onOpen = onOpen,
+            modifier = m,
+            header = {
+                if (errors.isNotEmpty()) ErrorBanner(errors)
+                message?.let { MessageBox(it) }
+            },
+        )
+    }
+    LifecycleResumeEffect(path) {
+        onShowFolder(path)
+        onPauseOrDispose {}
+    }
     if (twoPane) {
         // List and editor side by side. On a wide window the one-at-a-time flow means
         // closing the file you are editing to see which other files exist, which is exactly
         // the comparison someone editing a ledger across several files wants to make.
         Row(modifier) {
-            FileList(files, errors, message, onOpen, Modifier.weight(0.38f))
+            browser(Modifier.weight(0.38f))
             androidx.compose.material3.VerticalDivider()
             Box(Modifier.weight(0.62f)) {
                 when (state) {
                     EditorState.Idle -> Text(
-                        "Choose a file to edit.",
+                        stringResource(R.string.files_choose),
                         modifier = Modifier.padding(24.dp),
                         style = MaterialTheme.typography.bodyMedium,
                     )
+                    is EditorState.Details -> FileDetails(state, onClose)
                     is EditorState.Editing -> Editor(
                         state = state,
                         errors = errors,
@@ -149,7 +192,8 @@ fun RawEditorScreen(
     }
 
     when (state) {
-        EditorState.Idle -> FileList(files, errors, message, onOpen, modifier)
+        EditorState.Idle -> browser(modifier)
+        is EditorState.Details -> FileDetails(state, onClose, modifier)
         is EditorState.Editing -> Editor(
             state = state,
             errors = errors,
@@ -162,35 +206,6 @@ fun RawEditorScreen(
             checks = checks,
             modifier = modifier,
         )
-    }
-}
-
-@Composable
-private fun FileList(
-    files: List<EditableFile>,
-    errors: List<LedgerError>,
-    message: String?,
-    onOpen: (EditableFile) -> Unit,
-    modifier: Modifier,
-) {
-    LazyColumn(modifier = modifier.fillMaxSize()) {
-        if (errors.isNotEmpty()) item { ErrorBanner(errors) }
-        message?.let { item { Text(it, Modifier.padding(16.dp), style = MaterialTheme.typography.bodySmall) } }
-
-        items(files, key = { it.absolutePath }) { file ->
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(role = Role.Button) { onOpen(file) }
-                    .padding(16.dp)
-                    .semantics { contentDescription = "Edit ${file.relativePath}" },
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                Text(file.relativePath, style = MaterialTheme.typography.bodyLarge)
-                Text(fileSize(file.sizeBytes), style = MaterialTheme.typography.bodySmall)
-            }
-            HorizontalDivider()
-        }
     }
 }
 
@@ -255,6 +270,7 @@ private fun Editor(
     // text is still the one that was loaded (after that their line numbers no longer match).
     val loadedText = remember(state.file.absolutePath) { state.text }
     val problems = remember(checks, errors, state.text, state.file) {
+        if (!state.file.ledger) return@remember emptyList<LedgerError>()
         val fromLoad = if (state.text == loadedText) {
             errors.filter { it.line != null && it.file == state.file.absolutePath }
         } else {
@@ -270,7 +286,7 @@ private fun Editor(
         1 + value.text.take(value.selection.start.coerceAtMost(value.text.length)).count { it == '\n' }
     }
     var confirmingSave by remember { mutableStateOf(false) }
-    val newErrors = checks.lines > checks.atOpen
+    val newErrors = state.file.ledger && checks.lines > checks.atOpen
     var showErrorScroll by remember { mutableStateOf<(Int) -> Unit>({}) }
     fun showError() {
         val first = problems.firstOrNull()?.line ?: return
@@ -280,12 +296,13 @@ private fun Editor(
 
     // What the caret is completing, from the line before it. Hidden after a pick until the text changes again.
     var picked by remember(state.file.absolutePath) { mutableStateOf<String?>(null) }
-    val completion = remember(value.text, value.selection, vocabulary, picked) {
-        if (vocabulary == null || !value.selection.collapsed || picked == value.text) {
+    val suggestions = vocabulary.takeIf { state.file.ledger }
+    val completion = remember(value.text, value.selection, suggestions, picked) {
+        if (suggestions == null || !value.selection.collapsed || picked == value.text) {
             null
         } else {
             EditorCompletion.at(value.text, value.selection.start)?.let { context ->
-                EditorCompletion.suggestions(context, vocabulary).takeIf { it.isNotEmpty() }?.let { context to it }
+                EditorCompletion.suggestions(context, suggestions).takeIf { it.isNotEmpty() }?.let { context to it }
             }
         }
     }
@@ -392,6 +409,7 @@ private fun Editor(
                 visualTransformation = beancountHighlighting(
                     matches = if (finding) matches else emptyList(),
                     current = at,
+                    syntax = state.file.ledger,
                 ),
             )
         }
@@ -599,6 +617,8 @@ private fun CompletionRow(options: List<String>, onPick: (String) -> Unit) {
 internal fun beancountHighlighting(
     matches: List<IntRange> = emptyList(),
     current: Int = -1,
+    /** False for a file that is not Beancount: only the find matches are marked. */
+    syntax: Boolean = true,
 ): VisualTransformation {
     val scheme = MaterialTheme.colorScheme
     val palette = mapOf(
@@ -617,7 +637,7 @@ internal fun beancountHighlighting(
     val cache = remember { arrayOfNulls<Pair<String, List<BeancountText.Token>>>(1) }
 
     return VisualTransformation { text ->
-        val tokens = cache[0]?.takeIf { it.first == text.text }?.second
+        val tokens = if (!syntax) emptyList() else cache[0]?.takeIf { it.first == text.text }?.second
             ?: BeancountText.highlight(text.text).also { cache[0] = text.text to it }
         val annotated = buildAnnotatedString {
             append(text.text)
@@ -649,7 +669,7 @@ internal fun beancountHighlighting(
  * Units match `ProjectRegistry.describe`, which already says "KB" on the Projects screen;
  * two spellings of a kilobyte in one app is the kind of detail that looks like a bug.
  */
-private fun fileSize(bytes: Long): String = when {
+internal fun fileSize(bytes: Long): String = when {
     bytes < 1_000 -> "$bytes B"
     bytes < 1_000_000 -> "${bytes / 1_000} KB"
     else -> "%.1f MB".format(bytes / 1_000_000.0)

@@ -35,7 +35,7 @@ class MorePagesTest {
 
     /** Sections that are not folios, and why. A section is added here only with a reason. */
     private val exceptions = mapOf(
-        "Files" to "a plain list of the ledger's own files, opening a text editor",
+        "Files" to "a folder browser for everything in the ledger's folder, opening a text editor",
         "Documents" to "the Add tab is a capture flow and Organize is a ruled list of the ledger's documents; " +
             "both are due to be reworked with the scanner (#180)",
         "Scripts" to "a notice and one primary action, the same shape as Plugins' notice and Backup's button; " +

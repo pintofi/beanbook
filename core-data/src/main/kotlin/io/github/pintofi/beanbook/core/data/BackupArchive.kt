@@ -880,8 +880,8 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
          * live outside the project tree already — this is the second line of defence, for
          * anything that finds its way in.
          */
-        private val EXCLUDED_DIRECTORIES = setOf(".journal", ".snapshots", ".drafts", ".cache")
-        private val EXCLUDED_NAMES = setOf("mirror-state")
+        internal val EXCLUDED_DIRECTORIES = setOf(".journal", ".snapshots", ".drafts", ".cache")
+        internal val EXCLUDED_NAMES = setOf("mirror-state")
         private val DEVICE_PLUGIN_STATE = setOf("loading.marker", "safe-mode")
 
         fun isExcluded(relativePath: String): Boolean {

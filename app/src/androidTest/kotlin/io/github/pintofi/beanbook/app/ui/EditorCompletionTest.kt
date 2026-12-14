@@ -40,7 +40,6 @@ class EditorCompletionTest {
         compose.setContent {
             MaterialTheme {
                 RawEditorScreen(
-                    files = listOf(file),
                     state = EditorState.Editing(file, text, "sha", restoredDraft = false, draftIsStale = false),
                     errors = emptyList(),
                     message = null,

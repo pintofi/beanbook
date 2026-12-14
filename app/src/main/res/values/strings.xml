@@ -190,6 +190,25 @@
     <string name="main_currency">Main currency</string>
     <string name="making_your_ledger">Making your ledger</string>
     <string name="marking_changes">Marking changes</string>
+    <string name="files_choose">Choose a file to edit.</string>
+    <string name="files_top">Ledger folder</string>
+    <string name="files_path_separator" translatable="false">›</string>
+    <string name="files_empty_folder">This folder is empty.</string>
+    <string name="files_open_folder">Open folder %1$s</string>
+    <string name="files_open_file">Open %1$s</string>
+    <string name="files_go_to">Go to %1$s</string>
+    <string name="files_row_description">%1$s. %2$s</string>
+    <string name="files_changed">Changed %1$s</string>
+    <string name="files_size_and_changed">%1$s, changed %2$s</string>
+    <string name="files_badge_main">Main file</string>
+    <string name="files_badge_read">Read by the ledger</string>
+    <string name="files_badge_mirrored">Mirrored</string>
+    <string name="files_badge_not_yet">Not mirrored yet</string>
+    <string name="files_badge_never">Never mirrored</string>
+    <string name="files_not_text">Beanbook can\'t edit this file, because it is not plain text.</string>
+    <string name="files_too_big">This file is too large to edit here.</string>
+    <string name="files_gone">That file is no longer here.</string>
+    <string name="files_back_to_list">Back to the list</string>
     <string name="mirror_skipped_saving">Not mirrored yet: a save is still finishing. Try again in a moment.</string>
     <string name="mirror_other_ledger">The mirror is set up for another ledger. Open that ledger first.</string>
     <string name="mirror_folder_lost">Beanbook can no longer open the mirror folder. Choose it again.</string>

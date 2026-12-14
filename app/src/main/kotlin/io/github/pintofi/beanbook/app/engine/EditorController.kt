@@ -1,10 +1,17 @@
 package io.github.pintofi.beanbook.app.engine
 
 import android.util.Log
+import io.github.pintofi.beanbook.app.ui.DetailsReason
 import io.github.pintofi.beanbook.app.ui.EditableFile
 import io.github.pintofi.beanbook.app.ui.EditorState
+import io.github.pintofi.beanbook.app.ui.FolderRow
+import io.github.pintofi.beanbook.app.ui.FolderView
+import io.github.pintofi.beanbook.app.ui.MirrorBadge
+import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.DraftStore
 import io.github.pintofi.beanbook.core.data.ErrorPolicy
+import io.github.pintofi.beanbook.core.data.FolderEntry
+import io.github.pintofi.beanbook.core.data.FolderListing
 import io.github.pintofi.beanbook.core.data.ProjectWorkspace
 import io.github.pintofi.beanbook.core.data.ProjectWriter
 import io.github.pintofi.beanbook.core.data.WriteJournal
@@ -61,6 +68,7 @@ class EditorController(
         checkJob?.cancel()
         checkJob = scope.launch {
             delay(delayMs)
+            if (!file.ledger) return@launch
             val found = withContext(Dispatchers.IO) {
                 check(text, file.relativePath, workspace.mainFile(projectId).absolutePath)
             } ?: return@launch
@@ -76,32 +84,87 @@ class EditorController(
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
-    /** The project's files, from the engine's own list of what it loaded. */
-    fun filesFor(projectId: String, includedFiles: List<String>): List<EditableFile> {
-        val projectDir = workspace.projectDir(projectId)
-        val main = workspace.mainFile(projectId)
-        return (listOf(main.absolutePath) + includedFiles)
-            .distinct()
-            .map(::File)
-            // With the separator: without it "projects/foo-other" passes the check for
-            // project "foo", and Beancount permits `include "../..."`, so a crafted ledger
-            // could list a neighbouring project's files. Writes are refused by ProjectWriter
-            // regardless, so this was read exposure rather than a write path.
-            .filter {
-                it.isFile &&
-                    it.canonicalPath.startsWith(projectDir.canonicalPath + File.separator)
-            }
-            .map {
-                EditableFile(
-                    relativePath = it.relativeTo(projectDir).path,
-                    absolutePath = it.absolutePath,
-                    sizeBytes = it.length(),
+    private val _folder = MutableStateFlow<FolderView?>(null)
+
+    /** The folder being shown in Files: its rows, or [FolderView.gone] when it is no longer there. */
+    val folder: StateFlow<FolderView?> = _folder.asStateFlow()
+
+    private var folderJob: Job? = null
+
+    /**
+     * Reads one folder of the ledger's folder for the Files page. [ledgerFiles] are the absolute paths Beancount
+     * read (the main file and what it includes); [mirrored] gives the paths already sent to the mirror folder, or
+     * null when mirroring is off.
+     */
+    fun showFolder(projectId: String, path: String, ledgerFiles: Set<String>, mirrored: () -> Set<String>?) {
+        folderJob?.cancel()
+        folderJob = scope.launch {
+            _folder.value = withContext(Dispatchers.IO) {
+                val projectDir = workspace.projectDir(projectId)
+                val entries = FolderListing.list(projectDir, path)
+                    ?: return@withContext FolderView(path, emptyList(), gone = true)
+                val main = runCatching { workspace.mainFile(projectId).canonicalPath }.getOrNull()
+                val sent = mirrored()
+                FolderView(
+                    path,
+                    entries.map { entry ->
+                        val absolute = File(projectDir, entry.relativePath)
+                        val canonical = runCatching { absolute.canonicalPath }.getOrDefault(absolute.absolutePath)
+                        FolderRow(
+                            entry = entry,
+                            isMain = !entry.isFolder && canonical == main,
+                            readByLedger = !entry.isFolder && (
+                                absolute.absolutePath in ledgerFiles || canonical in ledgerFiles
+                                ),
+                            mirror = mirrorBadge(entry, sent),
+                        )
+                    },
                 )
             }
-            .sortedBy { it.relativePath }
+        }
     }
 
-    fun open(projectId: String, file: EditableFile) {
+    private fun mirrorBadge(entry: FolderEntry, sent: Set<String>?): MirrorBadge? = when {
+        sent == null || entry.isFolder -> null
+        entry.relativePath in sent -> MirrorBadge.MIRRORED
+        BackupArchive.isExcluded(entry.relativePath) || ".conflict-" in entry.relativePath -> MirrorBadge.NEVER
+        else -> MirrorBadge.NOT_YET
+    }
+
+    /**
+     * Opens [entry] for editing, or shows its details when it is not text that can be edited without damage.
+     * A file Beancount reads opens as it always has; any other must be UTF-8 text of a sensible size.
+     */
+    fun open(projectId: String, entry: FolderEntry, ledgerFiles: Set<String>) {
+        scope.launch {
+            val absolute = File(workspace.projectDir(projectId), entry.relativePath)
+            val file = EditableFile(
+                relativePath = entry.relativePath,
+                absolutePath = absolute.absolutePath,
+                sizeBytes = entry.sizeBytes,
+                ledger = absolute.absolutePath in ledgerFiles ||
+                    runCatching { absolute.canonicalPath }.getOrNull() in ledgerFiles ||
+                    absolute.canonicalPath == workspace.mainFile(projectId).canonicalPath,
+            )
+            val reason = withContext(Dispatchers.IO) {
+                when {
+                    !absolute.isFile -> DetailsReason.GONE
+                    file.ledger -> null
+                    absolute.length() > MAX_TEXT_BYTES -> DetailsReason.TOO_BIG
+                    !FolderListing.isText(absolute, MAX_TEXT_BYTES) -> DetailsReason.NOT_TEXT
+                    else -> null
+                }
+            }
+            if (reason != null) {
+                _message.value = null
+                _state.value = EditorState.Details(entry, reason)
+                return@launch
+            }
+            open(projectId, file)
+        }
+    }
+
+    private fun open(projectId: String, file: EditableFile) {
         scope.launch {
             val onDisk = withContext(Dispatchers.IO) { File(file.absolutePath) }
             val currentSha = withContext(Dispatchers.IO) { WriteJournal.sha256(onDisk) }
@@ -201,7 +264,9 @@ class EditorController(
                         }
                     }
                     onSaved()
-                    if (result.warnings.isEmpty()) "Saved."
+                    // A file Beancount does not read can still leave the ledger with errors (a plugin script), but
+                    // they are not what was typed here, so only the ledger's own files say "see above".
+                    if (result.warnings.isEmpty() || !editing.file.ledger) "Saved."
                     else "Saved. Beancount reports ${result.warnings.size} error(s); see above."
                 }
 
@@ -220,5 +285,6 @@ class EditorController(
         const val SAVING = "Saving…"
         const val DRAFT_DELAY_MS = 300L
         const val CHECK_DELAY_MS = 600L
+        const val MAX_TEXT_BYTES = 1_000_000L
     }
 }

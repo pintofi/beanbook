@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A mirror conflict now keeps one copy of the folder's file instead of a new one on every pass, and choosing another mirror folder starts fresh. ([#626])
+- Files is now a file explorer for the whole ledger folder, with folders, labels for what the ledger reads and what is mirrored, and editing for any text file. ([#627])
 - The mirror now follows every save, Undo and script run without waiting for the app to be opened again, and says why when it does not run. ([#625])
 - The package update check no longer fails when one fetched package is gone upstream, and skips withdrawn releases. ([#619])
 - Plugins: an updated package keeps its earlier version, and Go back under it puts that one back alone. ([#618])
@@ -575,3 +576,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#619]: https://github.com/pintofi/beanbook/issues/619
 [#625]: https://github.com/pintofi/beanbook/issues/625
 [#626]: https://github.com/pintofi/beanbook/issues/626
+[#627]: https://github.com/pintofi/beanbook/issues/627

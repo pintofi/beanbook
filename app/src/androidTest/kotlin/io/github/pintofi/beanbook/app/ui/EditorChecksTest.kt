@@ -26,7 +26,6 @@ class EditorChecksTest {
         compose.setContent {
             MaterialTheme {
                 RawEditorScreen(
-                    files = listOf(file),
                     state = EditorState.Editing(
                         file, "bad line\nnext", "sha", restoredDraft = false, draftIsStale = false,
                     ),

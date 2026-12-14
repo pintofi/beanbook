@@ -35,7 +35,6 @@ class EditorReplaceTest {
         compose.setContent {
             MaterialTheme {
                 RawEditorScreen(
-                    files = listOf(file),
                     state = EditorState.Editing(file, text, "sha", restoredDraft = false, draftIsStale = false),
                     errors = emptyList(),
                     message = null,
@@ -105,7 +104,6 @@ class EditorReplaceTest {
         compose.setContent {
             MaterialTheme {
                 RawEditorScreen(
-                    files = listOf(file),
                     state = EditorState.Editing(file, text, "sha", restoredDraft = true, draftIsStale = false),
                     errors = emptyList(),
                     message = null,
