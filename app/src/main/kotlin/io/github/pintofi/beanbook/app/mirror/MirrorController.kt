@@ -8,6 +8,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.documentfile.provider.DocumentFile
 import io.github.pintofi.beanbook.core.data.BackupArchive
+import io.github.pintofi.beanbook.core.data.ConflictCopies
 import io.github.pintofi.beanbook.core.data.MirrorAction
 import io.github.pintofi.beanbook.core.data.MirrorChoice
 import io.github.pintofi.beanbook.core.data.MirrorPlan
@@ -99,7 +100,19 @@ class MirrorController(
     val enabled: Boolean get() = settings.enabled() && folderUri != null
 
     fun setFolder(uri: String?) {
+        val changed = uri != settings.folderUri()
         settings.setFolder(uri)
+        if (changed) {
+            // What was synced with the old folder says nothing about the new one: kept, every file there would
+            // look deleted or changed. Forgotten, the next pass treats both sides as new, and a file that
+            // differs becomes a conflict to choose on rather than something overwritten.
+            settings.project?.let { id ->
+                state.clear(id)
+                hashCaches.remove(id)
+            }
+            _conflicts.value = emptyList()
+            _message.value = null
+        }
         _status.value = restingStatus()
     }
 
@@ -381,7 +394,11 @@ class MirrorController(
         external: DocumentFile?,
     ) {
         if (external == null) return
-        val copy = File(projectDir, "${conflict.path}.conflict-${Instant.now().epochSecond}")
+        val theirs = read(external)
+        // The same copy is already kept while the conflict stands: keeping another on every pass fills the folder
+        // and pushes the person's own saves out of Undo.
+        if (ConflictCopies.alreadyKept(projectDir, conflict.path, theirs)) return
+        val copy = File(projectDir, "${conflict.path}${ConflictCopies.MARK}${Instant.now().epochSecond}")
         if (copy.exists()) return
         // A conflict copy is a new file inside the user's project, so it goes through the
         // same protocol as any other. Its name is not a Beancount extension, so it is not
@@ -390,7 +407,7 @@ class MirrorController(
             projectId = projectId,
             file = copy,
             expectedSha = "",
-            newContent = read(external),
+            newContent = theirs,
             operation = "mirror-conflict-copy",
         )
         // The history says "both versions kept", so it has to be true. Nothing is overwritten
