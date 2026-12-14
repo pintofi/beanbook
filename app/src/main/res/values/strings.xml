@@ -190,6 +190,9 @@
     <string name="main_currency">Main currency</string>
     <string name="making_your_ledger">Making your ledger</string>
     <string name="marking_changes">Marking changes</string>
+    <string name="mirror_skipped_saving">Not mirrored yet: a save is still finishing. Try again in a moment.</string>
+    <string name="mirror_other_ledger">The mirror is set up for another ledger. Open that ledger first.</string>
+    <string name="mirror_folder_lost">Beanbook can no longer open the mirror folder. Choose it again.</string>
     <string name="mirror_after_every_change">Mirror after every change</string>
     <string name="mirror_now">Mirror now</string>
     <string name="mirrorstatus" translatable="false">mirrorStatus</string>

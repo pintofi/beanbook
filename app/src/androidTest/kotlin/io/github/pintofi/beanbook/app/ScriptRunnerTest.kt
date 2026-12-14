@@ -110,4 +110,21 @@ class ScriptRunnerTest {
         withTimeout(60_000) { state.outcome.first { it != null } }
         Unit
     }
+
+    @Test fun theMirrorIsToldWhenARunEndsWhateverItWrote() = runBlocking {
+        val state = runner()
+        val finished = java.util.concurrent.atomic.AtomicInteger()
+        state.onFinished = { finished.incrementAndGet() }
+        state.runFrom(
+            script("writes.py", "open('files-out.txt', 'w').write('x')\nraise ValueError('after writing')\n"),
+            "writes.py",
+        )
+
+        withTimeout(60_000) { state.outcome.first { it != null } }
+        // The callback runs as the run is wound up, just after the outcome is posted.
+        withTimeout(10_000) { while (finished.get() == 0) kotlinx.coroutines.delay(50) }
+
+        assertEquals("a run that wrote a file and then failed still tells the mirror", 1, finished.get())
+        assertTrue(File(context.cacheDir, "script-runner/files-out.txt").isFile)
+    }
 }

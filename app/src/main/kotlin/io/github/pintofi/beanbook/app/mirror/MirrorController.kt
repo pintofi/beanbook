@@ -3,6 +3,7 @@ package io.github.pintofi.beanbook.app.mirror
 import io.github.pintofi.beanbook.app.plainReason
 import android.content.Context
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.diagnostics.Diagnostics
 import android.net.Uri
 import android.util.Log
 import androidx.documentfile.provider.DocumentFile
@@ -58,6 +59,9 @@ class MirrorController(
 ) {
     private val state = MirrorState(workspace)
     private val pass = Mutex()
+
+    /** True while a pass runs: the commits the pass itself makes (pulling a file in) must not start another. */
+    private val running = java.util.concurrent.atomic.AtomicBoolean(false)
 
     private val _conflicts = MutableStateFlow<List<MirrorAction.Conflict>>(emptyList())
     val conflicts: StateFlow<List<MirrorAction.Conflict>> = _conflicts.asStateFlow()
@@ -120,14 +124,17 @@ class MirrorController(
 
     /** Runs a pass if mirroring is on. Called after every successful commit, and by hand. */
     fun syncAfterCommit(projectId: String) {
-        if (!enabled) return
+        if (!enabled || running.get()) return
         sync(projectId, announce = false)
     }
 
     fun sync(projectId: String, announce: Boolean = true) {
         // A pass for a project the settings are not answering for would copy it into
         // another project's folder.
-        if (settings.project != projectId) return
+        if (settings.project != projectId) {
+            if (announce) _message.value = context.getString(R.string.mirror_other_ledger)
+            return
+        }
         val folder = folderUri ?: run {
             if (announce) _message.value = "Choose a folder to mirror into first."
             return
@@ -137,13 +144,17 @@ class MirrorController(
             pass.withLock {
                 if (journal.pending(projectId).isNotEmpty()) {
                     // A write is in flight; the next commit will trigger another pass.
-                    Log.i(TAG, "mirror skipped: a write is in progress")
+                    Diagnostics.i(TAG, "mirror skipped: a write is in progress")
+                    if (announce) _message.value = context.getString(R.string.mirror_skipped_saving)
                     return@withLock
                 }
 
                 _status.value = MirrorStatus.Comparing
-                val outcome = withContext(Dispatchers.IO) {
-                    runCatching { runPass(projectId, Uri.parse(folder)) }
+                running.set(true)
+                val outcome = try {
+                    withContext(Dispatchers.IO) { runCatching { runPass(projectId, Uri.parse(folder)) } }
+                } finally {
+                    running.set(false)
                 }
                 outcome
                     .onSuccess { result ->
@@ -163,12 +174,15 @@ class MirrorController(
                                 ),
                             ),
                         )
-                        Log.w(TAG, "mirror pass failed", failure)
-                        _message.value =
+                        Diagnostics.w(TAG, "mirror pass failed: $failure", failure)
+                        val lost = failure is SecurityException ||
+                            failure.message?.contains("no longer reachable") == true
+                        _message.value = if (lost) {
+                            context.getString(R.string.mirror_folder_lost)
+                        } else {
                             "Mirroring failed: ${failure.plainReason()}. Your ledger is unchanged."
-                        _status.value = MirrorStatus.Failed(
-                            failure.plainReason(),
-                        )
+                        }
+                        _status.value = MirrorStatus.Failed(failure.plainReason())
                     }
             }
         }
@@ -249,6 +263,7 @@ class MirrorController(
         }
         cache.retain(local.keys.map { "$LOCAL$it" }.toSet() + externalFiles.keys.map { "$EXTERNAL$it" })
         val plan = MirrorPlan.plan(local, external, state.read(projectId))
+        Diagnostics.i(TAG, describePlan(plan, local.size, external.size))
 
         val synced = state.read(projectId).toMutableMap()
         val committed = mutableListOf<String>()
@@ -324,6 +339,20 @@ class MirrorController(
             Log.w(TAG, "mirror: ${refused.size} file(s) not pulled in: $refused")
         }
         return MirrorPassOutcome(plan, committed, refused)
+    }
+
+    /** One line for the log: how many files each side has and what the pass decided, by path. */
+    private fun describePlan(plan: MirrorPlanResult, here: Int, there: Int): String {
+        val decided = plan.actions.joinToString("; ") { action ->
+            val verb = when (action) {
+                is MirrorAction.PushOut -> "send"
+                is MirrorAction.PullIn -> "bring in"
+                is MirrorAction.DeleteThere -> "remove there"
+                is MirrorAction.Conflict -> "conflict"
+            }
+            "$verb ${action.path}"
+        }.ifEmpty { "nothing to do" }
+        return "mirror pass: $here here, $there there; $decided"
     }
 
     /** What a pass planned, and what of it actually landed. */

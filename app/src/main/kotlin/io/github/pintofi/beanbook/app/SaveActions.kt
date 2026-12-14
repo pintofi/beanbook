@@ -126,10 +126,7 @@ internal fun MainActivity.saveText(
                     "Saved with ${kept.warnings.size} ${if (kept.warnings.size == 1) "error" else "errors"} " +
                         "to review.",
                 )
-                app.workScope.launch {
-                    if (reload) app.ledgerState.load(ledgerPath)
-                    app.mirror.syncAfterCommit(projectId)
-                }
+                app.workScope.launch { if (reload) app.ledgerState.load(ledgerPath) }
             }
         }
         onResult(
@@ -144,10 +141,8 @@ internal fun MainActivity.saveText(
                     "Not saved: ${result.reason}"
             },
         )
-        // Re-read so the journal and balances show the new entry, then mirror: a pass
-        // only ever runs after a commit has landed (docs/storage-and-backup.md 6).
+        // Re-read so the journal and balances show the new entry. The mirror follows the commit by itself.
         if (reload) app.ledgerState.load(ledgerPath)
-        app.mirror.syncAfterCommit(projectId)
     }
 }
 
