@@ -31,6 +31,8 @@ data class UndoOffer(
 class UndoController(
     private val writer: ProjectWriter,
     private val scope: CoroutineScope,
+    /** Called with the project id after an undo has been put back, so the mirror can follow it. */
+    private val onUndone: (String) -> Unit = {},
 ) {
     private val _offer = MutableStateFlow<UndoOffer?>(null)
     val offer: StateFlow<UndoOffer?> = _offer.asStateFlow()
@@ -85,7 +87,10 @@ class UndoController(
         }
         scope.launch {
             _message.value = when (val result = writer.undoIfLatest(current.projectId, current.txnId)) {
-                is WriteResult.Committed -> "Undone: ${current.what}."
+                is WriteResult.Committed -> {
+                    onUndone(current.projectId)
+                    "Undone: ${current.what}."
+                }
                 is WriteResult.RolledBack -> "Not undone: ${result.reason}. Your ledger is unchanged."
                 is WriteResult.Refused -> "Not undone: ${result.reason}."
             }

@@ -121,6 +121,9 @@ class ScriptRunnerState(
     val message: StateFlow<String?> = _message.asStateFlow()
 
     @Volatile private var handle: String? = null
+
+    /** Called when a run ends, however it ended: a script may have written files before it stopped. */
+    @Volatile var onFinished: () -> Unit = {}
     @Volatile private var ledgerPath: String = ""
 
     fun onProjectOpened(mainFile: File?) {
@@ -259,6 +262,7 @@ class ScriptRunnerState(
                 // and it can hold figures from the ledger.
                 liveFile.delete()
                 if (deleteAfterwards) file.delete()
+                runCatching { onFinished() }
                 // A script that fails on its first line finishes in milliseconds, and the
                 // progress bar appeared and vanished within one frame -- which reads as the
                 // screen glitching rather than as a script that ran. Held just long

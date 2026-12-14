@@ -127,7 +127,7 @@ class BeancountApplication : Application() {
 
     /** Offers to take back the last save, delete or file edit. */
     val undo: io.github.pintofi.beanbook.app.undo.UndoController by lazy {
-        io.github.pintofi.beanbook.app.undo.UndoController(writer, workScope)
+        io.github.pintofi.beanbook.app.undo.UndoController(writer, workScope) { id -> mirror.syncAfterCommit(id) }
     }
 
     /** Importing a ledger from the file the person selects, and the files it links to. */
@@ -143,10 +143,7 @@ class BeancountApplication : Application() {
             // A change made after the app was stopped has no screen waiting for it: read the ledger again.
             controller.afterRestored = { projectId, committed ->
                 undo.offerFor(projectId, committed, "saved the change with errors")
-                workScope.launch {
-                    ledgerState.load(workspace.mainFile(projectId).absolutePath)
-                    mirror.syncAfterCommit(projectId)
-                }
+                workScope.launch { ledgerState.load(workspace.mainFile(projectId).absolutePath) }
             }
         }
     }
@@ -337,7 +334,10 @@ class BeancountApplication : Application() {
             currentPluginPolicy(),
             appScope,
             importable = { pluginsState.enabledDirectories() },
-        )
+        ).also { runner ->
+            // A script writes files itself, outside the writer, so nothing else would tell the mirror.
+            runner.onFinished = { projectsState.activeId.value?.let { mirror.syncAfterCommit(it) } }
+        }
     }
 
     /**
@@ -393,7 +393,12 @@ class BeancountApplication : Application() {
             observer = { line ->
                 io.github.pintofi.beanbook.app.diagnostics.Diagnostics.i("ProjectWriter", line)
             },
-            onWriting = { active -> ledgerWatcher.ownWrite(active) },
+            // A pass after every commit, from here, so no save path has to remember to ask for one. The mirror
+            // ignores the commits its own pass makes.
+            onWriting = { active ->
+                ledgerWatcher.ownWrite(active)
+                if (!active) projectsState.activeId.value?.let { mirror.syncAfterCommit(it) }
+            },
         )
     }
 
