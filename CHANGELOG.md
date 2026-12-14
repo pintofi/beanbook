@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The mirror now follows every save, Undo and script run without waiting for the app to be opened again, and says why when it does not run. ([#625])
 - The package update check no longer fails when one fetched package is gone upstream, and skips withdrawn releases. ([#619])
 - Plugins: an updated package keeps its earlier version, and Go back under it puts that one back alone. ([#618])
 - Tapping the plugin updates notice after the app was closed checks again, so the updates are listed. ([#617])
@@ -571,3 +572,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#617]: https://github.com/pintofi/beanbook/issues/617
 [#618]: https://github.com/pintofi/beanbook/issues/618
 [#619]: https://github.com/pintofi/beanbook/issues/619
+[#625]: https://github.com/pintofi/beanbook/issues/625
