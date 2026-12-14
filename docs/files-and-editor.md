@@ -1,19 +1,21 @@
 # Files and the editor
 
-**More, Files** lists your ledger's files and opens any of them as text. Use it when a change is easier to make by hand, or when you want to read exactly what Beanbook wrote.
+**More, Files** shows everything in your ledger's folder, like a file explorer, and opens text files for editing. Use it when a change is easier to make by hand, when you want to read exactly what Beanbook wrote, or to see what a script created.
 
 ## Use it
 
-1. Open **More, Files** and tap a file.
-2. Edit the text. Beanbook highlights Beancount syntax. Tap the magnifier to find text: matches are marked, the bar shows how many there are, and the arrows or Enter step through them. **Match case**, **Whole word** and **Regex** narrow it, and the Replace row replaces the current match or all of them (Undo brings back the text from before Replace all). The list icon jumps to a line. As you type, a row of suggestions above the keyboard offers accounts, payees, tags, links, currencies and directives from your ledger; tap one to insert it. Lines Beancount cannot read get a red wavy underline; put the cursor on one to read why.
-3. Tap **Save**. If your edit adds lines Beancount cannot read, Beanbook asks first. The file is written either way, and the errors are listed so you can fix them.
-4. Tap **New file…** to add a file. Include it from your main file for the ledger to read it.
+1. Open **More, Files**. Folders come first, then files. Tap a folder to open it; the path at the top shows where you are, and tapping a step in it goes back. The Back button goes out of a file, then up one folder, then out of the page.
+2. Each file shows its size, when it changed, and labels: **Main file**, **Read by the ledger** (it is the main file or one that it includes), and, when Mirror is on, **Mirrored**, **Not mirrored yet** or **Never mirrored**. Temporary files and conflict copies are listed too, so you can see what is there.
+3. Tap a text file to edit it. A file that is not text, is not UTF-8, or is over 1 MB opens as its details only, so saving can never damage it.
+4. Edit the text. In a ledger file Beanbook highlights Beancount syntax. Tap the magnifier to find text: matches are marked, the bar shows how many there are, and the arrows or Enter step through them. **Match case**, **Whole word** and **Regex** narrow it, and the Replace row replaces the current match or all of them (Undo brings back the text from before Replace all). The list icon jumps to a line. As you type in a ledger file, a row of suggestions above the keyboard offers accounts, payees, tags, links, currencies and directives from your ledger; tap one to insert it. Lines Beancount cannot read get a red wavy underline; put the cursor on one to read why.
+5. Tap **Save**. In a ledger file, if your edit adds lines Beancount cannot read, Beanbook asks first. The file is written either way, and the errors are listed so you can fix them. Any other file, such as a `.pbtxt` or a CSV, is saved as it is, with no Beancount checks, and Undo can take the save back.
 
 ## Good to know
 
-- Every included file is editable, in both editions.
+- Every file in the folder that is text can be edited, in both editions. The app's own working files are not shown.
 - Save is refused if the file changed on disk since you opened it, and your text stays so you can copy it first.
 - Unsaved edits are kept if you leave and come back.
+- To add a new file, use **New file…** where you save an entry. Include it from your main file for the ledger to read it.
 
 ## If something goes wrong
 

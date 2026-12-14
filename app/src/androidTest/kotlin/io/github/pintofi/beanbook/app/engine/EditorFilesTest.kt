@@ -1,0 +1,128 @@
+package io.github.pintofi.beanbook.app.engine
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.pintofi.beanbook.app.BeancountApplication
+import io.github.pintofi.beanbook.app.ui.DetailsReason
+import io.github.pintofi.beanbook.app.ui.EditorState
+import io.github.pintofi.beanbook.app.ui.MirrorBadge
+import io.github.pintofi.beanbook.core.data.FolderListing
+import java.io.File
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Files against a real ledger folder: what it lists, what it opens, and that a saved config file is a real write. */
+@RunWith(AndroidJUnit4::class)
+class EditorFilesTest {
+    private val app = InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as BeancountApplication
+    private val id = "editor-files-test"
+    private val controller get() = app.editorController
+    private val projectDir get() = app.workspace.projectDir(id)
+
+    @Before fun setUp() {
+        projectDir.deleteRecursively()
+        app.workspace.createProject(id, title = "Editor files test")
+        put("files/beangrow.pbtxt", "group { name: \"x\" }\n")
+        put("notes/readme.txt", "hello\r\nworld\r\n")
+        File(projectDir, "files/scan.pdf").apply { parentFile.mkdirs() }.writeBytes(byteArrayOf(0x25, 0x50, 0x00, 0x46))
+        File(projectDir, "latin1.txt").writeBytes(byteArrayOf(0x63, 0x61, 0x66, 0xE9.toByte()))
+    }
+
+    private fun put(path: String, text: String) = File(projectDir, path).apply {
+        parentFile.mkdirs()
+        writeBytes(text.toByteArray())
+    }
+
+    private fun main() = app.workspace.mainFile(id)
+
+    /** The folder as the controller shows it once it has read it again; [until] skips an earlier reading. */
+    private suspend fun folder(
+        path: String,
+        mirrored: Set<String>? = null,
+        until: (io.github.pintofi.beanbook.app.ui.FolderView) -> Boolean = { true },
+    ) = run {
+        controller.showFolder(id, path, setOf(main().absolutePath)) { mirrored }
+        withTimeout(20_000) { controller.folder.first { it != null && it.path == path && until(it) } }!!
+    }
+
+    private suspend fun stateOf(open: String, ledger: Set<String> = setOf(main().absolutePath)): EditorState {
+        val entry = FolderListing.list(projectDir, open.substringBeforeLast('/', ""))!!.first { it.relativePath == open }
+        controller.close(id)
+        controller.open(id, entry, ledger)
+        return withTimeout(20_000) { controller.state.first { it != EditorState.Idle } }
+    }
+
+    @Test fun theTopShowsEveryFileAndFolderNotJustTheOnesTheLedgerReads() = runBlocking {
+        val view = folder("")
+
+        val names = view.rows.map { it.entry.name }
+        assertTrue(names.containsAll(listOf("files", "notes", "latin1.txt")))
+        assertTrue("the main file is marked", view.rows.first { it.isMain }.entry.name.endsWith(".beancount"))
+        val inside = folder("files").rows.map { it.entry.name }
+        assertTrue("a config the ledger does not read is listed: $inside", "beangrow.pbtxt" in inside)
+    }
+
+    @Test fun aFileIsMarkedMirroredOnlyWhenTheMirrorHasIt() = runBlocking {
+        val view = folder("files", mirrored = setOf("files/beangrow.pbtxt")) { v -> v.rows.all { it.mirror != null } }
+
+        assertEquals(MirrorBadge.MIRRORED, view.rows.first { it.entry.name == "beangrow.pbtxt" }.mirror)
+        assertEquals(MirrorBadge.NOT_YET, view.rows.first { it.entry.name == "scan.pdf" }.mirror)
+        assertNull("no marks when mirroring is off", folder("files") { v -> v.rows.all { it.mirror == null } }.rows.first().mirror)
+    }
+
+    @Test fun aFolderThatIsGoneIsSaidToBeGone() = runBlocking {
+        assertTrue(folder("missing").gone)
+    }
+
+    @Test fun aConfigFileOpensForEditingWithoutLedgerChecks() = runBlocking {
+        val state = stateOf("files/beangrow.pbtxt") as EditorState.Editing
+
+        assertFalse(state.file.ledger)
+        assertTrue(state.text.startsWith("group"))
+    }
+
+    @Test fun aBinaryFileAndANonUtf8FileOpenAsDetailsNotAnEditor() = runBlocking {
+        assertEquals(DetailsReason.NOT_TEXT, (stateOf("files/scan.pdf") as EditorState.Details).reason)
+        assertEquals(DetailsReason.NOT_TEXT, (stateOf("latin1.txt") as EditorState.Details).reason)
+    }
+
+    @Test fun aFileThatVanishedOpensAsGoneInsteadOfCrashing() = runBlocking {
+        val entry = FolderListing.list(projectDir, "files")!!.first { it.name == "beangrow.pbtxt" }
+        File(projectDir, "files/beangrow.pbtxt").delete()
+
+        controller.close(id)
+        controller.open(id, entry, emptySet())
+
+        val state = withTimeout(20_000) { controller.state.first { it != EditorState.Idle } }
+        assertEquals(DetailsReason.GONE, (state as EditorState.Details).reason)
+    }
+
+    @Test fun savingAConfigFileWritesItsExactBytesThroughTheWriterAndUndoCanTakeItBack() = runBlocking {
+        val before = File(projectDir, "notes/readme.txt").readBytes()
+        val state = stateOf("notes/readme.txt") as EditorState.Editing
+        controller.updateText(id, state.text + "more\r\n")
+
+        var saved = false
+        controller.save(id) { saved = true }
+        withTimeout(30_000) { while (!saved) delay(50) }
+
+        val after = File(projectDir, "notes/readme.txt").readBytes()
+        assertArrayEquals("line endings kept", (String(before) + "more\r\n").toByteArray(), after)
+        assertNotNull(app.journal.committed(id).firstOrNull())
+        assertEquals("Saved.", controller.message.value)
+        val undone = app.writer.undoLast(id)
+        assertTrue("undo said $undone", undone is io.github.pintofi.beanbook.core.data.WriteResult.Committed)
+        assertArrayEquals(before, File(projectDir, "notes/readme.txt").readBytes())
+    }
+}

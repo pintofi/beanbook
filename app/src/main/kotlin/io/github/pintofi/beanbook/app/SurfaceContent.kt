@@ -341,7 +341,8 @@ QuickAddScreen(
 
                         MoreSection.FILES -> RawEditorScreen(
                             twoPane = twoPane,
-                            files = editor.files,
+                            folder = editor.folder,
+                            onShowFolder = editor.onShowFolder,
                             state = editor.state,
                             errors = ledger?.errors.orEmpty(),
                             message = editor.message,
