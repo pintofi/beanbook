@@ -37,12 +37,14 @@ data class DocumentName(
     val label: String? = null,
     /** Attached to an entry rather than filed under an account. */
     val attached: Boolean = false,
+    /** The folder, from the project's top, that the ledger's `option "documents"` names. */
+    val root: String = ROOT,
 ) {
 
     /** The path relative to the project root, which is exactly what goes in the ledger. */
     val relativePath: String
         get() = buildString {
-            append(ROOT).append('/')
+            append(root).append('/')
             // A document attached to an entry is named by that entry, not by an account, so it
             // goes in one folder of its own. Beancount only turns a file into a document
             // of its own when it sits in a folder named after an account, so keeping these out
@@ -107,7 +109,11 @@ data class DocumentName(
             extension: String = "pdf",
             label: String? = null,
             attached: Boolean = false,
+            root: String = ROOT,
         ): DocumentName {
+            require(root.isNotBlank() && root.split('/').none { it.isEmpty() || it == ".." || it == "." }) {
+                "\"$root\" is not a folder inside the project"
+            }
             require(attached || BeancountText.ACCOUNT.matches(account)) {
                 "\"$account\" is not a valid account name"
             }
@@ -121,6 +127,7 @@ data class DocumentName(
                 extension = extension,
                 label = label(label),
                 attached = attached,
+                root = root,
             )
         }
 

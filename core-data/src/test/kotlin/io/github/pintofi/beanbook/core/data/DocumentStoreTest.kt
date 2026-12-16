@@ -229,4 +229,17 @@ class DocumentStoreTest {
         assertFalse(File(workspace.documentTrashDir, "p/$longAgo-1").exists(), "a 31-day-old item was kept")
         assertTrue(File(workspace.documentTrashDir, "p").list().orEmpty().size == 1, "the new one was purged")
     }
+
+    @Test
+    fun `a document is filed in the folder the ledger names, and trashing it tidies only there`() {
+        val main = workspace.mainFile("p")
+        main.writeText(main.readText() + "\noption \"documents\" \"files/documents\"\n")
+
+        val stored = store.store("p", "Expenses:Food", date, "r".toByteArray())
+
+        assertTrue(stored.relativePath.startsWith("files/documents/Expenses/Food/"), stored.relativePath)
+        assertNotNull(store.trash("p", stored.relativePath))
+        assertFalse(projectFile("files/documents/Expenses").exists(), "the empty account folders are tidied")
+        assertTrue(projectFile("files").isDirectory, "and nothing above the documents folder")
+    }
 }

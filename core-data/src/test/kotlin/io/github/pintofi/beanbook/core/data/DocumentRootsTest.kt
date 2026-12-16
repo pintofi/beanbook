@@ -87,4 +87,28 @@ class DocumentRootsTest {
 
         assertEquals(listOf("docs/a", "b"), DocumentRoots.ensure(main))
     }
+
+    private fun main(text: String): File {
+        val project = File(root, "projects/p").apply { mkdirs() }
+        return File(project, "main.beancount").apply { writeText(text) }
+    }
+
+    @Test
+    fun `new documents go where the ledger says, and to documents when it says nothing`() {
+        assertEquals("documents", DocumentRoots.storeRoot(main("option \"title\" \"x\"\n")))
+        assertEquals("files/documents", DocumentRoots.storeRoot(main("option \"documents\" \"files/documents\"\n")))
+    }
+
+    @Test
+    fun `a folder outside the project is never used`() {
+        assertEquals("documents", DocumentRoots.storeRoot(main("option \"documents\" \"../elsewhere\"\n")))
+    }
+
+    @Test
+    fun `a ledger in a subfolder names its folder from the project's top`() {
+        val sub = File(root, "projects/p/books").apply { mkdirs() }
+        val file = File(sub, "main.beancount").apply { writeText("option \"documents\" \"docs\"\n") }
+
+        assertEquals("books/docs", DocumentRoots.storeRoot(file))
+    }
 }
