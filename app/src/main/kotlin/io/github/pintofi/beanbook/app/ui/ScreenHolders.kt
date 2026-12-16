@@ -22,6 +22,7 @@ data class EditorUi(
     val message: String?,
     val folder: FolderView?,
     val onShowFolder: (String) -> Unit,
+    val filesActions: FilesActions?,
     val onOpenFile: (io.github.pintofi.beanbook.core.data.FolderEntry) -> Unit,
     val onCloseFile: () -> Unit,
     val onTextChanged: (String) -> Unit,

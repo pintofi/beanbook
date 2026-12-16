@@ -15,7 +15,9 @@
 - Every file in the folder that is text can be edited, in both editions. The app's own working files are not shown.
 - Save is refused if the file changed on disk since you opened it, and your text stays so you can copy it first.
 - Unsaved edits are kept if you leave and come back.
-- To add a new file, use **New file…** where you save an entry. Include it from your main file for the ledger to read it.
+- **New file** and **New folder** make an empty file or folder in the folder you are looking at. A new file opens at once. Include it from your main file for the ledger to read it.
+- The three dots on a row open **Delete**. A deleted file goes to the **Trash**, which keeps it for 30 days; **Restore** puts it back where it was, and Undo works right after. The main file and files the ledger reads cannot be deleted from here: remove their `include` line first. A folder can be deleted only when it is empty.
+- With Mirror on, a deleted file is deleted from your mirror folder too at the next pass.
 
 ## If something goes wrong
 

@@ -1,0 +1,231 @@
+package io.github.pintofi.beanbook.app.ui
+
+import android.text.format.DateUtils
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.engine.FileProblem
+import io.github.pintofi.beanbook.app.engine.FileProblemNotice
+import io.github.pintofi.beanbook.core.data.FileTrash
+import io.github.pintofi.beanbook.core.data.FolderEntry
+
+/** What the folder browser can do to the files it lists, and what it knows about the trash. */
+class FilesActions(
+    val onCreateFile: (folder: String, name: String) -> Unit,
+    val onCreateFolder: (folder: String, name: String) -> Unit,
+    val onDeleteFile: (FolderRow) -> Unit,
+    val onDeleteFolder: (FolderEntry) -> Unit,
+    val trash: List<FileTrash.Item>,
+    val onShowTrash: () -> Unit,
+    val onRestore: (FileTrash.Item) -> Unit,
+    val onDeleteForever: (FileTrash.Item) -> Unit,
+    val onEmptyTrash: () -> Unit,
+    val problem: FileProblemNotice?,
+    val onClearProblem: () -> Unit,
+)
+
+private enum class NameFor { FILE, FOLDER }
+
+/** New file, New folder and Trash, acting on the folder shown. */
+@Composable
+internal fun FilesToolbar(path: String, actions: FilesActions, onOpenTrash: () -> Unit) {
+    var naming by rememberSaveable { mutableStateOf<NameFor?>(null) }
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(onClick = { naming = NameFor.FILE }) { Text(stringResource(R.string.files_new_file)) }
+        OutlinedButton(onClick = { naming = NameFor.FOLDER }) { Text(stringResource(R.string.files_new_folder)) }
+        OutlinedButton(onClick = onOpenTrash) { Text(stringResource(R.string.files_trash)) }
+    }
+    naming?.let { kind ->
+        NameDialog(
+            title = stringResource(if (kind == NameFor.FILE) R.string.files_new_file else R.string.files_new_folder),
+            onDone = { name ->
+                if (kind == NameFor.FILE) actions.onCreateFile(path, name) else actions.onCreateFolder(path, name)
+            },
+            onDismiss = { naming = null },
+        )
+    }
+}
+
+@Composable
+private fun NameDialog(title: String, onDone: (String) -> Unit, onDismiss: () -> Unit) {
+    var name by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(R.string.name)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onDismiss()
+                    onDone(name)
+                },
+            ) { Text(stringResource(R.string.files_create)) }
+        },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/** The three-dot menu on a row: Delete, asked about first. */
+@Composable
+internal fun RowMenu(row: FolderRow, actions: FilesActions) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var confirming by rememberSaveable { mutableStateOf(false) }
+    val entry = row.entry
+    Row {
+        IconButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.files_actions_for, entry.name))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.delete)) },
+                onClick = {
+                    open = false
+                    confirming = true
+                },
+            )
+        }
+    }
+    if (confirming) {
+        ConfirmRemoval(
+            title = stringResource(R.string.files_delete_title, entry.name),
+            body = stringResource(
+                when {
+                    entry.isFolder -> R.string.files_delete_folder_body
+                    row.mirror != null -> R.string.files_delete_body_mirrored
+                    else -> R.string.files_delete_body
+                },
+            ),
+            action = stringResource(R.string.delete),
+            onConfirm = { if (entry.isFolder) actions.onDeleteFolder(entry) else actions.onDeleteFile(row) },
+            onDismiss = { confirming = false },
+        )
+    }
+}
+
+/** Says why an action did not happen, in a dialog. */
+@Composable
+internal fun FileProblemDialog(notice: FileProblemNotice?, onDismiss: () -> Unit) {
+    if (notice == null) return
+    val text = when (notice.problem) {
+        FileProblem.NAME_EMPTY -> stringResource(R.string.files_problem_name_empty)
+        FileProblem.NAME_CHARS -> stringResource(R.string.files_problem_name_chars)
+        FileProblem.NAME_DOTS -> stringResource(R.string.files_problem_name_dots)
+        FileProblem.NAME_LONG -> stringResource(R.string.files_problem_name_long)
+        FileProblem.NAME_RESERVED -> stringResource(R.string.files_problem_name_reserved)
+        FileProblem.NAME_EXISTS -> stringResource(R.string.files_problem_name_exists)
+        FileProblem.IS_MAIN -> stringResource(R.string.files_problem_main)
+        FileProblem.LEDGER_FILE -> stringResource(R.string.files_problem_ledger_file)
+        FileProblem.FILE_OPEN -> stringResource(R.string.files_problem_open)
+        FileProblem.NOT_EMPTY -> stringResource(R.string.files_problem_not_empty)
+        FileProblem.GONE -> stringResource(R.string.files_gone)
+        FileProblem.SOMETHING_THERE -> stringResource(R.string.files_problem_something_there)
+        FileProblem.FAILED -> stringResource(R.string.files_problem_failed, notice.detail)
+    }
+    ErrorDialog(text, onDismiss)
+}
+
+/** What was deleted in the last 30 days, each with Restore and Delete for good. */
+@Composable
+internal fun TrashList(actions: FilesActions, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var emptying by rememberSaveable { mutableStateOf(false) }
+    Column(modifier.fillMaxSize()) {
+        Text(
+            stringResource(R.string.files_trash_note),
+            modifier = Modifier.padding(16.dp),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (actions.trash.isEmpty()) {
+            Text(
+                stringResource(R.string.files_trash_empty),
+                modifier = Modifier.padding(horizontal = 16.dp),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        } else {
+            OutlinedButton(onClick = { emptying = true }, modifier = Modifier.padding(horizontal = 16.dp)) {
+                Text(stringResource(R.string.files_empty_trash))
+            }
+        }
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(actions.trash, key = { it.stamp }) { item ->
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(item.relativePath, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(
+                            R.string.files_trash_row,
+                            fileSize(item.bytes),
+                            DateUtils.formatDateTime(context, item.trashedAt, WHEN),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Button(onClick = { actions.onRestore(item) }) { Text(stringResource(R.string.restore)) }
+                        OutlinedButton(onClick = { actions.onDeleteForever(item) }) {
+                            Text(stringResource(R.string.files_delete_forever))
+                        }
+                    }
+                }
+                HorizontalDivider()
+            }
+        }
+    }
+    if (emptying) {
+        ConfirmRemoval(
+            title = stringResource(R.string.files_empty_trash),
+            body = stringResource(R.string.files_empty_trash_body),
+            action = stringResource(R.string.files_empty_trash),
+            onConfirm = actions.onEmptyTrash,
+            onDismiss = { emptying = false },
+        )
+    }
+}
+
+private const val WHEN = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH

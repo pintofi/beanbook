@@ -56,6 +56,9 @@ class ProjectWorkspace(private val root: File) {
      */
     val documentTrashDir: File get() = root.resolve("document-trash")
 
+    /** Files deleted in Files, kept for a month; outside the project tree for the same reasons. */
+    val fileTrashDir: File get() = root.resolve("file-trash")
+
     fun projectDir(id: String): File = projectsDir.resolve(requireValidId(id))
 
     /** The root ledger file Fava is pointed at. */

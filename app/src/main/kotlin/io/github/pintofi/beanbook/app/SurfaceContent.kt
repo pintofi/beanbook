@@ -343,6 +343,7 @@ QuickAddScreen(
                             twoPane = twoPane,
                             folder = editor.folder,
                             onShowFolder = editor.onShowFolder,
+                actions = editor.filesActions,
                             state = editor.state,
                             errors = ledger?.errors.orEmpty(),
                             message = editor.message,

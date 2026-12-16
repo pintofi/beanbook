@@ -39,7 +39,9 @@ internal fun editorUi(
     checks: io.github.pintofi.beanbook.app.engine.EditorChecks,
 ): EditorUi {
     val folder by app.editorController.folder.collectAsStateWithLifecycle()
-    return editorUiOf(app, activeId, state, message, ledger, checks, folder)
+    val trash by app.editorController.trashed.collectAsStateWithLifecycle()
+    val problem by app.editorController.problem.collectAsStateWithLifecycle()
+    return editorUiOf(app, activeId, state, message, ledger, checks, folder, trash, problem)
 }
 
 private fun editorUiOf(
@@ -50,6 +52,8 @@ private fun editorUiOf(
     ledger: LedgerSnapshot?,
     checks: io.github.pintofi.beanbook.app.engine.EditorChecks,
     folder: io.github.pintofi.beanbook.app.ui.FolderView?,
+    trash: List<io.github.pintofi.beanbook.core.data.FileTrash.Item>,
+    problem: io.github.pintofi.beanbook.app.engine.FileProblemNotice?,
 ) = EditorUi(
     state = state,
     checks = checks,
@@ -66,6 +70,7 @@ private fun editorUiOf(
             else io.github.pintofi.beanbook.core.data.MirrorState(app.workspace).read(activeId)
         }
     },
+    filesActions = filesActionsOf(app, activeId, trash, problem),
     onOpenFile = { entry -> app.editorController.open(activeId, entry, ledger?.includedFiles.orEmpty().toSet()) },
     onCloseFile = { app.editorController.close(activeId) },
     onTextChanged = { text -> app.editorController.updateText(activeId, text) },
@@ -89,4 +94,24 @@ internal fun MainActivity.documentsUi(app: BeancountApplication, activeId: Strin
     trash = documentTrashUi(app, activeId),
     onShare = { path -> shareDocument(app, activeId!!, path) },
     fileFor = { path -> documentFile(app, activeId, path) },
+)
+
+/** What Files can do to the files it lists: make, delete and bring back, all through the editor controller. */
+private fun filesActionsOf(
+    app: BeancountApplication,
+    activeId: String,
+    trash: List<io.github.pintofi.beanbook.core.data.FileTrash.Item>,
+    problem: io.github.pintofi.beanbook.app.engine.FileProblemNotice?,
+) = io.github.pintofi.beanbook.app.ui.FilesActions(
+    onCreateFile = { folder, name -> app.editorController.createFile(activeId, folder, name) },
+    onCreateFolder = { folder, name -> app.editorController.createFolder(activeId, folder, name) },
+    onDeleteFile = { row -> app.editorController.deleteFile(activeId, row) },
+    onDeleteFolder = { entry -> app.editorController.deleteFolder(activeId, entry) },
+    trash = trash,
+    onShowTrash = { app.editorController.showTrash(activeId) },
+    onRestore = { item -> app.editorController.restore(activeId, item) },
+    onDeleteForever = { item -> app.editorController.deleteForever(activeId, item) },
+    onEmptyTrash = { app.editorController.emptyTrash(activeId) },
+    problem = problem,
+    onClearProblem = { app.editorController.clearProblem() },
 )
