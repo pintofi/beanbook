@@ -124,14 +124,18 @@ fun RawEditorScreen(
     checks: EditorChecks = EditorChecks(),
     folder: FolderView? = null,
     onShowFolder: (String) -> Unit = {},
+    actions: FilesActions? = null,
 ) {
     // The folder shown is kept across rotation and a restarted process, as a path from the ledger's folder.
     var path by rememberSaveable { mutableStateOf("") }
+    var inTrash by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(inTrash) { if (inTrash) actions?.onShowTrash() }
     LaunchedEffect(path) { onShowFolder(path) }
     // Back reads as one step at a time: out of the file, then up a folder, and only then out of the page.
-    androidx.activity.compose.BackHandler(enabled = state != EditorState.Idle || path.isNotEmpty()) {
+    androidx.activity.compose.BackHandler(enabled = state != EditorState.Idle || path.isNotEmpty() || inTrash) {
         when {
             state != EditorState.Idle -> onClose()
+            inTrash -> inTrash = false
             else -> path = path.substringBeforeLast('/', "")
         }
     }
@@ -143,11 +147,15 @@ fun RawEditorScreen(
         }
     }
     val browser: @Composable (Modifier) -> Unit = { m ->
-        FolderBrowser(
+        if (inTrash && actions != null) {
+            TrashList(actions, m)
+        } else FolderBrowser(
             folder = shown,
             onShowFolder = { path = it },
             onOpen = onOpen,
             modifier = m,
+            actions = actions,
+            onOpenTrash = { inTrash = true },
             header = {
                 if (errors.isNotEmpty()) ErrorBanner(errors)
                 message?.let { MessageBox(it) }

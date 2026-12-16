@@ -58,10 +58,16 @@ internal fun FolderBrowser(
     onShowFolder: (String) -> Unit,
     onOpen: (FolderEntry) -> Unit,
     modifier: Modifier = Modifier,
+    actions: FilesActions? = null,
+    onOpenTrash: () -> Unit = {},
     header: @Composable () -> Unit = {},
 ) {
     Column(modifier.fillMaxSize()) {
         header()
+        if (actions != null) {
+            FilesToolbar(folder?.path.orEmpty(), actions, onOpenTrash)
+            FileProblemDialog(actions.problem, actions.onClearProblem)
+        }
         Breadcrumb(folder?.path.orEmpty(), onShowFolder)
         HorizontalDivider()
         if (folder != null && folder.rows.isEmpty()) {
@@ -73,7 +79,7 @@ internal fun FolderBrowser(
         }
         LazyColumn(Modifier.fillMaxSize()) {
             items(folder?.rows.orEmpty(), key = { it.entry.relativePath }) { row ->
-                BrowserRow(row, onShowFolder, onOpen)
+                BrowserRow(row, onShowFolder, onOpen, actions)
                 HorizontalDivider()
             }
         }
@@ -118,7 +124,12 @@ private fun Step(name: String, current: Boolean, to: String, onShowFolder: (Stri
 }
 
 @Composable
-private fun BrowserRow(row: FolderRow, onShowFolder: (String) -> Unit, onOpen: (FolderEntry) -> Unit) {
+private fun BrowserRow(
+    row: FolderRow,
+    onShowFolder: (String) -> Unit,
+    onOpen: (FolderEntry) -> Unit,
+    actions: FilesActions?,
+) {
     val entry = row.entry
     val label = stringResource(
         if (entry.isFolder) R.string.files_open_folder else R.string.files_open_file,
@@ -148,6 +159,7 @@ private fun BrowserRow(row: FolderRow, onShowFolder: (String) -> Unit, onOpen: (
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (actions != null && !row.isMain) RowMenu(row, actions)
     }
 }
 

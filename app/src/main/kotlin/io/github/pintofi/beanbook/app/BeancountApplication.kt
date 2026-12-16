@@ -121,6 +121,7 @@ class BeancountApplication : Application() {
         EditorController(
             workspace, writer, drafts, appScope,
             onCommitted = { id, result -> undo.offerFor(id, result, "saved the file") },
+            onFileAction = { id, result, what -> undo.offerFor(id, result, what) },
             check = { text, file, main -> editor.checkSource(text, file, main).getOrNull() },
         )
     }

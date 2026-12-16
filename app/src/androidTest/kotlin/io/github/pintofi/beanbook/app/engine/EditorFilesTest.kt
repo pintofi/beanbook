@@ -5,6 +5,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.ui.DetailsReason
 import io.github.pintofi.beanbook.app.ui.EditorState
+import io.github.pintofi.beanbook.app.ui.FolderRow
 import io.github.pintofi.beanbook.app.ui.MirrorBadge
 import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.FolderListing
@@ -32,6 +33,9 @@ class EditorFilesTest {
     private val projectDir get() = app.workspace.projectDir(id)
 
     @Before fun setUp() {
+        controller.close(id)
+        controller.clearProblem()
+        io.github.pintofi.beanbook.core.data.FileTrash(app.workspace).empty(id)
         projectDir.deleteRecursively()
         app.workspace.createProject(id, title = "Editor files test")
         put("files/beangrow.pbtxt", "group { name: \"x\" }\n")
@@ -116,6 +120,90 @@ class EditorFilesTest {
         assertEquals(DetailsReason.NOT_TEXT, (state as EditorState.Details).reason)
         assertTrue("the file is untouched", main().readBytes().contentEquals("; caf".toByteArray() + byteArrayOf(0xE9.toByte(), 0x0A)))
         assertTrue(before.isNotEmpty())
+    }
+
+    private suspend fun row(path: String, main: Boolean = false, ledger: Boolean = false) = FolderRow(
+        FolderListing.list(projectDir, path.substringBeforeLast('/', ""))!!.first { it.relativePath == path },
+        isMain = main,
+        readByLedger = ledger,
+    )
+
+    private suspend fun problemAfter(act: () -> Unit): FileProblem {
+        controller.clearProblem()
+        act()
+        return withTimeout(20_000) { controller.problem.first { it != null } }!!.problem
+    }
+
+    @Test fun aNewFileIsMadeEmptyAndOpened() = runBlocking {
+        folder("notes")
+        controller.createFile(id, "notes", "todo.txt")
+
+        val state = withTimeout(20_000) { controller.state.first { it is EditorState.Editing } } as EditorState.Editing
+        assertEquals("notes/todo.txt", state.file.relativePath)
+        assertTrue(File(projectDir, "notes/todo.txt").readBytes().isEmpty())
+        assertNotNull(app.journal.committed(id).firstOrNull())
+    }
+
+    @Test fun aNameThatIsTakenOrBadIsRefusedAndNothingIsMade() = runBlocking {
+        folder("notes")
+        assertEquals(FileProblem.NAME_EXISTS, problemAfter { controller.createFile(id, "notes", "README.TXT") })
+        assertEquals(FileProblem.NAME_CHARS, problemAfter { controller.createFile(id, "notes", "a/b") })
+        assertEquals(FileProblem.NAME_RESERVED, problemAfter { controller.createFolder(id, "notes", ".journal") })
+        assertEquals(listOf("readme.txt"), File(projectDir, "notes").list()!!.toList())
+    }
+
+    @Test fun aNewFolderIsMade() = runBlocking {
+        folder("")
+        controller.createFolder(id, "", "archive")
+
+        withTimeout(20_000) { while (!File(projectDir, "archive").isDirectory) delay(50) }
+        assertTrue(File(projectDir, "archive").isDirectory)
+    }
+
+    @Test fun aDeletedFileGoesToTheTrashAndCanBeBroughtBackFromIt() = runBlocking {
+        val before = File(projectDir, "notes/readme.txt").readBytes()
+        controller.deleteFile(id, row("notes/readme.txt"))
+        withTimeout(20_000) { while (File(projectDir, "notes/readme.txt").exists()) delay(50) }
+
+        controller.showTrash(id)
+        val item = withTimeout(20_000) { controller.trashed.first { it.isNotEmpty() } }.single()
+        assertEquals("notes/readme.txt", item.relativePath)
+
+        controller.restore(id, item)
+        withTimeout(20_000) { while (!File(projectDir, "notes/readme.txt").exists()) delay(50) }
+        assertArrayEquals(before, File(projectDir, "notes/readme.txt").readBytes())
+        withTimeout(20_000) { controller.trashed.first { it.isEmpty() } }
+        Unit
+    }
+
+    @Test fun aDeleteCanBeUndoneThroughTheWriter() = runBlocking {
+        val before = File(projectDir, "notes/readme.txt").readBytes()
+        controller.deleteFile(id, row("notes/readme.txt"))
+        withTimeout(20_000) { while (File(projectDir, "notes/readme.txt").exists()) delay(50) }
+
+        val undone = app.writer.undoLast(id)
+
+        assertTrue("undo said $undone", undone is io.github.pintofi.beanbook.core.data.WriteResult.Committed)
+        assertArrayEquals(before, File(projectDir, "notes/readme.txt").readBytes())
+    }
+
+    @Test fun theMainFileAndFilesTheLedgerReadsAreNotDeleted() = runBlocking {
+        val main = FolderListing.list(projectDir, "")!!.first { it.name == main().name }
+        assertEquals(FileProblem.IS_MAIN, problemAfter { controller.deleteFile(id, FolderRow(main, isMain = true)) })
+        val read = row("notes/readme.txt", ledger = true)
+        assertEquals(FileProblem.LEDGER_FILE, problemAfter { controller.deleteFile(id, read) })
+        assertTrue(File(projectDir, "notes/readme.txt").exists())
+    }
+
+    @Test fun aFolderWithFilesIsNotDeletedButAnEmptyOneIs() = runBlocking {
+        val notes = FolderListing.list(projectDir, "")!!.first { it.name == "notes" }
+        assertEquals(FileProblem.NOT_EMPTY, problemAfter { controller.deleteFolder(id, notes) })
+        File(projectDir, "empty").mkdir()
+        val empty = FolderListing.list(projectDir, "")!!.first { it.name == "empty" }
+
+        controller.deleteFolder(id, empty)
+
+        withTimeout(20_000) { while (File(projectDir, "empty").exists()) delay(50) }
     }
 
     @Test fun aFileThatVanishedOpensAsGoneInsteadOfCrashing() = runBlocking {
