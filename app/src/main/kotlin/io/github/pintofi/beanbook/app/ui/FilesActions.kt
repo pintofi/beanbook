@@ -21,9 +21,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import kotlinx.coroutines.launch
-import io.github.pintofi.beanbook.core.data.Leftovers
-import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -58,8 +55,6 @@ class FilesActions(
     val onDeleteFile: (FolderRow) -> Unit,
     val onDeleteFolder: (FolderEntry) -> Unit,
     val onShare: (FolderRow) -> Unit,
-    val findLeftovers: suspend () -> List<Leftovers.Item>,
-    val removeLeftovers: suspend (List<Leftovers.Item>) -> Int,
     val onTransfer: (row: FolderRow, toFolder: String, name: String, copy: Boolean) -> Unit,
     val listFolders: () -> List<String>,
     val trash: List<FileTrash.Item>,
@@ -77,18 +72,15 @@ private enum class NameFor { FILE, FOLDER }
 @Composable
 internal fun FilesToolbar(path: String, actions: FilesActions, onOpenTrash: () -> Unit) {
     var naming by rememberSaveable { mutableStateOf<NameFor?>(null) }
-    var cleaning by rememberSaveable { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.End,
     ) {
         ToolbarIcon(Icons.Outlined.NoteAdd, R.string.files_new_file) { naming = NameFor.FILE }
         ToolbarIcon(Icons.Outlined.CreateNewFolder, R.string.files_new_folder) { naming = NameFor.FOLDER }
-        ToolbarIcon(Icons.Outlined.CleaningServices, R.string.files_cleanup) { cleaning = true }
         ToolbarIcon(Icons.Outlined.DeleteOutline, R.string.files_trash, onOpenTrash)
     }
     HorizontalDivider()
-    if (cleaning) CleanupDialog(actions) { cleaning = false }
     naming?.let { kind ->
         NameDialog(
             title = stringResource(if (kind == NameFor.FILE) R.string.files_new_file else R.string.files_new_folder),
@@ -98,62 +90,6 @@ internal fun FilesToolbar(path: String, actions: FilesActions, onOpenTrash: () -
             onDismiss = { naming = null },
         )
     }
-}
-
-/** Lists what the app left behind and removes it only when the person says so. */
-@Composable
-private fun CleanupDialog(actions: FilesActions, onDismiss: () -> Unit) {
-    var items by remember { mutableStateOf<List<Leftovers.Item>?>(null) }
-    var removed by remember { mutableStateOf<Int?>(null) }
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    androidx.compose.runtime.LaunchedEffect(Unit) { items = actions.findLeftovers() }
-    val found = items.orEmpty()
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.files_cleanup_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                when {
-                    removed != null -> Text(stringResource(R.string.files_cleanup_done, removed ?: 0))
-                    items == null -> Text(stringResource(R.string.files_cleanup_looking))
-                    found.isEmpty() -> Text(stringResource(R.string.files_cleanup_none))
-                    else -> {
-                        Text(stringResource(R.string.files_cleanup_body))
-                        LazyColumn(Modifier.heightIn(max = 280.dp)) {
-                            items(found, key = { it.relativePath }) { item ->
-                                Text(
-                                    "${item.relativePath} (${stringResource(leftoverKind(item.kind))})",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    modifier = Modifier.padding(vertical = 4.dp),
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            if (removed == null && found.isNotEmpty()) {
-                Button(onClick = { scope.launch { removed = actions.removeLeftovers(found) } }) {
-                    Text(stringResource(R.string.files_cleanup_remove))
-                }
-            } else {
-                Button(onClick = onDismiss) { Text(stringResource(R.string.files_cleanup_ok)) }
-            }
-        },
-        dismissButton = {
-            if (removed == null && found.isNotEmpty()) {
-                OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.keep_it)) }
-            }
-        },
-    )
-}
-
-private fun leftoverKind(kind: Leftovers.Kind) = when (kind) {
-    Leftovers.Kind.INTERRUPTED_WRITE -> R.string.files_leftover_interrupted
-    Leftovers.Kind.LOAD_CACHE -> R.string.files_leftover_cache
-    Leftovers.Kind.BYTECODE -> R.string.files_leftover_bytecode
-    Leftovers.Kind.SAME_CONFLICT_COPY -> R.string.files_leftover_same
 }
 
 @Composable

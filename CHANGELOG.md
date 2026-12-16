@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Files can clean up leftovers it or Beancount left in the ledger folder, after asking. ([#635])
+- Opening a ledger removes the leftovers Beanbook or Beancount made in its folder. ([#635])
 - Files renames, moves, copies and shares a file. ([#634])
 - Files makes new files and folders and deletes them; a deleted file stays in a 30-day trash. ([#633])
 - The introduction explains each of the five kinds of account in one line. ([#630])
