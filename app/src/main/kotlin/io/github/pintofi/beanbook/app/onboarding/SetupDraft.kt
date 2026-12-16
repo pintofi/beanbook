@@ -46,8 +46,17 @@ data class SetupDraft(
     val booking: String = "STRICT",
     /** Other currencies that reports should also be totalled in. */
     val reportIn: Set<String> = emptySet(),
-    /** `MM-dd`, or null for Fava's own 12-31. */
-    val fiscalYearEnd: String? = null,
+    /** `MM-dd`; 12-31 is the calendar year. */
+    val fiscalYearEnd: String? = "12-31",
+    /** Fava's language and number format as `language` or `language_COUNTRY`; the device's to begin with. */
+    val locale: String = deviceLocale(),
+    /** Decimal places for every currency without a figure of its own, and the tolerance of the `*` line. */
+    val generalPlaces: Int = 2,
+    val generalTolerance: String = "0.005",
+    /** A tolerance typed for a currency, as typed; one left out gets half of its last decimal place. */
+    val tolerances: Map<String, String> = emptyMap(),
+    /** What kind of commodity a code that is not a currency is: `equity`, `bond`, `fund`, `other`. */
+    val assetClasses: Map<String, String> = emptyMap(),
     /** Fava page the reports open on, or null for its own default. */
     val reportsOpenOn: String? = null,
     val checks: Set<LedgerBlueprint.Check> = LedgerBlueprint.DEFAULT_CHECKS,
@@ -74,6 +83,15 @@ data class SetupDraft(
     /** False when something is typed in the financial year end box that is not a month and day. */
     val fiscalYearEndReadable: Boolean get() = fiscalYearEnd == null || fiscalYearEndMonthDay != null
 
+    /** False when the language is not like `en` or `de_DE`, which Fava rejects. */
+    val localeReadable: Boolean get() = LOCALE.matches(locale)
+
+    /** False when a typed tolerance is not a number of zero or more. */
+    val tolerancesReadable: Boolean
+        get() = (tolerances.values + generalTolerance).all { text ->
+            text.trim().toBigDecimalOrNull()?.let { it.signum() >= 0 } == true
+        }
+
     /** The opening balances typed for accounts that are on, as the text typed, that are not numbers. */
     val unreadableOpening: List<String>
         get() = accounts.filter { it.on }.mapNotNull { opening[it.name]?.trim() }
@@ -84,7 +102,11 @@ data class SetupDraft(
      *
      * @param names display names for currencies, passed in so the result is deterministic.
      */
-    fun toBlueprint(today: LocalDate, names: Map<String, String>): LedgerBlueprint {
+    fun toBlueprint(
+        today: LocalDate,
+        names: Map<String, String>,
+        initials: Map<String, String> = emptyMap(),
+    ): LedgerBlueprint {
         val start = runCatching { LocalDate.parse(start) }.getOrDefault(today.withDayOfMonth(1))
         val main = mainCurrency.trim().uppercase(Locale.ROOT)
         val others = otherCurrencies.map { it.trim().uppercase(Locale.ROOT) }.filter { it != main }.distinct()
@@ -122,6 +144,15 @@ data class SetupDraft(
             accounts = plans,
             openingBalances = balances,
             commodityNames = names,
+            commodityInitials = initials,
+            locale = if (localeReadable) locale else "en",
+            generalPlaces = generalPlaces,
+            generalTolerance = generalTolerance.trim().toBigDecimalOrNull()?.takeIf { it.signum() >= 0 }
+                ?: BigDecimal(LedgerBlueprint.DEFAULT_TOLERANCE),
+            tolerances = tolerances.mapNotNull { (code, text) ->
+                text.trim().toBigDecimalOrNull()?.takeIf { it.signum() >= 0 }?.let { code to it }
+            }.toMap(),
+            assetClasses = assetClasses,
         )
     }
 
@@ -137,6 +168,11 @@ data class SetupDraft(
         "booking" to Json.of(booking),
         "reportIn" to Json.arr(reportIn.sorted().map { Json.of(it) }),
         "fiscal" to (fiscalYearEnd?.let { Json.of(it) } ?: Json.Null),
+        "locale" to Json.of(locale),
+        "gPlaces" to Json.of(generalPlaces),
+        "gTol" to Json.of(generalTolerance),
+        "tol" to Json.Obj(tolerances.mapValues { Json.of(it.value) }),
+        "classes" to Json.Obj(assetClasses.mapValues { Json.of(it.value) }),
         "page" to (reportsOpenOn?.let { Json.of(it) } ?: Json.Null),
         "checks" to Json.arr(checks.map { Json.of(it.name) }),
         "followMain" to Json.of(everyAccountUsesMain),
@@ -154,6 +190,12 @@ data class SetupDraft(
 
     companion object {
         private const val SCHEMA = 1
+        private val LOCALE = Regex("[a-z]{2,3}(_[A-Z]{2})?")
+
+        /** The device's language as Fava wants it: `en`, or `de_DE` when the device has a country. */
+        fun deviceLocale(locale: Locale = Locale.getDefault()): String =
+            listOf(locale.language, locale.country).filter { it.isNotEmpty() }.joinToString("_")
+                .takeIf { LOCALE.matches(it) } ?: "en"
 
         /** The starter list as choices: the ones that are on are on. */
         fun starterChoices(): List<AccountChoice> = LedgerBlueprint.STARTER_ACCOUNTS.map { (plan, on) ->
@@ -198,7 +240,14 @@ data class SetupDraft(
                     .mapNotNull { (k, v) -> (v as? Json.Num)?.let { k to it.value.toInt() } }.toMap(),
                 booking = obj.string("booking") ?: "STRICT",
                 reportIn = strings("reportIn").toSet(),
-                fiscalYearEnd = obj.string("fiscal"),
+                fiscalYearEnd = obj.string("fiscal") ?: "12-31",
+                locale = obj.string("locale") ?: deviceLocale(),
+                generalPlaces = obj.number("gPlaces")?.toInt() ?: 2,
+                generalTolerance = obj.string("gTol") ?: "0.005",
+                tolerances = obj.obj("tol")?.fields.orEmpty()
+                    .mapNotNull { (k, v) -> (v as? Json.Str)?.let { k to it.value } }.toMap(),
+                assetClasses = obj.obj("classes")?.fields.orEmpty()
+                    .mapNotNull { (k, v) -> (v as? Json.Str)?.let { k to it.value } }.toMap(),
                 reportsOpenOn = obj.string("page"),
                 checks = strings("checks").mapNotNull {
                     runCatching { LedgerBlueprint.Check.valueOf(it) }.getOrNull()

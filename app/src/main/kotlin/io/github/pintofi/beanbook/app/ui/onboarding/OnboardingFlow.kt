@@ -127,6 +127,8 @@ fun OnboardingFlow(
         SetupStep.WAYS_IN -> WaysInPage(
             draft = draft,
             onName = { name -> update { it.copy(name = name) } },
+            onLocale = { value -> update { it.copy(locale = value.trim()) } },
+            onFiscalYearEnd = { value -> update { it.copy(fiscalYearEnd = value.trim().ifEmpty { null }) } },
             onBack = actions.onCancel ?: { setup.go(SetupStep.WELCOME) },
             backLabel = if (actions.onCancel != null) "Back to my ledgers" else "Back to the welcome",
             onSetUp = { setup.go(SetupStep.BASICS) },
@@ -173,7 +175,8 @@ fun OnboardingFlow(
     }
 }
 
-private fun SetupDraft.basicsReady() = name.isNotBlank() && fiscalYearEndReadable &&
+private fun SetupDraft.basicsReady() = name.isNotBlank() && fiscalYearEndReadable && localeReadable &&
+    tolerancesReadable &&
     io.github.pintofi.beanbook.core.domain.CommodityName.isValid(mainCurrency.trim().uppercase())
 
 private fun SetupDraft.accountsReady() = accounts.any { it.on && it.name.startsWith("Assets:") }
@@ -268,6 +271,8 @@ private fun WelcomePage(
 private fun WaysInPage(
     draft: SetupDraft,
     onName: (String) -> Unit,
+    onLocale: (String) -> Unit,
+    onFiscalYearEnd: (String) -> Unit,
     onBack: () -> Unit,
     backLabel: String,
     onSetUp: () -> Unit,
@@ -295,6 +300,7 @@ private fun WaysInPage(
                 .verticalScroll(rememberScrollState())
                 .readableMeasureCentred(),
         ) {
+            val askedAnswered = draft.name.isNotBlank() && draft.localeReadable && draft.fiscalYearEndReadable
             // The same folios as the project list, which has the same three jobs: start one,
             // bring one in, and (here) connect a server.
             FolioPage {
@@ -309,25 +315,46 @@ private fun WaysInPage(
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                             )
+                            OutlinedTextField(
+                                value = draft.locale,
+                                onValueChange = onLocale,
+                                label = { Text(stringResource(R.string.setup_locale)) },
+                                singleLine = true,
+                                isError = !draft.localeReadable,
+                                supportingText = { Text(stringResource(R.string.setup_locale_hint)) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            OutlinedTextField(
+                                value = draft.fiscalYearEnd.orEmpty(),
+                                onValueChange = onFiscalYearEnd,
+                                label = { Text(stringResource(R.string.financial_year_ends_mm_dd)) },
+                                singleLine = true,
+                                isError = !draft.fiscalYearEndReadable,
+                                supportingText = { Text(stringResource(R.string.setup_fiscal_hint)) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
                             Hint(
                                 "Three short steps: currency and dates, accounts, and a few preferences. " +
                                     "You can change all of it later by editing the files.",
                             )
                             Button(
                                 onClick = onSetUp,
-                                enabled = draft.name.isNotBlank(),
+                                enabled = askedAnswered,
                                 modifier = Modifier.fillMaxWidth(),
                             ) { Text(stringResource(R.string.set_it_up)) }
                             // Both start the same setup; the plain one skips the questions.
                             OutlinedButton(
                                 onClick = actions.onCreateWithDefaults,
-                                enabled = draft.name.isNotBlank(),
+                                enabled = askedAnswered,
                                 modifier = Modifier.fillMaxWidth(),
                             ) { Text(stringResource(R.string.create_with_defaults)) }
                         }
                     }
                 }
-                FolioNote("Defaults: your device's currency, a short list of everyday accounts, and the usual checks.")
+                FolioNote(
+                    "Defaults: your device's currency, a short list of everyday accounts, and the usual checks. " +
+                        "Language and year end are the two above.",
+                )
 
                 FolioHeading("Open an existing ledger")
                 FolioGroup {

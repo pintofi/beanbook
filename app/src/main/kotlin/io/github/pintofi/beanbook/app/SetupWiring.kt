@@ -19,7 +19,11 @@ private fun MainActivity.createLedger(app: BeancountApplication, draft: SetupDra
     val setup = app.newLedgerSetup
     lifecycleScope.launch {
         setup.creating(Creation.Working("Writing the files and having Beancount read them"))
-        val blueprint = draft.toBlueprint(LocalDate.now(), NewLedgerSetup.commodityNames(draft.currencies))
+        val blueprint = draft.toBlueprint(
+            LocalDate.now(),
+            NewLedgerSetup.commodityNames(draft.currencies),
+            NewLedgerSetup.commoditySymbols(draft.currencies),
+        )
         app.projectsState.createFromBlueprint(blueprint)
             .onSuccess { id ->
                 draft.mirrorFolder?.let { folder ->
