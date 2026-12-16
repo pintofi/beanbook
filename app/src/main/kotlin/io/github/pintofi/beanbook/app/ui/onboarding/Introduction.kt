@@ -163,19 +163,30 @@ private fun DoubleEntryContent() {
             stringResource(R.string.intro_five_kinds),
             stringResource(R.string.intro_five_kinds_detail),
         )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(Measure.gap),
+        Column(
             verticalArrangement = Arrangement.spacedBy(Measure.gap),
             modifier = Modifier.padding(bottom = Measure.gap),
         ) {
-            listOf("Assets", "Liabilities", "Equity", "Income", "Expenses").forEach { name ->
-                Text(
-                    name,
-                    style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
-                    modifier = Modifier
-                        .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                )
+            listOf(
+                "Assets" to R.string.intro_kind_assets,
+                "Liabilities" to R.string.intro_kind_liabilities,
+                "Equity" to R.string.intro_kind_equity,
+                "Income" to R.string.intro_kind_income,
+                "Expenses" to R.string.intro_kind_expenses,
+            ).forEach { (name, meaning) ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        name,
+                        style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(8.dp))
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
+                    Text(
+                        stringResource(meaning),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
         }
     }
