@@ -27,6 +27,7 @@ class ProjectFileWritesTest {
     private val reviewed = mapOf(
         "app/BeancountApplication.kt" to 2, // app state under filesDir, not a project file
         "app/DocumentActions.kt" to 1, // the diagnostics report, in the cache folder
+        "app/FilesShare.kt" to 1, // a copy of one file in the cache folder, for the share sheet
         "app/MainActivity.kt" to 2, // debug-only test hooks, behind BuildConfig.DEBUG
         "app/ScreenWiring.kt" to 1, // the raw editor save reloads the main file; the write is EditorController's
         "app/engine/EditorController.kt" to 5, // empty folders, and writer.delete calls

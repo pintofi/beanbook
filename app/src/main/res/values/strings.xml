@@ -235,6 +235,9 @@
     <string name="files_delete_forever">Delete for good</string>
     <string name="files_empty_trash">Empty trash</string>
     <string name="files_empty_trash_body">Everything in the trash is deleted for good.</string>
+    <string name="files_share">Share</string>
+    <string name="files_share_chooser">Share file</string>
+    <string name="files_share_failed">Beanbook could not share this file.</string>
     <string name="files_rename">Rename</string>
     <string name="files_rename_title">Rename %1$s</string>
     <string name="files_move_or_copy">Move or copy</string>

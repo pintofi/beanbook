@@ -3,7 +3,6 @@ package io.github.pintofi.beanbook.app.ui
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +24,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -52,6 +54,7 @@ class FilesActions(
     val onCreateFolder: (folder: String, name: String) -> Unit,
     val onDeleteFile: (FolderRow) -> Unit,
     val onDeleteFolder: (FolderEntry) -> Unit,
+    val onShare: (FolderRow) -> Unit,
     val onTransfer: (row: FolderRow, toFolder: String, name: String, copy: Boolean) -> Unit,
     val listFolders: () -> List<String>,
     val trash: List<FileTrash.Item>,
@@ -69,14 +72,15 @@ private enum class NameFor { FILE, FOLDER }
 @Composable
 internal fun FilesToolbar(path: String, actions: FilesActions, onOpenTrash: () -> Unit) {
     var naming by rememberSaveable { mutableStateOf<NameFor?>(null) }
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.End,
     ) {
-        OutlinedButton(onClick = { naming = NameFor.FILE }) { Text(stringResource(R.string.files_new_file)) }
-        OutlinedButton(onClick = { naming = NameFor.FOLDER }) { Text(stringResource(R.string.files_new_folder)) }
-        OutlinedButton(onClick = onOpenTrash) { Text(stringResource(R.string.files_trash)) }
+        ToolbarIcon(Icons.Outlined.NoteAdd, R.string.files_new_file) { naming = NameFor.FILE }
+        ToolbarIcon(Icons.Outlined.CreateNewFolder, R.string.files_new_folder) { naming = NameFor.FOLDER }
+        ToolbarIcon(Icons.Outlined.DeleteOutline, R.string.files_trash, onOpenTrash)
     }
+    HorizontalDivider()
     naming?.let { kind ->
         NameDialog(
             title = stringResource(if (kind == NameFor.FILE) R.string.files_new_file else R.string.files_new_folder),
@@ -86,6 +90,11 @@ internal fun FilesToolbar(path: String, actions: FilesActions, onOpenTrash: () -
             onDismiss = { naming = null },
         )
     }
+}
+
+@Composable
+private fun ToolbarIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, onClick: () -> Unit) {
+    IconButton(onClick = onClick) { Icon(icon, contentDescription = stringResource(label)) }
 }
 
 @Composable
@@ -135,6 +144,13 @@ internal fun RowMenu(row: FolderRow, actions: FilesActions) {
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             if (!entry.isFolder) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.files_share)) },
+                    onClick = {
+                        open = false
+                        actions.onShare(row)
+                    },
+                )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.files_rename)) },
                     onClick = {
