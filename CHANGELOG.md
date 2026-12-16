@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The introduction explains each of the five kinds of account in one line. ([#630])
 - A mirror conflict now keeps one copy of the folder's file instead of a new one on every pass, and choosing another mirror folder starts fresh. ([#626])
 - Files is now a file explorer for the whole ledger folder, with folders, labels for what the ledger reads and what is mirrored, and editing for any text file. ([#627])
 - The mirror now follows every save, Undo and script run without waiting for the app to be opened again, and says why when it does not run. ([#625])
@@ -577,3 +578,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#625]: https://github.com/pintofi/beanbook/issues/625
 [#626]: https://github.com/pintofi/beanbook/issues/626
 [#627]: https://github.com/pintofi/beanbook/issues/627
+[#630]: https://github.com/pintofi/beanbook/issues/630
