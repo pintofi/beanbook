@@ -30,8 +30,9 @@ The first time you file a document, Beanbook asks you to approve one line, `incl
 "files/documents.beancount"`, added to your main file. Documents are linked from that file. Nothing is
 written until you approve it, and the save carries on once you do.
 
-The file itself goes into `documents/<account path>/` inside the ledger. A document attached to an entry
-from the entry form goes to `documents/attached/` instead.
+The file itself goes into `<documents folder>/<account path>/` inside the ledger, where the documents folder is the
+first one your main file names with `option "documents"` (`documents` when it names none). A document attached to an
+entry from the entry form goes to `<documents folder>/attached/` instead.
 
 ## The scanner
 

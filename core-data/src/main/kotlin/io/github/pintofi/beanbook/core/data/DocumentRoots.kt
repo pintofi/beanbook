@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.core.data
 
 import io.github.pintofi.beanbook.core.domain.BeancountText
+import io.github.pintofi.beanbook.core.domain.DocumentName
 import java.io.File
 
 /**
@@ -51,4 +52,29 @@ object DocumentRoots {
             }
         }
     }
+
+    /**
+     * The folders `option "documents"` names that are inside the project, from the project's top, in the order the
+     * ledger lists them. Empty when the file cannot be read or names none, and a folder outside the project is
+     * never listed.
+     */
+    fun declared(mainFile: File, projectDir: File = projectOf(mainFile)): List<String> {
+        val source = runCatching { mainFile.readText() }.getOrNull() ?: return emptyList()
+        val base = mainFile.absoluteFile.parentFile ?: return emptyList()
+        val project = projectDir.canonicalFile
+        return BeancountText.documentRoots(source).mapNotNull { root ->
+            val declared = File(root)
+            val folder = (if (declared.isAbsolute) declared else File(base, root)).canonicalFile
+            val inside = folder.path.startsWith(project.path + File.separator)
+            if (inside) folder.relativeTo(project).path.replace(File.separatorChar, '/') else null
+        }
+    }
+
+    /**
+     * Where a new document is filed: the first folder the ledger names inside the project, or `documents` when it
+     * names none. Beancount only reads the folders the ledger names, so a document put anywhere else would be
+     * filed and never seen.
+     */
+    fun storeRoot(mainFile: File, projectDir: File = projectOf(mainFile)): String =
+        declared(mainFile, projectDir).firstOrNull() ?: DocumentName.ROOT
 }

@@ -158,4 +158,15 @@ class DocumentNameTest {
         )
         assertEquals(plain.relativePath, blank.relativePath)
     }
+
+    @Test
+    fun `a named documents folder leads the path, and one that leaves the project is refused`() {
+        val date = java.time.LocalDate.parse("2026-08-24")
+        val name = DocumentName.forContent("Assets:Cash", date, "x".toByteArray(), root = "files/documents")
+
+        assertTrue(name.relativePath.startsWith("files/documents/Assets/Cash/2026-08-24."), name.relativePath)
+        assertFailsWith<IllegalArgumentException> {
+            DocumentName.forContent("Assets:Cash", date, "x".toByteArray(), root = "../out")
+        }
+    }
 }

@@ -634,14 +634,15 @@ fun rememberCameraPermission(): Boolean {
 /**
  * Whether [path] sits in one of the account folders Beancount reads documents from.
  *
- * `documents/Expenses/Food/2026-01-02.pdf` is filed under `Expenses:Food` by where it is, with
- * nothing written in the ledger -- so an unlink there removes a link the file does not need.
+ * `documents/Expenses/Food/2026-01-02.pdf` (or under another documents folder) is filed under
+ * `Expenses:Food` by where it is, with nothing written in the ledger -- so an unlink there removes a link
+ * the file does not need.
  */
 private fun inAccountFolder(path: String): Boolean {
     val parts = path.split('/')
-    return parts.size > 2 &&
-        parts[0] == io.github.pintofi.beanbook.core.domain.DocumentName.ROOT &&
-        parts[1] in setOf("Assets", "Liabilities", "Equity", "Income", "Expenses")
+    // The folder is wherever `option "documents"` points: `documents/` or, say, `files/documents/`.
+    val kind = parts.indexOfFirst { it in setOf("Assets", "Liabilities", "Equity", "Income", "Expenses") }
+    return kind >= 1 && parts.size > kind + 1
 }
 
 /** The documents deleted from this project, and what can be done with them. */
