@@ -17,7 +17,7 @@ has Beancount read it, so what you start with is known to be valid.
 
 Later, open **Ledgers** to create another ledger, select your Beancount file to import one, or restore a backup.
 
-A new ledger is a main file plus files for commodities, accounts, transactions and prices.
+A new ledger is a main file plus files for accounts, commodities, transactions, documents and prices.
 Nothing about that layout is required, and an imported ledger keeps whatever structure it
 already had.
 

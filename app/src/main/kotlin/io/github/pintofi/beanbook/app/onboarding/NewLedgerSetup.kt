@@ -117,8 +117,9 @@ class NewLedgerSetup(private val file: File) {
 
         /** The sentence the Finish page shows under the stamp. */
         fun summary(blueprint: LedgerBlueprint): String = buildString {
-            val accounts = blueprint.plannedAccounts().size
-            append("main.beancount and 4 more files, $accounts accounts, ${blueprint.mainCurrency}.")
+            val accounts = blueprint.plannedAccounts().count { it.name != LedgerBlueprint.ROUNDING }
+            append("main.beancount and ${blueprint.render().size - 1} more files, $accounts accounts, ")
+            append("${blueprint.mainCurrency}.")
             val others = blueprint.commodityCodes().filter { it != blueprint.mainCurrency }
             if (others.isNotEmpty()) append(" Also declares ${others.joinToString(", ")}.")
             if (blueprint.openingBalances.isNotEmpty()) {

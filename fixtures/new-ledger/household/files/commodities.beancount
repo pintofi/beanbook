@@ -1,7 +1,15 @@
-; The currencies and other commodities this ledger uses, one commodity line each.
-; The name is what Fava shows beside the code.
+; The commodities this ledger uses, one commodity line each.
+; price is the currency it is priced in; precision is the decimal places shown.
 
 2026-09-30 commodity EUR
   name: "Euro"
+  initials: "EUR"
+  price: "EUR"
+  asset-class: "cash"
+  precision: 2
 2026-09-30 commodity USD
   name: "US Dollar"
+  initials: "USD"
+  price: "EUR"
+  asset-class: "cash"
+  precision: 2

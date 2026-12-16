@@ -67,16 +67,19 @@ restore are all free. See [distribution.md](distribution.md) §4.4.
 ```
 <project>/
 ├── main.beancount
-├── files/          accounts, commodities, transactions, budgets, user files
+├── files/
+│   ├── accounts.beancount, commodities.beancount, transactions.beancount
+│   ├── documents.beancount    the document entries Beanbook adds
+│   ├── documents/             receipts, invoices, statements
+│   └── prices/                one file per commodity
 ├── scripts/        user scripts (expert)
-├── prices/         generated price files
-├── plugins/        external plugins (expert)
-└── documents/      receipts, invoices, statements
+└── plugins/        external plugins (expert)
 ```
 
 New projects are generated in this shape, from the answers the first-run setup collected: the
-main file holds the options and plugins and includes `files/commodities.beancount`,
-`files/accounts.beancount`, `files/transactions.beancount` and `prices/prices.beancount`. A new
+main file holds the options and plugins and includes `files/accounts.beancount`, `files/commodities.beancount`,
+`files/prices/*.beancount`, `files/transactions.beancount` and `files/documents.beancount`. It reads plugins in
+the order listed (`plugin_processing_mode "raw"`), so it names `pad` and `balance` last. A new
 project is built in a `.creating-<id>` staging folder inside `projects/`, read by Beancount, and
 renamed into place, so a ledger the app generated that Beancount will not read is never kept. A
 staging folder left by a killed process is removed at the next start. **Imported projects keep their own shape**;

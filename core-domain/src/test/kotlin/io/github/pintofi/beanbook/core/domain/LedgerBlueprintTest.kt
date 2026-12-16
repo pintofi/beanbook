@@ -37,7 +37,7 @@ class LedgerBlueprintTest {
         assertTrue(file.contains("2026-09-30 open Assets:Cash" + " ".repeat(17) + "EUR\n"), file)
         assertTrue(file.contains("2026-09-30 open Equity:Opening-Balances" + " ".repeat(5) + "EUR\n"), file)
         // Every currency starts in the same column.
-        val columns = file.lines().filter { it.startsWith("2026") }.map { it.indexOf("EUR") }.toSet()
+        val columns = file.lines().filter { it.startsWith("2026") && "EUR" in it }.map { it.indexOf("EUR") }.toSet()
         assertEquals(1, columns.size, file)
     }
 
@@ -52,26 +52,86 @@ class LedgerBlueprintTest {
         val rendered = household.render()
         val main = rendered.getValue("main.beancount")
         assertTrue(main.lines().indexOfFirst { it.startsWith("option \"title\"") } < 50)
-        Regex("""include "([^"]+)"""").findAll(main).forEach {
-            assertTrue(it.groupValues[1] in rendered, "${it.groupValues[1]} is included but not written")
+        Regex("""include "([^"]+)"""").findAll(main).forEach { include ->
+            val pattern = Regex(Regex.escape(include.groupValues[1]).replace("*", "\\E[^/]*\\Q"))
+            assertTrue(rendered.keys.any { pattern.matches(it) }, "${include.groupValues[1]} matches no written file")
         }
         assertTrue(main.contains("option \"operating_currency\" \"EUR\"\n"))
-        assertTrue(main.contains("option \"documents\" \"documents\"\n"))
+        assertTrue(main.contains("option \"documents\" \"files/documents\"\n"))
         assertTrue(main.contains("plugin \"fava.plugins.link_documents\"\n"))
         assertTrue(main.contains("\"default-page\" \"balance_sheet/\""))
         assertTrue(main.contains("option \"display_precision\" \"EUR:0.01\"\n"))
         assertTrue(main.contains("option \"inferred_tolerance_default\" \"*:0.005\"\n"))
     }
 
-    @Test fun `every currency has the default tolerance and only a currency the person set has its own`() {
+    @Test fun `precision has a general line and a line for every commodity, for tolerance and for display`() {
         val plain = household.render().getValue("main.beancount")
-        assertEquals(1, Regex("inferred_tolerance_default").findAll(plain).count(), plain)
+        assertTrue(plain.contains("option \"inferred_tolerance_default\" \"*:0.005\"\n"))
+        assertTrue(plain.contains("option \"inferred_tolerance_default\" \"EUR:0.005\"\n"))
+        assertTrue(plain.contains("option \"display_precision\" \"*:0.01\"\n"))
 
-        val own = household.copy(decimals = mapOf("EUR" to 2, "JPY" to 0), explicitDecimals = setOf("JPY"))
-            .render().getValue("main.beancount")
-        assertTrue(own.contains("option \"inferred_tolerance_default\" \"*:0.005\"\n"))
+        val own = household.copy(
+            otherCurrencies = listOf("JPY"),
+            decimals = mapOf("EUR" to 2, "JPY" to 0),
+            tolerances = mapOf("EUR" to BigDecimal("0.01")),
+        ).render().getValue("main.beancount")
         assertTrue(own.contains("option \"inferred_tolerance_default\" \"JPY:0.5\"\n"))
-        assertFalse(own.contains("\"EUR:0.005\""))
+        assertTrue(own.contains("option \"inferred_tolerance_default\" \"EUR:0.01\"\n"))
+        assertTrue(own.contains("option \"display_precision\" \"JPY:1\"\n"))
+    }
+
+    @Test fun `plugins end with pad and balance, because raw mode skips them`() {
+        val main = household.render().getValue("main.beancount")
+        assertTrue(main.contains("option \"plugin_processing_mode\" \"raw\"\n"))
+        val plugins = Regex("""^plugin "([^"]+)"""", RegexOption.MULTILINE).findAll(main)
+            .map { it.groupValues[1] }.toList()
+        assertEquals(listOf("beancount.ops.pad", "beancount.ops.balance"), plugins.takeLast(2))
+        assertTrue("beancount.ops.documents" in plugins)
+    }
+
+    @Test fun `plugins the app cannot load are written out but switched off`() {
+        val main = household.render().getValue("main.beancount")
+        assertTrue(main.contains("\n; plugin \"beancount_interpolate.depreciate\" \"{\n"))
+        assertFalse(main.lines().any { it.startsWith("plugin \"beancount_interpolate") })
+        assertFalse(main.lines().any { it.startsWith("plugin \"beancount.plugins.nounused") })
+    }
+
+    @Test fun `every commodity carries the five details the plugin asks for`() {
+        val file = household.copy(otherCurrencies = listOf("USD", "AAPL"))
+            .render().getValue("files/commodities.beancount")
+        for (code in listOf("EUR", "USD", "AAPL")) {
+            val block = file.substringAfter("commodity $code\n").substringBefore("\n20")
+            for (key in listOf("name", "initials", "price", "asset-class", "precision")) {
+                assertTrue("  $key: " in block, "$code lacks $key in\n$file")
+            }
+        }
+        assertTrue(file.contains("asset-class: \"cash\""))
+        assertTrue(file.contains("asset-class: \"other\""))
+    }
+
+    @Test fun `fava is told the file, the column, the year end and the language`() {
+        val main = household.copy(locale = "en_IE").render().getValue("main.beancount")
+        assertTrue(main.contains("\"default-file\" \"files/transactions.beancount\""))
+        assertTrue(main.contains("\"currency-column\" \"0\""))
+        assertTrue(main.contains("\"fiscal-year-end\" \"12-31\""))
+        assertTrue(main.contains("\"locale\" \"en_IE\""))
+        assertFalse(main.contains("sidebar-link"))
+        assertFalse(main.contains("filter-preset") || main.contains("beangrow") || main.contains("zakat"))
+    }
+
+    @Test fun `each other commodity has a price file and a lone currency has a placeholder`() {
+        assertEquals(
+            setOf("files/prices/USD.beancount"),
+            household.copy(otherCurrencies = listOf("USD")).render().keys.filter { "prices/" in it }.toSet(),
+        )
+        assertEquals(setOf("files/prices/prices.beancount"), household.render().keys.filter { "prices/" in it }.toSet())
+    }
+
+    @Test fun `accounts are grouped by kind and the rounding account is opened`() {
+        val file = household.render().getValue("files/accounts.beancount")
+        assertTrue(file.contains(";; Assets: what you own"), file)
+        assertTrue(file.contains(";; Expenses: where money goes"), file)
+        assertTrue(file.contains("open Equity:RoundingError\n"), file)
     }
 
     @Test fun `a new ledger has every check on except the one that flags accounts not yet used`() {
@@ -117,7 +177,7 @@ class LedgerBlueprintTest {
 
     @Test fun `a title with quotes and a newline is escaped and kept on one comment line`() {
         val main = household.copy(title = "My \"home\"\nbooks").render().getValue("main.beancount")
-        assertEquals("; My \"home\" books", main.lines().first())
+        assertEquals("* My \"home\" books", main.lines().first())
         assertTrue(main.contains("option \"title\" \"My \\\"home\\\" books\"\n"))
     }
 
@@ -129,17 +189,18 @@ class LedgerBlueprintTest {
         }
     }
 
-    @Test fun `defaults reproduce the seven starter accounts in the chosen currency`() {
+    @Test fun `defaults reproduce the starter accounts in the chosen currency`() {
         val plain = LedgerBlueprint.defaults("Books", "PKR", LocalDate.of(2026, 10, 20), places = 2)
         assertEquals(LocalDate.of(2026, 10, 1), plain.start)
         assertEquals(
             listOf(
                 "Assets:Cash", "Assets:Bank:Checking", "Income:Salary", "Expenses:Food:Groceries",
-                "Expenses:Home:Rent", "Expenses:Transport", "Equity:Opening-Balances",
+                "Expenses:Home:Rent", "Expenses:Transport", "Equity:Opening-Balances", "Equity:RoundingError",
             ).sorted(),
             plain.plannedAccounts().map { it.name }.sorted(),
         )
-        assertTrue(plain.plannedAccounts().all { it.currencies == listOf("PKR") })
+        val restricted = plain.plannedAccounts().filter { it.name != LedgerBlueprint.ROUNDING }
+        assertTrue(restricted.all { it.currencies == listOf("PKR") })
         assertTrue(plain.problems().isEmpty(), plain.problems().toString())
     }
 
