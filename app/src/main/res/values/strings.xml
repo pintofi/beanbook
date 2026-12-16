@@ -387,6 +387,11 @@
     <string name="intro_beyond_tracking">More than tracking</string>
     <string name="intro_beyond_tracking_detail">A tracker shows what you spent. Double-entry also shows where the money came from and where it went, so net worth and every balance come from the same entries.</string>
     <string name="intro_five_kinds">Five kinds of account</string>
+    <string name="intro_kind_assets">What you own: cash, bank accounts, investments.</string>
+    <string name="intro_kind_liabilities">What you owe: credit cards, loans.</string>
+    <string name="intro_kind_equity">Opening balances and the net of everything else.</string>
+    <string name="intro_kind_income">Where money comes from: salary, interest.</string>
+    <string name="intro_kind_expenses">Where money goes: food, rent, travel.</string>
     <string name="intro_five_kinds_detail">Every account starts with one of five names: Assets, Liabilities, Equity, Income and Expenses.</string>
     <string name="intro_read_double_entry">Read more about double-entry</string>
     <string name="intro_plain_text_title">Plain-text double-entry accounting</string>
