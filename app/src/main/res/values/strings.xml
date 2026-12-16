@@ -203,15 +203,9 @@
     <string name="files_badge_main">Main file</string>
     <string name="files_badge_read">Read by the ledger</string>
     <string name="files_badge_mirrored">Mirrored</string>
-<<<<<<< HEAD
     <string name="files_badge_not_yet">Changed since last mirrored</string>
     <string name="files_badge_never">Kept on this phone only</string>
-    <string name="files_not_text">Beanbook can\'t edit this file, because it is not plain text.</string>
-=======
-    <string name="files_badge_not_yet">Not mirrored yet</string>
-    <string name="files_badge_never">Never mirrored</string>
     <string name="files_not_text">Beanbook can\'t edit this file, because it is not UTF-8 text and saving would change it.</string>
->>>>>>> 4daafd11 (Files: a ledger file that is not UTF-8 opens as details, and a CRLF file keeps its line endings when edited)
     <string name="files_too_big">This file is too large to edit here.</string>
     <string name="files_gone">That file is no longer here.</string>
     <string name="files_back_to_list">Back to the list</string>
