@@ -107,6 +107,8 @@ private fun filesActionsOf(
     onCreateFolder = { folder, name -> app.editorController.createFolder(activeId, folder, name) },
     onDeleteFile = { row -> app.editorController.deleteFile(activeId, row) },
     onDeleteFolder = { entry -> app.editorController.deleteFolder(activeId, entry) },
+    onTransfer = { row, folder, name, copy -> app.editorController.transfer(activeId, row, folder, name, copy) },
+    listFolders = { io.github.pintofi.beanbook.core.data.FolderListing.folders(app.workspace.projectDir(activeId)) },
     trash = trash,
     onShowTrash = { app.editorController.showTrash(activeId) },
     onRestore = { item -> app.editorController.restore(activeId, item) },

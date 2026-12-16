@@ -122,6 +122,7 @@ class BeancountApplication : Application() {
             workspace, writer, drafts, appScope,
             onCommitted = { id, result -> undo.offerFor(id, result, "saved the file") },
             onFileAction = { id, result, what -> undo.offerFor(id, result, what) },
+            onMoved = { id, what, restore -> undo.offerRestore(id, what, restore) },
             check = { text, file, main -> editor.checkSource(text, file, main).getOrNull() },
         )
     }

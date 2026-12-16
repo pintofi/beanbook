@@ -47,6 +47,20 @@ object FolderListing {
             .sortedWith(compareBy<FolderEntry>({ !it.isFolder }, { it.name.lowercase() }, { it.name }))
     }
 
+    /** Every folder as a path from the top, the top itself ("") first: the places a file can be put. */
+    fun folders(projectDir: File, limit: Int = 1_000): List<String> {
+        val found = mutableListOf("")
+        val queue = ArrayDeque(listOf(""))
+        while (queue.isNotEmpty() && found.size < limit) {
+            val here = queue.removeFirst()
+            list(projectDir, here).orEmpty().filter { it.isFolder }.forEach {
+                found += it.relativePath
+                queue += it.relativePath
+            }
+        }
+        return found.sorted()
+    }
+
     /** Whether [file] is inside [projectDir] once links are followed; the trailing separator keeps "p-other" out. */
     fun isInside(projectDir: File, file: File): Boolean =
         runCatching { file.canonicalPath.startsWith(projectDir.canonicalPath + File.separator) }.getOrDefault(false)

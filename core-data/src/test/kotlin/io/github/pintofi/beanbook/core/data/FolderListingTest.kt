@@ -134,4 +134,12 @@ class FolderListingTest {
         assertEquals(5_000, entries.size)
         assertTrue(seconds < 5, "took $seconds s")
     }
+
+    @Test fun `folders lists every folder from the top without the app's own`() {
+        put("files/prices/APL.beancount")
+        put("notes/a.txt")
+        put(".journal/x")
+
+        assertEquals(listOf("", "files", "files/prices", "notes"), FolderListing.folders(project))
+    }
 }

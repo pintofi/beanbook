@@ -206,6 +206,63 @@ class EditorFilesTest {
         withTimeout(20_000) { while (File(projectDir, "empty").exists()) delay(50) }
     }
 
+    private suspend fun until(what: String, check: () -> Boolean) {
+        withTimeout(20_000) { while (!check()) delay(50) }
+        assertTrue(what, check())
+    }
+
+    @Test fun aCopyLeavesTheOriginalAndKeepsTheBytes() = runBlocking {
+        val before = File(projectDir, "notes/readme.txt").readBytes()
+        controller.transfer(id, row("notes/readme.txt"), "files", "readme copy.txt", copy = true)
+
+        until("the copy exists") { File(projectDir, "files/readme copy.txt").exists() }
+        assertArrayEquals(before, File(projectDir, "files/readme copy.txt").readBytes())
+        assertArrayEquals(before, File(projectDir, "notes/readme.txt").readBytes())
+    }
+
+    @Test fun aMoveAndARenameLeaveOnlyTheNewPlace() = runBlocking {
+        val before = File(projectDir, "notes/readme.txt").readBytes()
+        controller.transfer(id, row("notes/readme.txt"), "files", "readme.txt", copy = false)
+        until("moved") { File(projectDir, "files/readme.txt").exists() && !File(projectDir, "notes/readme.txt").exists() }
+        assertArrayEquals(before, File(projectDir, "files/readme.txt").readBytes())
+
+        controller.transfer(id, row("files/readme.txt"), "files", "notes.txt", copy = false)
+        until("renamed") { File(projectDir, "files/notes.txt").exists() && !File(projectDir, "files/readme.txt").exists() }
+        assertArrayEquals(before, File(projectDir, "files/notes.txt").readBytes())
+    }
+
+    @Test fun aMoveCanBeUndoneWithOneUndoThatPutsBothSidesBack() = runBlocking {
+        val before = File(projectDir, "notes/readme.txt").readBytes()
+        controller.transfer(id, row("notes/readme.txt"), "files", "moved.txt", copy = false)
+        until("moved") { File(projectDir, "files/moved.txt").exists() && !File(projectDir, "notes/readme.txt").exists() }
+        withTimeout(20_000) { app.undo.offer.first { it != null } }
+
+        app.undo.undo {}
+
+        until("put back") { File(projectDir, "notes/readme.txt").exists() && !File(projectDir, "files/moved.txt").exists() }
+        assertArrayEquals(before, File(projectDir, "notes/readme.txt").readBytes())
+    }
+
+    @Test fun aMoveOrCopyToATakenNameIsRefusedAndNothingChanges() = runBlocking {
+        put("files/readme.txt", "other")
+        val source = row("notes/readme.txt")
+        assertEquals(
+            FileProblem.NAME_EXISTS,
+            problemAfter { controller.transfer(id, source, "files", "README.txt", copy = true) },
+        )
+        assertEquals("other", File(projectDir, "files/readme.txt").readText())
+        assertTrue(File(projectDir, "notes/readme.txt").exists())
+    }
+
+    @Test fun theMainFileAndLedgerFilesCannotBeMoved() = runBlocking {
+        val main = FolderListing.list(projectDir, "")!!.first { it.name == main().name }
+        val mainRow = FolderRow(main, isMain = true)
+        assertEquals(FileProblem.IS_MAIN, problemAfter { controller.transfer(id, mainRow, "files", "x.beancount", false) })
+        val read = row("notes/readme.txt", ledger = true)
+        assertEquals(FileProblem.LEDGER_FILE, problemAfter { controller.transfer(id, read, "files", "x.txt", false) })
+        assertTrue(File(projectDir, "notes/readme.txt").exists())
+    }
+
     @Test fun aFileThatVanishedOpensAsGoneInsteadOfCrashing() = runBlocking {
         val entry = FolderListing.list(projectDir, "files")!!.first { it.name == "beangrow.pbtxt" }
         File(projectDir, "files/beangrow.pbtxt").delete()

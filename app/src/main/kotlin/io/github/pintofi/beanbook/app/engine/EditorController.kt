@@ -55,6 +55,8 @@ class EditorController(
     /** Told when a Files action committed (a delete, a new file), with the words for its Undo offer. */
     private val onFileAction: (projectId: String, result: WriteResult.Committed, what: String) -> Unit =
         { _, _, _ -> },
+    /** Told when a move committed as two writes, with the one Undo that puts both back. */
+    private val onMoved: (projectId: String, what: String, undo: suspend () -> Boolean) -> Unit = { _, _, _ -> },
     /** The syntax errors of unsaved text, or null when the engine could not say. */
     private val check: suspend (text: String, relativePath: String, mainFile: String) -> List<LedgerError>? =
         { _, _, _ -> null },
@@ -319,6 +321,56 @@ class EditorController(
             } else {
                 withContext(Dispatchers.IO) { trash.forget(kept) }
                 failed(result)
+            }
+            reshow()
+        }
+    }
+
+    /**
+     * Copies the file in [row] to [toFolder] as [newName], or moves it there when [copy] is false (a rename is a
+     * move within one folder). A move is the copy and then the delete, each a journalled write; if the delete is
+     * refused the copy is taken out again, so a failed move leaves nothing behind.
+     */
+    fun transfer(projectId: String, row: FolderRow, toFolder: String, newName: String, copy: Boolean) {
+        val entry = row.entry
+        if (!copy) {
+            if (row.isMain) return problem(FileProblem.IS_MAIN)
+            if (row.readByLedger) return problem(FileProblem.LEDGER_FILE)
+            if ((_state.value as? EditorState.Editing)?.file?.relativePath == entry.relativePath) {
+                return problem(FileProblem.FILE_OPEN)
+            }
+        }
+        scope.launch {
+            val projectDir = workspace.projectDir(projectId)
+            val clean = newName.trim()
+            val source = File(projectDir, entry.relativePath)
+            val bytes = withContext(Dispatchers.IO) { source.takeIf { it.isFile }?.readBytes() }
+                ?: return@launch problem(FileProblem.GONE)
+            val siblings = withContext(Dispatchers.IO) { FolderListing.list(projectDir, toFolder) }
+                ?.map { it.name } ?: return@launch problem(FileProblem.GONE)
+            FileName.check(clean, siblings)?.let { return@launch nameProblem(it) }
+            val target = File(projectDir, if (toFolder.isEmpty()) clean else "$toFolder/$clean")
+            val made = writer.replaceBytes(
+                projectId, target, "", bytes, operation = if (copy) "files-copy" else "files-move",
+            )
+            if (made !is WriteResult.Committed) return@launch failed(made)
+            if (copy) {
+                onFileAction(projectId, made, "copied ${entry.name}")
+            } else {
+                val removed = writer.delete(projectId, source, WriteJournal.sha256(bytes), operation = "files-move")
+                if (removed is WriteResult.Committed) {
+                    val sha = WriteJournal.sha256(bytes)
+                    onMoved(projectId, "moved ${entry.name}") {
+                        // Only while the file is where the move left it and nothing is at the old place.
+                        val back = writer.replaceBytes(projectId, source, "", bytes, operation = "files-move-undo")
+                        val gone = writer.delete(projectId, target, sha, operation = "files-move-undo")
+                        back is WriteResult.Committed && gone is WriteResult.Committed
+                    }
+                    withContext(Dispatchers.IO) { drafts.clear(projectId, entry.relativePath) }
+                } else {
+                    writer.delete(projectId, target, WriteJournal.sha256(bytes), operation = "files-move-undo")
+                    failed(removed)
+                }
             }
             reshow()
         }

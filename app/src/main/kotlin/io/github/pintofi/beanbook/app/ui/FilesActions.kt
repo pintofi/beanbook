@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,10 +26,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -48,6 +52,8 @@ class FilesActions(
     val onCreateFolder: (folder: String, name: String) -> Unit,
     val onDeleteFile: (FolderRow) -> Unit,
     val onDeleteFolder: (FolderEntry) -> Unit,
+    val onTransfer: (row: FolderRow, toFolder: String, name: String, copy: Boolean) -> Unit,
+    val listFolders: () -> List<String>,
     val trash: List<FileTrash.Item>,
     val onShowTrash: () -> Unit,
     val onRestore: (FileTrash.Item) -> Unit,
@@ -83,8 +89,14 @@ internal fun FilesToolbar(path: String, actions: FilesActions, onOpenTrash: () -
 }
 
 @Composable
-private fun NameDialog(title: String, onDone: (String) -> Unit, onDismiss: () -> Unit) {
-    var name by rememberSaveable { mutableStateOf("") }
+private fun NameDialog(
+    title: String,
+    onDone: (String) -> Unit,
+    onDismiss: () -> Unit,
+    initial: String = "",
+    action: String = stringResource(R.string.files_create),
+) {
+    var name by rememberSaveable { mutableStateOf(initial) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -103,7 +115,7 @@ private fun NameDialog(title: String, onDone: (String) -> Unit, onDismiss: () ->
                     onDismiss()
                     onDone(name)
                 },
-            ) { Text(stringResource(R.string.files_create)) }
+            ) { Text(action) }
         },
         dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
@@ -114,12 +126,30 @@ private fun NameDialog(title: String, onDone: (String) -> Unit, onDismiss: () ->
 internal fun RowMenu(row: FolderRow, actions: FilesActions) {
     var open by rememberSaveable { mutableStateOf(false) }
     var confirming by rememberSaveable { mutableStateOf(false) }
+    var renaming by rememberSaveable { mutableStateOf(false) }
+    var transferring by rememberSaveable { mutableStateOf(false) }
     val entry = row.entry
     Row {
         IconButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 48.dp)) {
             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.files_actions_for, entry.name))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (!entry.isFolder) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.files_rename)) },
+                    onClick = {
+                        open = false
+                        renaming = true
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.files_move_or_copy)) },
+                    onClick = {
+                        open = false
+                        transferring = true
+                    },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.delete)) },
                 onClick = {
@@ -129,6 +159,18 @@ internal fun RowMenu(row: FolderRow, actions: FilesActions) {
             )
         }
     }
+    if (renaming) {
+        NameDialog(
+            title = stringResource(R.string.files_rename_title, entry.name),
+            initial = entry.name,
+            action = stringResource(R.string.files_rename),
+            onDone = { name ->
+                actions.onTransfer(row, entry.relativePath.substringBeforeLast('/', ""), name, false)
+            },
+            onDismiss = { renaming = false },
+        )
+    }
+    if (transferring) TransferDialog(row, actions) { transferring = false }
     if (confirming) {
         ConfirmRemoval(
             title = stringResource(R.string.files_delete_title, entry.name),
@@ -144,6 +186,60 @@ internal fun RowMenu(row: FolderRow, actions: FilesActions) {
             onDismiss = { confirming = false },
         )
     }
+}
+
+/** Where to put a file, and what to call it there: Move takes it from here, Copy leaves it. */
+@Composable
+private fun TransferDialog(row: FolderRow, actions: FilesActions, onDismiss: () -> Unit) {
+    val folders = remember { actions.listFolders() }
+    var to by rememberSaveable { mutableStateOf(row.entry.relativePath.substringBeforeLast('/', "")) }
+    var name by rememberSaveable { mutableStateOf(row.entry.name) }
+    val top = stringResource(R.string.files_top)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.files_move_or_copy_title, row.entry.name)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.name)) },
+                    singleLine = true,
+                )
+                LazyColumn(Modifier.heightIn(max = 240.dp)) {
+                    items(folders, key = { it }) { folder ->
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .selectable(selected = folder == to, role = Role.RadioButton) { to = folder },
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            RadioButton(selected = folder == to, onClick = null)
+                            Text(folder.ifEmpty { top }, modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = {
+                        onDismiss()
+                        actions.onTransfer(row, to, name, true)
+                    },
+                ) { Text(stringResource(R.string.files_copy)) }
+                Button(
+                    onClick = {
+                        onDismiss()
+                        actions.onTransfer(row, to, name, false)
+                    },
+                ) { Text(stringResource(R.string.files_move)) }
+            }
+        },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 /** Says why an action did not happen, in a dialog. */
