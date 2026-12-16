@@ -190,35 +190,20 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
         }
     }
 
+    PrecisionGroup(draft, update)
+    AssetClassGroup(draft, update)
+
     FolioGroup {
         item {
             FolioRow(
                 title = if (fine) "Hide fine-tuning" else "Fine-tune",
-                detail = "Decimal places, booking method, reports and checks",
+                detail = "Booking method, reports and checks",
                 icon = androidx.compose.material.icons.Icons.Outlined.Tune,
                 onClick = { fine = !fine },
             )
         }
     }
     if (!fine) return
-
-    FolioHeading("Decimal places")
-    FolioGroup {
-        item {
-            FolioBody {
-                draft.currencies.forEach { code ->
-                    NumberField(
-                        value = draft.places[code] ?: SetupDraft.usualPlaces(code),
-                        onValueChange = { n -> update { it.copy(places = it.places + (code to n)) } },
-                        range = 0..8,
-                        label = "Decimal places for $code",
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                Hint("How many places amounts show. Japanese yen uses 0, most currencies use 2.")
-            }
-        }
-    }
 
     FolioHeading("Booking method")
     FolioGroup {
@@ -236,29 +221,6 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
                 Hint(
                     "Which lot a sale takes when you hold the same thing bought at different prices. " +
                         "Strict asks you to say.",
-                )
-            }
-        }
-    }
-
-    FolioHeading("Financial year")
-    FolioGroup {
-        item {
-            FolioBody {
-                OutlinedTextField(
-                    value = draft.fiscalYearEnd.orEmpty(),
-                    onValueChange = { v -> update { it.copy(fiscalYearEnd = v.trim().ifEmpty { null }) } },
-                    label = { Text(stringResource(R.string.financial_year_ends_mm_dd)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Hint(
-                    if (draft.fiscalYearEndReadable) {
-                        "Leave empty for 31 December."
-                    } else {
-                        "\"${draft.fiscalYearEnd}\" is not a month and day. Write it as MM-DD, like 06-30 or 03-31."
-                    },
-                    isError = !draft.fiscalYearEndReadable,
                 )
             }
         }
@@ -632,4 +594,112 @@ private fun BatteryRow() {
         },
         enabled = !granted,
     )
+}
+
+/** Decimal places and tolerance for every currency, and for all the others together. */
+@Composable
+private fun PrecisionGroup(draft: SetupDraft, update: Update) {
+    FolioHeading(stringResource(R.string.setup_precision))
+    FolioGroup {
+        item {
+            FolioBody {
+                PrecisionRow(
+                    title = stringResource(R.string.setup_precision_all),
+                    places = draft.generalPlaces,
+                    onPlaces = { n -> update { it.copy(generalPlaces = n) } },
+                    tolerance = draft.generalTolerance,
+                    onTolerance = { t -> update { it.copy(generalTolerance = t) } },
+                )
+            }
+        }
+        draft.currencies.forEach { code ->
+            item {
+                FolioBody {
+                    val places = draft.places[code] ?: SetupDraft.usualPlaces(code)
+                    PrecisionRow(
+                        title = code,
+                        places = places,
+                        onPlaces = { n -> update { it.copy(places = it.places + (code to n)) } },
+                        tolerance = draft.tolerances[code] ?: halfOfLastPlace(places),
+                        onTolerance = { t -> update { it.copy(tolerances = it.tolerances + (code to t)) } },
+                    )
+                }
+            }
+        }
+        item {
+            FolioBody {
+                Hint(
+                    stringResource(
+                        if (draft.tolerancesReadable) R.string.setup_precision_hint else R.string.setup_tolerance_error,
+                    ),
+                    isError = !draft.tolerancesReadable,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrecisionRow(
+    title: String,
+    places: Int,
+    onPlaces: (Int) -> Unit,
+    tolerance: String,
+    onTolerance: (String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        NumberField(
+            value = places,
+            onValueChange = onPlaces,
+            range = 0..8,
+            label = stringResource(R.string.setup_places),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        AmountField(
+            value = tolerance,
+            onValueChange = onTolerance,
+            label = stringResource(R.string.setup_tolerance),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/** Half of the last shown place: the tolerance Beancount itself would infer for that precision. */
+private fun halfOfLastPlace(places: Int): String =
+    java.math.BigDecimal("5").movePointLeft(places + 1).toPlainString()
+
+private val ASSET_CLASSES = listOf(
+    "equity" to R.string.setup_class_equity,
+    "bond" to R.string.setup_class_bond,
+    "fund" to R.string.setup_class_fund,
+    "other" to R.string.setup_class_other,
+)
+
+/** For a code that is not an ISO currency (a share, a fund), what kind of commodity it is. */
+@Composable
+private fun AssetClassGroup(draft: SetupDraft, update: Update) {
+    val others = draft.currencies.filter { code ->
+        runCatching { Currency.getInstance(code) }.isFailure
+    }
+    if (others.isEmpty()) return
+    FolioHeading(stringResource(R.string.setup_asset_class))
+    FolioGroup {
+        others.forEach { code ->
+            item {
+                FolioBody {
+                    Text(code, style = MaterialTheme.typography.titleSmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ASSET_CLASSES.forEach { (kind, label) ->
+                            FilterChip(
+                                selected = (draft.assetClasses[code] ?: "other") == kind,
+                                onClick = { update { it.copy(assetClasses = it.assetClasses + (code to kind)) } },
+                                label = { Text(stringResource(label)) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

@@ -105,12 +105,20 @@ class NewLedgerSetup(private val file: File) {
     }
 
     companion object {
-        fun fresh() = SetupDraft(mainCurrency = SetupDraft.deviceCurrency())
+        fun fresh() = SetupDraft(mainCurrency = SetupDraft.deviceCurrency(), locale = SetupDraft.deviceLocale())
 
         /** `Euro` for `EUR`, in the device's language; nothing for a code that is not a currency. */
         fun commodityNames(codes: Collection<String>, locale: Locale = Locale.getDefault()): Map<String, String> =
             codes.mapNotNull { code ->
                 runCatching { Currency.getInstance(code).getDisplayName(locale) }.getOrNull()
+                    ?.takeIf { it.isNotBlank() && it != code }
+                    ?.let { code to it }
+            }.toMap()
+
+        /** `€` for `EUR`, as the device writes it; nothing for a code that is not a currency. */
+        fun commoditySymbols(codes: Collection<String>, locale: Locale = Locale.getDefault()): Map<String, String> =
+            codes.mapNotNull { code ->
+                runCatching { Currency.getInstance(code).getSymbol(locale) }.getOrNull()
                     ?.takeIf { it.isNotBlank() && it != code }
                     ?.let { code to it }
             }.toMap()

@@ -135,4 +135,47 @@ class SetupDraftTest {
         assertEquals(listOf("12a"), draft.unreadableOpening)
         assertEquals(emptyList<String>(), draft.copy(opening = mapOf("Assets:Cash" to "1,250.50")).unreadableOpening)
     }
+
+    @Test fun `the device language becomes the form Fava wants`() {
+        assertEquals("en_IE", SetupDraft.deviceLocale(Locale("en", "IE")))
+        assertEquals("de", SetupDraft.deviceLocale(Locale("de")))
+        assertEquals("en", SetupDraft.deviceLocale(Locale.ROOT))
+    }
+
+    @Test fun `language and year end reach the main file, and a draft without them gets the defaults`() {
+        val draft = SetupDraft(mainCurrency = "EUR", name = "Books", locale = "de_DE", fiscalYearEnd = "03-31")
+        val main = draft.toBlueprint(today, emptyMap()).render().getValue("main.beancount")
+        assertTrue(main.contains("\"locale\" \"de_DE\""))
+        assertTrue(main.contains("\"fiscal-year-end\" \"03-31\""))
+
+        val old = SetupDraft.fromJson(SetupDraft().toJson().let { Json.Obj(it.fields - "locale" - "fiscal") })!!
+        assertEquals("12-31", old.fiscalYearEnd)
+        assertEquals(SetupDraft.deviceLocale(), old.locale)
+    }
+
+    @Test fun `a language Fava would reject is reported, and the ledger falls back to en`() {
+        val bad = SetupDraft(mainCurrency = "EUR", name = "Books", locale = "en-US")
+        assertTrue(!bad.localeReadable)
+        assertTrue(bad.toBlueprint(today, emptyMap()).render().getValue("main.beancount").contains("\"locale\" \"en\""))
+    }
+
+    @Test fun `precision typed in the setup reaches the files, and a bad tolerance is reported`() {
+        val draft = SetupDraft(
+            mainCurrency = "EUR", name = "Books", otherCurrencies = listOf("JPY"),
+            places = mapOf("JPY" to 0), tolerances = mapOf("EUR" to "0.01"), generalTolerance = "0.001",
+            assetClasses = mapOf("VTI" to "fund"),
+        )
+        val main = draft.toBlueprint(today, emptyMap()).render().getValue("main.beancount")
+        assertTrue(main.contains("\"inferred_tolerance_default\" \"*:0.001\""))
+        assertTrue(main.contains("\"inferred_tolerance_default\" \"EUR:0.01\""))
+        assertTrue(main.contains("\"inferred_tolerance_default\" \"JPY:0.5\""))
+        assertTrue(draft.tolerancesReadable)
+        assertTrue(!draft.copy(tolerances = mapOf("EUR" to "lots")).tolerancesReadable)
+        assertTrue(!draft.copy(generalTolerance = "-1").tolerancesReadable)
+
+        val round = SetupDraft.fromJson(draft.toJson())!!
+        assertEquals(draft.tolerances, round.tolerances)
+        assertEquals("0.001", round.generalTolerance)
+        assertEquals(draft.assetClasses, round.assetClasses)
+    }
 }

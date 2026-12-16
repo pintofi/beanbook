@@ -204,9 +204,12 @@ links to come with it in the same folders, after a preview of exactly which file
 here when there are no projects, so deleting the only project is never a one-way door.
 
 **Step 1, basics.** Name, main currency (suggested from the device's region), other currencies,
-the day the books begin (the first of the month by default). *Fine-tune* holds decimal places per
-currency, the booking method, the financial year end, the page Reports open on, which other
-currencies reports also total in, and five optional checks. Each check is a Beancount
+the day the books begin (the first of the month by default), the language and number format
+(suggested from the device), the financial year end (31 December), and a Precision group: decimal
+places and tolerance for all currencies and for each one, plus what kind of commodity a code that
+is not a currency is. Language and year end are also asked on the page before, so even "Create
+with defaults" asks them. *Fine-tune* holds the booking method, the page Reports open on, which
+other currencies reports also total in, and five optional checks. Each check is a Beancount
 plugin; each switch has its explanation under it, in the same style as every other field. All are on
 except "every account must be used", which would report every account not yet used as an error.
 
