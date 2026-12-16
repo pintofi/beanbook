@@ -12,6 +12,7 @@ import io.github.pintofi.beanbook.core.data.DraftStore
 import io.github.pintofi.beanbook.core.data.ErrorPolicy
 import io.github.pintofi.beanbook.core.data.FileName
 import io.github.pintofi.beanbook.core.data.FileTrash
+import io.github.pintofi.beanbook.core.data.Leftovers
 import io.github.pintofi.beanbook.core.data.FolderEntry
 import io.github.pintofi.beanbook.core.data.FolderListing
 import io.github.pintofi.beanbook.core.data.LineEndings
@@ -374,6 +375,17 @@ class EditorController(
             }
             reshow()
         }
+    }
+
+    /** What the ledger's folder holds that the app or the engine left behind; nothing is removed by looking. */
+    suspend fun findLeftovers(projectId: String): List<Leftovers.Item> =
+        withContext(Dispatchers.IO) { Leftovers.find(workspace.projectDir(projectId)) }
+
+    /** Removes what the person agreed to, if it is still a leftover; the folder listing is refreshed. */
+    suspend fun removeLeftovers(projectId: String, items: List<Leftovers.Item>): Int {
+        val removed = withContext(Dispatchers.IO) { Leftovers.remove(workspace.projectDir(projectId), items) }
+        reshow()
+        return removed
     }
 
     /** Removes an empty folder; one with files in it is refused, because Undo could not bring them back. */
