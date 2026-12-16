@@ -375,7 +375,7 @@ internal fun MoreMenu(
     val context = androidx.compose.ui.platform.LocalContext.current
     val descriptions = mapOf(
         MoreSection.PROJECTS to "Open, create, import or delete a ledger",
-        MoreSection.FILES to "Browse, edit and manage the files in the ledger folder",
+        MoreSection.FILES to "Read and edit the ledger files themselves",
         MoreSection.ACCOUNTS to "Open an account, close one you no longer use",
         MoreSection.ENTRY_FILES to "Which file each kind of entry is saved to",
         MoreSection.DOCUMENTS to "Receipts and statements filed against entries",
