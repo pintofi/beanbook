@@ -204,7 +204,7 @@ data class TransactionDraft(
      * The exact text that will be written. The UI shows this before saving, so what the
      * user approves is what lands in the file (docs/ux.md §4).
      *
-     * @param currencyColumn where amounts are aligned, matching Fava's own default.
+     * @param currencyColumn where amounts are aligned, matching Fava's own default; 0 means not aligned, one space.
      */
     fun render(currencyColumn: Int = 61, indent: Int = 2): String {
         val builder = StringBuilder()

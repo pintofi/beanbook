@@ -263,7 +263,7 @@ class LedgerReader(
             invertIncomeLiabilitiesEquity =
                 fava?.optStringOrNull("invert_income_liabilities_equity").isTrue(),
             currencyColumn = fava?.optStringOrNull("currency_column")?.toIntOrNull()
-                ?.takeIf { it > 0 } ?: LedgerFormat.DEFAULT_CURRENCY_COLUMN,
+                ?.takeIf { it >= 0 } ?: LedgerFormat.DEFAULT_CURRENCY_COLUMN,
             indent = fava?.optStringOrNull("indent")?.toIntOrNull()?.takeIf { it > 0 }
                 ?: LedgerFormat.DEFAULT_INDENT,
             // Under this file's own names for them, not the English three.

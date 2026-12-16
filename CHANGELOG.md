@@ -50,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A `currency-column` of 0 in the ledger now means amounts are written with one space, not lined up. ([#636])
 - The diagnostic log now removes `access_token`, `client_secret` and similar values, a bare Bearer token and signed-URL parts. ([#603])
 - Updating fava-portfolio-returns no longer fails on a missing SciPy, for this release and for later ones that keep the same file. ([#600])
 - A plugin update that is stopped before it has loaded is undone, and two installs can no longer run at once. ([#592])
@@ -589,3 +590,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#633]: https://github.com/pintofi/beanbook/issues/633
 [#634]: https://github.com/pintofi/beanbook/issues/634
 [#635]: https://github.com/pintofi/beanbook/issues/635
+[#636]: https://github.com/pintofi/beanbook/issues/636

@@ -84,4 +84,11 @@ class ToleranceOptionsTest {
             vwelx().validate(on).any { it is DraftProblem.DoesNotBalance },
         )
     }
+
+    @Test fun aCurrencyColumnOfZeroIsKeptSoAmountsAreNotLinedUp() {
+        val line = "2026-01-01 custom \"fava-option\" \"currency-column\" \"0\""
+        val format = runBlocking { reader.read(ledger(line).absolutePath) }.getOrThrow().format
+
+        assertEquals(0, format.currencyColumn)
+    }
 }
