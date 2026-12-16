@@ -174,8 +174,9 @@ hash changed before save (external mirror, another edit, a script), the save is 
 and the editor says it was not saved and keeps the typed text. No last-write-wins. A side-by-side diff is
 designed, not built.
 
-**Snapshot retention** powers undo: the last 50 writes per project, pruned by count only (`WriteJournal.kt`,
-`DEFAULT_UNDO_DEPTH`; nothing changes the 50), stored outside the project tree.
+**Snapshot retention:** the last 50 writes per project are kept, pruned by count only (`WriteJournal.kt`,
+`DEFAULT_UNDO_DEPTH`; nothing changes the 50), stored outside the project tree. The app offers Undo only for
+the latest write, right after it; there is no screen for going back further yet.
 
 ---
 
