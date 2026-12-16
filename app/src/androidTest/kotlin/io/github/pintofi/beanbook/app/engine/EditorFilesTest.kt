@@ -6,6 +6,7 @@ import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.ui.DetailsReason
 import io.github.pintofi.beanbook.app.ui.EditorState
 import io.github.pintofi.beanbook.app.ui.MirrorBadge
+import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.FolderListing
 import java.io.File
 import kotlinx.coroutines.delay
@@ -49,10 +50,11 @@ class EditorFilesTest {
     /** The folder as the controller shows it once it has read it again; [until] skips an earlier reading. */
     private suspend fun folder(
         path: String,
-        mirrored: Set<String>? = null,
+        mirrored: Map<String, String>? = null,
+        conflicts: Set<String> = emptySet(),
         until: (io.github.pintofi.beanbook.app.ui.FolderView) -> Boolean = { true },
     ) = run {
-        controller.showFolder(id, path, setOf(main().absolutePath)) { mirrored }
+        controller.showFolder(id, path, setOf(main().absolutePath), conflicts) { mirrored }
         withTimeout(20_000) { controller.folder.first { it != null && it.path == path && until(it) } }!!
     }
 
@@ -73,12 +75,19 @@ class EditorFilesTest {
         assertTrue("a config the ledger does not read is listed: $inside", "beangrow.pbtxt" in inside)
     }
 
-    @Test fun aFileIsMarkedMirroredOnlyWhenTheMirrorHasIt() = runBlocking {
-        val view = folder("files", mirrored = setOf("files/beangrow.pbtxt")) { v -> v.rows.all { it.mirror != null } }
+    @Test fun aFileIsMarkedMirroredOnlyWhenItIsWhatTheFolderLastHeld() = runBlocking {
+        val sha = BackupArchive.sha256(File(projectDir, "files/beangrow.pbtxt"))
+        val agreed = mapOf("files/beangrow.pbtxt" to sha, "files/scan.pdf" to "old")
+
+        val view = folder("files", mirrored = agreed) { v -> v.rows.all { it.mirror != null } }
 
         assertEquals(MirrorBadge.MIRRORED, view.rows.first { it.entry.name == "beangrow.pbtxt" }.mirror)
-        assertEquals(MirrorBadge.NOT_YET, view.rows.first { it.entry.name == "scan.pdf" }.mirror)
-        assertNull("no marks when mirroring is off", folder("files") { v -> v.rows.all { it.mirror == null } }.rows.first().mirror)
+        assertEquals("changed since", MirrorBadge.NOT_YET, view.rows.first { it.entry.name == "scan.pdf" }.mirror)
+        val waiting = folder("files", mirrored = agreed, conflicts = setOf("files/beangrow.pbtxt")) { v ->
+            v.rows.first { it.entry.name == "beangrow.pbtxt" }.mirror == MirrorBadge.NOT_YET
+        }
+        assertEquals(MirrorBadge.NOT_YET, waiting.rows.first { it.entry.name == "beangrow.pbtxt" }.mirror)
+        assertNull("no marks without a folder", folder("files") { v -> v.rows.all { it.mirror == null } }.rows.first().mirror)
     }
 
     @Test fun aFolderThatIsGoneIsSaidToBeGone() = runBlocking {

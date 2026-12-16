@@ -93,10 +93,16 @@ class EditorController(
 
     /**
      * Reads one folder of the ledger's folder for the Files page. [ledgerFiles] are the absolute paths Beancount
-     * read (the main file and what it includes); [mirrored] gives the paths already sent to the mirror folder, or
-     * null when mirroring is off.
+     * read (the main file and what it includes); [mirrored] gives what the last mirror pass agreed on, path to
+     * content hash, or null when mirroring is off; [conflicts] are the paths waiting for a choice.
      */
-    fun showFolder(projectId: String, path: String, ledgerFiles: Set<String>, mirrored: () -> Set<String>?) {
+    fun showFolder(
+        projectId: String,
+        path: String,
+        ledgerFiles: Set<String>,
+        conflicts: Set<String> = emptySet(),
+        mirrored: () -> Map<String, String>?,
+    ) {
         folderJob?.cancel()
         folderJob = scope.launch {
             _folder.value = withContext(Dispatchers.IO) {
@@ -116,7 +122,7 @@ class EditorController(
                             readByLedger = !entry.isFolder && (
                                 absolute.absolutePath in ledgerFiles || canonical in ledgerFiles
                                 ),
-                            mirror = mirrorBadge(entry, sent),
+                            mirror = mirrorBadge(entry, absolute, sent, conflicts),
                         )
                     },
                 )
@@ -124,10 +130,17 @@ class EditorController(
         }
     }
 
-    private fun mirrorBadge(entry: FolderEntry, sent: Set<String>?): MirrorBadge? = when {
-        sent == null || entry.isFolder -> null
-        entry.relativePath in sent -> MirrorBadge.MIRRORED
+    /** Mirrored means the file is what the folder held at the last pass, not merely that it was once sent. */
+    private fun mirrorBadge(
+        entry: FolderEntry,
+        file: File,
+        agreed: Map<String, String>?,
+        conflicts: Set<String>,
+    ): MirrorBadge? = when {
+        agreed == null || entry.isFolder -> null
         BackupArchive.isExcluded(entry.relativePath) || ".conflict-" in entry.relativePath -> MirrorBadge.NEVER
+        entry.relativePath in conflicts -> MirrorBadge.NOT_YET
+        agreed[entry.relativePath] == runCatching { BackupArchive.sha256(file) }.getOrNull() -> MirrorBadge.MIRRORED
         else -> MirrorBadge.NOT_YET
     }
 

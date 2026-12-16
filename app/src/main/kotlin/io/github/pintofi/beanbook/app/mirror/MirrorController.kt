@@ -62,7 +62,7 @@ class MirrorController(
     private val pass = Mutex()
 
     /** True while a pass runs: the commits the pass itself makes (pulling a file in) must not start another. */
-    private val running = java.util.concurrent.atomic.AtomicBoolean(false)
+    internal val running = java.util.concurrent.atomic.AtomicBoolean(false)
 
     private val _conflicts = MutableStateFlow<List<MirrorAction.Conflict>>(emptyList())
     val conflicts: StateFlow<List<MirrorAction.Conflict>> = _conflicts.asStateFlow()
@@ -139,6 +139,15 @@ class MirrorController(
     fun syncAfterCommit(projectId: String) {
         if (!enabled || running.get()) return
         sync(projectId, announce = false)
+    }
+
+    /**
+     * A pass for a moment a pass cannot have caused itself: a script ended, or the app came back. Unlike
+     * [syncAfterCommit] it is never dropped for a pass already running; it waits its turn, because a script that
+     * ends during the pass that started on resume would otherwise never be sent.
+     */
+    fun syncWhenIdle(projectId: String) {
+        if (enabled) sync(projectId, announce = false)
     }
 
     fun sync(projectId: String, announce: Boolean = true) {
@@ -567,6 +576,8 @@ class MirrorController(
         val existing = directory.findFile(name)
         val target = existing ?: directory.createFile("application/octet-stream", name)
             ?: error("could not create \"$path\" in your folder")
+        // A folder provider that renames a new file would make it look deleted on the next pass.
+        if (target.name != name) error("your folder saved \"$path\" as \"${target.name}\"")
         context.contentResolver.openOutputStream(target.uri, "wt")?.use { it.write(bytes) }
             ?: error("Android would not let Beanbook write \"$path\"")
     }
