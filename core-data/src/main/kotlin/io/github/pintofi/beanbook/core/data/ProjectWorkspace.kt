@@ -311,7 +311,8 @@ class ProjectWorkspace(private val root: File) {
         private const val MAX_ID_LENGTH = 64
         private const val BUILDING_PREFIX = ".creating-"
         private const val STALE_STAGING_MILLIS = 60L * 60 * 1000
-        private val SCAFFOLD = listOf("files", "documents", "prices", "scripts", "plugins")
+        /** The folders of a ledger made by the setup: documents and prices live inside `files/`. */
+        private val SCAFFOLD = listOf("files", "files/documents", "files/prices", "scripts", "plugins")
         private val RESERVED_IDS = setOf(".", "..")
 
         private val TRANSACTIONS_TEMPLATE = """

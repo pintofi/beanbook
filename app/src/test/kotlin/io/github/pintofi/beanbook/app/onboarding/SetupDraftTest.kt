@@ -27,11 +27,12 @@ class SetupDraftTest {
         assertEquals(2, SetupDraft.usualPlaces("VTI"))
     }
 
-    @Test fun `the defaults make a blueprint with no problems and the usual seven accounts`() {
+    @Test fun `the defaults make a blueprint with no problems and the usual seven accounts and the rounding one`() {
         val blueprint = SetupDraft(mainCurrency = "EUR", name = "Books").toBlueprint(today, emptyMap())
         assertEquals(emptyList<String>(), blueprint.problems())
-        assertEquals(7, blueprint.plannedAccounts().size)
-        assertTrue(blueprint.plannedAccounts().all { it.currencies == listOf("EUR") })
+        assertEquals(8, blueprint.plannedAccounts().size)
+        val restricted = blueprint.plannedAccounts().filter { it.name != LedgerBlueprint.ROUNDING }
+        assertTrue(restricted.all { it.currencies == listOf("EUR") })
         assertEquals(mapOf("EUR" to 2), blueprint.decimals)
     }
 

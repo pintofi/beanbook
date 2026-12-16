@@ -2,10 +2,18 @@
 ; use it. The currency after a name is the only one that account accepts;
 ; leave it off to accept any. Accounts you open in Beanbook are added at the end.
 
+;; Assets: what you own, such as cash, bank accounts and investments.
 2026-03-31 open Assets:Cash                 JPY
 2026-03-31 open Assets:Bank:Checking        JPY
+
+;; Equity: opening balances and the net of everything else.
+2026-03-31 open Equity:Opening-Balances     JPY
+2026-03-31 open Equity:RoundingError
+
+;; Income: where money comes from, such as salary and interest.
 2026-03-31 open Income:Salary               JPY
+
+;; Expenses: where money goes, such as food, rent and travel.
 2026-03-31 open Expenses:Food:Groceries     JPY
 2026-03-31 open Expenses:Home:Rent          JPY
 2026-03-31 open Expenses:Transport          JPY
-2026-03-31 open Equity:Opening-Balances     JPY

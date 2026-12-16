@@ -444,7 +444,7 @@
     <string name="intro_first_ledger_title">Your first ledger</string>
     <string name="intro_first_ledger_lead">Setup creates the files for you, and you can add the first entry straight away.</string>
     <string name="intro_few_files">A ledger is a few text files</string>
-    <string name="intro_few_files_detail">A new ledger here is five files, starting with the main one. The app shows any errors Beancount finds when it loads them.</string>
+    <string name="intro_few_files_detail">A new ledger here is a main file and a few more, one for each kind of thing it holds. The app shows any errors Beancount finds when it loads them.</string>
     <string name="intro_everyday_screens">Home, Journal and Balances</string>
     <string name="intro_everyday_screens_detail">These are for everyday use. Reports is where Fava\'s full pages are.</string>
     <string name="intro_own_server">Your own server</string>

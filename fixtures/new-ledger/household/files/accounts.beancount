@@ -2,11 +2,21 @@
 ; use it. The currency after a name is the only one that account accepts;
 ; leave it off to accept any. Accounts you open in Beanbook are added at the end.
 
+;; Assets: what you own, such as cash, bank accounts and investments.
 2026-09-30 open Assets:Cash                 EUR
 2026-09-30 open Assets:Bank:Checking        EUR
 2026-09-30 open Assets:Bank:Savings         EUR,USD
+
+;; Liabilities: what you owe, such as credit cards and loans.
 2026-09-30 open Liabilities:CreditCard      EUR
+
+;; Equity: opening balances and the net of everything else.
+2026-09-30 open Equity:Opening-Balances     EUR,USD
+2026-09-30 open Equity:RoundingError
+
+;; Income: where money comes from, such as salary and interest.
 2026-09-30 open Income:Salary               EUR
+
+;; Expenses: where money goes, such as food, rent and travel.
 2026-09-30 open Expenses:Food:Groceries     EUR
 2026-09-30 open Expenses:Travel             EUR,USD
-2026-09-30 open Equity:Opening-Balances     EUR,USD

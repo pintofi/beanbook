@@ -25,15 +25,23 @@ data class LedgerBlueprint(
     /** Decimal places shown per commodity. A commodity not here is left to Beancount. */
     val decimals: Map<String, Int> = emptyMap(),
     val booking: String = "STRICT",
-    val fiscalYearEnd: MonthDay? = null,
+    /** The last day of the financial year, written for Fava. 12-31 is the calendar year. */
+    val fiscalYearEnd: MonthDay = MonthDay.of(12, 31),
+    /** Fava's language and number format, as `language` or `language_COUNTRY` (`en`, `de_DE`). */
+    val locale: String = "en",
     /** The report Fava opens on (for example `balance_sheet/`), or null for Fava's own default. */
     val defaultPage: String? = null,
     val checks: Set<Check> = DEFAULT_CHECKS,
-    /**
-     * Currencies whose decimal places the person chose themselves. Each gets a tolerance of its own;
-     * every other currency uses the ledger-wide 0.005.
-     */
-    val explicitDecimals: Set<String> = emptySet(),
+    /** Decimal places for a commodity not in [decimals], and for the `*` precision lines. */
+    val generalPlaces: Int = 2,
+    /** The tolerance of the `*` line: how far an entry may be off when its amounts do not say. */
+    val generalTolerance: BigDecimal = BigDecimal(DEFAULT_TOLERANCE),
+    /** A tolerance chosen for a commodity; one not here gets half of its last decimal place. */
+    val tolerances: Map<String, BigDecimal> = emptyMap(),
+    /** What a commodity is short for (`EUR` to `€`); the code itself when missing. */
+    val commodityInitials: Map<String, String> = emptyMap(),
+    /** `cash`, `equity`, `bond`... for a commodity; `cash` for an ISO currency and `other` otherwise. */
+    val assetClasses: Map<String, String> = emptyMap(),
     val accounts: List<AccountPlan> = STARTER_ACCOUNTS.filter { it.second }.map { it.first },
     /** Signed, in the account's currency: what each account held when the books begin. */
     val openingBalances: Map<String, Amount> = emptyMap(),
@@ -80,6 +88,10 @@ data class LedgerBlueprint(
             plan.currencies.filterNot(CommodityName::isValid)
                 .forEach { add("${plan.name}: \"$it\" is not a currency code Beancount accepts.") }
         }
+        if (!LOCALE.matches(locale)) add("\"$locale\" is not a language such as en or de_DE.")
+        if (generalTolerance.signum() < 0 || tolerances.values.any { it.signum() < 0 }) {
+            add("A tolerance cannot be below zero.")
+        }
         if (accounts.none { it.root == AccountNames.DEFAULT.assets }) {
             add("Choose at least one Assets account. It is where your money is.")
         }
@@ -88,11 +100,22 @@ data class LedgerBlueprint(
     /** Relative path to file text, for every file a new ledger starts with. */
     fun render(): Map<String, String> = mapOf(
         "main.beancount" to main(),
-        "files/commodities.beancount" to commodities(),
         "files/accounts.beancount" to accountsFile(),
+        "files/commodities.beancount" to commodities(),
         "files/transactions.beancount" to transactions(),
-        "prices/prices.beancount" to PRICES,
-    )
+        "files/documents.beancount" to DOCUMENTS_HEADER,
+    ) + priceFiles()
+
+    /** One file of prices for each commodity but the main one, or a single placeholder when there is none. */
+    private fun priceFiles(): Map<String, String> {
+        val others = commodityCodes().filter { it != mainCurrency }
+        if (others.isEmpty()) return mapOf("files/prices/prices.beancount" to PRICES)
+        return others.associate { code ->
+            "files/prices/${code.replace('\'', '_')}.beancount" to
+                "; Prices of $code in $mainCurrency, one per line, for example:\n" +
+                "; ${start} price $code  1.00 $mainCurrency\n"
+        }
+    }
 
     /** The accounts as written: with `Equity:Opening-Balances` accepting everything the others do. */
     fun plannedAccounts(): List<AccountPlan> {
@@ -104,7 +127,9 @@ data class LedgerBlueprint(
         val equity = accounts.firstOrNull { it.name == OPENING }
             ?.copy(currencies = union)
             ?: AccountPlan(OPENING, union, locked = true, origin = AccountPlan.Origin.STARTER)
-        return accounts.filter { it.name != OPENING } + equity
+        val rounding = accounts.firstOrNull { it.name == ROUNDING }
+            ?: AccountPlan(ROUNDING, locked = true, origin = AccountPlan.Origin.STARTER)
+        return accounts.filter { it.name != OPENING && it.name != ROUNDING } + equity + rounding
     }
 
     /** Every commodity the ledger names, main currency first. */
@@ -114,101 +139,152 @@ data class LedgerBlueprint(
 
     private fun main(): String = buildString {
         val name = title.replace(Regex("""[\r\n]+"""), " ").trim()
-        appendLine("; $name")
-        appendLine(";")
+        appendLine("* $name")
         appendLine("; The top of your ledger: Beancount and Fava start reading here.")
-        appendLine("; It is plain text and yours to edit, in Beanbook or on a computer. Beanbook")
-        appendLine("; never rewrites parts of it you did not change. Lines that start with a")
-        appendLine("; semicolon are comments, and Beancount ignores them.")
+        appendLine("; It is plain text and yours to edit. Lines starting with ; are comments,")
+        appendLine("; and lines starting with * are headings.")
         appendLine()
         appendLine("option \"title\" ${BeancountText.quote(name)}")
         appendLine()
-        appendLine(";; Currencies")
-        appendLine("; The first operating currency is the one totals and the dashboard use.")
-        appendLine("; Add another operating_currency line to see reports in that currency too.")
+        appendLine("; Plugins run only as listed below, in that order. pad and balance come last.")
+        appendLine("; https://github.com/beancount/beancount/issues/742")
+        appendLine("option \"plugin_processing_mode\" \"raw\"")
+        appendLine()
+        appendLine("; Lets a plugin kept in this folder be loaded.")
+        appendLine("option \"insert_pythonpath\" \"true\"")
+        appendLine()
+        appendLine("* Operating currencies")
+        appendLine("; The first one is used for totals and the dashboard.")
         (listOf(mainCurrency) + reportCurrencies).distinct().forEach {
             appendLine("option \"operating_currency\" \"$it\"")
         }
         appendLine()
-        appendLine("; How a sale chooses which purchase it comes from. STRICT asks you whenever it")
-        appendLine("; is not clear. Others: FIFO, LIFO, HIFO, STRICT_WITH_SIZE. One account can")
-        appendLine("; differ: put the method after its currency in its open line.")
+        appendLine("; How a sale picks the lot it comes from. STRICT asks you when it is not clear.")
         appendLine("option \"booking_method\" \"$booking\"")
         appendLine()
-        appendLine(";; Precision")
-        appendLine("; How far apart the two sides of an entry may be and still balance, when the")
-        appendLine("; amounts do not say (an amount written as 12, with no decimals). The star is")
-        appendLine("; every currency; a currency named on its own line uses that figure instead.")
-        appendLine("; https://beancount.github.io/docs/precision_tolerances.html")
-        appendLine("option \"inferred_tolerance_default\" \"*:$DEFAULT_TOLERANCE\"")
-        decimals.toSortedMap().filterKeys { it in explicitDecimals }.forEach { (code, places) ->
-            appendLine("option \"inferred_tolerance_default\" \"$code:${tolerance(places)}\"")
+        precision()
+        appendLine("; Receipts and statements, in one folder per account.")
+        appendLine("option \"documents\" \"files/documents\"")
+        appendLine()
+        plugins()
+        appendLine("* Fava options")
+        appendLine("; Settings for the reports. Fava reads them from these dated lines; the date means nothing else.")
+        defaultPage?.let {
+            appendLine("; The report Fava opens on.")
+            appendLine("$openingDay custom \"fava-option\" \"default-page\" \"$it\"")
         }
-        appendLine()
-        if (decimals.isNotEmpty()) {
-            appendLine("; How many decimal places figures are shown with.")
-            decimals.toSortedMap().forEach { (code, places) ->
-                appendLine("option \"display_precision\" \"$code:${step(places)}\"")
-            }
-            appendLine()
-        }
-        appendLine(";; Documents")
-        appendLine("; Receipts and statements are kept in this folder, one folder per account.")
-        appendLine("option \"documents\" \"documents\"")
-        appendLine()
-        appendLine(";; Plugins")
-        appendLine("; Plugins check or add to entries as the ledger loads. Their order matters.")
-        appendLine()
-        appendLine("; Opens the receipt named in an entry's document: line. Part of Fava.")
-        appendLine("plugin \"fava.plugins.link_documents\"")
-        appendLine()
-        appendLine("; More checks. Remove the semicolon at the start of a line to turn one on.")
-        Check.entries.forEach { check ->
-            appendLine("; ${check.comment}")
-            appendLine("${if (check in checks) "" else "; "}plugin \"${check.module}\"")
-        }
-        appendLine()
-        appendLine(";; Fava")
-        appendLine("; Settings for the reports. Fava reads them from these dated lines; the date")
-        appendLine("; means nothing else.")
+        appendLine("; The file Fava's editor opens first.")
         appendLine("$openingDay custom \"fava-option\" \"default-file\" \"files/transactions.beancount\"")
-        defaultPage?.let { appendLine("$openingDay custom \"fava-option\" \"default-page\" \"$it\"") }
-        appendLine("; The day your financial year ends, as month-day. 12-31 when left out.")
-        val year = fiscalYearEnd
-        if (year != null) {
-            val day = "%02d-%02d".format(year.monthValue, year.dayOfMonth)
-            appendLine("$openingDay custom \"fava-option\" \"fiscal-year-end\" \"$day\"")
-        } else {
-            appendLine("; $openingDay custom \"fava-option\" \"fiscal-year-end\" \"06-30\"")
+        appendLine("; The last day of your financial year, as month-day.")
+        val day = "%02d-%02d".format(fiscalYearEnd.monthValue, fiscalYearEnd.dayOfMonth)
+        appendLine("$openingDay custom \"fava-option\" \"fiscal-year-end\" \"$day\"")
+        appendLine("; 0 writes amounts without lining them up in a column.")
+        appendLine("$openingDay custom \"fava-option\" \"currency-column\" \"0\"")
+        appendLine("$openingDay custom \"fava-option\" \"auto-reload\" \"true\"")
+        appendLine("; Fava's language and number format.")
+        appendLine("$openingDay custom \"fava-option\" \"locale\" ${BeancountText.quote(locale)}")
+        appendLine()
+        appendLine("* Includes")
+        appendLine("include \"files/accounts.beancount\"")
+        appendLine("include \"files/commodities.beancount\"")
+        appendLine("include \"files/prices/*.beancount\"")
+        appendLine("include \"files/transactions.beancount\"")
+        appendLine("include \"files/documents.beancount\"")
+    }
+
+    private fun placesOf(code: String): Int = decimals[code] ?: generalPlaces
+
+    private fun StringBuilder.precision() {
+        val codes = commodityCodes().sorted()
+        appendLine("** Precision")
+        appendLine("; How far an entry may be off and still balance. The * line covers every other commodity.")
+        appendLine("; https://beancount.github.io/docs/precision_tolerances.html")
+        appendLine("option \"inferred_tolerance_default\" \"*:${generalTolerance.toPlainString()}\"")
+        codes.forEach { code ->
+            val value = tolerances[code]?.toPlainString() ?: tolerance(placesOf(code))
+            appendLine("option \"inferred_tolerance_default\" \"$code:$value\"")
         }
         appendLine()
-        appendLine(";; Files")
-        appendLine("include \"files/commodities.beancount\"")
-        appendLine("include \"files/accounts.beancount\"")
-        appendLine("include \"prices/prices.beancount\"")
-        appendLine("include \"files/transactions.beancount\"")
+        appendLine("; Where tiny rounding differences are posted.")
+        appendLine("option \"account_rounding\" \"$ROUNDING\"")
+        appendLine()
+        appendLine("; Group thousands, as in 1,234.56.")
+        appendLine("option \"render_commas\" \"TRUE\"")
+        appendLine()
+        appendLine("; Decimal places shown. Beancount reads only the commodities named, so each has its own line.")
+        appendLine("option \"display_precision\" \"*:${step(generalPlaces)}\"")
+        codes.forEach { appendLine("option \"display_precision\" \"$it:${step(placesOf(it))}\"") }
+        appendLine()
+    }
+
+    private fun StringBuilder.plugins() {
+        appendLine("* Plugins")
+        appendLine("; Turns files in the documents folder into document entries.")
+        appendLine("plugin \"beancount.ops.documents\"")
+        append(DEPRECIATE)
+        appendLine(";plugin \"beancount.plugins.auto_accounts\"")
+        check(Check.SELLGAINS)
+        appendLine("; Links an entry to the receipt named in its document: line.")
+        appendLine("plugin \"fava.plugins.link_documents\"")
+        check(Check.LEAFONLY)
+        appendLine(";plugin \"beancount.plugins.implicit_prices\"")
+        check(Check.UNIQUE_PRICES)
+        check(Check.NOUNUSED)
+        check(Check.CHECK_COMMODITY)
+        appendLine("; Every commodity line must carry these details.")
+        appendLine("plugin \"beancount.plugins.commodity_attr\" \"{")
+        COMMODITY_KEYS.forEach { appendLine("  '$it': None,") }
+        appendLine("}\"")
+        appendLine("; Fills pad entries, then checks balance lines. Keep these two last.")
+        appendLine("plugin \"beancount.ops.pad\"")
+        appendLine("plugin \"beancount.ops.balance\"")
+        appendLine()
+    }
+
+    private fun StringBuilder.check(check: Check) {
+        appendLine("; ${check.comment}")
+        appendLine("${if (check in checks) "" else "; "}plugin \"${check.module}\"")
     }
 
     private fun commodities(): String = buildString {
-        appendLine("; The currencies and other commodities this ledger uses, one commodity line each.")
-        appendLine("; The name is what Fava shows beside the code.")
+        appendLine("; The commodities this ledger uses, one commodity line each.")
+        appendLine("; price is the currency it is priced in; precision is the decimal places shown.")
         appendLine()
         commodityCodes().forEach { code ->
             appendLine("$openingDay commodity $code")
-            commodityNames[code]?.takeIf { it.isNotBlank() }?.let {
-                appendLine("  name: ${BeancountText.quote(it)}")
-            }
+            appendLine("  name: ${BeancountText.quote(commodityNames[code]?.takeIf { it.isNotBlank() } ?: code)}")
+            val initials = commodityInitials[code]?.takeIf { it.isNotBlank() } ?: code
+            appendLine("  initials: ${BeancountText.quote(initials)}")
+            appendLine("  price: ${BeancountText.quote(mainCurrency)}")
+            appendLine("  asset-class: ${BeancountText.quote(assetClasses[code] ?: assetClassOf(code))}")
+            appendLine("  precision: ${placesOf(code)}")
         }
     }
+
+    private fun assetClassOf(code: String) =
+        if (runCatching { java.util.Currency.getInstance(code) }.isSuccess) "cash" else "other"
 
     private fun accountsFile(): String = buildString {
         appendLine("; The accounts in this ledger. An account has to be opened before an entry can")
         appendLine("; use it. The currency after a name is the only one that account accepts;")
         appendLine("; leave it off to accept any. Accounts you open in Beanbook are added at the end.")
-        appendLine()
         val planned = plannedAccounts()
         val width = maxOf(MIN_NAME_WIDTH, (planned.maxOfOrNull { it.name.length } ?: 0) + 2)
-        append(AccountPlan.openLines(planned, openingDay.toString(), width))
+        val names = AccountNames.DEFAULT
+        listOf(
+            names.assets to "what you own, such as cash, bank accounts and investments.",
+            names.liabilities to "what you owe, such as credit cards and loans.",
+            names.equity to "opening balances and the net of everything else.",
+            names.income to "where money comes from, such as salary and interest.",
+            names.expenses to "where money goes, such as food, rent and travel.",
+        ).forEach { (root, meaning) ->
+            val group = planned.filter { it.root == root }
+            if (group.isNotEmpty()) {
+                appendLine()
+                appendLine(";; $root: $meaning")
+                append(AccountPlan.openLines(group, openingDay.toString(), width))
+            }
+        }
     }
 
     private fun transactions(): String = buildString {
@@ -222,8 +298,8 @@ data class LedgerBlueprint(
             appendLine("; To correct an opening balance, change the figure on its balance line.")
             balances.forEach { (account, amount) ->
                 appendLine()
-                append(DirectiveDraft.Pad(openingDay.toString(), account, OPENING).render())
-                append(DirectiveDraft.Balance(start.toString(), account, amount).render())
+                append(DirectiveDraft.Pad(openingDay.toString(), account, OPENING).render(0))
+                append(DirectiveDraft.Balance(start.toString(), account, amount).render(0))
             }
         }
     }
@@ -235,6 +311,9 @@ data class LedgerBlueprint(
 
     companion object {
         const val OPENING = "Equity:Opening-Balances"
+        const val ROUNDING = "Equity:RoundingError"
+        private val LOCALE = Regex("[a-z]{2,3}(_[A-Z]{2})?")
+        private val COMMODITY_KEYS = listOf("name", "initials", "price", "asset-class", "precision")
 
         /**
          * The checks a new ledger starts with: all but [Check.NOUNUSED], which Beancount reports as an
@@ -248,6 +327,28 @@ data class LedgerBlueprint(
 
         private const val PRICES = "; Prices, one per line, for example:  2026-10-01 price USD  0.92 EUR\n" +
             "; Beanbook does not fetch prices. Write them here, or point a price fetcher at this file.\n"
+
+        /** Beanbook appends the `document` entries it makes to this file. */
+        private const val DOCUMENTS_HEADER = "; Documents filed under an account, written by Beanbook.\n"
+
+        /** Not bundled with Beanbook, so written out but switched off. */
+        private val DEPRECIATE = """
+            |; Spreads a purchase over its useful life. Needs the beancount_interpolate package, which
+            |; Beanbook does not include: install it, then remove the semicolons.
+            |; plugin "beancount_interpolate.depreciate" "{
+            |;     'account_income': 'Income',
+            |;     'account_expenses': 'Expenses',
+            |;     'account_assets': 'Assets:Non-Current',
+            |;     'account_liab': 'Liabilities:Non-Current',
+            |;     'aliases_after': ['deprAfter', 'depr'],
+            |;     'default_duration': 'Year',
+            |;     'default_step': 'Day',
+            |;     'min_value': 0.05,  # cannot be smaller than 0.01
+            |;     'max_new_tx': 9999,
+            |;     'suffix': ' (depr %d/%d)',
+            |;     'tag': 'depred'
+            |; }"
+            |""".trimMargin()
 
         /** The starter list, with the ones that are on unless somebody turns them off. */
         val STARTER_ACCOUNTS: List<Pair<AccountPlan, Boolean>> = listOf(
