@@ -30,7 +30,7 @@ internal fun MainActivity.projectsUi(
 
 /** The raw editor's state and buttons for the open project. */
 @Composable
-internal fun editorUi(
+internal fun MainActivity.editorUi(
     app: BeancountApplication,
     activeId: String,
     state: EditorState,
@@ -44,7 +44,7 @@ internal fun editorUi(
     return editorUiOf(app, activeId, state, message, ledger, checks, folder, trash, problem)
 }
 
-private fun editorUiOf(
+private fun MainActivity.editorUiOf(
     app: BeancountApplication,
     activeId: String,
     state: EditorState,
@@ -70,7 +70,7 @@ private fun editorUiOf(
             else io.github.pintofi.beanbook.core.data.MirrorState(app.workspace).read(activeId)
         }
     },
-    filesActions = filesActionsOf(app, activeId, trash, problem),
+    filesActions = filesActionsOf(app, activeId, trash, problem) { row -> shareLedgerFile(app, activeId, row.entry) },
     onOpenFile = { entry -> app.editorController.open(activeId, entry, ledger?.includedFiles.orEmpty().toSet()) },
     onCloseFile = { app.editorController.close(activeId) },
     onTextChanged = { text -> app.editorController.updateText(activeId, text) },
@@ -102,11 +102,15 @@ private fun filesActionsOf(
     activeId: String,
     trash: List<io.github.pintofi.beanbook.core.data.FileTrash.Item>,
     problem: io.github.pintofi.beanbook.app.engine.FileProblemNotice?,
+    onShareFile: (io.github.pintofi.beanbook.app.ui.FolderRow) -> Unit,
 ) = io.github.pintofi.beanbook.app.ui.FilesActions(
     onCreateFile = { folder, name -> app.editorController.createFile(activeId, folder, name) },
     onCreateFolder = { folder, name -> app.editorController.createFolder(activeId, folder, name) },
     onDeleteFile = { row -> app.editorController.deleteFile(activeId, row) },
     onDeleteFolder = { entry -> app.editorController.deleteFolder(activeId, entry) },
+    onShare = onShareFile,
+    onTransfer = { row, folder, name, copy -> app.editorController.transfer(activeId, row, folder, name, copy) },
+    listFolders = { io.github.pintofi.beanbook.core.data.FolderListing.folders(app.workspace.projectDir(activeId)) },
     trash = trash,
     onShowTrash = { app.editorController.showTrash(activeId) },
     onRestore = { item -> app.editorController.restore(activeId, item) },

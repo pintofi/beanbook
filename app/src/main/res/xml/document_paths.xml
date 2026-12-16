@@ -19,4 +19,6 @@
       reaches another app without the app itself sending anything anywhere.
     -->
     <cache-path name="diagnostics" path="diagnostics/" />
+    <!-- One file the person chose to share from Files, copied here first so the grant covers only that copy. -->
+    <cache-path name="shared-files" path="shared-files/" />
 </paths>

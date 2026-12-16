@@ -223,8 +223,8 @@
     <string name="files_problem_name_long">That name is too long.</string>
     <string name="files_problem_name_reserved">Beanbook uses that name for its own files. Pick another.</string>
     <string name="files_problem_name_exists">Something with that name is already here.</string>
-    <string name="files_problem_main">This is the ledger\'s main file. It cannot be deleted.</string>
-    <string name="files_problem_ledger_file">The ledger reads this file. Remove its include line first.</string>
+    <string name="files_problem_main">This is the ledger\'s main file. It cannot be deleted or moved.</string>
+    <string name="files_problem_ledger_file">The ledger reads this file. Remove its include line first, then move it.</string>
     <string name="files_problem_open">Close the file first.</string>
     <string name="files_problem_not_empty">Delete the files in the folder first.</string>
     <string name="files_problem_something_there">A file with that name is already in that place.</string>
@@ -235,6 +235,15 @@
     <string name="files_delete_forever">Delete for good</string>
     <string name="files_empty_trash">Empty trash</string>
     <string name="files_empty_trash_body">Everything in the trash is deleted for good.</string>
+    <string name="files_share">Share</string>
+    <string name="files_share_chooser">Share file</string>
+    <string name="files_share_failed">Beanbook could not share this file.</string>
+    <string name="files_rename">Rename</string>
+    <string name="files_rename_title">Rename %1$s</string>
+    <string name="files_move_or_copy">Move or copy</string>
+    <string name="files_move_or_copy_title">Move or copy %1$s</string>
+    <string name="files_move">Move</string>
+    <string name="files_copy">Copy</string>
     <string name="files_back_to_list">Back to the list</string>
     <string name="mirror_skipped_saving">Not mirrored yet: a save is still finishing. Try again in a moment.</string>
     <string name="mirror_other_ledger">The mirror is set up for another ledger. Open that ledger first.</string>

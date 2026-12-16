@@ -17,6 +17,8 @@
 - Unsaved edits are kept if you leave and come back.
 - **New file** and **New folder** make an empty file or folder in the folder you are looking at. A new file opens at once. Include it from your main file for the ledger to read it.
 - The three dots on a row open **Delete**. A deleted file goes to the **Trash**, which keeps it for 30 days; **Restore** puts it back where it was, and Undo works right after. The main file and files the ledger reads cannot be deleted from here: remove their `include` line first. A folder can be deleted only when it is empty.
+- **Share** hands a copy of one file to the app you pick. Only that copy is shared, from the app's cache, and it is replaced on the next share.
+- **Rename** and **Move or copy** are in the same menu for files. A move is a copy followed by a delete, and one Undo puts both back. The main file and files the ledger reads cannot be moved or renamed here, and neither can a file open in the editor. Folders cannot be renamed yet.
 - With Mirror on, a deleted file is deleted from your mirror folder too at the next pass.
 
 ## If something goes wrong

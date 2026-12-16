@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Files renames, moves, copies and shares a file. ([#634])
 - Files makes new files and folders and deletes them; a deleted file stays in a 30-day trash. ([#633])
 - The introduction explains each of the five kinds of account in one line. ([#630])
 - The mirror now sends what a script wrote even when a pass was already running, and Files marks a file Mirrored only when it matches the folder. ([#632])
@@ -585,3 +586,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#631]: https://github.com/pintofi/beanbook/issues/631
 [#632]: https://github.com/pintofi/beanbook/issues/632
 [#633]: https://github.com/pintofi/beanbook/issues/633
+[#634]: https://github.com/pintofi/beanbook/issues/634
