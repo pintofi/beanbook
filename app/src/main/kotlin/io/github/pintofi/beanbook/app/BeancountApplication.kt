@@ -336,7 +336,7 @@ class BeancountApplication : Application() {
             importable = { pluginsState.enabledDirectories() },
         ).also { runner ->
             // A script writes files itself, outside the writer, so nothing else would tell the mirror.
-            runner.onFinished = { projectsState.activeId.value?.let { mirror.syncAfterCommit(it) } }
+            runner.onFinished = { projectsState.activeId.value?.let { mirror.syncWhenIdle(it) } }
         }
     }
 

@@ -60,9 +60,7 @@ class MainActivity : ComponentActivity() {
         // wrote something on the phone or tapped Mirror now. Coming back to the app is the
         // moment those edits are most likely to be waiting.
         val app = application as BeancountApplication
-        if (app.mirror.enabled) {
-            app.projectsState.activeId.value?.let { app.mirror.syncAfterCommit(it) }
-        }
+        app.projectsState.activeId.value?.let { app.mirror.syncWhenIdle(it) }
     }
 
     /**
@@ -246,8 +244,9 @@ class MainActivity : ComponentActivity() {
                 it,
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
             )
-            // Before any ledger exists this is the setup choosing where the new ledger's copy goes.
-            if (app.projectsState.activeId.value == null) {
+            // While a new ledger is being set up, even beside an open one, this is the setup choosing where
+            // the new ledger's copy goes; the open ledger keeps its own folder.
+            if (app.projectsState.activeId.value == null || app.projectsState.onboarding.value) {
                 app.newLedgerSetup.update { d -> d.copy(mirrorFolder = it.toString()) }
                 return@registerForActivityResult
             }

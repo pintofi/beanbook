@@ -56,9 +56,14 @@ private fun editorUiOf(
     message = message,
     folder = folder,
     onShowFolder = { path ->
-        app.editorController.showFolder(activeId, path, ledger?.includedFiles.orEmpty().toSet()) {
-            if (app.mirror.enabled) io.github.pintofi.beanbook.core.data.MirrorState(app.workspace).read(activeId).keys
-            else null
+        app.editorController.showFolder(
+            activeId,
+            path,
+            ledger?.includedFiles.orEmpty().toSet(),
+            app.mirror.conflicts.value.map { it.path }.toSet(),
+        ) {
+            if (app.mirror.folderUri == null) null
+            else io.github.pintofi.beanbook.core.data.MirrorState(app.workspace).read(activeId)
         }
     },
     onOpenFile = { entry -> app.editorController.open(activeId, entry, ledger?.includedFiles.orEmpty().toSet()) },

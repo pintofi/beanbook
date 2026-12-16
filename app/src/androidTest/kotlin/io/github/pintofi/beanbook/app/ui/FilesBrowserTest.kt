@@ -81,7 +81,7 @@ class FilesBrowserTest {
         compose.onNodeWithText("main.beancount").assertIsDisplayed()
         compose.onAllNodesWithText("12 B", substring = true)[0].assertIsDisplayed()
         compose.onAllNodesWithText("Main file", substring = true)[0].assertIsDisplayed()
-        compose.onAllNodesWithText("Not mirrored yet", substring = true)[0].assertIsDisplayed()
+        compose.onAllNodesWithText("Changed since last mirrored", substring = true)[0].assertIsDisplayed()
     }
 
     @Test fun aFolderOpensAndTheBreadcrumbGoesBack() {
