@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Setting up a new ledger always asks the language and financial year end, and sets decimal places and tolerance for each currency. [#639]
 - A new ledger keeps accounts, commodities, documents and prices under `files/`, with fuller options and plugins in its main file. ([#638])
 - The welcome page lists what Beanbook does for a Beancount ledger, and the introduction for newcomers is three pages: double-entry accounting, plain-text accounting, and your first ledger. ([#610])
 - Typing in a long file in the editor is faster, and the draft is saved a moment after you stop typing. ([#601])
@@ -595,3 +596,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#636]: https://github.com/pintofi/beanbook/issues/636
 [#637]: https://github.com/pintofi/beanbook/issues/637
 [#638]: https://github.com/pintofi/beanbook/issues/638
+[#639]: https://github.com/pintofi/beanbook/issues/639
