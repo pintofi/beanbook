@@ -106,6 +106,18 @@ class EditorFilesTest {
         assertEquals(DetailsReason.NOT_TEXT, (stateOf("latin1.txt") as EditorState.Details).reason)
     }
 
+    @Test fun aLedgerFileThatIsNotUtf8IsNotOpenedForEditingButAUtf8OneIs() = runBlocking {
+        val before = main().readBytes()
+        assertTrue(stateOf("main.beancount") is EditorState.Editing)
+
+        main().writeBytes("; caf".toByteArray() + byteArrayOf(0xE9.toByte(), 0x0A))
+        val state = stateOf("main.beancount")
+
+        assertEquals(DetailsReason.NOT_TEXT, (state as EditorState.Details).reason)
+        assertTrue("the file is untouched", main().readBytes().contentEquals("; caf".toByteArray() + byteArrayOf(0xE9.toByte(), 0x0A)))
+        assertTrue(before.isNotEmpty())
+    }
+
     @Test fun aFileThatVanishedOpensAsGoneInsteadOfCrashing() = runBlocking {
         val entry = FolderListing.list(projectDir, "files")!!.first { it.name == "beangrow.pbtxt" }
         File(projectDir, "files/beangrow.pbtxt").delete()
@@ -120,7 +132,7 @@ class EditorFilesTest {
     @Test fun savingAConfigFileWritesItsExactBytesThroughTheWriterAndUndoCanTakeItBack() = runBlocking {
         val before = File(projectDir, "notes/readme.txt").readBytes()
         val state = stateOf("notes/readme.txt") as EditorState.Editing
-        controller.updateText(id, state.text + "more\r\n")
+        controller.updateText(id, state.text + "more\n")
 
         var saved = false
         controller.save(id) { saved = true }

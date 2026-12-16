@@ -12,6 +12,7 @@ import io.github.pintofi.beanbook.core.data.DraftStore
 import io.github.pintofi.beanbook.core.data.ErrorPolicy
 import io.github.pintofi.beanbook.core.data.FolderEntry
 import io.github.pintofi.beanbook.core.data.FolderListing
+import io.github.pintofi.beanbook.core.data.LineEndings
 import io.github.pintofi.beanbook.core.data.ProjectWorkspace
 import io.github.pintofi.beanbook.core.data.ProjectWriter
 import io.github.pintofi.beanbook.core.data.WriteJournal
@@ -146,7 +147,8 @@ class EditorController(
 
     /**
      * Opens [entry] for editing, or shows its details when it is not text that can be edited without damage.
-     * A file Beancount reads opens as it always has; any other must be UTF-8 text of a sensible size.
+     * Every file must be UTF-8 text so that saving cannot change it; a file Beancount does not read must
+     * also be of a sensible size.
      */
     fun open(projectId: String, entry: FolderEntry, ledgerFiles: Set<String>) {
         scope.launch {
@@ -162,7 +164,8 @@ class EditorController(
             val reason = withContext(Dispatchers.IO) {
                 when {
                     !absolute.isFile -> DetailsReason.GONE
-                    file.ledger -> null
+                    // A ledger file has no size cap, but text that is not UTF-8 would be rewritten on save.
+                    file.ledger -> if (FolderListing.isText(absolute, Long.MAX_VALUE)) null else DetailsReason.NOT_TEXT
                     absolute.length() > MAX_TEXT_BYTES -> DetailsReason.TOO_BIG
                     !FolderListing.isText(absolute, MAX_TEXT_BYTES) -> DetailsReason.NOT_TEXT
                     else -> null
@@ -244,11 +247,15 @@ class EditorController(
         if (_message.value == SAVING) return
         scope.launch {
             _message.value = SAVING
+            val text = withContext(Dispatchers.IO) {
+                runCatching { LineEndings.matching(File(editing.file.absolutePath).readText(), editing.text) }
+                    .getOrDefault(editing.text)
+            }
             val result = writer.replace(
                 projectId = projectId,
                 file = File(editing.file.absolutePath),
                 expectedSha = editing.baseSha,
-                newContent = editing.text,
+                newContent = text,
                 operation = "raw-edit",
                 policy = ErrorPolicy.KEEP_AND_REPORT,
             )

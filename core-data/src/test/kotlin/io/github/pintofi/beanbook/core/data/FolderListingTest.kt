@@ -123,4 +123,15 @@ class FolderListingTest {
         assertFalse(FolderListing.isText(big, 1_000))
         assertFalse(FolderListing.isText(File(project, "gone.txt"), 1_000))
     }
+
+    @Test fun `a folder of five thousand files is listed whole and quickly`() {
+        repeat(5_000) { put("prices/P$it.beancount") }
+
+        val start = System.nanoTime()
+        val entries = FolderListing.list(project, "prices")!!
+        val seconds = (System.nanoTime() - start) / 1e9
+
+        assertEquals(5_000, entries.size)
+        assertTrue(seconds < 5, "took $seconds s")
+    }
 }
