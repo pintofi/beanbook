@@ -86,6 +86,7 @@ class AppDataRestorer(
     private val templates = TemplateStore(workspace)
     private val entryFiles = io.github.pintofi.beanbook.core.data.EntryFileDefaults(workspace)
     private val shareRules = io.github.pintofi.beanbook.core.data.ShareRuleStore(workspace)
+    private val layouts = io.github.pintofi.beanbook.core.data.MessageLayoutStore(workspace)
 
     private fun stateFile(name: String) = File(stateDir, name)
 
@@ -126,7 +127,7 @@ class AppDataRestorer(
                 )
             }
         }
-        shareRulesItem(staging, projectId)?.let { add(it) }
+        addAll(listOfNotNull(shareRulesItem(staging, projectId), layoutsItem(staging, projectId)))
         val here = installedHere()
         catalogued(staging).forEach { (id, version) ->
             val installed = id in here
@@ -190,6 +191,7 @@ class AppDataRestorer(
         count += attempt("Templates") { applyTemplates(staging, projectId, chosen, clash) }
         count += attempt("Where entries are saved") { applyEntryFiles(staging, projectId, chosen) }
         count += attempt("Rules for shared text") { applyShareRules(staging, projectId, chosen) }
+        count += attempt("Bank message layouts") { applyLayouts(staging, projectId, chosen) }
         count += attempt("Scripts") { applyScripts(staging, chosen, clash) }
         changedSettings += attempt("Preferences") { applyPreferences(staging, chosen) }
         changedSettings += attempt("The ledger colour") { applyColour(staging, projectId, chosen, notes) }
@@ -255,6 +257,25 @@ class AppDataRestorer(
         val found = shareRules.decode(file.readText())
         if (found.rules.isEmpty()) return 0
         shareRules.save(projectId, found)
+        return 1
+    }
+
+    private fun layoutsItem(staging: File, projectId: String): RestoreItem? {
+        val file = File(staging, "message-layouts.txt").takeIf { it.isFile } ?: return null
+        val found = layouts.decode(file.readText()).takeIf { it.isNotEmpty() } ?: return null
+        return RestoreItem(
+            "message-layouts", AppDataGroup.MESSAGE_LAYOUTS, "Bank message layouts",
+            if (found.size == 1) "1 layout" else "${found.size} layouts",
+            if (layouts.load(projectId).isEmpty()) RestoreStatus.NEW else RestoreStatus.REPLACES,
+        )
+    }
+
+    private fun applyLayouts(staging: File, projectId: String, chosen: Set<String>): Int {
+        val file = File(staging, "message-layouts.txt")
+        if ("message-layouts" !in chosen || !file.isFile) return 0
+        val found = layouts.decode(file.readText())
+        if (found.isEmpty()) return 0
+        layouts.save(projectId, found)
         return 1
     }
 

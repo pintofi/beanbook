@@ -132,6 +132,25 @@ class BackupAppDataTest {
     }
 
     @Test
+    fun `message layouts travel as schema 5, and no other path is accepted`() {
+        project("a", "main.beancount" to "")
+        val text = "on\tHDFC\tOUT\tINR\tDOT_DECIMAL\tDAY_MONTH_NAME_YEAR\t\tRs.{amount} paid\n"
+        val layouts = AppDataPayload(AppDataGroup.MESSAGE_LAYOUTS, "message-layouts.txt", text.toByteArray())
+
+        val archive = backup("a", layouts)
+        val appData = File(base, "out-layouts")
+        assertEquals(emptyList(), archives.extract(archive, File(base, "out-ml"), appDataTarget = appData))
+
+        assertEquals(text, File(appData, "message-layouts.txt").readText())
+        assertEquals(5, BackupManifest.schemaFor(null, hasAppData = true, hasMessageLayouts = true))
+        assertEquals(4, BackupManifest.schemaFor(null, hasAppData = true, hasShareRules = true))
+        assertEquals("5", Regex("\"schema_version\"\\s*:\\s*(\\d+)").find(manifestText(archive))!!.groupValues[1])
+        assertFailsWith<IllegalArgumentException> {
+            AppDataPayload(AppDataGroup.MESSAGE_LAYOUTS, "other.txt", ByteArray(0))
+        }
+    }
+
+    @Test
     fun `the readable manifest says which kinds there are and nothing about their names`() {
         project("a", "main.beancount" to "")
         val text = manifestText(backup("a", templates, script))
@@ -285,15 +304,15 @@ class BackupAppDataTest {
         val text = manifestText(archive)
         val newer = rewrite(archive) { name, bytes ->
             if (name == "manifest.json") {
-                text.replace(schema3, "\"schema_version\": 5")
+                text.replace(schema3, "\"schema_version\": 6")
                     .replace("\"templates\"", "\"a_future_group\"").toByteArray()
             } else {
                 bytes
             }
         }
 
-        assertEquals(5, archives.peek(newer)!!.schemaVersion)
-        assertEquals(listOf(ArchiveProblem.UnsupportedSchema(5)), archives.verify(newer))
+        assertEquals(6, archives.peek(newer)!!.schemaVersion)
+        assertEquals(listOf(ArchiveProblem.UnsupportedSchema(6)), archives.verify(newer))
     }
 
     @Test

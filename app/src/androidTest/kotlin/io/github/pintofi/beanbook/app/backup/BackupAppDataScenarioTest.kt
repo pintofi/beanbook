@@ -51,6 +51,7 @@ class BackupAppDataScenarioTest {
         val restorer = AppDataRestorer(workspace, state)
         val templates = TemplateStore(workspace)
         val shareRules = ShareRuleStore(workspace)
+        val layouts = io.github.pintofi.beanbook.core.data.MessageLayoutStore(workspace)
         val plan = RestorePlan(workspace, currentPluginPolicy())
     }
 
@@ -58,6 +59,13 @@ class BackupAppDataScenarioTest {
     private val rules = ShareRuleSet(
         listOf(ShareRule("Zomato", "Expenses:Food"), ShareRule("Uber", "Expenses:Travel", enabled = false)),
         enabled = false,
+    )
+
+    private val layout = io.github.pintofi.beanbook.core.domain.MessageLayout(
+        name = "HDFC UPI",
+        template = "Rs.{amount} debited to VPA {payee} on {date}",
+        currency = "INR",
+        bankAccount = "Assets:Bank:HDFC",
     )
 
     @After fun cleanUp() = base.deleteRecursively().let { }
@@ -70,6 +78,7 @@ class BackupAppDataScenarioTest {
         File(a.workspace.projectDir("main"), "main.beancount").writeText("; ledger\n")
         listOf("Rent", "Salary", "Coffee").forEach { a.templates.save("main", template(it)) }
         a.shareRules.save("main", rules)
+        a.layouts.save("main", listOf(layout))
         for (name in listOf("one", "two")) {
             val file = File(base, "$name.py").apply { writeText("def $name():\n    return 1\n") }
             val result = PluginStore(a.workspace.projectDir("main")).install(file, currentPluginPolicy(), "$name.py")
@@ -123,6 +132,7 @@ class BackupAppDataScenarioTest {
                 setOf(
                     AppDataGroup.TEMPLATES, AppDataGroup.CATALOGUE, AppDataGroup.COLOUR, AppDataGroup.PREFERENCES,
                     AppDataGroup.SCRIPTS, AppDataGroup.REMOTE, AppDataGroup.SHARE_RULES,
+                    AppDataGroup.MESSAGE_LAYOUTS,
                 ),
                 preview.map { it.group }.toSet(),
             )
@@ -133,6 +143,7 @@ class BackupAppDataScenarioTest {
             assertTrue(File(b.state, "appearance").readText().contains("project.${restored.projectId}=TEAL"))
             // The rules come back as written: both rules, one switched off, and the switch for all of them.
             assertEquals(rules, b.shareRules.load(restored.projectId))
+            assertEquals(listOf(layout), b.layouts.load(restored.projectId))
             assertEquals("print(1)\n", File(b.state, "scripts/check.py").readText())
             assertEquals("https://fava.example", File(b.state, "remote-address").readText())
             assertFalse("no password comes back", File(b.state, "remote-password").exists())
@@ -147,12 +158,30 @@ class BackupAppDataScenarioTest {
 
     @Test fun anUntickedShareRulesItemIsLeftOutAndTheArchiveStaysSchema3() {
         fillDeviceA()
-        val without = everything() - "share-rules"
+        val without = everything() - "share-rules" - "message-layouts"
         val archive = backup(without, null)
         assertFalse(allText(archive).contains("Zomato"))
         assertEquals(3, BackupArchive(a.workspace).peek(archive)!!.schemaVersion)
-        val withRules = backup(everything(), null)
+        val withRules = backup(everything() - "message-layouts", null)
         assertEquals(4, BackupArchive(a.workspace).peek(withRules)!!.schemaVersion)
+    }
+
+    @Test fun layoutsMakeTheArchiveSchema5AndReplaceOnlyWhenTicked() {
+        fillDeviceA()
+        val archive = backup(everything(), null)
+        assertEquals(5, BackupArchive(a.workspace).peek(archive)!!.schemaVersion)
+        val b = Device("b-layouts")
+        b.workspace.createProject("main", title = "Mine")
+        val mine = listOf(layout.copy(name = "Mine"))
+        b.layouts.save("main", mine)
+        val staged = b.plan.stage("main", archive) as RestoreStaged.Ready
+        val staging = staged.appDataStaging!!
+        val item = b.restorer.preview(staging, "main").single { it.group == AppDataGroup.MESSAGE_LAYOUTS }
+        assertEquals("REPLACES", item.status.name)
+        b.restorer.apply(staging, "main", emptySet(), Clash.KEEP_MINE)
+        assertEquals(mine, b.layouts.load("main"))
+        b.restorer.apply(staging, "main", setOf(item.key), Clash.KEEP_MINE)
+        assertEquals(listOf(layout), b.layouts.load("main"))
     }
 
     @Test fun restoringIntoAProjectWithRulesReplacesThemOnlyWhenTicked() {
