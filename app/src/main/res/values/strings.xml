@@ -36,6 +36,7 @@
     <string name="share_rule_text_problem">Use one line of up to %1$d characters.</string>
     <string name="share_rule_account_problem">Use an account name such as Expenses:Food.</string>
     <string name="share_rule_limit">There is room for %1$d rules.</string>
+    <string name="share_layout_applied">Read with your layout “%1$s”.</string>
     <string name="share_rule_applied">%1$s came from your rule for text containing “%2$s”.</string>
     <string name="share_rule_missing">Your rule for text containing “%1$s” suggests %2$s, which this ledger does not have.</string>
     <string name="shared_into_project">Shared from another app. This entry will be added to %1$s.</string>
