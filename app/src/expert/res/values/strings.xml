@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="texts_heading">Bank texts</string>
+    <string name="texts_note">Texts from the senders you list are read with your layouts. A text with a code in it is never read, and no text is kept.</string>
+    <string name="texts_switch">Read bank texts</string>
+    <string name="texts_refused">Allow texts in the phone\'s settings to turn this on.</string>
+    <string name="texts_sender_label">Sender name, such as HDFCBK</string>
+    <string name="texts_sender_invalid">Type the name without spaces.</string>
+    <string name="texts_sender_add">Add</string>
+    <string name="texts_sender_remove">Remove %1$s</string>
+    <string name="texts_sender_full">You can list up to %1$d senders.</string>
+</resources>

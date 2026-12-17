@@ -25,7 +25,18 @@ date or "any text". Press Make a layout in the form of a shared message that no 
 The layout is kept only if it reads that message back. Shared text that fits a layout arrives with the amount on the
 first posting, the opposite amount on the layout's bank account when it has one, and the payee and date read from the
 message. Layouts are kept per ledger and listed, with a switch and a delete button, in More → Entry files. Words in a
-layout match whole words, so "on" does not match inside "AMAZON". Layouts are not in backups yet.
+layout match whole words, so "on" does not match inside "AMAZON". Layouts are in a backup when you tick Bank message layouts.
+
+### Texts from your bank (Expert edition)
+
+In More → Entry files, under Bank texts, list the senders whose texts Beanbook may read (the name a bank sends from,
+such as `HDFCBK`; `VM-HDFCBK` and `AD-HDFCBK-S` both match it, `HDFC` does not) and turn on Read bank texts. Android
+asks to allow texts at that moment. A text is read only when its sender is on the list and no code is in it (an OTP,
+verification code, password or PIN is never read). When one of your layouts fits it, the amount, payee and date wait
+under Ready to add on Home, and one notice says so without an amount or a name; it shows nothing on the lock screen.
+Add opens the form in that entry's ledger, filled in from the layout; you still press Save. The text and its sender
+are never stored, and what waits is kept for 7 days, at most 20 entries, and is not in a backup. The Play edition does
+not read texts.
 
 ## Rules for shared text
 

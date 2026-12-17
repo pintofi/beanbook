@@ -169,6 +169,11 @@ class BeancountApplication : Application() {
         )
     }
 
+    /** The senders whose texts are read, and whether that is on (Expert only reads texts). */
+    val smsSenderStore: io.github.pintofi.beanbook.core.data.SmsSenderStore by lazy {
+        io.github.pintofi.beanbook.core.data.SmsSenderStore(workspace)
+    }
+
     /** Bank messages that a layout read and that wait to be added. */
     val captureInboxState: io.github.pintofi.beanbook.app.capture.CaptureInboxState by lazy {
         io.github.pintofi.beanbook.app.capture.CaptureInboxState(
@@ -435,8 +440,13 @@ class BeancountApplication : Application() {
             val status = engineManager.status.value
             "engine: ${status::class.simpleName}, edition: ${pluginPolicy.name}"
         }
-        // The first launch is when the week before the one support notice starts.
-        supportPrompt.recordLaunch(Instant.now())
+        // The first time the app is shown is when the week before the one support notice starts. A text that wakes the
+        // process in the background is not a launch.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(
+            androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_START) supportPrompt.recordLaunch(Instant.now())
+            },
+        )
         // What the trial and the contribution keys left behind: a stored key carries the
         // email it was issued to, and nothing reads it any more.
         filesDir.resolve("entitlement").deleteRecursively()

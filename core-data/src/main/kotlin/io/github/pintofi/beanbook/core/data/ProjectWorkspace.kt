@@ -51,6 +51,9 @@ class ProjectWorkspace(private val root: File) {
     /** Bank messages that were read and wait to be added, for every project at once; never backed up. */
     val captureInboxFile: File get() = root.resolve("capture-inbox")
 
+    /** The senders whose texts are read and whether that is on, for the whole app; never backed up. */
+    val smsSendersFile: File get() = root.resolve("sms-senders")
+
     /** The entry being typed, per project, so a killed app does not lose it: private, and never exported. */
     val entryDraftsDir: File get() = root.resolve("entry-drafts")
     val cacheDir: File get() = root.resolve("cache")

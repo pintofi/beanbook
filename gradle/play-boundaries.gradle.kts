@@ -112,6 +112,10 @@ val forbiddenAppProcessPatterns = listOf(
 /** Permissions the play edition must never request. */
 val forbiddenPlayPermissions = listOf(
     "android.permission.REQUEST_INSTALL_PACKAGES",
+    // Reading texts and notifications is the Expert edition's (docs/editions.md); Play asks for neither.
+    "android.permission.RECEIVE_SMS",
+    "android.permission.READ_SMS",
+    "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE",
 )
 
 /**
