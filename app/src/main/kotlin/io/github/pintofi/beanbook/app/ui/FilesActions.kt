@@ -29,6 +29,9 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.SwapVert
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -48,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.engine.FileProblem
 import io.github.pintofi.beanbook.app.engine.FileProblemNotice
+import io.github.pintofi.beanbook.core.data.FileSort
 import io.github.pintofi.beanbook.core.data.FileTrash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -63,6 +67,8 @@ class FilesActions(
     val onDeleteFolder: (FolderEntry) -> Unit,
     val onShare: (FolderRow) -> Unit,
     val onInclude: (FolderRow) -> Unit,
+    val sort: FileSort,
+    val onSort: (FileSort) -> Unit,
     val search: (query: String) -> SearchResult,
     val onOpenAt: (relativePath: String, line: Int) -> Unit,
     val onTransfer: (row: FolderRow, toFolder: String, name: String, copy: Boolean) -> Unit,
@@ -87,10 +93,15 @@ internal fun FilesToolbar(
     onOpenSearch: () -> Unit,
 ) {
     var naming by rememberSaveable { mutableStateOf<NameFor?>(null) }
+    var sorting by rememberSaveable { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.End,
     ) {
+        Box {
+            ToolbarIcon(Icons.Outlined.SwapVert, R.string.files_sort) { sorting = true }
+            SortMenu(sorting, actions.sort, actions.onSort) { sorting = false }
+        }
         ToolbarIcon(Icons.Outlined.Search, R.string.files_search, onOpenSearch)
         ToolbarIcon(Icons.Outlined.NoteAdd, R.string.files_new_file) { naming = NameFor.FILE }
         ToolbarIcon(Icons.Outlined.CreateNewFolder, R.string.files_new_folder) { naming = NameFor.FOLDER }
@@ -429,4 +440,34 @@ internal fun SearchResults(actions: FilesActions, modifier: Modifier = Modifier)
             }
         }
     }
+}
+
+/** Name, date or size; reverse; folders first. The ticked ones are the order now. */
+@Composable
+private fun SortMenu(open: Boolean, sort: FileSort, onSort: (FileSort) -> Unit, onDismiss: () -> Unit) {
+    DropdownMenu(expanded = open, onDismissRequest = onDismiss) {
+        listOf(
+            FileSort.Key.NAME to R.string.files_sort_name,
+            FileSort.Key.DATE to R.string.files_sort_date,
+            FileSort.Key.SIZE to R.string.files_sort_size,
+        ).forEach { (key, label) ->
+            SortItem(stringResource(label), sort.key == key) { onSort(sort.copy(key = key)) }
+        }
+        HorizontalDivider()
+        SortItem(stringResource(R.string.files_sort_reverse), sort.reverse) {
+            onSort(sort.copy(reverse = !sort.reverse))
+        }
+        SortItem(stringResource(R.string.files_sort_folders_first), sort.foldersFirst) {
+            onSort(sort.copy(foldersFirst = !sort.foldersFirst))
+        }
+    }
+}
+
+@Composable
+private fun SortItem(text: String, on: Boolean, onClick: () -> Unit) {
+    DropdownMenuItem(
+        text = { Text(text) },
+        onClick = onClick,
+        trailingIcon = { if (on) Icon(Icons.Filled.Check, contentDescription = null) },
+    )
 }

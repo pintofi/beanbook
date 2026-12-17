@@ -248,6 +248,12 @@
     <string name="files_search_label">Search the ledger\'s files</string>
     <string name="files_search_none">Nothing found.</string>
     <string name="files_search_more">Showing the first matches. Search for more to narrow them down.</string>
+    <string name="files_sort">Sort files</string>
+    <string name="files_sort_name">Name</string>
+    <string name="files_sort_date">Date changed</string>
+    <string name="files_sort_size">Size</string>
+    <string name="files_sort_reverse">Reverse order</string>
+    <string name="files_sort_folders_first">Folders first</string>
     <string name="files_include">Include in the main file</string>
     <string name="files_problem_included">The main file already includes this file.</string>
     <string name="files_problem_failed">That did not work. %1$s</string>
