@@ -226,6 +226,20 @@ class HomeInsightsTest {
         assertTrue(HomeInsights.attention(ledger()).isEmpty())
     }
 
+    @Test fun `this year follows the fiscal year end`() {
+        val d = { text: String -> LocalDate.parse(text) }
+        val march = java.time.MonthDay.of(3, 31)
+        assertEquals(d("2026-04-01")..today, SpendingPeriod.THIS_YEAR.range(today, march))
+        assertEquals(d("2025-04-01")..d("2026-03-31"), SpendingPeriod.THIS_YEAR.previousRange(today, march))
+        // on the first day of a fiscal year, and on its last
+        assertEquals(d("2026-04-01")..d("2026-04-01"), SpendingPeriod.THIS_YEAR.range(d("2026-04-01"), march))
+        assertEquals(d("2025-04-01")..d("2026-03-31"), SpendingPeriod.THIS_YEAR.range(d("2026-03-31"), march))
+        // a 29 February end is 28 February in a common year
+        val leap = java.time.MonthDay.of(2, 29)
+        assertEquals(d("2026-03-01")..today, SpendingPeriod.THIS_YEAR.range(today, leap))
+        assertEquals(d("2025-03-01")..d("2026-02-28"), SpendingPeriod.THIS_YEAR.previousRange(today, leap))
+    }
+
     @Test fun `the periods before are the same length and immediately before`() {
         assertEquals(
             LocalDate.parse("2026-08-01")..LocalDate.parse("2026-08-31"),

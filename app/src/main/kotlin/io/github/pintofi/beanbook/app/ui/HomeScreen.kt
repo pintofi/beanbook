@@ -426,7 +426,9 @@ private fun SpendingCard(
     onOpenJournal: () -> Unit,
 ) {
     val report = remember(ledger, layout.period, layout.categories, today, valuation) {
-        HomeInsights.spending(ledger, layout.period, today, layout.categories, valuation)
+        HomeInsights.spending(
+            ledger, layout.period, today, layout.categories, valuation, ledger.format.fiscalYearEnd,
+        )
     }
     RuledColumn {
         LedgerHeading("Where the money went") {

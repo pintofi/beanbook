@@ -264,6 +264,9 @@ class LedgerReader(
                 fava?.optStringOrNull("invert_income_liabilities_equity").isTrue(),
             currencyColumn = fava?.optStringOrNull("currency_column")?.toIntOrNull()
                 ?.takeIf { it >= 0 } ?: LedgerFormat.DEFAULT_CURRENCY_COLUMN,
+            fiscalYearEnd = fava?.optStringOrNull("fiscal_year_end")?.let { text ->
+                runCatching { java.time.MonthDay.parse("--$text") }.getOrNull()
+            } ?: java.time.MonthDay.of(12, 31),
             indent = fava?.optStringOrNull("indent")?.toIntOrNull()?.takeIf { it > 0 }
                 ?: LedgerFormat.DEFAULT_INDENT,
             // Under this file's own names for them, not the English three.

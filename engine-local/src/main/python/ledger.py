@@ -207,6 +207,7 @@ def _fava_options(entries: Any) -> dict[str, str]:
         "invert_income_liabilities_equity",
         "currency_column",
         "indent",
+        "fiscal_year_end",
     }
     found: dict[str, str] = {}
     for entry in entries:

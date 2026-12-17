@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.core.domain
 
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.MonthDay
 
 /**
  * The window a spending card covers, and the one before it to compare against.
@@ -18,10 +19,10 @@ enum class SpendingPeriod(val label: String, val shortLabel: String) {
     ;
 
     /** The window, inclusive of both ends. */
-    fun range(today: LocalDate): ClosedRange<LocalDate> = when (this) {
+    fun range(today: LocalDate, yearEnd: MonthDay = CALENDAR_YEAR_END): ClosedRange<LocalDate> = when (this) {
         THIS_MONTH -> today.withDayOfMonth(1)..today
         LAST_30_DAYS -> today.minusDays(29)..today
-        THIS_YEAR -> today.withDayOfYear(1)..today
+        THIS_YEAR -> fiscalYearStart(today, yearEnd)..today
     }
 
     /**
@@ -30,15 +31,25 @@ enum class SpendingPeriod(val label: String, val shortLabel: String) {
      * For a calendar month that is the previous calendar month in full, which is what a
      * person means by "against last month" -- not the same number of days ending a month ago.
      */
-    fun previousRange(today: LocalDate): ClosedRange<LocalDate> = when (this) {
+    fun previousRange(today: LocalDate, yearEnd: MonthDay = CALENDAR_YEAR_END): ClosedRange<LocalDate> = when (this) {
         THIS_MONTH -> {
             val start = today.withDayOfMonth(1).minusMonths(1)
             start..start.withDayOfMonth(start.lengthOfMonth())
         }
         LAST_30_DAYS -> today.minusDays(59)..today.minusDays(30)
         THIS_YEAR -> {
-            val start = today.withDayOfYear(1).minusYears(1)
-            start..start.withDayOfYear(start.lengthOfYear())
+            val thisStart = fiscalYearStart(today, yearEnd)
+            fiscalYearStart(thisStart.minusDays(1), yearEnd)..thisStart.minusDays(1)
+        }
+    }
+
+    private companion object {
+        val CALENDAR_YEAR_END: MonthDay = MonthDay.of(12, 31)
+
+        /** First day of the year ending on [yearEnd] that holds [day]; 29 February is the 28th in common years. */
+        fun fiscalYearStart(day: LocalDate, yearEnd: MonthDay): LocalDate {
+            val end = yearEnd.atYear(day.year).let { if (it < day) yearEnd.atYear(day.year + 1) else it }
+            return yearEnd.atYear(end.year - 1).plusDays(1)
         }
     }
 }
@@ -118,10 +129,11 @@ object HomeInsights {
         today: LocalDate,
         topCategories: Int = DEFAULT_CATEGORIES,
         valuation: Valuation = Valuation.UNITS,
+        yearEnd: MonthDay = MonthDay.of(12, 31),
     ): SpendingReport {
         val root = ledger.accountNames.expenses
-        val now = period.range(today)
-        val before = period.previousRange(today)
+        val now = period.range(today, yearEnd)
+        val before = period.previousRange(today, yearEnd)
 
         val current = mutableMapOf<String, MutableMap<String, BigDecimal>>()
         val past = mutableMapOf<String, MutableMap<String, BigDecimal>>()
