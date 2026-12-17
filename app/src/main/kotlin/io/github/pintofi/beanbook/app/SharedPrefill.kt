@@ -20,6 +20,9 @@ internal class SharedPrefill(
     val reminder: String? = null,
     /** What to say when the form cannot take the entry now; null for the share's own sentence. */
     val notUsed: String? = null,
+    /** The shared text no layout fits, and what keeps a layout made from it; null when there is nothing to make. */
+    val layoutSample: String? = null,
+    val onMakeLayout: ((MessageLayout) -> Unit)? = null,
 )
 
 /**

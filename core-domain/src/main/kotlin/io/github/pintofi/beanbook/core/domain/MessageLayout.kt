@@ -73,17 +73,21 @@ object MessageLayouts {
     fun cleanCurrency(typed: String): String? =
         typed.trim().uppercase(Locale.ROOT).takeIf { Regex("[A-Z][A-Z0-9'._-]{0,23}").matches(it) }
 
+    /** Squeezed, but a space at either end stays, so "on" between blanks is the word and not the end of "AMAZON". */
+    private fun edged(text: String): String =
+        (if (text.first().isWhitespace()) " " else "") + squeeze(text) + (if (text.last().isWhitespace()) " " else "")
+
     private fun parts(template: String): List<Part>? {
         val text = template.trim()
         if (text.isEmpty() || text.length > MAX_TEMPLATE || bad(text)) return null
         val out = mutableListOf<Part>()
         var from = 0
         for (blank in BLANK.findAll(text)) {
-            if (blank.range.first > from) out += Part.Text(squeeze(text.substring(from, blank.range.first)))
+            if (blank.range.first > from) out += Part.Text(edged(text.substring(from, blank.range.first)))
             out += Part.Blank(blank.groupValues[1])
             from = blank.range.last + 1
         }
-        if (from < text.length) out += Part.Text(squeeze(text.substring(from)))
+        if (from < text.length) out += Part.Text(edged(text.substring(from)))
         // Stray braces would be taken as text that must be in the message; refuse them as a typing slip.
         if (out.filterIsInstance<Part.Text>().any { '{' in it.text || '}' in it.text }) return null
         return out
@@ -107,7 +111,7 @@ object MessageLayouts {
         DateTimeFormatterBuilder().parseCaseInsensitive().appendPattern(style.pattern)
             .toFormatter(Locale.ENGLISH).withResolverStyle(java.time.format.ResolverStyle.STRICT)
 
-    private fun readAmount(text: String, style: NumberStyle): BigDecimal? {
+    internal fun readAmount(text: String, style: NumberStyle): BigDecimal? {
         val pattern = if (style == NumberStyle.DOT_DECIMAL) DOT_NUMBER else COMMA_NUMBER
         if (!pattern.matches(text)) return null
         val plain = if (style == NumberStyle.DOT_DECIMAL) {
@@ -118,7 +122,7 @@ object MessageLayouts {
         return BigDecimal(plain).takeIf { it.signum() > 0 }
     }
 
-    private fun readDate(text: String, style: DateStyle): LocalDate? =
+    internal fun readDate(text: String, style: DateStyle): LocalDate? =
         runCatching { LocalDate.parse(text, dateFormat(style)) }.getOrNull()
 
     private fun readPayee(text: String): String? {

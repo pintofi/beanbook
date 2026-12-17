@@ -1,12 +1,15 @@
 package io.github.pintofi.beanbook.app
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.pintofi.beanbook.app.engine.MessageLayoutsState
 import io.github.pintofi.beanbook.app.reminders.ReminderEntry
 import io.github.pintofi.beanbook.app.ui.reminderDate
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
+import io.github.pintofi.beanbook.core.domain.MessageLayouts
 import io.github.pintofi.beanbook.core.domain.Reminders
 import io.github.pintofi.beanbook.core.domain.ShareRule
 import io.github.pintofi.beanbook.core.domain.ShareRuleSet
@@ -32,9 +35,8 @@ internal fun MainActivity.sharedPrefill(
             notUsed = getString(R.string.reminder_not_used),
         )
         remote -> SharedPrefill(entry)
-        else -> withShareRule(
-            entry, rules, ledger, onMakeRule,
-            (application as BeancountApplication).messageLayoutsState.layouts.value,
+        else -> withLayoutOffer(
+            entry, rules, ledger, onMakeRule, (application as BeancountApplication).messageLayoutsState,
         )
     }
 }
@@ -65,4 +67,20 @@ internal fun MainActivity.reminderFor(draft: TransactionDraft, projectId: String
 internal fun MainActivity.reminderSaved(app: BeancountApplication, reminder: ReminderEntry) {
     share.reminder = null
     app.workScope.launch { app.remindersState.saved(reminder) }
+}
+
+/** A share's prefill, which also offers to make a layout when no layout fits the shared text. */
+private fun Context.withLayoutOffer(
+    entry: TransactionDraft,
+    rules: ShareRuleSet,
+    ledger: LedgerSnapshot?,
+    onMakeRule: (ShareRule) -> Unit,
+    layouts: MessageLayoutsState,
+): SharedPrefill {
+    val prefill = withShareRule(entry, rules, ledger, onMakeRule, layouts.layouts.value)
+    val sample = entry.narration?.takeIf { MessageLayouts.firstMatch(layouts.layouts.value, it) == null }
+    if (sample.isNullOrBlank()) return prefill
+    return SharedPrefill(
+        prefill.draft, prefill.ruleNote, prefill.onMakeRule, layoutSample = sample, onMakeLayout = layouts::add,
+    )
 }

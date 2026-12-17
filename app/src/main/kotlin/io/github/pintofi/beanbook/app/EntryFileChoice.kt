@@ -86,6 +86,7 @@ internal fun MainActivity.entryFilesSettings(
     projectId: String,
     ledger: LedgerSnapshot?,
     shareRules: io.github.pintofi.beanbook.core.domain.ShareRuleSet,
+    layouts: List<io.github.pintofi.beanbook.core.domain.MessageLayout>,
 ): io.github.pintofi.beanbook.app.ui.EntryFilesSettings? {
     val targets = saveTargets(app, projectId, ledger) ?: return null
     val dir = app.workspace.mainFile(projectId).parentFile ?: return null
@@ -94,6 +95,8 @@ internal fun MainActivity.entryFilesSettings(
         defaults = entryDefaults(app, projectId),
         shareRules = shareRules,
         onShareRules = app.shareRulesState::replace,
+        messageLayouts = layouts,
+        onMessageLayouts = app.messageLayoutsState::replace,
         accounts = ledger?.let { io.github.pintofi.beanbook.core.domain.LedgerVocabulary.from(it).accounts }.orEmpty(),
         onSet = { kind, path ->
             app.workScope.launch {

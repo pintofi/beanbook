@@ -505,6 +505,7 @@ class MainActivity : ComponentActivity() {
                     val editorChecks by app.editorController.checks.collectAsStateWithLifecycle()
                     val templates by app.templatesState.templates.collectAsStateWithLifecycle()
                     val shareRules by app.shareRulesState.rules.collectAsStateWithLifecycle()
+                    val layouts by app.messageLayoutsState.layouts.collectAsStateWithLifecycle()
                     val documentPages by app.documentCapture.pages.collectAsStateWithLifecycle()
                     // Survives rotation: the scanner is a mode, and turning the phone to fit a
                     // wide receipt must not drop you back into the form mid-stack.
@@ -658,7 +659,7 @@ class MainActivity : ComponentActivity() {
                         onSaveTemplate = { app.templatesState.save(it) },
                         onDeleteTemplate = { app.templatesState.delete(it) },
                         onSaveDirective = { draft -> saveDirective(app, activeId!!, ledger, draft) },
-                        entryFiles = entryFilesSettings(app, activeId!!, ledger, shareRules),
+                        entryFiles = entryFilesSettings(app, activeId!!, ledger, shareRules, layouts),
                         entryDraft = entryDraftHandle(app, activeId!!),
                         saveTargets = if (remoteStatus is EngineStatus.Serving) {
                             null

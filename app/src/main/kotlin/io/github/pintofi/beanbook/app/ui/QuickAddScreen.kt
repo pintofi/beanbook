@@ -459,6 +459,8 @@ fun QuickAddScreen(
         val sharedNote = remember { sharedInto }
         var ruleOpen by rememberSaveable { mutableStateOf(false) }
         var ruleMade by rememberSaveable { mutableStateOf(false) }
+        var layoutOpen by rememberSaveable { mutableStateOf(false) }
+        var layoutMade by rememberSaveable { mutableStateOf(false) }
         if (sharedNote != null) {
             MessageBox(
                 if (sharedNote.reminder != null) {
@@ -647,6 +649,14 @@ fun QuickAddScreen(
                         onClick = { ruleOpen = true },
                     )
                 }
+                if (sharedNote?.layoutSample != null && !layoutMade) {
+                    SmallAction(
+                        text = stringResource(R.string.layout_make),
+                        icon = Icons.AutoMirrored.Filled.Rule,
+                        describe = stringResource(R.string.layout_make_describe),
+                        onClick = { layoutOpen = true },
+                    )
+                }
                 if (capture != null) {
                     SmallAction(
                         text = if (attachedFiles.isEmpty()) "Attach file" else "Another file",
@@ -672,6 +682,22 @@ fun QuickAddScreen(
             }
             if (ruleMade) {
                 MessageBox(stringResource(R.string.share_rule_made), kind = NoticeKind.SUCCESS)
+            }
+            if (layoutMade) {
+                MessageBox(stringResource(R.string.layout_made), kind = NoticeKind.SUCCESS)
+            }
+            if (layoutOpen && sharedNote?.layoutSample != null) {
+                LayoutBuilderDialog(
+                    sample = sharedNote.layoutSample,
+                    accounts = vocabulary.accounts,
+                    currency = vocabulary.defaultCurrency ?: vocabulary.currencies.firstOrNull().orEmpty(),
+                    onDismiss = { layoutOpen = false },
+                    onSave = {
+                        sharedNote.onMakeLayout?.invoke(it)
+                        layoutMade = true
+                        layoutOpen = false
+                    },
+                )
             }
             if (ruleOpen) {
                 RuleDialog(
@@ -944,6 +970,9 @@ data class SharedInto(
     val onMakeRule: ((io.github.pintofi.beanbook.core.domain.ShareRule) -> Unit)? = null,
     /** "Rent, due 1 January 2027" when the entry comes from a reminder rather than a share. */
     val reminder: String? = null,
+    /** The shared text no layout fits, and what keeps a layout made from it. */
+    val layoutSample: String? = null,
+    val onMakeLayout: ((io.github.pintofi.beanbook.core.domain.MessageLayout) -> Unit)? = null,
 )
 
 data class EntryEditing(

@@ -25,6 +25,9 @@ data class EntryFilesSettings(
     /** The rules that suggest an account for shared text, and how to replace them. */
     val shareRules: ShareRuleSet = ShareRuleSet(),
     val onShareRules: (ShareRuleSet) -> Unit = {},
+    /** The layouts that read bank messages, and how to replace them. */
+    val messageLayouts: List<io.github.pintofi.beanbook.core.domain.MessageLayout> = emptyList(),
+    val onMessageLayouts: (List<io.github.pintofi.beanbook.core.domain.MessageLayout>) -> Unit = {},
     /** The ledger's accounts, offered when a rule's account is typed. */
     val accounts: List<String> = emptyList(),
 )
@@ -59,6 +62,7 @@ fun EntryFilesScreen(settings: EntryFilesSettings, modifier: Modifier = Modifier
                 }
             }
             ShareRulesSection(settings.shareRules, settings.accounts, settings.onShareRules)
+            MessageLayoutsSection(settings.messageLayouts, settings.onMessageLayouts)
             TemplatesSection()
         }
     }

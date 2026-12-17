@@ -135,4 +135,16 @@ class MessageLayoutTest {
         assertNull(MessageLayouts.cleanCurrency(""))
         assertNull(MessageLayouts.cleanCurrency("Rs ."))
     }
+
+    @Test fun `a short word in the template is a whole word in the message`() {
+        val layout = MessageLayout(
+            name = "Card",
+            template = "Rs.{amount} spent at {payee} on {date}. Bal {ignore}",
+            currency = "USD",
+            dates = DateStyle.DAY_MONTH_NAME_YEAR,
+        )
+        val match = MessageLayouts.read(layout, "Rs.9.50 spent at AMAZON on 15-Dec-26. Bal 10.00")
+        assertEquals("AMAZON", match?.payee)
+        assertEquals(LocalDate.of(2026, 12, 15), match?.date)
+    }
 }
