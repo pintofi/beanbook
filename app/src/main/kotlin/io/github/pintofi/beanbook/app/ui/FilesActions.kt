@@ -69,6 +69,7 @@ class FilesActions(
     val fileFor: (relativePath: String) -> java.io.File,
     val onInclude: (FolderRow) -> Unit,
     val onRun: (FolderRow) -> Unit,
+    val onTransferFolder: (FolderEntry, folder: String, name: String) -> Unit,
     val sort: FileSort,
     val onSort: (FileSort) -> Unit,
     val search: (query: String) -> SearchResult,
@@ -214,6 +215,15 @@ internal fun RowMenu(row: FolderRow, actions: FilesActions) {
                     },
                 )
             }
+            if (entry.isFolder) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.files_move_or_rename)) },
+                    onClick = {
+                        open = false
+                        transferring = true
+                    },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.delete)) },
                 onClick = {
@@ -269,13 +279,23 @@ internal fun RowMenu(row: FolderRow, actions: FilesActions) {
 /** Where to put a file, and what to call it there: Move takes it from here, Copy leaves it. */
 @Composable
 private fun TransferDialog(row: FolderRow, actions: FilesActions, onDismiss: () -> Unit) {
-    val folders = remember { actions.listFolders() }
+    val isFolder = row.entry.isFolder
+    val own = row.entry.relativePath
+    // A folder cannot go into itself, so it and what is under it are not offered.
+    val folders = remember { actions.listFolders().filter { !isFolder || (it != own && !it.startsWith("$own/")) } }
     var to by rememberSaveable { mutableStateOf(row.entry.relativePath.substringBeforeLast('/', "")) }
     var name by rememberSaveable { mutableStateOf(row.entry.name) }
     val top = stringResource(R.string.files_top)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.files_move_or_copy_title, row.entry.name)) },
+        title = {
+            Text(
+                stringResource(
+                    if (isFolder) R.string.files_move_folder_title else R.string.files_move_or_copy_title,
+                    row.entry.name,
+                ),
+            )
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -302,16 +322,22 @@ private fun TransferDialog(row: FolderRow, actions: FilesActions, onDismiss: () 
         },
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = {
-                        onDismiss()
-                        actions.onTransfer(row, to, name, true)
-                    },
-                ) { Text(stringResource(R.string.files_copy)) }
+                if (!isFolder) {
+                    OutlinedButton(
+                        onClick = {
+                            onDismiss()
+                            actions.onTransfer(row, to, name, true)
+                        },
+                    ) { Text(stringResource(R.string.files_copy)) }
+                }
                 Button(
                     onClick = {
                         onDismiss()
-                        actions.onTransfer(row, to, name, false)
+                        if (isFolder) {
+                            actions.onTransferFolder(row.entry, to, name)
+                        } else {
+                            actions.onTransfer(row, to, name, false)
+                        }
                     },
                 ) { Text(stringResource(R.string.files_move)) }
             }
@@ -339,6 +365,9 @@ internal fun FileProblemDialog(notice: FileProblemNotice?, onDismiss: () -> Unit
         FileProblem.SOMETHING_THERE -> stringResource(R.string.files_problem_something_there)
         FileProblem.FAILED -> stringResource(R.string.files_problem_failed, notice.detail)
         FileProblem.ALREADY_INCLUDED -> stringResource(R.string.files_problem_included)
+        FileProblem.FOLDER_INTO_ITSELF -> stringResource(R.string.files_problem_into_itself)
+        FileProblem.FOLDER_HAS_LEDGER_FILE -> stringResource(R.string.files_problem_folder_ledger)
+        FileProblem.FOLDER_TOO_BIG -> stringResource(R.string.files_problem_folder_big)
     }
     ErrorDialog(text, onDismiss)
 }

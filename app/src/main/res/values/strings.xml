@@ -258,6 +258,11 @@
     <string name="files_run_title">Run %1$s?</string>
     <string name="files_run_body">It runs once on this ledger and is not sandboxed: it can read and change anything the app can reach. Read it first if you did not write it.</string>
     <string name="files_run_action">Run</string>
+    <string name="files_move_folder_title">Rename or move %1$s</string>
+    <string name="files_problem_folder_ledger">The ledger reads a file in this folder. Remove its include line first, then move the folder.</string>
+    <string name="files_move_or_rename">Rename or move</string>
+    <string name="files_problem_into_itself">A folder cannot be moved into itself.</string>
+    <string name="files_problem_folder_big">This folder is too big to move at once, or holds a link.</string>
     <string name="files_include">Include in the main file</string>
     <string name="files_problem_included">The main file already includes this file.</string>
     <string name="files_problem_failed">That did not work. %1$s</string>

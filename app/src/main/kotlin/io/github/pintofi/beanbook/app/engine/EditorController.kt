@@ -105,6 +105,8 @@ class EditorController(
     private var folderJob: Job? = null
     private var reshow: () -> Unit = {}
 
+    private val mover = FolderMove(writer)
+
     private val _sort = MutableStateFlow(sortStore?.read() ?: FileSort())
 
     /** How Files orders its rows. */
@@ -432,6 +434,50 @@ class EditorController(
         }
     }
 
+    /**
+     * Renames a folder or moves it into another, with everything in it, as one Undo. A folder holding the main file,
+     * a file the ledger reads or the file being edited stays where it is, and so does one too big to hold in memory.
+     */
+    fun transferFolder(projectId: String, entry: FolderEntry, toFolder: String, newName: String) {
+        val inside = toFolder == entry.relativePath || toFolder.startsWith(entry.relativePath + "/")
+        if (inside) return problem(FileProblem.FOLDER_INTO_ITSELF)
+        val open = (_state.value as? EditorState.Editing)?.file?.relativePath.orEmpty()
+        if (open.startsWith(entry.relativePath + "/")) return problem(FileProblem.FILE_OPEN)
+        scope.launch {
+            val projectDir = workspace.projectDir(projectId)
+            val source = File(projectDir, entry.relativePath)
+            val clean = newName.trim()
+            val siblings = withContext(Dispatchers.IO) { FolderListing.list(projectDir, toFolder) }
+                ?.map { it.name } ?: return@launch problem(FileProblem.GONE)
+            FileName.check(clean, siblings)?.let { return@launch nameProblem(it) }
+            val held = withContext(Dispatchers.IO) {
+                val reads = (lastLedgerFiles + workspace.mainFile(projectId).absolutePath)
+                    .mapNotNull { runCatching { File(it).canonicalPath }.getOrNull() }
+                val here = runCatching { source.canonicalPath + File.separator }.getOrNull()
+                when {
+                    here == null || !source.isDirectory || !FolderListing.isInside(projectDir, source) ->
+                        FileProblem.GONE
+                    reads.any { it.startsWith(here) } -> FileProblem.FOLDER_HAS_LEDGER_FILE
+                    else -> null
+                }
+            }
+            if (held != null) return@launch problem(held)
+            val contents = withContext(Dispatchers.IO) { mover.read(source) }
+                ?: return@launch problem(FileProblem.FOLDER_TOO_BIG)
+            val target = File(projectDir, if (toFolder.isEmpty()) clean else "$toFolder/$clean")
+            when (val moved = mover.move(projectId, source, target, contents)) {
+                is FolderMove.Result.Moved -> {
+                    onMoved(projectId, "moved ${entry.name}", moved.undo)
+                    withContext(Dispatchers.IO) {
+                        contents.files.forEach { drafts.clear(projectId, "${entry.relativePath}/${it.relative}") }
+                    }
+                }
+                is FolderMove.Result.Refused -> failed(moved.why)
+            }
+            reshow()
+        }
+    }
+
     /** Removes an empty folder; one with files in it is refused, because Undo could not bring them back. */
     fun deleteFolder(projectId: String, entry: FolderEntry) {
         scope.launch {
@@ -593,6 +639,7 @@ class EditorController(
 enum class FileProblem {
     NAME_EMPTY, NAME_CHARS, NAME_DOTS, NAME_LONG, NAME_RESERVED, NAME_EXISTS,
     IS_MAIN, LEDGER_FILE, FILE_OPEN, NOT_EMPTY, GONE, SOMETHING_THERE, FAILED, ALREADY_INCLUDED,
+    FOLDER_INTO_ITSELF, FOLDER_TOO_BIG, FOLDER_HAS_LEDGER_FILE,
 }
 
 data class FileProblemNotice(val problem: FileProblem, val detail: String = "")

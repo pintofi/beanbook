@@ -125,6 +125,7 @@ private fun filesActionsOf(
     onSort = { app.editorController.setSort(it) },
     onInclude = { row -> app.editorController.includeInMain(activeId, row) },
     onRun = onRunFile,
+    onTransferFolder = { entry, folder, name -> app.editorController.transferFolder(activeId, entry, folder, name) },
     search = { query ->
         io.github.pintofi.beanbook.core.data.FolderSearch.search(
             app.workspace.projectDir(activeId),
