@@ -679,9 +679,9 @@ private val ASSET_CLASSES = listOf(
 /** For a code that is not an ISO currency (a share, a fund), what kind of commodity it is. */
 @Composable
 private fun AssetClassGroup(draft: SetupDraft, update: Update) {
-    val others = draft.currencies.filter { code ->
-        runCatching { Currency.getInstance(code) }.isFailure
-    }
+    // Android's Currency.getInstance does not throw for every unknown code, so compare with the list.
+    val known = Currency.getAvailableCurrencies().map { it.currencyCode }.toSet()
+    val others = draft.currencies.filter { it !in known }
     if (others.isEmpty()) return
     FolioHeading(stringResource(R.string.setup_asset_class))
     FolioGroup {
