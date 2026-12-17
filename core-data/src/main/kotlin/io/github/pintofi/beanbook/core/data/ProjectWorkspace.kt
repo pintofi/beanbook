@@ -19,6 +19,7 @@ import java.time.LocalDate
  * <root>/drafts/<id>/       unsaved editor buffers
  * <root>/templates/<id>     named entry templates
  * <root>/share-rules/<id>    rules that suggest an account for shared text
+ * <root>/message-layouts/<id> layouts that read amount, payee and date from a bank message
  * <root>/cache/<id>/        parse and widget caches, never backed up
  * ```
  */
@@ -44,6 +45,7 @@ class ProjectWorkspace(private val root: File) {
 
     /** The rules that suggest an account for shared text, per project: outside the project, like [templatesDir]. */
     val shareRulesDir: File get() = root.resolve("share-rules")
+    val messageLayoutsDir: File get() = root.resolve("message-layouts")
 
     /** The entry being typed, per project, so a killed app does not lose it: private, and never exported. */
     val entryDraftsDir: File get() = root.resolve("entry-drafts")

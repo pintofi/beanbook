@@ -139,6 +139,7 @@ class ProjectRegistry(
         moveFile(workspace.templatesDir.resolve("$projectId.templates"), templatesBeside(target))
         moveFile(workspace.entryFilesDir.resolve(projectId), entryFilesBeside(target))
         moveFile(workspace.shareRulesDir.resolve(projectId), shareRulesBeside(target))
+        moveFile(workspace.messageLayoutsDir.resolve(projectId), layoutsBeside(target))
         // An entry half typed is not carried to the trash: nobody is looking at it any more.
         workspace.entryDraftsDir.resolve(projectId).delete()
         // Deleting the project that is open leaves another one open, the most recently changed, when
@@ -187,6 +188,10 @@ class ProjectRegistry(
         if (shareRules.isFile && !workspace.shareRulesDir.resolve(projectId).exists()) {
             moveFile(shareRules, workspace.shareRulesDir.resolve(projectId))
         }
+        val layouts = layoutsBeside(trashed)
+        if (layouts.isFile && !workspace.messageLayoutsDir.resolve(projectId).exists()) {
+            moveFile(layouts, workspace.messageLayoutsDir.resolve(projectId))
+        }
         return projectId
     }
 
@@ -214,6 +219,7 @@ class ProjectRegistry(
         templatesBeside(folder).delete()
         entryFilesBeside(folder).delete()
         shareRulesBeside(folder).delete()
+        layoutsBeside(folder).delete()
         return folder.deleteRecursively()
     }
 
@@ -223,6 +229,7 @@ class ProjectRegistry(
         templatesBeside(it).delete()
         entryFilesBeside(it).delete()
         shareRulesBeside(it).delete()
+        layoutsBeside(it).delete()
         it.deleteRecursively()
     }
 
@@ -231,6 +238,9 @@ class ProjectRegistry(
 
     /** A trashed project's share rules: `<folder>.sharerules`, beside the trashed folder. */
     private fun shareRulesBeside(folder: File) = File(folder.parentFile, folder.name + ".sharerules")
+
+    /** A trashed project's message layouts: `<folder>.layouts`, beside the trashed folder. */
+    private fun layoutsBeside(folder: File) = File(folder.parentFile, folder.name + ".layouts")
 
     private fun templatesBeside(folder: File) = File(folder.parentFile, folder.name + ".templates")
 
