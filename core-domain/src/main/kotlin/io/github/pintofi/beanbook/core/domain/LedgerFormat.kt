@@ -52,6 +52,8 @@ data class LedgerFormat(
     val invertIncomeLiabilitiesEquity: Boolean = false,
     /** Fava's `currency-column`: where an amount is aligned in a file this app writes. */
     val currencyColumn: Int = DEFAULT_CURRENCY_COLUMN,
+    /** Fava's `fiscal-year-end`: the last day of the year the Home "This year" figure counts. */
+    val fiscalYearEnd: java.time.MonthDay = java.time.MonthDay.of(12, 31),
     /** Fava's `indent`: how far a posting is indented in a file this app writes. */
     val indent: Int = DEFAULT_INDENT,
     /**

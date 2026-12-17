@@ -25,6 +25,7 @@ option "render_commas" "TRUE"
 2026-01-01 custom "fava-option" "invert-income-liabilities-equity" "true"
 2026-01-01 custom "fava-option" "currency-column" "80"
 2026-01-01 custom "fava-option" "indent" "4"
+2026-01-01 custom "fava-option" "fiscal-year-end" "03-31"
 
 2026-01-01 open Assets:Cash EUR
 2026-01-01 open Income:Salary EUR
@@ -88,6 +89,7 @@ class FavaOptionsTest(unittest.TestCase):
         self.assertEqual("true", options["invert_income_liabilities_equity"])
         self.assertEqual("80", options["currency_column"])
         self.assertEqual("4", options["indent"])
+        self.assertEqual("03-31", options["fiscal_year_end"])
 
     def test_hyphens_and_underscores_are_the_same_option(self):
         # Fava's own option object uses underscores; the file is written with hyphens.
