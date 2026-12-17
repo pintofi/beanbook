@@ -31,8 +31,8 @@ import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -443,7 +443,7 @@ internal fun SearchResults(actions: FilesActions, modifier: Modifier = Modifier)
     }
 }
 
-/** Name, date or size; reverse; folders first. The ticked ones are the order now. */
+/** Name, date or size as a choice of one; reverse and folders first as boxes. */
 @Composable
 private fun SortMenu(open: Boolean, sort: FileSort, onSort: (FileSort) -> Unit, onDismiss: () -> Unit) {
     DropdownMenu(expanded = open, onDismissRequest = onDismiss) {
@@ -452,23 +452,25 @@ private fun SortMenu(open: Boolean, sort: FileSort, onSort: (FileSort) -> Unit, 
             FileSort.Key.DATE to R.string.files_sort_date,
             FileSort.Key.SIZE to R.string.files_sort_size,
         ).forEach { (key, label) ->
-            SortItem(stringResource(label), sort.key == key) { onSort(sort.copy(key = key)) }
+            SortItem(stringResource(label), sort.key == key, radio = true) { onSort(sort.copy(key = key)) }
         }
         HorizontalDivider()
-        SortItem(stringResource(R.string.files_sort_reverse), sort.reverse) {
+        SortItem(stringResource(R.string.files_sort_reverse), sort.reverse, radio = false) {
             onSort(sort.copy(reverse = !sort.reverse))
         }
-        SortItem(stringResource(R.string.files_sort_folders_first), sort.foldersFirst) {
+        SortItem(stringResource(R.string.files_sort_folders_first), sort.foldersFirst, radio = false) {
             onSort(sort.copy(foldersFirst = !sort.foldersFirst))
         }
     }
 }
 
 @Composable
-private fun SortItem(text: String, on: Boolean, onClick: () -> Unit) {
+private fun SortItem(text: String, on: Boolean, radio: Boolean, onClick: () -> Unit) {
     DropdownMenuItem(
         text = { Text(text) },
         onClick = onClick,
-        trailingIcon = { if (on) Icon(Icons.Filled.Check, contentDescription = null) },
+        leadingIcon = {
+            if (radio) RadioButton(selected = on, onClick = null) else Checkbox(checked = on, onCheckedChange = null)
+        },
     )
 }
