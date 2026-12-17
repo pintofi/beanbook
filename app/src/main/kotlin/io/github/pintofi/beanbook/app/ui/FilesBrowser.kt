@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -113,11 +114,12 @@ private fun Step(name: String, current: Boolean, to: String, onShowFolder: (Stri
         style = MaterialTheme.typography.bodyMedium,
         color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
         modifier = if (current) {
-            Modifier.heightIn(min = 48.dp).padding(horizontal = 4.dp)
+            Modifier.heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically).padding(horizontal = 4.dp)
         } else {
             Modifier
                 .heightIn(min = 48.dp)
                 .clickable(role = Role.Button) { onShowFolder(to) }
+                .wrapContentHeight(Alignment.CenterVertically)
                 .padding(horizontal = 4.dp)
                 .semantics { contentDescription = go }
         },
