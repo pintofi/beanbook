@@ -20,6 +20,7 @@
 - Each time a ledger opens, Beanbook removes what it or Beancount left in the ledger's folder: half-written files older than an hour, Beancount's load cache, Python's `__pycache__` folders, and conflict copies identical to the file beside them. Nothing else is touched, and the diagnostics log says what was removed.
 - **Share** hands a copy of one file to the app you pick. Only that copy is shared, from the app's cache, and it is replaced on the next share.
 - A PDF or a picture (JPEG, PNG, WebP) opens in the document viewer, with Share, instead of the details page.
+- **Run as script** shows for a `.py` file. After you confirm, it runs once against the ledger and the output appears on the Scripts page.
 - The sort button orders the list by name, date changed or size, reversed if you like, with folders first or mixed in. It is remembered on this device.
 - The magnifier in the toolbar searches every text file in the ledger folder, ignoring case. It lists the matching lines, up to 500 in at most 2,000 files, and a tap opens the file at that line. Pictures, PDFs, other files over 1 MB and conflict copies are skipped; the main file and the files it includes have no size limit.
 - **Include in the main file** shows for a `.beancount` file the ledger does not read. It adds an `include` line to the end of the main file. If the file would add errors, the line is not kept; Undo takes it out.

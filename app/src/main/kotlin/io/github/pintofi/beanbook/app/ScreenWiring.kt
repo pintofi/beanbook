@@ -72,9 +72,13 @@ private fun MainActivity.editorUiOf(
             else io.github.pintofi.beanbook.core.data.MirrorState(app.workspace).read(activeId)
         }
     },
-    filesActions = filesActionsOf(app, activeId, trash, problem, sort, ledger?.includedFiles.orEmpty().toSet()) { row ->
-        shareLedgerFile(app, activeId, row.entry)
-    },
+    filesActions = filesActionsOf(
+        app, activeId, trash, problem, sort, ledger?.includedFiles.orEmpty().toSet(),
+        onRunFile = { row ->
+            app.scriptRunner.runFile(app.workspace.projectDir(activeId).resolve(row.entry.relativePath))
+            route(OpenPage.SCRIPTS)
+        },
+    ) { row -> shareLedgerFile(app, activeId, row.entry) },
     onOpenFile = { entry -> app.editorController.open(activeId, entry, ledger?.includedFiles.orEmpty().toSet()) },
     onCloseFile = { app.editorController.close(activeId) },
     onTextChanged = { text -> app.editorController.updateText(activeId, text) },
@@ -108,6 +112,7 @@ private fun filesActionsOf(
     problem: io.github.pintofi.beanbook.app.engine.FileProblemNotice?,
     sort: io.github.pintofi.beanbook.core.data.FileSort,
     ledgerFiles: Set<String>,
+    onRunFile: (io.github.pintofi.beanbook.app.ui.FolderRow) -> Unit,
     onShareFile: (io.github.pintofi.beanbook.app.ui.FolderRow) -> Unit,
 ) = io.github.pintofi.beanbook.app.ui.FilesActions(
     onCreateFile = { folder, name -> app.editorController.createFile(activeId, folder, name) },
@@ -119,6 +124,7 @@ private fun filesActionsOf(
     sort = sort,
     onSort = { app.editorController.setSort(it) },
     onInclude = { row -> app.editorController.includeInMain(activeId, row) },
+    onRun = onRunFile,
     search = { query ->
         io.github.pintofi.beanbook.core.data.FolderSearch.search(
             app.workspace.projectDir(activeId),
