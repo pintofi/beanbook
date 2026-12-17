@@ -468,7 +468,10 @@ fun QuickAddScreen(
                         R.string.reminder_into_project, sharedNote.reminder, sharedNote.project,
                     )
                 } else {
-                    androidx.compose.ui.res.stringResource(R.string.shared_into_project, sharedNote.project) +
+                    androidx.compose.ui.res.stringResource(
+                        if (sharedNote.captured) R.string.captured_into_project else R.string.shared_into_project,
+                        sharedNote.project,
+                    ) +
                         sharedNote.ruleNote?.let { " $it" }.orEmpty()
                 },
                 modifier = Modifier.padding(bottom = 8.dp),
@@ -973,6 +976,8 @@ data class SharedInto(
     /** The shared text no layout fits, and what keeps a layout made from it. */
     val layoutSample: String? = null,
     val onMakeLayout: ((io.github.pintofi.beanbook.core.domain.MessageLayout) -> Unit)? = null,
+    /** True when the entry is a bank message a layout already read. */
+    val captured: Boolean = false,
 )
 
 data class EntryEditing(

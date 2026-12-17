@@ -670,7 +670,7 @@ internal fun LedgerApp(
                     )?.let {
                         io.github.pintofi.beanbook.app.ui.SharedInto(
                             it, sharedEntry?.ruleNote, sharedEntry?.onMakeRule, sharedEntry?.reminder,
-                            sharedEntry?.layoutSample, sharedEntry?.onMakeLayout,
+                            sharedEntry?.layoutSample, sharedEntry?.onMakeLayout, sharedEntry?.captured == true,
                         )
                     }
                     .takeIf { pendingClone == null && sharedEntry != null },
