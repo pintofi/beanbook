@@ -622,3 +622,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#659]: https://github.com/pintofi/beanbook/issues/659
 [#660]: https://github.com/pintofi/beanbook/issues/660
 [#662]: https://github.com/pintofi/beanbook/issues/662
+[#663]: https://github.com/pintofi/beanbook/issues/663
