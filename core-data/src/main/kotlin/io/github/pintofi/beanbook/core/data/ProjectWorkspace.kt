@@ -54,6 +54,9 @@ class ProjectWorkspace(private val root: File) {
     /** The senders whose texts are read and whether that is on, for the whole app; never backed up. */
     val smsSendersFile: File get() = root.resolve("sms-senders")
 
+    /** The apps whose notifications are read and whether that is on, for the whole app; never backed up. */
+    val notificationAppsFile: File get() = root.resolve("notification-apps")
+
     /** The entry being typed, per project, so a killed app does not lose it: private, and never exported. */
     val entryDraftsDir: File get() = root.resolve("entry-drafts")
     val cacheDir: File get() = root.resolve("cache")

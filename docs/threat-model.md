@@ -241,6 +241,16 @@ ledger. The notice carries no amount, payee or ledger, shows nothing on the lock
 name, like every other notice. The inbox keeps at most 20 entries for 7 days, is outside every ledger, and is not in a
 backup, export or mirror. Turning the switch off, or refusing the permission, disables the receiver again.
 
+Notifications of chosen apps follow the same rules through a `NotificationListenerService`, which is also Expert only,
+disabled in the manifest until the person turns it on, bound only by the system (`BIND_NOTIFICATION_LISTENER_SERVICE`),
+and useful only after the person allows Notification access in the phone's settings, a page Beanbook cannot grant to
+itself. Notification access lets a listener see every notification, so the code checks the posting app's package
+name against the person's list before it opens any text, and never opens Beanbook's own notices; text from other apps
+is not read, kept or logged. A notification with a code in it, an ongoing one and a group summary are skipped. The list
+of apps to choose from comes from the launcher-icon apps (a `<queries>` entry for the launcher intent, not
+`QUERY_ALL_PACKAGES`). A bank that sends a text and a notification for one payment is added once by the inbox's
+repeat check.
+
 ### 3.9 Our own bugs (T10)
 
 Treated as a first-class threat, because it is the most probable one: journaled atomic
@@ -294,7 +304,8 @@ no success is reported before a durable, re-parsed write.
   (added by the scheduler library for backups, reminders and update checks) and, in the Expert edition only,
   `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (asked for on the last setup step and when installing updates by
   themselves is turned on, so those installs are not cut short; refusing it changes nothing else) and
-  `RECEIVE_SMS` (asked for only when Read bank texts is turned on; section 3.8b). No storage permissions; SAF only. No
+  `RECEIVE_SMS` (asked for only when Read bank texts is turned on) and, through the system's Notification access
+  page rather than a permission, notifications of chosen apps (section 3.8b). No storage permissions; SAF only. No
   location, contacts, or account access.
 
 **About `INTERNET`, stated plainly.** Android refuses socket creation without it,
