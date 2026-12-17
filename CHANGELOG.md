@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Making a layout from a shared bank message: tap the parts that change, name it, and the next message like it arrives with its amount, payee and date filled in. Layouts are listed in More → Entry files. ([#659])
 - Filters has a period picker (day, range, week, month or year) and a payee filter, and the search box sits beside Filters again. ([#653])
 - A folder in Files can be renamed or moved with its contents. ([#651])
 - A Python file in Files can be run as a script from its menu. ([#648])
@@ -615,3 +616,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#648]: https://github.com/pintofi/beanbook/issues/648
 [#651]: https://github.com/pintofi/beanbook/issues/651
 [#653]: https://github.com/pintofi/beanbook/issues/653
+[#659]: https://github.com/pintofi/beanbook/issues/659
