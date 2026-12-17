@@ -148,6 +148,19 @@ jobs:
           echo "BCA_WHEEL_DIR=$WHEELS" >> "$GITHUB_ENV"
           echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
 
+      - name: Fetch the dependencies and build the apps, trying again on a network error
+        # Maven Central answers "429 Too Many Requests" to a shared runner now and then, and one such
+        # answer used to cost a whole emulator job. Doing it here, before the emulator starts, wastes
+        # no emulator minutes, and the tests then find everything in the Gradle cache.
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew :app:assembleExpertDebug :app:assembleExpertDebugAndroidTest \
+              -Pbeancount.wheelDir="$BCA_WHEEL_DIR" --quiet && exit 0
+            echo "::warning::The build failed (attempt $attempt of 3)"
+            sleep $((attempt * 60))
+          done
+          exit 1
+
       - name: Let the emulator use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
