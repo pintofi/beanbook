@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Home's "This year" follows the ledger's  option. ([#647])
+- Home's "This year" follows the ledger's fiscal year end.. ([#647])
 - A PDF or picture in Files opens in the document viewer. ([#646])
 - Files can be sorted by name, date or size, with folders first or mixed in. ([#645])
 - Files can search every text file in the ledger folder and open a result at its line. ([#644])
