@@ -11,6 +11,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
@@ -523,6 +527,16 @@ private fun SortItem(text: String, on: Boolean, radio: Boolean, onClick: () -> U
     DropdownMenuItem(
         text = { Text(text) },
         onClick = onClick,
+        // The box or dot has no click of its own, so the row says what it is and whether it is on.
+        modifier = Modifier.semantics(mergeDescendants = true) {
+            if (radio) {
+                role = Role.RadioButton
+                selected = on
+            } else {
+                role = Role.Checkbox
+                toggleableState = androidx.compose.ui.state.ToggleableState(on)
+            }
+        },
         leadingIcon = {
             if (radio) RadioButton(selected = on, onClick = null) else Checkbox(checked = on, onCheckedChange = null)
         },
