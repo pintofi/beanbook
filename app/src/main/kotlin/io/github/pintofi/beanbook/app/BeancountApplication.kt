@@ -123,6 +123,7 @@ class BeancountApplication : Application() {
             onCommitted = { id, result -> undo.offerFor(id, result, "saved the file") },
             onFileAction = { id, result, what -> undo.offerFor(id, result, what) },
             onMoved = { id, what, restore -> undo.offerRestore(id, what, restore) },
+            onLedgerChanged = { id -> ledgerState.load(workspace.mainFile(id).absolutePath) },
             check = { text, file, main -> editor.checkSource(text, file, main).getOrNull() },
         )
     }

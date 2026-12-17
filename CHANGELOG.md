@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Files can add an include line for a Beancount file the ledger does not read. ([#643])
 - Opening a ledger removes the leftovers Beanbook or Beancount made in its folder. ([#635])
 - Files renames, moves, copies and shares a file. ([#634])
 - Files makes new files and folders and deletes them; a deleted file stays in a 30-day trash. ([#633])
@@ -599,3 +600,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#638]: https://github.com/pintofi/beanbook/issues/638
 [#639]: https://github.com/pintofi/beanbook/issues/639
 [#642]: https://github.com/pintofi/beanbook/issues/642
+[#643]: https://github.com/pintofi/beanbook/issues/643

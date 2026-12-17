@@ -109,6 +109,7 @@ private fun filesActionsOf(
     onDeleteFile = { row -> app.editorController.deleteFile(activeId, row) },
     onDeleteFolder = { entry -> app.editorController.deleteFolder(activeId, entry) },
     onShare = onShareFile,
+    onInclude = { row -> app.editorController.includeInMain(activeId, row) },
     onTransfer = { row, folder, name, copy -> app.editorController.transfer(activeId, row, folder, name, copy) },
     listFolders = { io.github.pintofi.beanbook.core.data.FolderListing.folders(app.workspace.projectDir(activeId)) },
     trash = trash,

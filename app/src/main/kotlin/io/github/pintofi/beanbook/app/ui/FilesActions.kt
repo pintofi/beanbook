@@ -55,6 +55,7 @@ class FilesActions(
     val onDeleteFile: (FolderRow) -> Unit,
     val onDeleteFolder: (FolderEntry) -> Unit,
     val onShare: (FolderRow) -> Unit,
+    val onInclude: (FolderRow) -> Unit,
     val onTransfer: (row: FolderRow, toFolder: String, name: String, copy: Boolean) -> Unit,
     val listFolders: () -> List<String>,
     val trash: List<FileTrash.Item>,
@@ -151,6 +152,15 @@ internal fun RowMenu(row: FolderRow, actions: FilesActions) {
                         actions.onShare(row)
                     },
                 )
+                if (row.canInclude()) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.files_include)) },
+                        onClick = {
+                            open = false
+                            actions.onInclude(row)
+                        },
+                    )
+                }
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.files_rename)) },
                     onClick = {
@@ -276,6 +286,7 @@ internal fun FileProblemDialog(notice: FileProblemNotice?, onDismiss: () -> Unit
         FileProblem.GONE -> stringResource(R.string.files_gone)
         FileProblem.SOMETHING_THERE -> stringResource(R.string.files_problem_something_there)
         FileProblem.FAILED -> stringResource(R.string.files_problem_failed, notice.detail)
+        FileProblem.ALREADY_INCLUDED -> stringResource(R.string.files_problem_included)
     }
     ErrorDialog(text, onDismiss)
 }
@@ -341,3 +352,7 @@ internal fun TrashList(actions: FilesActions, modifier: Modifier = Modifier) {
 }
 
 private const val WHEN = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH
+
+/** A Beancount file the ledger does not read, that is not a conflict copy: one the main file could include. */
+private fun FolderRow.canInclude() = !entry.isFolder && !isMain && !readByLedger &&
+    entry.name.endsWith(".beancount") && !entry.name.contains(".conflict-")

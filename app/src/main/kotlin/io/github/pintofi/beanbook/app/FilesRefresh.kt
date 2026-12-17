@@ -17,3 +17,12 @@ internal fun MainActivity.RefreshFilesAfterMirror(app: BeancountApplication) {
     val running = status is MirrorStatus.Comparing || status is MirrorStatus.Copying
     LaunchedEffect(status) { if (!running) app.editorController.refresh() }
 }
+
+/** Marks the rows again when the files the ledger reads change, for example after an include is added. */
+@Suppress("UnusedReceiverParameter")
+@Composable
+internal fun MainActivity.FollowLedgerFiles(app: BeancountApplication) {
+    val ledger by app.ledgerState.snapshot.collectAsStateWithLifecycle()
+    val files = ledger?.includedFiles.orEmpty().toSet()
+    LaunchedEffect(files) { app.editorController.ledgerFilesChanged(files) }
+}
