@@ -585,7 +585,6 @@
     <string name="plugins_no_bridge">Plugins here cannot use Android features. That does not protect your ledger.</string>
     <string name="scripts_intro">Runs a Python script once on the open ledger. Its output appears below.</string>
     <string name="scripts_warning">Not sandboxed: it can read and change your ledger and anything else the app can reach.</string>
-    <string name="scripts_cancel_note">Cancel stops it after its current step.</string>
     <string name="scripts_warning_android">Not sandboxed: it can read and change your ledger and anything else the app can reach, and it can call Android.</string>
     <plurals name="ledger_trash_body">
         <item quantity="one">Moves this ledger and its %1$d file, documents included, to the trash. Exported copies are not affected.</item>

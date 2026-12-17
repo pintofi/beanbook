@@ -83,10 +83,6 @@ fun ScriptRunnerScreen(
                     },
                     style = MaterialTheme.typography.bodySmall,
                 )
-                Text(
-                    stringResource(R.string.scripts_cancel_note),
-                    style = MaterialTheme.typography.bodySmall,
-                )
             }
         }
 
