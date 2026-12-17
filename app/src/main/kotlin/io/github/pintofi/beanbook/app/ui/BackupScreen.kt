@@ -528,6 +528,7 @@ private val SECTIONS = listOf(
     "Entry templates" to setOf(AppDataGroup.TEMPLATES),
     "Where entries are saved" to setOf(AppDataGroup.ENTRY_FILES),
     "Rules for shared text" to setOf(AppDataGroup.SHARE_RULES),
+    "Bank message layouts" to setOf(AppDataGroup.MESSAGE_LAYOUTS),
     "Plugins in this ledger" to setOf(AppDataGroup.PLUGINS),
     "Catalogue plugins, names only" to setOf(AppDataGroup.CATALOGUE),
     "Saved scripts" to setOf(AppDataGroup.SCRIPTS),

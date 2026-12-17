@@ -23,6 +23,7 @@ limitation we hide.
 ├── templates/<project-id>.templates  ← named entry templates and their reminders (prefill, not directives)
 ├── entry-files/<project-id>          ← which file each kind of entry is saved to
 ├── share-rules/<project-id>          ← rules that suggest an account for shared text
+├── message-layouts/<project-id>      ← layouts that read bank messages
 ├── roots/<project-id>                ← which file is the project's main file
 ├── held/                             ← writes held back for approval
 ├── document-trash/<project-id>/      ← deleted documents, kept 30 days
@@ -118,6 +119,13 @@ rule is off, written durably, so an export and the mirror carry nothing of it. A
 100 characters; a line that is not a usable rule is skipped on reading. The file follows the project to the trash and
 back and is deleted with it. A backup carries it as the app data item "Rules for shared text", and it is brought
 back automatically when a backup is restored as a new project.
+
+**Bank message layouts.** A layout is the text of one kind of bank message with its changing parts marked, and how to
+read its numbers and dates. They are kept per project, outside it, in `<app files>/message-layouts/<id>`: one line of
+eight tab-separated fields per layout, written durably, at most 50. Like the rules, the file follows the project to the
+trash and back and is deleted with it. A backup carries it as the app data item "Bank message layouts" (backup format 5,
+so an older app says the backup was made by a newer version), and it is brought back automatically when a backup is
+restored as a new project.
 
 Preserved on every write: user file layout, comments, whitespace outside the edited
 region, include structure, and relative paths.
