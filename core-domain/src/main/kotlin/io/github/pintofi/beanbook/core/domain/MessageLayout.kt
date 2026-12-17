@@ -90,9 +90,9 @@ object MessageLayouts {
     }
 
     /**
-     * The template as it is kept, or null when it cannot work: it needs exactly one `{amount}`, at most one
-     * `{payee}` and one `{date}`, and two blanks must have text between them (otherwise there is no telling
-     * where one ends).
+     * The template as it is kept (one line, spaces collapsed), or null when it cannot work: it needs exactly one
+     * `{amount}`, at most one `{payee}` and one `{date}`, and two blanks must have text between them (otherwise
+     * there is no telling where one ends).
      */
     fun cleanTemplate(typed: String): String? {
         val parts = parts(typed) ?: return null
@@ -100,7 +100,7 @@ object MessageLayouts {
         val apart = parts.zipWithNext().none { (a, b) -> a is Part.Blank && b is Part.Blank }
         val ok = blanks.count { it == "amount" } == 1 && blanks.count { it == "payee" } <= 1 &&
             blanks.count { it == "date" } <= 1 && apart
-        return typed.trim().takeIf { ok }
+        return squeeze(typed).takeIf { ok }
     }
 
     private fun dateFormat(style: DateStyle): DateTimeFormatter =

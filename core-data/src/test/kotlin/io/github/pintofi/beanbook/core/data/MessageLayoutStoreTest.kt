@@ -1,0 +1,99 @@
+package io.github.pintofi.beanbook.core.data
+
+import io.github.pintofi.beanbook.core.domain.DateStyle
+import io.github.pintofi.beanbook.core.domain.Direction
+import io.github.pintofi.beanbook.core.domain.MessageLayout
+import io.github.pintofi.beanbook.core.domain.MessageLayouts
+import io.github.pintofi.beanbook.core.domain.NumberStyle
+import java.io.File
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class MessageLayoutStoreTest {
+    private val root = File(System.getProperty("java.io.tmpdir"), "layouts-${System.nanoTime()}").apply { mkdirs() }
+    private val workspace = ProjectWorkspace(File(root, "app"))
+    private val registry = ProjectRegistry(workspace, File(root, "state"))
+    private val store = MessageLayoutStore(workspace)
+
+    @AfterTest fun cleanUp() {
+        root.deleteRecursively()
+    }
+
+    private fun fileOf(id: String) = workspace.messageLayoutsDir.resolve(id)
+
+    private val upi = MessageLayout(
+        "HDFC UPI", "Rs.{amount} debited on {date} to {payee}", Direction.OUT, "INR", NumberStyle.DOT_DECIMAL,
+        DateStyle.DAY_MONTH_NAME_YEAR, "Assets:Bank:HDFC",
+    )
+    private val credit = upi.copy(name = "Salary", direction = Direction.IN, enabled = false, bankAccount = "")
+
+    @Test fun `layouts survive a save and a load, switches included`() {
+        workspace.createProject("home", title = "Home")
+        store.save("home", listOf(upi, credit))
+        assertEquals(listOf(upi, credit), store.load("home"))
+    }
+
+    @Test fun `no layouts leaves no file`() {
+        workspace.createProject("home", title = "Home")
+        store.save("home", listOf(upi))
+        assertTrue(fileOf("home").isFile)
+        store.save("home", emptyList())
+        assertFalse(fileOf("home").exists())
+    }
+
+    @Test fun `a damaged line is skipped and the rest are kept`() {
+        val good = store.encode(listOf(upi))
+        val text = "garbage\n" + good + "on\tX\tSIDEWAYS\tINR\tDOT_DECIMAL\tYEAR_MONTH_DAY\t\tRs {amount}\n" +
+            "on\tNoAmount\tOUT\tINR\tDOT_DECIMAL\tYEAR_MONTH_DAY\t\tjust words\n"
+        assertEquals(listOf(upi), store.decode(text))
+    }
+
+    @Test fun `a file with more layouts than the limit is cut at the limit`() {
+        val many = (1..MessageLayouts.MAX_LAYOUTS + 5).map { upi.copy(name = "L$it") }
+        assertEquals(MessageLayouts.MAX_LAYOUTS, store.decode(store.encode(many)).size)
+    }
+
+    @Test fun `layouts are per project`() {
+        workspace.createProject("a", title = "A")
+        workspace.createProject("b", title = "B")
+        store.save("a", listOf(upi))
+        assertEquals(emptyList(), store.load("b"))
+    }
+
+    @Test fun `a deleted project takes its layouts to the trash, and a new project of the name starts empty`() {
+        workspace.createProject("books", title = "Books")
+        store.save("books", listOf(upi))
+
+        registry.moveToTrash("books")
+        assertFalse(fileOf("books").exists(), "the layouts stayed behind")
+        workspace.createProject("books", title = "New books")
+        assertEquals(emptyList(), store.load("books"), "a new project inherited the old layouts")
+    }
+
+    @Test fun `restoring from the trash brings the layouts back, under the id it comes back as`() {
+        workspace.createProject("books", title = "Books")
+        store.save("books", listOf(upi))
+        val trashed = registry.moveToTrash("books")
+        workspace.createProject("books", title = "Another")
+
+        val id = registry.restoreFromTrash(trashed)
+
+        assertTrue(id != "books", "the id was taken, so it comes back as another")
+        assertEquals(listOf(upi), store.load(id))
+        assertEquals(emptyList(), store.load("books"))
+    }
+
+    @Test fun `deleting from the trash for good removes the layouts file too`() {
+        workspace.createProject("gone", title = "Gone")
+        store.save("gone", listOf(upi))
+        val trashed = registry.moveToTrash("gone")
+        assertEquals(1, root.walkTopDown().count { it.name.endsWith(".layouts") })
+
+        registry.deleteFromTrash(trashed.name)
+
+        assertEquals(0, root.walkTopDown().count { it.name.endsWith(".layouts") })
+    }
+}
