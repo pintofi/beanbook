@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A file that fails during a mirror pass no longer stops the others, and Files updates when the pass ends. ([#])
 - A `currency-column` of 0 in the ledger now means amounts are written with one space, not lined up. ([#636])
 - New documents are filed in the folder the ledger names with `option "documents"`, not always in `documents/`. ([#637])
 - The diagnostic log now removes `access_token`, `client_secret` and similar values, a bare Bearer token and signed-URL parts. ([#603])
