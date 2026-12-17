@@ -24,6 +24,7 @@ limitation we hide.
 ├── entry-files/<project-id>          ← which file each kind of entry is saved to
 ├── share-rules/<project-id>          ← rules that suggest an account for shared text
 ├── message-layouts/<project-id>      ← layouts that read bank messages
+├── capture-inbox                     ← bank messages read and waiting to be added (parsed fields only)
 ├── roots/<project-id>                ← which file is the project's main file
 ├── held/                             ← writes held back for approval
 ├── document-trash/<project-id>/      ← deleted documents, kept 30 days
@@ -126,6 +127,14 @@ eight tab-separated fields per layout, written durably, at most 50. Like the rul
 trash and back and is deleted with it. A backup carries it as the app data item "Bank message layouts" (backup format 5,
 so an older app says the backup was made by a newer version), and it is brought back automatically when a backup is
 restored as a new project.
+
+**The capture inbox.** A bank message that a layout reads (see `docs/adding-from-elsewhere.md`) waits in
+`<app files>/capture-inbox` until the person adds or dismisses it: one tab-separated line per message with an id, the
+ledger, the time it arrived, the layout's name, direction, currency and bank account, and what was read (amount, payee,
+date). The message, its sender and any other words from it are never written. At most 20 entries are kept, for 7 days;
+the same amount, currency and date arriving twice within 15 minutes is kept once. It is written durably, covers every
+ledger at once, and an entry for a ledger that is gone is dropped when the file is read. It is not in a backup, an
+export or the mirror: a backup restored on another phone brings the layouts but not what was waiting.
 
 Preserved on every write: user file layout, comments, whitespace outside the edited
 region, include structure, and relative paths.

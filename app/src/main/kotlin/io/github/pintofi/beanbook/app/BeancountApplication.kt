@@ -169,6 +169,15 @@ class BeancountApplication : Application() {
         )
     }
 
+    /** Bank messages that a layout read and that wait to be added. */
+    val captureInboxState: io.github.pintofi.beanbook.app.capture.CaptureInboxState by lazy {
+        io.github.pintofi.beanbook.app.capture.CaptureInboxState(
+            workspace,
+            io.github.pintofi.beanbook.core.data.CaptureInboxStore(workspace),
+            io.github.pintofi.beanbook.core.data.MessageLayoutStore(workspace),
+        )
+    }
+
     val templatesState: TemplatesState by lazy {
         TemplatesState(TemplateStore(workspace), appScope) {
             io.github.pintofi.beanbook.app.reminders.ReminderWorker.ensure(this)

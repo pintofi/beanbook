@@ -545,6 +545,7 @@ class MainActivity : ComponentActivity() {
                     }
                     FollowDiskChanges(app, activeId)
                     FollowReminders(app, activeId)
+                    FollowCaptured(app, activeId)
                     TidyLeftovers(app, activeId)
                     RefreshFilesAfterMirror(app)
                     FollowLedgerFiles(app)

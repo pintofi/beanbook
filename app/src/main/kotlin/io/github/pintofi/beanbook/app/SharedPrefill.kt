@@ -23,6 +23,8 @@ internal class SharedPrefill(
     /** The shared text no layout fits, and what keeps a layout made from it; null when there is nothing to make. */
     val layoutSample: String? = null,
     val onMakeLayout: ((MessageLayout) -> Unit)? = null,
+    /** True when the entry is a bank message a layout already read, opened from Home or its notice. */
+    val captured: Boolean = false,
 )
 
 /**

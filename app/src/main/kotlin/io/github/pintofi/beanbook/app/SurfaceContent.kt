@@ -156,6 +156,7 @@ internal fun SurfaceContent(
             Surface.HOME -> Refreshable(refreshing, onRefresh) {
                 HomeScreen(
                     header = {
+                        io.github.pintofi.beanbook.app.ui.CapturedEntriesHost()
                         io.github.pintofi.beanbook.app.ui.DueEntriesHost()
                         // The tour first, then what's new; the support notice, if it is due, waits for the next launch.
                         if (!io.github.pintofi.beanbook.app.about.TourHost() &&

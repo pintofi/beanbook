@@ -39,6 +39,12 @@ internal object OpenPage {
      */
     const val UPDATES = "UPDATES"
 
+    /**
+     * What the "bank message ready" notice opens: the entry that is waiting, or Home when there are several. Like
+     * [DUE] it carries no entry; what waits is read from the app's own file.
+     */
+    const val CAPTURED = "CAPTURED"
+
     /** The page the intent asks for, if it names one the app has. */
     fun from(intent: Intent?): String? = known(intent?.getStringExtra(EXTRA))
 
@@ -54,7 +60,7 @@ internal object OpenPage {
     /** [raw] when it is a surface or a More section of this app, otherwise null. */
     fun known(raw: String?): String? {
         val name = raw?.substringBefore('#') ?: return null
-        if (name == ADD || name == DUE || name == UPDATES) return name
+        if (name == ADD || name == DUE || name == UPDATES || name == CAPTURED) return name
         val surface = name.substringBefore(':')
         val section = name.substringAfter(':', "")
         val surfaceOk = Surface.entries.any { it.name == surface }

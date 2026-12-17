@@ -53,6 +53,21 @@
     <string name="layout_made">Layout saved. It reads the next message like this one.</string>
     <string name="layouts_heading">Bank message layouts</string>
     <string name="layouts_note">Shared text that fits a layout arrives with its amount, payee and date filled in.</string>
+    <string name="captured_into_project">From a bank message. This entry will be added to %1$s.</string>
+    <string name="captured_channel">Bank messages</string>
+    <string name="captured_channel_description">One notice when a bank message was read and an entry is ready for you to check and save.</string>
+    <string name="captured_notice_public">A bank message is ready to add</string>
+    <plurals name="captured_notice">
+        <item quantity="one">%d bank message is ready to add</item>
+        <item quantity="other">%d bank messages are ready to add</item>
+    </plurals>
+    <string name="captured_heading">Ready to add</string>
+    <string name="captured_row_detail">%1$s %2$s · %3$s</string>
+    <string name="captured_in_project">In %1$s</string>
+    <string name="captured_add">Add</string>
+    <string name="captured_dismiss">Dismiss</string>
+    <string name="captured_add_description">Add the entry read from the bank message of %1$s</string>
+    <string name="captured_dismiss_description">Dismiss the bank message of %1$s without adding it</string>
     <string name="share_layout_applied">Read with your layout “%1$s”.</string>
     <string name="share_rule_applied">%1$s came from your rule for text containing “%2$s”.</string>
     <string name="share_rule_missing">Your rule for text containing “%1$s” suggests %2$s, which this ledger does not have.</string>

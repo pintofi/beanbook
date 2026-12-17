@@ -35,6 +35,10 @@ internal fun MainActivity.sharedPrefill(
             notUsed = getString(R.string.reminder_not_used),
         )
         remote -> SharedPrefill(entry)
+        share.captured != null -> withShareRule(entry, rules, ledger, onMakeRule).let {
+            val read = getString(R.string.share_layout_applied, share.captured)
+            SharedPrefill(it.draft, listOfNotNull(read, it.ruleNote).joinToString(" "), it.onMakeRule, captured = true)
+        }
         else -> withLayoutOffer(
             entry, rules, ledger, onMakeRule, (application as BeancountApplication).messageLayoutsState,
         )
@@ -45,6 +49,22 @@ internal fun MainActivity.sharedPrefill(
 internal fun MainActivity.openShareState(app: BeancountApplication, projectId: String) {
     app.shareRulesState.open(projectId)
     app.messageLayoutsState.open(projectId)
+}
+
+/** Opens the form for a bank message the person asked to add, in its own project; it leaves the inbox now. */
+@Composable
+internal fun MainActivity.FollowCaptured(app: BeancountApplication, activeId: String?) {
+    val requested by app.captureInboxState.requested.collectAsStateWithLifecycle()
+    LaunchedEffect(requested) {
+        val asked = requested ?: return@LaunchedEffect
+        app.captureInboxState.requested.value = null
+        if (asked.projectId != activeId) openProject(app, asked.projectId)
+        share.takeCaptured(asked)
+        app.captureInboxState.remove(asked.id)
+        if (app.captureInboxState.items.value.isEmpty()) {
+            io.github.pintofi.beanbook.app.capture.CaptureNotice.clear(app)
+        }
+    }
 }
 
 /** Opens the form for an entry the person asked for from Home, in its own project. */
