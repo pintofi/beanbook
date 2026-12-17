@@ -18,6 +18,15 @@ amount if it holds exactly one amount with a currency it can tell: a currency co
 `€` or `£` sign. A bare `$` is not read, because it could be several currencies. Text that is empty, longer than
 10,000 characters or holds control characters is refused with a sentence.
 
+## Layouts for bank messages
+
+A layout describes one kind of bank message: the message with its changing parts marked as the amount, the payee, the
+date or "any text". Press Make a layout in the form of a shared message that no layout fits, tap the parts, and name it.
+The layout is kept only if it reads that message back. Shared text that fits a layout arrives with the amount on the
+first posting, the opposite amount on the layout's bank account when it has one, and the payee and date read from the
+message. Layouts are kept per ledger and listed, with a switch and a delete button, in More → Entry files. Words in a
+layout match whole words, so "on" does not match inside "AMAZON". Layouts are not in backups yet.
+
 ## Rules for shared text
 
 A rule is some words and an account: shared text that contains the words (any case) gets that
