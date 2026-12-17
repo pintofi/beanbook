@@ -277,6 +277,40 @@ class EditorFilesTest {
         assertTrue(File(projectDir, "notes/readme.txt").exists())
     }
 
+    @Test fun aFolderIsRenamedWithEverythingInItAndOneUndoBringsItBack() = runBlocking {
+        put("notes/deep/a.txt", "a\r\n")
+        File(projectDir, "notes/empty").mkdirs()
+        val folderEntry = FolderListing.list(projectDir, "")!!.first { it.relativePath == "notes" }
+        val before = File(projectDir, "notes/readme.txt").readBytes()
+
+        controller.transferFolder(id, folderEntry, "files", "papers")
+        until("moved") { File(projectDir, "files/papers/deep/a.txt").exists() && !File(projectDir, "notes").exists() }
+        assertArrayEquals(before, File(projectDir, "files/papers/readme.txt").readBytes())
+        assertTrue("an empty folder comes along", File(projectDir, "files/papers/empty").isDirectory)
+        withTimeout(20_000) { app.undo.offer.first { it != null } }
+
+        app.undo.undo {}
+
+        until("put back") { File(projectDir, "notes/deep/a.txt").exists() && !File(projectDir, "files/papers").exists() }
+        assertArrayEquals(before, File(projectDir, "notes/readme.txt").readBytes())
+        assertTrue(File(projectDir, "notes/empty").isDirectory)
+    }
+
+    @Test fun aFolderIsNotMovedIntoItselfOrOntoATakenNameOrWithTheMainFileIn() = runBlocking {
+        put("notes/deep/a.txt", "a")
+        val notes = FolderListing.list(projectDir, "")!!.first { it.relativePath == "notes" }
+        assertEquals(FileProblem.FOLDER_INTO_ITSELF, problemAfter { controller.transferFolder(id, notes, "notes/deep", "x") })
+        assertEquals(FileProblem.NAME_EXISTS, problemAfter { controller.transferFolder(id, notes, "", "files") })
+        val top = FolderListing.list(projectDir, "")!!
+        assertTrue(top.any { it.relativePath == "notes" })
+        // the ledger is read from a file inside this folder
+        File(projectDir, "files/inc.beancount").writeText("; x\n")
+        controller.showFolder(id, "", setOf(main().absolutePath, File(projectDir, "files/inc.beancount").absolutePath), emptySet()) { null }
+        val files = top.first { it.relativePath == "files" }
+        assertEquals(FileProblem.FOLDER_HAS_LEDGER_FILE, problemAfter { controller.transferFolder(id, files, "notes", "files2") })
+        assertTrue(File(projectDir, "files/inc.beancount").exists())
+    }
+
     @Test fun theMainFileAndLedgerFilesCannotBeMoved() = runBlocking {
         val main = FolderListing.list(projectDir, "")!!.first { it.name == main().name }
         val mainRow = FolderRow(main, isMain = true)
