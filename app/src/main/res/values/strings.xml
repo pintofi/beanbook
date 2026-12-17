@@ -244,6 +244,8 @@
     <string name="files_problem_open">Close the file first.</string>
     <string name="files_problem_not_empty">Delete the files in the folder first.</string>
     <string name="files_problem_something_there">A file with that name is already in that place.</string>
+    <string name="files_include">Include in the main file</string>
+    <string name="files_problem_included">The main file already includes this file.</string>
     <string name="files_problem_failed">That did not work. %1$s</string>
     <string name="files_trash_note">Deleted files are kept for 30 days.</string>
     <string name="files_trash_empty">Nothing was deleted in the last 30 days.</string>

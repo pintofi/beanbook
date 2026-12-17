@@ -57,6 +57,8 @@ class EditorController(
         { _, _, _ -> },
     /** Told when a move committed as two writes, with the one Undo that puts both back. */
     private val onMoved: (projectId: String, what: String, undo: suspend () -> Boolean) -> Unit = { _, _, _ -> },
+    /** Told when a Files action changed which files the ledger reads, so the ledger is loaded again. */
+    private val onLedgerChanged: (projectId: String) -> Unit = {},
     /** The syntax errors of unsaved text, or null when the engine could not say. */
     private val check: suspend (text: String, relativePath: String, mainFile: String) -> List<LedgerError>? =
         { _, _, _ -> null },
@@ -102,6 +104,13 @@ class EditorController(
 
     /** Reads the folder being shown again, for a change made outside Files (a mirror pass). */
     fun refresh() = reshow()
+
+    /** The files the ledger reads changed (an include added or removed): the rows say which ones. */
+    fun ledgerFilesChanged(files: Set<String>) {
+        if (files == lastLedgerFiles) return
+        lastLedgerFiles = files
+        reshow()
+    }
     private var lastLedgerFiles: Set<String> = emptySet()
     private val trash = FileTrash(workspace)
 
@@ -117,7 +126,7 @@ class EditorController(
         conflicts: Set<String> = emptySet(),
         mirrored: () -> Map<String, String>?,
     ) {
-        reshow = { showFolder(projectId, path, ledgerFiles, conflicts, mirrored) }
+        reshow = { showFolder(projectId, path, lastLedgerFiles, conflicts, mirrored) }
         lastLedgerFiles = ledgerFiles
         folderJob?.cancel()
         folderJob = scope.launch {
@@ -281,6 +290,28 @@ class EditorController(
                 ?.firstOrNull { it.name == clean }
             reshow()
             if (entry != null) open(projectId, entry, lastLedgerFiles)
+        }
+    }
+
+    /**
+     * Adds an `include` line for a file the ledger does not read to the end of the main file. The write is
+     * refused and rolled back if the file brings errors the ledger did not have, and Undo takes the line out.
+     */
+    fun includeInMain(projectId: String, row: FolderRow) {
+        if (row.isMain || row.readByLedger) return
+        scope.launch {
+            val main = workspace.mainFile(projectId)
+            val target = File(workspace.projectDir(projectId), row.entry.relativePath)
+            val include = target.relativeTo(main.parentFile ?: target.parentFile).path.replace(File.separatorChar, '/')
+            val text = withContext(Dispatchers.IO) { main.readText() }
+            if (Regex("""(?m)^\s*include\s+"${Regex.escape(include)}"""").containsMatchIn(text)) {
+                onLedgerChanged(projectId)
+                return@launch problem(FileProblem.ALREADY_INCLUDED)
+            }
+            val result = writer.append(projectId, main, "include \"$include\"\n", operation = "files-include")
+            if (result !is WriteResult.Committed) return@launch failed(result)
+            onFileAction(projectId, result, "included ${row.entry.name}")
+            onLedgerChanged(projectId)
         }
     }
 
@@ -539,7 +570,7 @@ class EditorController(
 /** Why a Files action did not happen; the screen says it in words. */
 enum class FileProblem {
     NAME_EMPTY, NAME_CHARS, NAME_DOTS, NAME_LONG, NAME_RESERVED, NAME_EXISTS,
-    IS_MAIN, LEDGER_FILE, FILE_OPEN, NOT_EMPTY, GONE, SOMETHING_THERE, FAILED,
+    IS_MAIN, LEDGER_FILE, FILE_OPEN, NOT_EMPTY, GONE, SOMETHING_THERE, FAILED, ALREADY_INCLUDED,
 }
 
 data class FileProblemNotice(val problem: FileProblem, val detail: String = "")

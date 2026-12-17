@@ -243,6 +243,29 @@ class EditorFilesTest {
         assertArrayEquals(before, File(projectDir, "notes/readme.txt").readBytes())
     }
 
+    @Test fun aBeancountFileTheLedgerDoesNotReadCanBeIncludedAndUndone() = runBlocking {
+        put("files/extra.beancount", "2020-01-01 open Assets:Extra\n")
+        val mainBefore = main().readText()
+
+        controller.includeInMain(id, row("files/extra.beancount"))
+        until("included") { main().readText().contains("include \"files/extra.beancount\"") }
+        withTimeout(20_000) { app.undo.offer.first { it != null } }
+
+        app.undo.undo {}
+        until("taken out") { main().readText() == mainBefore }
+    }
+
+    @Test fun includingAFileTheMainFileAlreadyNamesIsSaidNotRepeated() = runBlocking {
+        put("files/extra.beancount", "2020-01-01 open Assets:Extra\n")
+        main().appendText("\ninclude \"files/extra.beancount\"\n")
+        val before = main().readText()
+
+        controller.includeInMain(id, row("files/extra.beancount"))
+
+        until("said") { controller.problem.value?.problem == FileProblem.ALREADY_INCLUDED }
+        assertEquals(before, main().readText())
+    }
+
     @Test fun aMoveOrCopyToATakenNameIsRefusedAndNothingChanges() = runBlocking {
         put("files/readme.txt", "other")
         val source = row("notes/readme.txt")

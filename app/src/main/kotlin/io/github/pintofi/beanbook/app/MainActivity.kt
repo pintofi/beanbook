@@ -546,6 +546,7 @@ class MainActivity : ComponentActivity() {
                     FollowReminders(app, activeId)
                     TidyLeftovers(app, activeId)
                     RefreshFilesAfterMirror(app)
+                    FollowLedgerFiles(app)
                     val scriptRunning by app.scriptRunner.running.collectAsStateWithLifecycle()
                     val scriptOutcome by app.scriptRunner.outcome.collectAsStateWithLifecycle()
                     val scriptMessage by app.scriptRunner.message.collectAsStateWithLifecycle()

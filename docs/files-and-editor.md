@@ -19,6 +19,7 @@
 - The three dots on a row open **Delete**. A deleted file goes to the **Trash**, which keeps it for 30 days; **Restore** puts it back where it was, and Undo works right after. The main file and files the ledger reads cannot be deleted from here: remove their `include` line first. A folder can be deleted only when it is empty.
 - Each time a ledger opens, Beanbook removes what it or Beancount left in the ledger's folder: half-written files older than an hour, Beancount's load cache, Python's `__pycache__` folders, and conflict copies identical to the file beside them. Nothing else is touched, and the diagnostics log says what was removed.
 - **Share** hands a copy of one file to the app you pick. Only that copy is shared, from the app's cache, and it is replaced on the next share.
+- **Include in the main file** shows for a `.beancount` file the ledger does not read. It adds an `include` line to the end of the main file. If the file would add errors, the line is not kept; Undo takes it out.
 - **Rename** and **Move or copy** are in the same menu for files. A move is a copy followed by a delete, and one Undo puts both back. The main file and files the ledger reads cannot be moved or renamed here, and neither can a file open in the editor. Folders cannot be renamed yet.
 - With Mirror on, a deleted file is deleted from your mirror folder too at the next pass.
 
