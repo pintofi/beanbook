@@ -52,6 +52,16 @@ class EntryFilterTest {
         assertEquals(listOf(Amount(BigDecimal("-40.00"), "PKR")), total.positions)
     }
 
+    @Test fun `a payee keeps that payee's entries, ignoring case, and totals only those`() {
+        val shown = ledger.filteredBy(EntryFilter(payee = " SAMU "))
+        assertEquals(listOf("Lunch", "Taxi"), shown.journal.map { it.narration })
+        assertEquals(
+            listOf(Amount(BigDecimal("-40.00"), "PKR")),
+            shown.accounts.first { it.name == cash }.positions,
+        )
+        assertTrue(EntryFilter(payee = "x").isActive)
+    }
+
     // The fixture lists newest first, so by Fava's count Taxi is 0, Groceries 1 and Lunch 2.
     @Test fun `Fava's answer decides the entries, counted oldest first, and the balances are Fava's`() {
         val request = ViewRequest(tags = "-#trip")

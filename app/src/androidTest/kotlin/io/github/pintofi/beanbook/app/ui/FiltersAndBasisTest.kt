@@ -4,6 +4,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import io.github.pintofi.beanbook.core.domain.ViewRequest
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -107,6 +109,29 @@ class FiltersAndBasisTest {
         compose.onNodeWithContentDescription("Filter by tags or links").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("Filter by amount").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("Filter by account").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun aPayeeCanBeChosenInTheSheetAndIsSaidAsAChip() {
+        val shared = LedgerFilterState()
+        compose.setContent {
+            CompositionLocalProvider(LocalLedgerFilter provides shared) { MaterialTheme { JournalScreen(ledger) } }
+        }
+        compose.onNodeWithContentDescription(filtersButton).performClick()
+        compose.onNodeWithContentDescription("Filter by payee").performScrollTo().performTextInput("Corner")
+        compose.onNodeWithText("Done").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Payee: Corner").assertIsDisplayed()
+        assert(shared.filter.payee == "Corner") { "the payee reached the filter as \"${shared.filter.payee}\"" }
+    }
+
+    @Test fun thePeriodPickerFillsTheTimeField() {
+        compose.setContent { MaterialTheme { JournalScreen(ledger) } }
+        compose.onNodeWithContentDescription(filtersButton).performClick()
+        compose.onNodeWithText("Choose a period").performScrollTo().performClick()
+        compose.onNodeWithText("Year").performClick()
+        compose.onNodeWithText("Use this period").performClick()
+        compose.onNodeWithContentDescription("Filter by period").performScrollTo()
+            .assertTextContains(java.time.LocalDate.now().year.toString())
     }
 
     @Test fun homeHasTheFiltersButtonToo() {

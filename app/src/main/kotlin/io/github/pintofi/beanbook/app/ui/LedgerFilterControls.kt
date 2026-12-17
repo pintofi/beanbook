@@ -49,13 +49,13 @@ import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
  * amounts are asked of Fava in the engine; the search and the account name narrow what is listed.
  */
 
-/** How many of the filters are on: period, text, tags, amounts (one), account and search. */
+/** How many of the filters in the sheet are on: period, text, tags, amounts (one), payee and account. */
 @Composable
 internal fun activeFilterCount(): Int {
     val filter = ledgerFilter().filter
     val view = filter.view
     return listOf(
-        view.time, view.text, view.tags, view.amount, filter.account, filter.query,
+        view.time, view.text, view.tags, view.amount, filter.account, filter.payee,
     ).count { it.isNotBlank() }
 }
 
@@ -67,6 +67,13 @@ internal fun offeredTags(snapshot: LedgerSnapshot?, given: List<String>? = null)
             journal.flatMap { it.tags }.distinct().sorted().map { "#$it" } +
                 journal.flatMap { it.links }.distinct().sorted().map { "^$it" }
         }
+    }
+
+/** The payees the ledger has, most recent first, each once. */
+@Composable
+internal fun offeredPayees(snapshot: LedgerSnapshot?): List<String> =
+    remember(snapshot?.journal) {
+        snapshot?.journal.orEmpty().mapNotNull { it.payee?.takeIf(String::isNotBlank) }.distinct()
     }
 
 /**
@@ -83,16 +90,38 @@ internal fun EntryFilterBar(
     val shared = ledgerFilter()
     val query = shared.filter.query
     var filtering by rememberSaveable { mutableStateOf(false) }
+    val clearSearch = stringResource(R.string.clear_search)
+    val searchDescribed = stringResource(R.string.search_entries_describe)
     Column(modifier = modifier) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = inset, vertical = Measure.snug),
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
             verticalAlignment = Alignment.Top,
         ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = shared::setQuery,
+                label = { Text(stringResource(R.string.search_entries)) },
+                singleLine = true,
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(
+                            onClick = { shared.setQuery("") },
+                            modifier = Modifier.semantics { contentDescription = clearSearch },
+                        ) { Icon(Icons.Filled.Close, contentDescription = null) }
+                    }
+                },
+                shape = BeanbookShape.control,
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { contentDescription = searchDescribed },
+            )
             FiltersButton(
                 active = activeFilterCount(),
                 onClick = { filtering = true },
-                modifier = Modifier.fillMaxWidth(),
+                // Lined up with the field's box, under the floating label's notch.
+                modifier = Modifier.padding(top = Measure.snug),
             )
         }
         LedgerFilterBar(inset = inset)
@@ -103,8 +132,9 @@ internal fun EntryFilterBar(
             onView = shared::setView,
             account = shared.filter.account,
             onAccount = shared::setAccount,
-            query = query,
-            onQuery = shared::setQuery,
+            payee = shared.filter.payee,
+            onPayee = shared::setPayee,
+            payeeSuggestions = offeredPayees(snapshot),
             tagSuggestions = offeredTags(snapshot, tagSuggestions),
             accountSuggestions = snapshot?.accounts.orEmpty().map { it.name },
             onDismiss = { filtering = false },
@@ -165,14 +195,17 @@ internal fun FiltersSheet(
     onView: (ViewRequest) -> Unit,
     account: String,
     onAccount: (String) -> Unit,
-    query: String,
-    onQuery: (String) -> Unit,
+    payee: String,
+    onPayee: (String) -> Unit,
+    payeeSuggestions: List<String>,
     tagSuggestions: List<String>,
     accountSuggestions: List<String>,
     onDismiss: () -> Unit,
 ) {
     var draft by rememberSaveable(stateSaver = ViewRequestSaver) { mutableStateOf(view) }
     var accountDraft by rememberSaveable { mutableStateOf(account) }
+    var payeeDraft by rememberSaveable { mutableStateOf(payee) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     val close = {
         onView(
             draft.copy(
@@ -181,7 +214,18 @@ internal fun FiltersSheet(
             ),
         )
         onAccount(accountDraft.trim())
+        onPayee(payeeDraft.trim())
         onDismiss()
+    }
+    if (picking) {
+        PeriodPickerDialog(
+            today = java.time.LocalDate.now(),
+            onPick = { picked ->
+                draft = draft.copy(time = picked)
+                picking = false
+            },
+            onDismiss = { picking = false },
+        )
     }
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = close,
@@ -211,6 +255,7 @@ internal fun FiltersSheet(
                 describe = "Filter by period",
                 placeholder = "2020-03",
             )
+            OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.period_pick)) }
             FolioNote(
                 "Fava's time filter: 2020, 2020-03, 2020-Q1, FY2020, month-1 or 2020-01-15 to 2020-03-10. " +
                     "A period shows what each account held at its end, with earlier history carried in.",
@@ -264,18 +309,16 @@ internal fun FiltersSheet(
                 "Lists only entries with a posting to an account whose name contains this, and Balances lists only " +
                     "those accounts. Figures stay as they are.",
             )
-            FolioHeading("Search")
-            FilterField(
-                value = query,
-                onValueChange = onQuery,
-                label = stringResource(R.string.search_entries),
-                describe = "Search entries in the sheet",
-                placeholder = stringResource(R.string.date_payee_account_amount),
+            FolioHeading(stringResource(R.string.payee))
+            SuggestingField(
+                value = payeeDraft,
+                onValueChange = { payeeDraft = it },
+                label = stringResource(R.string.payee),
+                suggestions = payeeSuggestions,
+                describe = stringResource(R.string.filter_by_payee),
+                modifier = Modifier.fillMaxWidth(),
             )
-            FolioNote(
-                "Narrows the entries listed by any word. Then figures are worked out again " +
-                    "from those entries, at cost.",
-            )
+            FolioNote(stringResource(R.string.payee_filter_note))
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = Measure.gap),
                 horizontalArrangement = Arrangement.End,

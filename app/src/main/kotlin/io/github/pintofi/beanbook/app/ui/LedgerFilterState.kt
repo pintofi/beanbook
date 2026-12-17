@@ -44,6 +44,10 @@ class LedgerFilterState {
         filter = filter.copy(query = query)
     }
 
+    fun setPayee(payee: String) {
+        filter = filter.copy(payee = payee)
+    }
+
     fun setAccount(account: String) {
         filter = filter.copy(account = account)
     }
@@ -142,6 +146,10 @@ fun LedgerFilterBar(modifier: Modifier = Modifier, inset: androidx.compose.ui.un
             if (filter.account.isNotBlank()) {
                 val account = filter.account.trim()
                 FilterChipWithCross("Account: $account", "Remove the account $account") { state.setAccount("") }
+            }
+            if (filter.payee.isNotBlank()) {
+                val payee = filter.payee.trim()
+                FilterChipWithCross("Payee: $payee", "Remove the payee $payee") { state.setPayee("") }
             }
             if (view.time.isNotBlank()) {
                 val time = view.time.trim()
