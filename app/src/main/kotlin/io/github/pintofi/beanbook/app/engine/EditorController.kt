@@ -11,6 +11,7 @@ import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.DraftStore
 import io.github.pintofi.beanbook.core.data.ErrorPolicy
 import io.github.pintofi.beanbook.core.data.FileName
+import io.github.pintofi.beanbook.core.data.FileSort
 import io.github.pintofi.beanbook.core.data.FileTrash
 import io.github.pintofi.beanbook.core.data.FolderEntry
 import io.github.pintofi.beanbook.core.data.FolderListing
@@ -59,6 +60,8 @@ class EditorController(
     private val onMoved: (projectId: String, what: String, undo: suspend () -> Boolean) -> Unit = { _, _, _ -> },
     /** Told when a Files action changed which files the ledger reads, so the ledger is loaded again. */
     private val onLedgerChanged: (projectId: String) -> Unit = {},
+    /** Where the order of the Files list is kept; null keeps it for this run only. */
+    private val sortStore: FileSort.Store? = null,
     /** The syntax errors of unsaved text, or null when the engine could not say. */
     private val check: suspend (text: String, relativePath: String, mainFile: String) -> List<LedgerError>? =
         { _, _, _ -> null },
@@ -102,6 +105,17 @@ class EditorController(
     private var folderJob: Job? = null
     private var reshow: () -> Unit = {}
 
+    private val _sort = MutableStateFlow(sortStore?.read() ?: FileSort())
+
+    /** How Files orders its rows. */
+    val sort: StateFlow<FileSort> = _sort.asStateFlow()
+
+    fun setSort(sort: FileSort) {
+        _sort.value = sort
+        sortStore?.write(sort)
+        reshow()
+    }
+
     /** Reads the folder being shown again, for a change made outside Files (a mirror pass). */
     fun refresh() = reshow()
 
@@ -138,7 +152,7 @@ class EditorController(
                 val sent = mirrored()
                 FolderView(
                     path,
-                    entries.map { entry ->
+                    _sort.value.apply(entries).map { entry ->
                         val absolute = File(projectDir, entry.relativePath)
                         val canonical = runCatching { absolute.canonicalPath }.getOrDefault(absolute.absolutePath)
                         FolderRow(

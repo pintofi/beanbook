@@ -41,7 +41,8 @@ internal fun MainActivity.editorUi(
     val folder by app.editorController.folder.collectAsStateWithLifecycle()
     val trash by app.editorController.trashed.collectAsStateWithLifecycle()
     val problem by app.editorController.problem.collectAsStateWithLifecycle()
-    return editorUiOf(app, activeId, state, message, ledger, checks, folder, trash, problem)
+    val sort by app.editorController.sort.collectAsStateWithLifecycle()
+    return editorUiOf(app, activeId, state, message, ledger, checks, folder, trash, problem, sort)
 }
 
 private fun MainActivity.editorUiOf(
@@ -54,6 +55,7 @@ private fun MainActivity.editorUiOf(
     folder: io.github.pintofi.beanbook.app.ui.FolderView?,
     trash: List<io.github.pintofi.beanbook.core.data.FileTrash.Item>,
     problem: io.github.pintofi.beanbook.app.engine.FileProblemNotice?,
+    sort: io.github.pintofi.beanbook.core.data.FileSort,
 ) = EditorUi(
     state = state,
     checks = checks,
@@ -70,7 +72,7 @@ private fun MainActivity.editorUiOf(
             else io.github.pintofi.beanbook.core.data.MirrorState(app.workspace).read(activeId)
         }
     },
-    filesActions = filesActionsOf(app, activeId, trash, problem, ledger?.includedFiles.orEmpty().toSet()) { row ->
+    filesActions = filesActionsOf(app, activeId, trash, problem, sort, ledger?.includedFiles.orEmpty().toSet()) { row ->
         shareLedgerFile(app, activeId, row.entry)
     },
     onOpenFile = { entry -> app.editorController.open(activeId, entry, ledger?.includedFiles.orEmpty().toSet()) },
@@ -104,6 +106,7 @@ private fun filesActionsOf(
     activeId: String,
     trash: List<io.github.pintofi.beanbook.core.data.FileTrash.Item>,
     problem: io.github.pintofi.beanbook.app.engine.FileProblemNotice?,
+    sort: io.github.pintofi.beanbook.core.data.FileSort,
     ledgerFiles: Set<String>,
     onShareFile: (io.github.pintofi.beanbook.app.ui.FolderRow) -> Unit,
 ) = io.github.pintofi.beanbook.app.ui.FilesActions(
@@ -112,6 +115,8 @@ private fun filesActionsOf(
     onDeleteFile = { row -> app.editorController.deleteFile(activeId, row) },
     onDeleteFolder = { entry -> app.editorController.deleteFolder(activeId, entry) },
     onShare = onShareFile,
+    sort = sort,
+    onSort = { app.editorController.setSort(it) },
     onInclude = { row -> app.editorController.includeInMain(activeId, row) },
     search = { query ->
         io.github.pintofi.beanbook.core.data.FolderSearch.search(

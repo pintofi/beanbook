@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Files can be sorted by name, date or size, with folders first or mixed in. ([#645])
 - Files can search every text file in the ledger folder and open a result at its line. ([#644])
 - Files can add an include line for a Beancount file the ledger does not read. ([#643])
 - Opening a ledger removes the leftovers Beanbook or Beancount made in its folder. ([#635])
@@ -603,3 +604,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#642]: https://github.com/pintofi/beanbook/issues/642
 [#643]: https://github.com/pintofi/beanbook/issues/643
 [#644]: https://github.com/pintofi/beanbook/issues/644
+[#645]: https://github.com/pintofi/beanbook/issues/645
