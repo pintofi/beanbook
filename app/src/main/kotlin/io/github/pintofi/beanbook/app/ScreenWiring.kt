@@ -115,6 +115,7 @@ private fun filesActionsOf(
     onDeleteFile = { row -> app.editorController.deleteFile(activeId, row) },
     onDeleteFolder = { entry -> app.editorController.deleteFolder(activeId, entry) },
     onShare = onShareFile,
+    fileFor = { path -> app.workspace.projectDir(activeId).resolve(path) },
     sort = sort,
     onSort = { app.editorController.setSort(it) },
     onInclude = { row -> app.editorController.includeInMain(activeId, row) },

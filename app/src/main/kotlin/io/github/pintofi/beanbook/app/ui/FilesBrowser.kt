@@ -221,3 +221,25 @@ internal fun FileDetails(state: EditorState.Details, onClose: () -> Unit, modifi
         OutlinedButton(onClick = onClose) { Text(stringResource(R.string.files_back_to_list)) }
     }
 }
+
+/** File types the document viewer shows: a PDF, or a picture Android can decode. */
+internal fun isViewable(name: String): Boolean =
+    name.substringAfterLast('.', "").lowercase() in setOf("pdf", "jpg", "jpeg", "png", "webp")
+
+/** The details of a file that is not edited as text, with the document viewer over it for a PDF or a picture. */
+@Composable
+internal fun FileDetailsOrViewer(
+    state: EditorState.Details,
+    onClose: () -> Unit,
+    actions: FilesActions?,
+    modifier: Modifier = Modifier,
+) {
+    FileDetails(state, onClose, modifier)
+    if (actions != null && state.reason != DetailsReason.GONE && isViewable(state.entry.name)) {
+        DocumentViewer(
+            file = actions.fileFor(state.entry.relativePath),
+            onShare = { actions.onShare(FolderRow(state.entry)) },
+            onDismiss = onClose,
+        )
+    }
+}
