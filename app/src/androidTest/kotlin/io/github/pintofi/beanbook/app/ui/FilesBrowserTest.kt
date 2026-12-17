@@ -113,10 +113,10 @@ class FilesBrowserTest {
     }
 
     @Test fun aFileThatCannotBeEditedShowsItsDetailsAndWhy() {
-        show(state = EditorState.Details(entry("files/scan.pdf", size = 2_500_000), DetailsReason.NOT_TEXT))
+        show(state = EditorState.Details(entry("files/scan.bin", size = 2_500_000), DetailsReason.NOT_TEXT))
 
-        compose.onNodeWithText("scan.pdf").assertIsDisplayed()
-        compose.onNodeWithText("Beanbook can't edit this file, because it is not plain text.").assertIsDisplayed()
+        compose.onNodeWithText("scan.bin").assertIsDisplayed()
+        compose.onNodeWithText("Beanbook can't edit this file, because it is not UTF-8 text and saving would change it.").assertIsDisplayed()
         compose.onNodeWithText("Back to the list").assertIsDisplayed()
     }
 
