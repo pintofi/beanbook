@@ -63,6 +63,7 @@ fun EntryFilesScreen(settings: EntryFilesSettings, modifier: Modifier = Modifier
             }
             ShareRulesSection(settings.shareRules, settings.accounts, settings.onShareRules)
             MessageLayoutsSection(settings.messageLayouts, settings.onMessageLayouts)
+            io.github.pintofi.beanbook.app.capture.TextSendersSection()
             TemplatesSection()
         }
     }

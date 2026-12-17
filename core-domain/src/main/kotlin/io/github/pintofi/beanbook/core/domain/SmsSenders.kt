@@ -1,0 +1,49 @@
+package io.github.pintofi.beanbook.core.domain
+
+/** The senders whose texts are read, and whether reading is on at all. */
+data class SmsSenders(val enabled: Boolean = false, val senders: List<String> = emptyList())
+
+/**
+ * Which texts are read. A text is read only when it comes from a sender the person chose, and never when it carries
+ * a one-time code.
+ */
+object SmsSenderRules {
+    const val MAX_SENDERS = 20
+    const val MAX_SENDER = 30
+
+    private val SENDER = Regex("[A-Za-z0-9+._-]{1,$MAX_SENDER}")
+    private val CODE_AFTER_WORD = Regex(
+        "(?i)\\b(otp|one[- ]?time (?:password|code|pin)|verification code|security code|passcode|password|pin|cvv)\\b" +
+            "[^\\d\\n]{0,20}\\d{4,8}\\b",
+    )
+    private val CODE_BEFORE_WORD = Regex(
+        "(?i)\\b\\d{4,8}\\s+(?:is|=|as)\\s+(?:your|the|ur)\\b[^\\n]{0,30}?" +
+            "\\b(otp|one[- ]?time|verification|security code|passcode|password|pin)\\b",
+    )
+
+    /** The sender as it is kept, or null when it cannot be one (spaces, or nothing). */
+    fun clean(typed: String): String? = typed.trim().takeIf { SENDER.matches(it) }
+
+    /**
+     * Whether [address] is one of [chosen]. Banks send from names such as `VM-HDFCBK` or `AD-HDFCBK-S`: the chosen
+     * name matches the whole address or one whole piece between dashes, so `HDFCBK` matches both and never `HDFC`,
+     * or a name that merely contains it. Case does not matter.
+     */
+    fun matches(chosen: List<String>, address: String?): Boolean {
+        val from = address?.trim().orEmpty()
+        if (from.isEmpty()) return false
+        val pieces = from.split('-')
+        return chosen.any { name -> name.equals(from, ignoreCase = true) || pieces.any { it.equals(name, true) } }
+    }
+
+    /**
+     * Whether [text] carries a one-time code: a code word followed by 4 to 8 digits ("Your OTP is 482913"), or such
+     * digits followed by "is your OTP". A line that only warns ("Never share your OTP") has no code and is not one.
+     */
+    fun carriesCode(text: String): Boolean =
+        CODE_AFTER_WORD.containsMatchIn(text) || CODE_BEFORE_WORD.containsMatchIn(text)
+
+    /** Whether a text from [address] is to be read with the layouts. The code guard comes first. */
+    fun shouldRead(rules: SmsSenders, address: String?, text: String): Boolean =
+        rules.enabled && !carriesCode(text) && matches(rules.senders, address)
+}

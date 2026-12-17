@@ -3,4 +3,24 @@
 
     <!-- Expert only: asked for, never required, so installs and checks the person turns on are not cut short. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- Expert only: asked for at the moment the person turns on reading bank texts, never at install (docs/editions.md). -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
+    <application>
+        <!--
+          Reads texts from the senders the person chose. Off until they turn the feature on; exported only so the
+          system can deliver, and held to the permission only the system has (docs/threat-model.md 3.8b).
+        -->
+        <receiver
+            android:name=".capture.SmsReceiver"
+            android:enabled="false"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+    </application>
 </manifest>
