@@ -161,6 +161,14 @@ class BeancountApplication : Application() {
         )
     }
 
+    /** The layouts that read a bank message, of the open project. */
+    val messageLayoutsState: io.github.pintofi.beanbook.app.engine.MessageLayoutsState by lazy {
+        io.github.pintofi.beanbook.app.engine.MessageLayoutsState(
+            io.github.pintofi.beanbook.core.data.MessageLayoutStore(workspace),
+            appScope,
+        )
+    }
+
     val templatesState: TemplatesState by lazy {
         TemplatesState(TemplateStore(workspace), appScope) {
             io.github.pintofi.beanbook.app.reminders.ReminderWorker.ensure(this)

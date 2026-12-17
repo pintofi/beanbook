@@ -1,0 +1,46 @@
+package io.github.pintofi.beanbook.app.engine
+
+import io.github.pintofi.beanbook.core.data.MessageLayoutStore
+import io.github.pintofi.beanbook.core.domain.MessageLayout
+import io.github.pintofi.beanbook.core.domain.MessageLayouts
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/** The message layouts of the open project; read and written off the main thread, one change at a time. */
+class MessageLayoutsState(private val store: MessageLayoutStore, private val scope: CoroutineScope) {
+    private val _layouts = MutableStateFlow<List<MessageLayout>>(emptyList())
+    val layouts: StateFlow<List<MessageLayout>> = _layouts.asStateFlow()
+
+    private var projectId: String? = null
+    private val changes = Mutex()
+
+    /** Read at once, like the share rules: a share lands in the form as soon as the project is chosen. */
+    fun open(projectId: String) {
+        this.projectId = projectId
+        _layouts.value = store.load(projectId)
+    }
+
+    /** Adds one layout to the open project's, unless there is no room. */
+    fun add(layout: MessageLayout) {
+        val now = _layouts.value
+        if (now.size < MessageLayouts.MAX_LAYOUTS) replace(now + layout)
+    }
+
+    /** Replaces the layouts; what shows is what was kept, so one that is not usable disappears. */
+    fun replace(layouts: List<MessageLayout>) {
+        val id = projectId ?: return
+        _layouts.value = layouts
+        scope.launch {
+            changes.withLock { withContext(Dispatchers.IO) { store.save(id, layouts) } }
+            val loaded = withContext(Dispatchers.IO) { store.load(id) }
+            if (projectId == id) _layouts.value = loaded
+        }
+    }
+}

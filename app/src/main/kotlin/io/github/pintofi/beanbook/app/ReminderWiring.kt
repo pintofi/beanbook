@@ -32,8 +32,17 @@ internal fun MainActivity.sharedPrefill(
             notUsed = getString(R.string.reminder_not_used),
         )
         remote -> SharedPrefill(entry)
-        else -> withShareRule(entry, rules, ledger, onMakeRule)
+        else -> withShareRule(
+            entry, rules, ledger, onMakeRule,
+            (application as BeancountApplication).messageLayoutsState.layouts.value,
+        )
     }
+}
+
+/** What a share needs from the project that was just opened: its rules, and its layouts for bank messages. */
+internal fun MainActivity.openShareState(app: BeancountApplication, projectId: String) {
+    app.shareRulesState.open(projectId)
+    app.messageLayoutsState.open(projectId)
 }
 
 /** Opens the form for an entry the person asked for from Home, in its own project. */

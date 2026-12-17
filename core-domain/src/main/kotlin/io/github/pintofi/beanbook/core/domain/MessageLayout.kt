@@ -57,7 +57,7 @@ object MessageLayouts {
     }
 
     private val WHITESPACE = Regex("\\s+")
-    private val BLANK = Regex("\\{(amount|payee|date|ignore)}")
+    private val BLANK = Regex("\\{(amount|payee|date|ignore)\\}")
     private val DOT_NUMBER = Regex("(?:\\d{1,3}(?:,\\d{2,3})+|\\d+)(?:\\.\\d{1,4})?")
     private val COMMA_NUMBER = Regex("(?:\\d{1,3}(?:\\.\\d{2,3})+|\\d+)(?:,\\d{1,4})?")
 

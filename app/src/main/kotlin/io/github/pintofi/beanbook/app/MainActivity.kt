@@ -293,7 +293,7 @@ class MainActivity : ComponentActivity() {
         mirrorFolder = app.mirror.folderUri
         mirrorEnabled = app.mirror.enabled
         app.templatesState.open(projectId)
-        app.shareRulesState.open(projectId)
+        openShareState(app, projectId)
         app.pluginsState.openProject(app.workspace.projectDir(projectId))
         app.packagesState.refresh()   // shared by every ledger; only needs what is on disk
         app.scriptRunner.onProjectOpened(app.workspace.mainFile(projectId))
