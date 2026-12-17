@@ -114,4 +114,5 @@ internal fun TextSendersSection() {
         }
     }
     if (refused && !hasPermission) MessageBox(stringResource(R.string.texts_refused), kind = NoticeKind.ERROR)
+    NotificationAppsSection()
 }

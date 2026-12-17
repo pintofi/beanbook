@@ -38,6 +38,16 @@ Add opens the form in that entry's ledger, filled in from the layout; you still 
 are never stored, and what waits is kept for 7 days, at most 20 entries, and is not in a backup. The Play edition does
 not read texts.
 
+### Notifications from your bank's app (Expert edition)
+
+Some banks send a notification instead of a text. Under Bank app notifications, in the same place, press Choose apps,
+tick the banking apps, and turn on Read app notifications. Android then sends you to its Notification access page to
+allow Beanbook there; without that nothing is read. Only notifications from the apps you ticked are opened, and the
+rest are never looked at. They are read the same way as texts: one with a code in it is skipped, a layout must fit it,
+and the result waits under Ready to add. A bank that sends both a text and a notification for one payment is added
+once (same amount, currency, direction and date within 15 minutes). Switch it off, or take Beanbook off the Notification
+access page, to stop. The Play edition does not read notifications.
+
 ## Rules for shared text
 
 A rule is some words and an account: shared text that contains the words (any case) gets that

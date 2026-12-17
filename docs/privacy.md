@@ -29,8 +29,9 @@ your browser, on Ko-fi, and the app learns nothing about it.
   clears the cache.
 - **Backups**, written where you choose, encrypted with your passphrase if you ask for that.
 - **Settings**, including your theme.
-- **Bank messages a layout has read** (Expert edition, only if you turn on Read bank texts): the amount, payee and date,
-  for up to 7 days and 20 entries, until you add or dismiss them. The text and its sender are never kept.
+- **Bank messages a layout has read** (Expert edition, only if you turn on Read bank texts or Read app notifications):
+  the amount, payee and date, for up to 7 days and 20 entries, until you add or dismiss them. The text, its sender and
+  the notification are never kept, and notifications of apps you did not choose are not read.
 - **One date**: when the app was first opened, so the single mention of donations comes after
   a week (Expert edition), and whether you have answered it.
 - **A password for your own server, if you set one.** Encrypted with a key held in the Android

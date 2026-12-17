@@ -174,6 +174,11 @@ class BeancountApplication : Application() {
         io.github.pintofi.beanbook.core.data.SmsSenderStore(workspace)
     }
 
+    /** The apps whose notifications are read, and whether that is on (Expert only reads notifications). */
+    val notificationAppStore: io.github.pintofi.beanbook.core.data.NotificationAppStore by lazy {
+        io.github.pintofi.beanbook.core.data.NotificationAppStore(workspace)
+    }
+
     /** Bank messages that a layout read and that wait to be added. */
     val captureInboxState: io.github.pintofi.beanbook.app.capture.CaptureInboxState by lazy {
         io.github.pintofi.beanbook.app.capture.CaptureInboxState(

@@ -107,6 +107,7 @@ The diagram draws the Compose UI and CPython in one box. The engine runs in its 
 | B4 | WebView ↔ loopback Fava | both | Origin allowlist, per-process bearer token, no file access, no JS bridge |
 | B5 | App ↔ remote Fava | both | HTTPS only, strict cert validation, no bypass path in any build |
 | B6 | Engine ↔ user plugin code (expert) | in | **Not a security boundary**: same process, same privileges. Documented as such. |
+| B7 | Other apps and the radio ↔ capture inbox (expert) | in | Text receiver (`BROADCAST_SMS`) and notification listener (`BIND_NOTIFICATION_LISTENER_SERVICE`) are disabled until the person turns them on; both feed one entry point that applies the sender or app list and the one-time-code guard first, then keeps parsed fields only. Nothing reaches a ledger without Save. |
 
 Detailed adversary analysis: [threat-model.md](threat-model.md).
 

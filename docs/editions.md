@@ -14,6 +14,7 @@ opens unchanged in the other, and in desktop Beancount.
 | Optional package downloads | None; a plugin can be added from a file | User-confirmed, or automatic if you turn on installing updates by themselves; the in-app list installs plugins instead |
 | App updates | Google Play | Signed package, confirmed by you |
 | Read bank texts (`RECEIVE_SMS`, asked for when you turn it on) | Not offered | Off until you turn it on, from senders you list |
+| Read notifications of banking apps (Notification access) | Not offered | Off until you turn it on, from apps you choose |
 
 Everything not in that table is shared: reports, editing, documents, backups, remote mode,
 plugins and scripts.

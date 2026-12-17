@@ -9,4 +9,13 @@
     <string name="texts_sender_add">Add</string>
     <string name="texts_sender_remove">Remove %1$s</string>
     <string name="texts_sender_full">You can list up to %1$d senders.</string>
+    <string name="apps_heading">Bank app notifications</string>
+    <string name="apps_note">Notifications from the apps you choose are read with your layouts. One with a code in it is never read, and none is kept.</string>
+    <string name="apps_switch">Read app notifications</string>
+    <string name="apps_access">Allow Beanbook under Notification access in the phone\'s settings.</string>
+    <string name="apps_choose">Choose apps</string>
+    <string name="apps_search">Search apps</string>
+    <string name="apps_done">Done</string>
+    <string name="apps_remove">Remove %1$s</string>
+    <string name="apps_full">You can choose up to %1$d apps.</string>
 </resources>
