@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
 import android.text.format.DateUtils
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,10 +28,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.NoteAdd
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,7 +49,11 @@ import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.engine.FileProblem
 import io.github.pintofi.beanbook.app.engine.FileProblemNotice
 import io.github.pintofi.beanbook.core.data.FileTrash
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import io.github.pintofi.beanbook.core.data.FolderEntry
+import io.github.pintofi.beanbook.core.data.SearchResult
 
 /** What the folder browser can do to the files it lists, and what it knows about the trash. */
 class FilesActions(
@@ -56,6 +63,8 @@ class FilesActions(
     val onDeleteFolder: (FolderEntry) -> Unit,
     val onShare: (FolderRow) -> Unit,
     val onInclude: (FolderRow) -> Unit,
+    val search: (query: String) -> SearchResult,
+    val onOpenAt: (relativePath: String, line: Int) -> Unit,
     val onTransfer: (row: FolderRow, toFolder: String, name: String, copy: Boolean) -> Unit,
     val listFolders: () -> List<String>,
     val trash: List<FileTrash.Item>,
@@ -71,12 +80,18 @@ private enum class NameFor { FILE, FOLDER }
 
 /** New file, New folder and Trash, acting on the folder shown. */
 @Composable
-internal fun FilesToolbar(path: String, actions: FilesActions, onOpenTrash: () -> Unit) {
+internal fun FilesToolbar(
+    path: String,
+    actions: FilesActions,
+    onOpenTrash: () -> Unit,
+    onOpenSearch: () -> Unit,
+) {
     var naming by rememberSaveable { mutableStateOf<NameFor?>(null) }
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.End,
     ) {
+        ToolbarIcon(Icons.Outlined.Search, R.string.files_search, onOpenSearch)
         ToolbarIcon(Icons.Outlined.NoteAdd, R.string.files_new_file) { naming = NameFor.FILE }
         ToolbarIcon(Icons.Outlined.CreateNewFolder, R.string.files_new_folder) { naming = NameFor.FOLDER }
         ToolbarIcon(Icons.Outlined.DeleteOutline, R.string.files_trash, onOpenTrash)
@@ -356,3 +371,62 @@ private const val WHEN = DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIM
 /** A Beancount file the ledger does not read, that is not a conflict copy: one the main file could include. */
 private fun FolderRow.canInclude() = !entry.isFolder && !isMain && !readByLedger &&
     entry.name.endsWith(".beancount") && !entry.name.contains(".conflict-")
+
+/** A search box over every text file of the ledger, with the matching lines; a tap opens the file at that line. */
+@Composable
+internal fun SearchResults(actions: FilesActions, modifier: Modifier = Modifier) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var result by remember { mutableStateOf<SearchResult?>(null) }
+    LaunchedEffect(query) {
+        if (query.isBlank()) {
+            result = null
+            return@LaunchedEffect
+        }
+        delay(300)
+        result = withContext(Dispatchers.IO) { actions.search(query) }
+    }
+    Column(modifier.fillMaxSize()) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text(stringResource(R.string.files_search_label)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+        )
+        val found = result
+        when {
+            found == null -> Unit
+            found.hits.isEmpty() -> Text(
+                stringResource(R.string.files_search_none),
+                modifier = Modifier.padding(horizontal = 16.dp),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            else -> LazyColumn(Modifier.fillMaxSize()) {
+                items(found.hits, key = { "${it.relativePath}:${it.line}" }) { hit ->
+                    Column(
+                        Modifier.fillMaxWidth()
+                            .clickable(role = Role.Button) { actions.onOpenAt(hit.relativePath, hit.line) }
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    ) {
+                        Text(
+                            "${hit.relativePath}:${hit.line}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(hit.snippet, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                    }
+                    HorizontalDivider()
+                }
+                if (found.truncated) {
+                    item {
+                        Text(
+                            stringResource(R.string.files_search_more),
+                            modifier = Modifier.padding(16.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
