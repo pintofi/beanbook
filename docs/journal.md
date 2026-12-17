@@ -15,11 +15,12 @@ The Journal lists every entry in your ledger, newest first, with its postings. I
 
 **Filters** combines these. The button shows how many are on.
 
-- **Period**: a year, month, quarter or range. Examples: `2024`, `2024-03`, `2024-Q1`, `FY2024`, `2024-01-15 to 2024-03-10`.
+- **Period**: type one, or tap **Choose a period** to pick a day, a range of days, a week, a month or a year. Examples: `2024`, `2024-03`, `2024-Q1`, `FY2024`, `2024-01-15 to 2024-03-10`.
 - **Text**: searches payees, descriptions and notes.
 - **Tags and links**: `#trip` keeps entries with that tag, `-#reimbursed` leaves them out, `^invoice-4411` matches a link.
 - **Amount**: `>100`, `>=100`, `<50`, `<=50` or `=12.5`.
 - **Account**: entries with a posting to an account whose name contains the text.
+- **Payee**: entries whose payee contains the text. The ledger's payees are suggested as you type.
 - **Flags and errors**: show only **Errors**, **Pending** (`!`) or **Other flags**.
 
 These are Fava's filters, so Fava's own pages explain every case: [filter syntax](https://github.com/beancount/fava/blob/v1.30.15/src/fava/help/filters.md).

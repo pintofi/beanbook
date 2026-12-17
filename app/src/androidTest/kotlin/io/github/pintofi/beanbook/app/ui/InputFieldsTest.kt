@@ -167,9 +167,10 @@ class InputFieldsTest {
         }
 
         compose.onNodeWithText("Corner Coffee · Corner Coffee visit").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Filters: period, text, tags, amount and account").performClick()
-        compose.onNodeWithContentDescription("Search entries in the sheet").performScrollTo().performTextInput("garage")
-        compose.onNodeWithText("Done").performScrollTo().performClick()
+        // The search box is on the page beside Filters, and narrows the list as it is typed.
+        compose.onNodeWithContentDescription("Search entries by date, payee, description or account")
+            .performTextInput("garage")
+        compose.waitForIdle()
 
         compose.onAllNodesWithText("Corner Coffee · Corner Coffee visit").assertCountEqualsZero()
         compose.onNodeWithText("City Garage · City Garage visit").assertIsDisplayed()

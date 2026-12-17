@@ -32,6 +32,8 @@ data class ViewRequest(
  * @property query words that must each appear in an entry (date, payee, narration, tags, links,
  *   accounts, figures), as the journal's search has always read them. This is Beanbook's own live
  *   search, not Fava's.
+ * @property payee part of a payee name: only entries whose payee contains it are listed, and the figures are
+ *   worked out again from them, as for [query]. Beanbook's own, not Fava's text filter.
  * @property account part of an account name: only entries with a posting to a matching account are listed,
  *   and Balances lists only the matching accounts. Beanbook's own, not Fava's account filter.
  */
@@ -39,12 +41,14 @@ data class EntryFilter(
     val query: String = "",
     val account: String = "",
     val view: ViewRequest = ViewRequest(),
+    val payee: String = "",
 ) {
 
-    val isActive: Boolean get() = query.isNotBlank() || account.isNotBlank() || view.isActive
+    val isActive: Boolean get() = query.isNotBlank() || account.isNotBlank() || payee.isNotBlank() || view.isActive
 
     fun matches(entry: JournalEntry): Boolean =
         (query.isBlank() || entry.matches(query)) &&
+            (payee.isBlank() || entry.payee.orEmpty().contains(payee.trim(), ignoreCase = true)) &&
             (account.isBlank() || entry.postings.any { it.account.contains(account.trim(), ignoreCase = true) })
 }
 
@@ -92,11 +96,11 @@ fun LedgerSnapshot.filteredBy(filter: EntryFilter, answer: ViewAnswer? = null): 
         answer is ViewAnswer.Ready && answer.request == filter.view && answer.describes(this) -> viewed(answer)
         else -> return copy(journal = emptyList(), accounts = emptyList())
     }
-    if (filter.query.isBlank() && filter.account.isBlank()) return base
+    if (filter.query.isBlank() && filter.account.isBlank() && filter.payee.isBlank()) return base
     val kept = base.journal.filter(filter::matches)
     return base.copy(
         journal = kept,
-        accounts = if (filter.query.isBlank()) base.accounts else TagBalances.of(kept),
+        accounts = if (filter.query.isBlank() && filter.payee.isBlank()) base.accounts else TagBalances.of(kept),
     )
 }
 

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Filters has a period picker (day, range, week, month or year) and a payee filter, and the search box sits beside Filters again. ([#653])
 - A folder in Files can be renamed or moved with its contents. ([#651])
 - A Python file in Files can be run as a script from its menu. ([#648])
 - Home's "This year" follows the ledger's fiscal year end. ([#647])
@@ -613,3 +614,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#647]: https://github.com/pintofi/beanbook/issues/647
 [#648]: https://github.com/pintofi/beanbook/issues/648
 [#651]: https://github.com/pintofi/beanbook/issues/651
+[#653]: https://github.com/pintofi/beanbook/issues/653
