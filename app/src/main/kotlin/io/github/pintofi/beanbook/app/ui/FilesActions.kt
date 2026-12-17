@@ -68,6 +68,7 @@ class FilesActions(
     val onShare: (FolderRow) -> Unit,
     val fileFor: (relativePath: String) -> java.io.File,
     val onInclude: (FolderRow) -> Unit,
+    val onRun: (FolderRow) -> Unit,
     val sort: FileSort,
     val onSort: (FileSort) -> Unit,
     val search: (query: String) -> SearchResult,
@@ -165,6 +166,7 @@ internal fun RowMenu(row: FolderRow, actions: FilesActions) {
     var confirming by rememberSaveable { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
     var transferring by rememberSaveable { mutableStateOf(false) }
+    var running by rememberSaveable { mutableStateOf(false) }
     val entry = row.entry
     Row {
         IconButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -185,6 +187,15 @@ internal fun RowMenu(row: FolderRow, actions: FilesActions) {
                         onClick = {
                             open = false
                             actions.onInclude(row)
+                        },
+                    )
+                }
+                if (entry.name.endsWith(".py", ignoreCase = true)) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.files_run_script)) },
+                        onClick = {
+                            open = false
+                            running = true
                         },
                     )
                 }
@@ -224,6 +235,20 @@ internal fun RowMenu(row: FolderRow, actions: FilesActions) {
         )
     }
     if (transferring) TransferDialog(row, actions) { transferring = false }
+    if (running) {
+        AlertDialog(
+            onDismissRequest = { running = false },
+            title = { Text(stringResource(R.string.files_run_title, entry.name)) },
+            text = { Text(stringResource(R.string.files_run_body)) },
+            confirmButton = {
+                Button(onClick = {
+                    running = false
+                    actions.onRun(row)
+                }) { Text(stringResource(R.string.files_run_action)) }
+            },
+            dismissButton = { OutlinedButton(onClick = { running = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     if (confirming) {
         ConfirmRemoval(
             title = stringResource(R.string.files_delete_title, entry.name),

@@ -254,6 +254,10 @@
     <string name="files_sort_size">Size</string>
     <string name="files_sort_reverse">Reverse order</string>
     <string name="files_sort_folders_first">Folders first</string>
+    <string name="files_run_script">Run as script</string>
+    <string name="files_run_title">Run %1$s?</string>
+    <string name="files_run_body">It runs once on this ledger and is not sandboxed: it can read and change anything the app can reach. Read it first if you did not write it.</string>
+    <string name="files_run_action">Run</string>
     <string name="files_include">Include in the main file</string>
     <string name="files_problem_included">The main file already includes this file.</string>
     <string name="files_problem_failed">That did not work. %1$s</string>
