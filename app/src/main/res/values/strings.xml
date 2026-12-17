@@ -244,6 +244,10 @@
     <string name="files_problem_open">Close the file first.</string>
     <string name="files_problem_not_empty">Delete the files in the folder first.</string>
     <string name="files_problem_something_there">A file with that name is already in that place.</string>
+    <string name="files_search">Search in files</string>
+    <string name="files_search_label">Search the ledger\'s files</string>
+    <string name="files_search_none">Nothing found.</string>
+    <string name="files_search_more">Showing the first matches. Search for more to narrow them down.</string>
     <string name="files_include">Include in the main file</string>
     <string name="files_problem_included">The main file already includes this file.</string>
     <string name="files_problem_failed">That did not work. %1$s</string>

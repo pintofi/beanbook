@@ -174,7 +174,7 @@ class EditorController(
      * Every file must be UTF-8 text so that saving cannot change it; a file Beancount does not read must
      * also be of a sensible size.
      */
-    fun open(projectId: String, entry: FolderEntry, ledgerFiles: Set<String>) {
+    fun open(projectId: String, entry: FolderEntry, ledgerFiles: Set<String>, line: Int? = null) {
         scope.launch {
             val absolute = File(workspace.projectDir(projectId), entry.relativePath)
             val file = EditableFile(
@@ -200,11 +200,18 @@ class EditorController(
                 _state.value = EditorState.Details(entry, reason)
                 return@launch
             }
-            open(projectId, file)
+            open(projectId, file, line)
         }
     }
 
-    private fun open(projectId: String, file: EditableFile) {
+    /** Opens the file at [relativePath] with the caret on [line], for a search result. */
+    fun openAt(projectId: String, relativePath: String, line: Int, ledgerFiles: Set<String>) {
+        val file = File(workspace.projectDir(projectId), relativePath)
+        val entry = FolderEntry(file.name, relativePath, false, file.length(), file.lastModified())
+        open(projectId, entry, ledgerFiles, line)
+    }
+
+    private fun open(projectId: String, file: EditableFile, line: Int? = null) {
         scope.launch {
             val onDisk = withContext(Dispatchers.IO) { File(file.absolutePath) }
             val currentSha = withContext(Dispatchers.IO) { WriteJournal.sha256(onDisk) }
@@ -220,6 +227,7 @@ class EditorController(
                 // A draft taken against an older version of the file: restoring it blindly
                 // would revert whatever changed in between, so the UI says so.
                 draftIsStale = draft?.isStaleAgainst(currentSha) == true,
+                startLine = line,
             )
             _checks.value = EditorChecks()
             scheduleCheck(projectId, file, draft?.text ?: diskText, 0L, atOpen = true)

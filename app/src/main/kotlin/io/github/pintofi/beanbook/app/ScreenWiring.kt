@@ -70,7 +70,9 @@ private fun MainActivity.editorUiOf(
             else io.github.pintofi.beanbook.core.data.MirrorState(app.workspace).read(activeId)
         }
     },
-    filesActions = filesActionsOf(app, activeId, trash, problem) { row -> shareLedgerFile(app, activeId, row.entry) },
+    filesActions = filesActionsOf(app, activeId, trash, problem, ledger?.includedFiles.orEmpty().toSet()) { row ->
+        shareLedgerFile(app, activeId, row.entry)
+    },
     onOpenFile = { entry -> app.editorController.open(activeId, entry, ledger?.includedFiles.orEmpty().toSet()) },
     onCloseFile = { app.editorController.close(activeId) },
     onTextChanged = { text -> app.editorController.updateText(activeId, text) },
@@ -102,6 +104,7 @@ private fun filesActionsOf(
     activeId: String,
     trash: List<io.github.pintofi.beanbook.core.data.FileTrash.Item>,
     problem: io.github.pintofi.beanbook.app.engine.FileProblemNotice?,
+    ledgerFiles: Set<String>,
     onShareFile: (io.github.pintofi.beanbook.app.ui.FolderRow) -> Unit,
 ) = io.github.pintofi.beanbook.app.ui.FilesActions(
     onCreateFile = { folder, name -> app.editorController.createFile(activeId, folder, name) },
@@ -110,6 +113,15 @@ private fun filesActionsOf(
     onDeleteFolder = { entry -> app.editorController.deleteFolder(activeId, entry) },
     onShare = onShareFile,
     onInclude = { row -> app.editorController.includeInMain(activeId, row) },
+    search = { query ->
+        io.github.pintofi.beanbook.core.data.FolderSearch.search(
+            app.workspace.projectDir(activeId),
+            query,
+            (ledgerFiles + app.workspace.mainFile(activeId).absolutePath)
+                .mapNotNull { runCatching { java.io.File(it).canonicalPath }.getOrNull() }.toSet(),
+        )
+    },
+    onOpenAt = { path, line -> app.editorController.openAt(activeId, path, line, ledgerFiles) },
     onTransfer = { row, folder, name, copy -> app.editorController.transfer(activeId, row, folder, name, copy) },
     listFolders = { io.github.pintofi.beanbook.core.data.FolderListing.folders(app.workspace.projectDir(activeId)) },
     trash = trash,

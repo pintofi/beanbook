@@ -87,6 +87,8 @@ sealed interface EditorState {
         val baseSha: String,
         val restoredDraft: Boolean,
         val draftIsStale: Boolean,
+        /** A line to put the caret on and scroll to when the file opens (from a search result). */
+        val startLine: Int? = null,
     ) : EditorState
 
     /** A file that is not opened for editing, with the reason, so the screen can say what it is. */
@@ -129,13 +131,17 @@ fun RawEditorScreen(
     // The folder shown is kept across rotation and a restarted process, as a path from the ledger's folder.
     var path by rememberSaveable { mutableStateOf("") }
     var inTrash by rememberSaveable { mutableStateOf(false) }
+    var inSearch by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(inTrash) { if (inTrash) actions?.onShowTrash() }
     LaunchedEffect(path) { onShowFolder(path) }
     // Back reads as one step at a time: out of the file, then up a folder, and only then out of the page.
-    androidx.activity.compose.BackHandler(enabled = state != EditorState.Idle || path.isNotEmpty() || inTrash) {
+    androidx.activity.compose.BackHandler(
+        enabled = state != EditorState.Idle || path.isNotEmpty() || inTrash || inSearch,
+    ) {
         when {
             state != EditorState.Idle -> onClose()
             inTrash -> inTrash = false
+            inSearch -> inSearch = false
             else -> path = path.substringBeforeLast('/', "")
         }
     }
@@ -149,6 +155,8 @@ fun RawEditorScreen(
     val browser: @Composable (Modifier) -> Unit = { m ->
         if (inTrash && actions != null) {
             TrashList(actions, m)
+        } else if (inSearch && actions != null) {
+            SearchResults(actions, m)
         } else FolderBrowser(
             folder = shown,
             onShowFolder = { path = it },
@@ -156,6 +164,7 @@ fun RawEditorScreen(
             modifier = m,
             actions = actions,
             onOpenTrash = { inTrash = true },
+            onOpenSearch = { inSearch = true },
             header = {
                 if (errors.isNotEmpty()) ErrorBanner(errors)
                 message?.let { MessageBox(it) }
@@ -296,6 +305,13 @@ private fun Editor(
     var confirmingSave by remember { mutableStateOf(false) }
     val newErrors = state.file.ledger && checks.lines > checks.atOpen
     var showErrorScroll by remember { mutableStateOf<(Int) -> Unit>({}) }
+    LaunchedEffect(state.file.absolutePath, state.startLine) {
+        val line = state.startLine ?: return@LaunchedEffect
+        field = TextFieldValue(state.text, TextRange(TextFind.offsetOfLine(state.text, line)))
+        // The text has not been laid out yet in the frame that opened it.
+        kotlinx.coroutines.delay(150)
+        showErrorScroll(line)
+    }
     fun showError() {
         val first = problems.firstOrNull()?.line ?: return
         field = value.copy(selection = TextRange(TextFind.offsetOfLine(value.text, first)))

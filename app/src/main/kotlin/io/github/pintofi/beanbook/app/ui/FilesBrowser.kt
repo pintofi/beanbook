@@ -60,12 +60,13 @@ internal fun FolderBrowser(
     modifier: Modifier = Modifier,
     actions: FilesActions? = null,
     onOpenTrash: () -> Unit = {},
+    onOpenSearch: () -> Unit = {},
     header: @Composable () -> Unit = {},
 ) {
     Column(modifier.fillMaxSize()) {
         header()
         if (actions != null) {
-            FilesToolbar(folder?.path.orEmpty(), actions, onOpenTrash)
+            FilesToolbar(folder?.path.orEmpty(), actions, onOpenTrash, onOpenSearch)
             FileProblemDialog(actions.problem, actions.onClearProblem)
         }
         Breadcrumb(folder?.path.orEmpty(), onShowFolder)
