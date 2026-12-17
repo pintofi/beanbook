@@ -189,7 +189,7 @@ fun RawEditorScreen(
                         modifier = Modifier.padding(24.dp),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    is EditorState.Details -> FileDetails(state, onClose)
+                    is EditorState.Details -> FileDetailsOrViewer(state, onClose, actions)
                     is EditorState.Editing -> Editor(
                         state = state,
                         errors = errors,
@@ -210,7 +210,7 @@ fun RawEditorScreen(
 
     when (state) {
         EditorState.Idle -> browser(modifier)
-        is EditorState.Details -> FileDetails(state, onClose, modifier)
+        is EditorState.Details -> FileDetailsOrViewer(state, onClose, actions, modifier)
         is EditorState.Editing -> Editor(
             state = state,
             errors = errors,

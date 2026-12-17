@@ -66,6 +66,7 @@ class FilesActions(
     val onDeleteFile: (FolderRow) -> Unit,
     val onDeleteFolder: (FolderEntry) -> Unit,
     val onShare: (FolderRow) -> Unit,
+    val fileFor: (relativePath: String) -> java.io.File,
     val onInclude: (FolderRow) -> Unit,
     val sort: FileSort,
     val onSort: (FileSort) -> Unit,
@@ -93,7 +94,7 @@ internal fun FilesToolbar(
     onOpenSearch: () -> Unit,
 ) {
     var naming by rememberSaveable { mutableStateOf<NameFor?>(null) }
-    var sorting by rememberSaveable { mutableStateOf(false) }
+    var sorting by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
         horizontalArrangement = Arrangement.End,
