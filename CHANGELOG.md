@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The Expert edition can read bank texts from senders you list in More → Entry files: one a layout fits waits under Ready to add on Home, with a notice that shows no amount. Android asks to allow texts when you turn it on. ([#662])
 - Bank message layouts are included in backups and come back on restore. ([#660])
 - Making a layout from a shared bank message: tap the parts that change, name it, and the next message like it arrives with its amount, payee and date filled in. Layouts are listed in More → Entry files. ([#659])
 - Filters has a period picker (day, range, week, month or year) and a payee filter, and the search box sits beside Filters again. ([#653])
@@ -619,3 +620,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#653]: https://github.com/pintofi/beanbook/issues/653
 [#659]: https://github.com/pintofi/beanbook/issues/659
 [#660]: https://github.com/pintofi/beanbook/issues/660
+[#662]: https://github.com/pintofi/beanbook/issues/662
