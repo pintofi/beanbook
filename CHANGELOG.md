@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A Python file in Files can be run as a script from its menu. ([#648])
 - Home's "This year" follows the ledger's fiscal year end. ([#647])
 - A PDF or picture in Files opens in the document viewer. ([#646])
 - Files can be sorted by name, date or size, with folders first or mixed in. ([#645])
@@ -609,3 +610,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#645]: https://github.com/pintofi/beanbook/issues/645
 [#646]: https://github.com/pintofi/beanbook/issues/646
 [#647]: https://github.com/pintofi/beanbook/issues/647
+[#648]: https://github.com/pintofi/beanbook/issues/648
