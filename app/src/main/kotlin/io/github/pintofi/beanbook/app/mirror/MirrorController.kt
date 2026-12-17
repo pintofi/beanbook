@@ -274,17 +274,33 @@ class MirrorController(
         // up by path. The folder's links are walked only when something known there changed: that is the only
         // way a new link appears, and the walk reads every ledger file over the provider.
         val externalFiles = externals.known(root, MirrorPlan.knownPaths(local, lastSynced))
-        val external = externalFiles.mapValues { (path, document) -> hash(path, document, cache) }.toMutableMap()
+        // A file in the folder that cannot be read is left out of this pass on both sides. Leaving it out of the
+        // folder's side alone would look like "deleted there" and remove the copy here.
+        val unreadable = mutableMapOf<String, String>()
+        val external = mutableMapOf<String, String>()
+        @Suppress("TooGenericExceptionCaught") // a provider can fail a read in any way
+        fun hashed(path: String, document: DocumentFile) {
+            try {
+                external[path] = hash(path, document, cache)
+            } catch (e: SecurityException) {
+                throw e
+            } catch (e: Exception) {
+                unreadable[path] = e.message ?: "it could not be read"
+            }
+        }
+        externalFiles.forEach { (path, document) -> hashed(path, document) }
         if (MirrorPlan.linksMayHaveChanged(external, lastSynced)) {
             for ((path, document) in externals.linked(root, workspace.rootPath(projectId))) {
                 if (path !in externalFiles) {
                     externalFiles[path] = document
-                    external[path] = hash(path, document, cache)
+                    hashed(path, document)
                 }
             }
         }
         cache.retain(local.keys.map { "$LOCAL$it" }.toSet() + externalFiles.keys.map { "$EXTERNAL$it" })
-        val plan = MirrorPlan.plan(local, external, state.read(projectId))
+        val skipped = unreadable.keys
+        val planLocal = local - skipped
+        val plan = MirrorPlan.plan(planLocal, external, state.read(projectId) - skipped)
         Diagnostics.i(TAG, describePlan(plan, local.size, external.size))
 
         val synced = state.read(projectId).toMutableMap()
@@ -293,14 +309,17 @@ class MirrorController(
         // Files that already match on both sides are recorded, so a lost state file heals
         // itself on the next pass instead of re-copying everything for ever; a record for a
         // file gone from both sides is dropped.
-        val agreed = MirrorPlan.agreed(local, external, synced)
+        val agreed = MirrorPlan.agreed(planLocal, external, synced)
         synced.clear()
         synced.putAll(agreed)
+        // What was recorded for a file left out of this pass stays as it was.
+        synced.putAll(state.read(projectId).filterKeys { it in skipped })
+        unreadable.forEach { (path, why) -> refused += "$path: the folder's app could not read it ($why)" }
 
         var done = 0
         val total = plan.actions.size
         _status.value = if (total == 0) MirrorStatus.Comparing else MirrorStatus.Copying(0, total)
-        plan.actions.forEach { action ->
+        refused += MirrorApply.each(plan.actions, { it.path }) { action ->
             when (action) {
                 is MirrorAction.PushOut -> {
                     write(root, action.path, File(projectDir, action.path).readBytes())

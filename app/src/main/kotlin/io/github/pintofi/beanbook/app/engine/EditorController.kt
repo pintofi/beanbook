@@ -99,6 +99,9 @@ class EditorController(
 
     private var folderJob: Job? = null
     private var reshow: () -> Unit = {}
+
+    /** Reads the folder being shown again, for a change made outside Files (a mirror pass). */
+    fun refresh() = reshow()
     private var lastLedgerFiles: Set<String> = emptySet()
     private val trash = FileTrash(workspace)
 
