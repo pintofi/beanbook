@@ -176,6 +176,25 @@
             On GitHub Releases, pick the arm64-v8a file for most phones. A universal APK is listed too.
           </p>
           <div class="callout">
+            <strong>Android says &ldquo;App blocked to protect your device&rdquo;?</strong>
+            <p>
+              The Expert edition can read bank texts and banking-app notifications, both off until you turn them
+              on, and Google Play Protect can refuse an app that declares those permissions when it is installed from
+              a file. Install it from a computer with <code>adb install</code>, or pause
+              &ldquo;Scan apps with Play Protect&rdquo; in the Play Store while you install, then turn it back on.
+              On Android 13 and later, also choose &ldquo;Allow restricted settings&rdquo; in the app&rsquo;s App
+              info. The steps are in
+              <a href="https://github.com/pintofi/beanbook/blob/main/docs/install-and-updates.md#if-android-blocks-the-install">the install guide</a>.
+            </p>
+          </div>
+          <div class="callout">
+            <strong>Updates with Obtainium.</strong>
+            <p>
+              In <a href="https://github.com/ImranR98/Obtainium">Obtainium</a>, add
+              <code>https://github.com/pintofi/beanbook</code> and set the APK filter to <code>arm64-v8a</code>.
+            </p>
+          </div>
+          <div class="callout">
             <strong>Optional libraries use more space.</strong>
             <p>
               The Expert edition downloads extra Python libraries only when you
