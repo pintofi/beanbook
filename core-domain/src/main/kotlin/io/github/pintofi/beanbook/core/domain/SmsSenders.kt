@@ -11,7 +11,6 @@ object SmsSenderRules {
     const val MAX_SENDERS = 20
     const val MAX_SENDER = 30
 
-    private val SENDER = Regex("[A-Za-z0-9+._-]{1,$MAX_SENDER}")
     private val CODE_AFTER_WORD = Regex(
         "(?i)\\b(otp|one[- ]?time (?:password|code|pin)|verification code|security code|passcode|password|pin|cvv)\\b" +
             "[^\\d\\n]{0,20}\\d{4,8}\\b",
@@ -21,8 +20,14 @@ object SmsSenderRules {
             "\\b(otp|one[- ]?time|verification|security code|passcode|password|pin)\\b",
     )
 
-    /** The sender as it is kept, or null when it cannot be one (spaces, or nothing). */
-    fun clean(typed: String): String? = typed.trim().takeIf { SENDER.matches(it) }
+    /**
+     * The sender as it is kept, or null when it cannot be one: nothing, too long, or holding a control or invisible
+     * format character. Letters, digits, spaces and every symbol are fine, since a sender may be any text.
+     */
+    fun clean(typed: String): String? = typed.trim().takeIf { name ->
+        name.isNotEmpty() && name.length <= MAX_SENDER &&
+            name.none { it.isISOControl() || Character.getType(it) == Character.FORMAT.toInt() }
+    }
 
     /**
      * Whether [address] is one of [chosen]. Banks send from names such as `VM-HDFCBK` or `AD-HDFCBK-S`: the chosen

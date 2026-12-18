@@ -12,14 +12,17 @@ enum class Direction { OUT, IN }
 /** How a message writes its numbers: `1,234.50` (and `1,23,456.00`), or `1.234,50`. */
 enum class NumberStyle { DOT_DECIMAL, COMMA_DECIMAL }
 
-/** How a message writes its dates. Java pattern (u, not y, so strict parsing works); month names are English. */
+/**
+ * How a message writes its dates. Java pattern (u, not y, so strict parsing works); month names are English. A day
+ * or month written with one digit or two ("4-Dec-26", "04-Dec-26") is the same style.
+ */
 enum class DateStyle(val pattern: String) {
-    YEAR_MONTH_DAY("uuuu-MM-dd"),
-    DAY_MONTH_YEAR_DASH("dd-MM-uuuu"),
-    DAY_MONTH_YEAR_SLASH("dd/MM/uuuu"),
-    MONTH_DAY_YEAR_SLASH("MM/dd/uuuu"),
-    DAY_MONTH_NAME_YEAR("dd-MMM-uu"),
-    DAY_MONTH_NAME_LONG_YEAR("dd-MMM-uuuu"),
+    YEAR_MONTH_DAY("uuuu-M-d"),
+    DAY_MONTH_YEAR_DASH("d-M-uuuu"),
+    DAY_MONTH_YEAR_SLASH("d/M/uuuu"),
+    MONTH_DAY_YEAR_SLASH("M/d/uuuu"),
+    DAY_MONTH_NAME_YEAR("d-MMM-uu"),
+    DAY_MONTH_NAME_LONG_YEAR("d-MMM-uuuu"),
 }
 
 /**
@@ -75,7 +78,12 @@ object MessageLayouts {
 
     /** Squeezed, but a space at either end stays, so "on" between blanks is the word and not the end of "AMAZON". */
     private fun edged(text: String): String =
-        (if (text.first().isWhitespace()) " " else "") + squeeze(text) + (if (text.last().isWhitespace()) " " else "")
+        if (text.isBlank()) {
+            " "
+        } else {
+            (if (text.first().isWhitespace()) " " else "") + squeeze(text) +
+                (if (text.last().isWhitespace()) " " else "")
+        }
 
     private fun parts(template: String): List<Part>? {
         val text = template.trim()

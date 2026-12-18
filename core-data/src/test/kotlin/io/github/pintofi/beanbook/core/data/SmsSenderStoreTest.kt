@@ -34,11 +34,11 @@ class SmsSenderStoreTest {
         assertFalse(workspace.smsSendersFile.exists())
     }
 
-    @Test fun `unusable and repeated senders are dropped and the list is capped`() {
+    @Test fun `repeated senders are dropped and the list is capped`() {
         val many = (1..30).map { "S$it" }
         val text = "on\nHDFC BANK\nhdfcbk\nHDFCBK\n\n" + many.joinToString("\n")
         val read = store.decode(text)
         assertEquals(SmsSenderRules.MAX_SENDERS, read.senders.size)
-        assertEquals(listOf("hdfcbk", "S1"), read.senders.take(2))
+        assertEquals(listOf("HDFC BANK", "hdfcbk", "S1"), read.senders.take(3))
     }
 }

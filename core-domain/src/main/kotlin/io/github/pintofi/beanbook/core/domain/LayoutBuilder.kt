@@ -76,6 +76,16 @@ object LayoutBuilder {
         chips.forEachIndexed { i, chip ->
             if (roles[i] == Role.TEXT && chip.text.any(Char::isDigit)) roles[i] = Role.SKIP
         }
+        // A word with a digit in it ("1234-5***6789", "**6789", "12:34:56", "FT123456ABC") changes as a whole from
+        // one message to the next, so all of it is one blank, unless it holds the amount or the date.
+        var from = 0
+        while (from < chips.size) {
+            var to = from + 1
+            while (to < chips.size && !chips[to].spaceBefore) to++
+            val word = roles.subList(from, to)
+            if (Role.SKIP in word && word.all { it == Role.TEXT || it == Role.SKIP }) word.fill(Role.SKIP)
+            from = to
+        }
         return roles
     }
 
