@@ -233,8 +233,8 @@ The Expert edition can read incoming text messages, so the permission and the co
 permission is requested only when the person turns on Read bank texts, and the receiver is disabled in the manifest
 until then. It is exported only so the system can deliver, and is protected by `BROADCAST_SMS`, which only the system
 holds, so another app cannot send it a text. A text is looked at only when the sender is on the list (the whole
-address or a whole piece between dashes, never part of a word) and it carries no one-time code, a check made before
-anything else. It is read with the person's layouts by a pattern built from the layout, never from the text. What a layout reads is kept as parsed fields only, in the capture inbox; the text, the sender and the layout's
+address or a whole piece between dashes, never part of a word) and it carries no one-time code: the sender is checked
+first, and a message from any other sender is dropped before its body is read. It is read with the person's layouts by a pattern built from the layout, never from the text. What a layout reads is kept as parsed fields only, in the capture inbox; the text, the sender and the layout's
 words are never stored, logged or put in a notice. A text can still be forged from a listed sender name, so the
 result is a prefilled form that is saved only when the person presses Save; it cannot choose a file, or write to a
 ledger. The notice carries no amount, payee or ledger, shows nothing on the lock screen, and opens only a checked page

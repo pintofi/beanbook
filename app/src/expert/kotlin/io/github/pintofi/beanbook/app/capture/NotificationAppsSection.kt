@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +59,7 @@ internal fun NotificationAppsSection() {
     val app = context.applicationContext as BeancountApplication
     var rules by remember { mutableStateOf(app.notificationAppStore.load()) }
     var picking by remember { mutableStateOf(false) }
+    var consent by rememberSaveable { mutableStateOf(false) }
     var checked by remember { mutableIntStateOf(0) }
     val installed by produceState(emptyList<LaunchableApp>()) {
         value = withContext(Dispatchers.IO) { launchableApps(context) }
@@ -76,6 +78,19 @@ internal fun NotificationAppsSection() {
         NotificationReader.setEnabled(context, next.enabled)
     }
 
+    if (consent) {
+        CaptureConsent(
+            R.string.apps_consent_title,
+            R.string.apps_consent_body,
+            R.string.apps_consent_note,
+            onTurnOn = {
+                consent = false
+                change(rules.copy(enabled = true))
+                openNotificationAccess(context)
+            },
+            onNotNow = { consent = false },
+        )
+    }
     FolioHeading(stringResource(R.string.apps_heading))
     FolioNote(stringResource(R.string.apps_note))
     FolioGroup {
@@ -84,8 +99,7 @@ internal fun NotificationAppsSection() {
                 title = stringResource(R.string.apps_switch),
                 checked = rules.enabled,
                 onCheckedChange = { on ->
-                    change(rules.copy(enabled = on))
-                    if (on && !access) openNotificationAccess(context)
+                    if (on && !access) consent = true else change(rules.copy(enabled = on))
                 },
             )
         }

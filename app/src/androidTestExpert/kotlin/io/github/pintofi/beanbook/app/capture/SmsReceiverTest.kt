@@ -64,6 +64,14 @@ class SmsReceiverTest {
         assertTrue(taken.isEmpty())
     }
 
+    @Test fun aTextFromAnotherSenderIsDroppedBeforeItsBodyIsJoined() {
+        val texts = SmsReceiver.texts(
+            broadcast("VM-HDFCBK" to "Rs.450.00 debited", "VM-ICICIB" to "Rs.99.50 spent"),
+            chosen = listOf("HDFCBK"),
+        )
+        assertEquals(listOf("VM-HDFCBK" to "Rs.450.00 debited"), texts)
+    }
+
     @Test fun theReceiverIsOffUntilSwitchedOnAndOnlyTheSystemMayDeliver() {
         val name = ComponentName(context, SmsReceiver::class.java)
         val info = context.packageManager.getReceiverInfo(name, PackageManager.MATCH_DISABLED_COMPONENTS)

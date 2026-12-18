@@ -48,6 +48,18 @@ and the result waits under Ready to add. A bank that sends both a text and a not
 once (same amount, currency, direction and date within 15 minutes). Switch it off, or take Beanbook off the Notification
 access page, to stop. The Play edition does not read notifications.
 
+### What Beanbook reads, and what it keeps
+
+Both features are off until you turn them on, and Beanbook explains what it does before Android asks. For bank texts,
+Android passes every incoming text to Beanbook once it is allowed; Beanbook passes over any whose sender is not on
+your list, and skips any that looks like it holds a one-time code, password or PIN. For bank app notifications, Beanbook
+checks which app posted a notification before it opens it, and opens only those from apps you chose. When one of your
+layouts fits, only the amount, payee and date, with the layout's name, currency and account, are kept: on this phone,
+outside your ledgers and out of backups, for up to 7 days and 20 entries, until you add or dismiss them. The message,
+its sender and the notification are never stored or logged, and Beanbook sends nothing from them anywhere. To stop,
+turn the switch off in More → Entry files. You can also remove SMS under Permissions in App info, or turn Beanbook off
+under Notification access.
+
 ## Rules for shared text
 
 A rule is some words and an account: shared text that contains the words (any case) gets that

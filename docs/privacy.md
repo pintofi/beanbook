@@ -31,7 +31,8 @@ your browser, on Ko-fi, and the app learns nothing about it.
 - **Settings**, including your theme.
 - **Bank messages a layout has read** (Expert edition, only if you turn on Read bank texts or Read app notifications):
   the amount, payee and date, for up to 7 days and 20 entries, until you add or dismiss them. The text, its sender and
-  the notification are never kept, and notifications of apps you did not choose are not read.
+  the notification are never kept, texts from senders you did not list are passed over, and notifications of apps you
+  did not choose are not opened. Beanbook explains this in the app before Android asks, and sends nothing from a message.
 - **One date**: when the app was first opened, so the single mention of donations comes after
   a week (Expert edition), and whether you have answered it.
 - **A password for your own server, if you set one.** Encrypted with a key held in the Android

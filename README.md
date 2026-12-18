@@ -291,7 +291,7 @@ flowchart TD
 ## Two editions
 
 Play and Expert read the same ledgers, are both entirely free, and share every feature except
-three points that Google Play policy decides. They also update differently:
+the points below. They also update differently:
 
 | | Play | Expert |
 |---|:---:|:---:|
@@ -300,6 +300,8 @@ three points that Google Play policy decides. They also update differently:
 | Android bridge in user Python | Withheld | Available |
 | Optional package downloads | None; a plugin can be added from a file | User-confirmed; the in-app list installs plugins instead |
 | App updates | Google Play | Signed package, confirmed by you |
+| Read bank texts (asked for when you turn it on) | Not offered | Off until you turn it on, from senders you list |
+| Read notifications of banking apps | Not offered | Off until you turn it on, from apps you choose |
 
 <table>
 <tr>
