@@ -491,7 +491,7 @@ What is planned, as a checklist. Each item is an issue; [ROADMAP.md](ROADMAP.md)
 and the status of every item, and the [changelog](CHANGELOG.md) lists what each release changed.
 
 <details>
-<summary><b>Shipped: 1.0 to 1.0.8</b></summary>
+<summary><b>Shipped: 1.0 to 1.1.0</b></summary>
 
 - [x] **1.0**: local Beancount and Fava on the phone, entry forms, documents and scanning, backup,
 - [x] **1.0.1**: one APK per processor type, Trash for deleted projects, and fixes from the repository review
@@ -502,16 +502,11 @@ and the status of every item, and the [changelog](CHANGELOG.md) lists what each 
 - [x] **1.0.6 Trust and polish, continued**: one Filters sheet, a backup that can carry app data, plugins turned off on restore, and approval before a new ledger file or line
 - [x] **1.0.7 Trust and polish, continued**: an entry form you can finish from the keyboard, a What's new sheet, and Undo for account changes
 - [x] **1.0.8 Trust and polish, continued**: add an entry from shared text, a Quick Settings tile or a launcher shortcut, a Save to choice, and longer first-run pages
+- [x] **1.1.0 Capture**: bank-message layouts and the Ready to add inbox (texts and banking-app notifications in the Expert edition), templates with reminders, rules for shared messages, photos and PDFs, and Files as a ledger-folder explorer
 
 </details>
 
-- [ ] **1.1.0 Capture** (now): get an entry into the ledger faster, from anywhere on the phone
-  - [x] Add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)): shared text shipped in 1.0.8, photos and PDFs are merged for the next release
-  - [x] A Quick Settings tile and launcher shortcut ([#24](https://github.com/pintofi/beanbook/issues/24)): shipped in 1.0.8
-  - [x] Templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)): rent and subscriptions are the same entry every month; merged for the next release
-  - [x] Rules that suggest the account for a shared message ([#283](https://github.com/pintofi/beanbook/issues/283)): "Zomato" lands in Expenses:Food without choosing it each time; merged for the next release
-  - [ ] Settle an entry ([#242](https://github.com/pintofi/beanbook/issues/242)): a refund, pay-back or reimbursement linked to the original, so the real spend shows
-- [ ] **1.2.0 Reconcile and import**: check the ledger against the bank
+- [ ] **1.2.0 Reconcile and import** (now): check the ledger against the bank
   - [ ] A reconcile screen ([#26](https://github.com/pintofi/beanbook/issues/26)): compare the ledger with a bank statement, line by line
   - [ ] Import bank statements on the phone ([#27](https://github.com/pintofi/beanbook/issues/27)): the Beancount importers are already bundled
   - [ ] Syncthing conflict files in Mirror ([#28](https://github.com/pintofi/beanbook/issues/28)): a common way to sync a ledger folder, and it leaves conflict copies

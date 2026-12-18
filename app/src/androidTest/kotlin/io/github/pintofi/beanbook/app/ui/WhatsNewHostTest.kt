@@ -54,11 +54,11 @@ class WhatsNewHostTest {
 
         compose.onNodeWithText("What's new").assertIsDisplayed()
         compose.onNodeWithText("Close").performClick()
-        compose.onNodeWithText("Ready to add").assertIsDisplayed()
+        compose.onNodeWithText("Skip").assertIsDisplayed()
         compose.onNodeWithText("Skip").performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithText("Ready to add").assertDoesNotExist()
+        compose.onNodeWithText("Skip").assertDoesNotExist()
         compose.onNodeWithText("held").assertIsDisplayed()
         assertEquals("1.1.2", record.seen())
     }
@@ -70,7 +70,7 @@ class WhatsNewHostTest {
         compose.onNodeWithText("What's new").assertIsDisplayed()
         compose.onNodeWithText("Close").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("Ready to add").assertDoesNotExist()
+        compose.onNodeWithText("Skip").assertDoesNotExist()
         assertEquals("1.1.1", record.seen())
     }
 
@@ -97,11 +97,11 @@ class WhatsNewHostTest {
             MaterialTheme { WhatsNewHost(freshInstall = false, current = "1.1.2", page = page, record = record) }
         }
         compose.onNodeWithText("Close").performClick()
-        compose.onNodeWithText("Ready to add").assertIsDisplayed()
+        compose.onNodeWithText("Skip").assertIsDisplayed()
 
         restore.emulateSavedInstanceStateRestore()
 
-        compose.onNodeWithText("Ready to add").assertIsDisplayed()
+        compose.onNodeWithText("Skip").assertIsDisplayed()
         assertEquals("1.0.8", record.seen())
     }
 }

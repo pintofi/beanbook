@@ -860,6 +860,120 @@
     <string name="new_features_skip_describe">Skip the new features. They are listed in What\'s new.</string>
     <string name="new_features_open_page">Open %1$s</string>
     <string name="new_features_row_detail">A short look at what this version adds</string>
+    <string name="nf_try_it">Try it</string>
+    <string name="nf_good_to_know">Good to know</string>
+    <string name="nf_cover_lead">What this version adds to Beanbook. Tap one to go straight to it.</string>
+    <string name="nf_contents_state">Contents</string>
+    <string name="nf_layout_title">Bank messages become entries</string>
+    <string name="nf_layout_hook">Teach Beanbook a bank\'s message once, and the next one like it fills itself in.</string>
+    <string name="nf_layout_alt">A bank message with its amount, payee and date marked, and the entry it fills in for 450.00 INR.</string>
+    <string name="nf_layout_s1">Share a bank message to Beanbook, then tap Make a layout.</string>
+    <string name="nf_layout_s2">Mark the amount, the payee and the date, then name the layout.</string>
+    <string name="nf_layout_s3">Share the next message like it, and the entry opens with all three filled in.</string>
+    <string name="nf_layout_note">Layouts are listed under Entry files in More, and come back when you restore a backup.</string>
+    <string name="nf_texts_title">Read bank texts and notifications</string>
+    <string name="nf_texts_hook">In the Expert edition, Beanbook can read your bank\'s texts and banking app notifications for you.</string>
+    <string name="nf_texts_alt">Bank texts and app notifications switched on, two senders listed, and a notice that a bank message is ready to add.</string>
+    <string name="nf_texts_s1">From More, under Entry files, turn on Read bank texts and list your bank\'s sender names.</string>
+    <string name="nf_texts_s2">Turn on Read app notifications and choose your banking apps. Android asks you to allow access.</string>
+    <string name="nf_texts_s3">A message one of your layouts fits waits under Ready to add on Home.</string>
+    <string name="nf_texts_note">A message with a code in it is never read, and none is kept. The notice never shows an amount.</string>
+    <string name="nf_files_title">A file explorer for your ledger</string>
+    <string name="nf_files_hook">Files now shows the whole ledger folder, and you can work on any file in it.</string>
+    <string name="nf_files_alt">The ledger folder as a list, a search for Teacup found on line 42, and a file moved to the trash.</string>
+    <string name="nf_files_s1">Open Files from More to browse every folder in the ledger.</string>
+    <string name="nf_files_s2">Search finds text in every file and opens the result at its line.</string>
+    <string name="nf_files_s3">Use a file\'s menu to rename, move, copy or share it. A folder moves with its contents.</string>
+    <string name="nf_files_note">A deleted file waits in the trash for 30 days. PDFs and pictures open in the document viewer.</string>
+    <string name="nf_editor_title">An editor that helps</string>
+    <string name="nf_editor_hook">The file editor marks what Beancount cannot read and suggests as you type.</string>
+    <string name="nf_editor_alt">A misspelt account with a red wavy underline, and the editor suggesting Expenses:Food.</string>
+    <string name="nf_editor_s1">A red wave marks a line Beancount cannot read, and the editor says why.</string>
+    <string name="nf_editor_s2">Start typing an account, payee or tag, and pick a suggestion.</string>
+    <string name="nf_editor_s3">Use the find bar to replace one match or all, or to jump to a line.</string>
+    <string name="nf_editor_note">If an edit adds errors, Save asks before it writes the file.</string>
+    <string name="nf_reminders_title">Entries that remind you</string>
+    <string name="nf_reminders_hook">A regular payment can come back on its day, already filled in.</string>
+    <string name="nf_reminders_alt">A rent reminder due today on Home, with Enter and Mark done, and its entry of 12,000.00 INR.</string>
+    <string name="nf_reminders_s1">In the entry form, use Save as template.</string>
+    <string name="nf_reminders_s2">From More, under Entry files, give the template a reminder: every few days, weeks, months or years.</string>
+    <string name="nf_reminders_s3">On the day it shows under Due on Home. Open it, check it, and save.</string>
+    <string name="nf_reminders_note">Nothing is saved by itself, and the lock screen never shows a name or an amount.</string>
+    <string name="nf_filters_title">Filter by period and payee</string>
+    <string name="nf_filters_hook">Narrow the journal to a period and a payee, and the figures follow.</string>
+    <string name="nf_filters_alt">A journal filtered to December and Teacup, its total going from 2,065.00 to 215.00 INR.</string>
+    <string name="nf_filters_s1">In Journal, open Filters and pick a day, a range, a week, a month or a year.</string>
+    <string name="nf_filters_s2">Type a payee to list only the entries whose payee contains it.</string>
+    <string name="nf_filters_note">Figures are worked out again from the entries a payee filter lists.</string>
+    <string name="nf_scan_title">Tidy a receipt photo</string>
+    <string name="nf_scan_hook">A crooked photo of a receipt becomes a straight, clean page.</string>
+    <string name="nf_scan_alt">A tilted receipt photo with corner marks, turned straight and drawn as a document.</string>
+    <string name="nf_scan_s1">Attach a photo to an entry or a document, then tap Tidy as a scan.</string>
+    <string name="nf_scan_s2">Check the corners sit on the edges of the page.</string>
+    <string name="nf_scan_s3">Choose how it is drawn, such as colour or document.</string>
+    <string name="nf_scan_note">Sharing a photo or PDF from another app opens a new entry with the file attached.</string>
+    <string name="nf_plugins_title">Plugins that update themselves</string>
+    <string name="nf_plugins_hook">In the Expert edition, plugins and packages can keep themselves up to date.</string>
+    <string name="nf_plugins_alt">A plugin package going from 1.2.0 to 1.3.0, with weekly checks and installing updates by itself switched on.</string>
+    <string name="nf_plugins_s1">In Plugins, choose how often to check for updates: daily, weekly or monthly.</string>
+    <string name="nf_plugins_s2">Turn on installing plugin updates, package updates or both, and confirm each.</string>
+    <string name="nf_plugins_s3">Updates install only on Wi-Fi with battery to spare, never while Beanbook is open.</string>
+    <string name="nf_plugins_note">New plugin code runs without you seeing it first, and plugins can read and change your whole ledger. An update that does not load is undone.</string>
+    <string name="nf_s_msg_spent" translatable="false">Spent</string>
+    <string name="nf_s_msg_amount" translatable="false">INR 450.00</string>
+    <string name="nf_s_msg_at" translatable="false">at</string>
+    <string name="nf_s_msg_payee" translatable="false">TEACUP CORNER</string>
+    <string name="nf_s_msg_on" translatable="false">on</string>
+    <string name="nf_s_msg_date" translatable="false">12-12-26</string>
+    <string name="nf_s_entry_head" translatable="false">2026-12-12 * \"Teacup Corner\"</string>
+    <string name="nf_s_entry_acct" translatable="false">"  Expenses:Meals   "</string>
+    <string name="nf_s_amount" translatable="false">450.00 INR</string>
+    <string name="nf_s_zero" translatable="false">0.00 INR</string>
+    <string name="nf_s_texts_on" translatable="false">Read bank texts</string>
+    <string name="nf_s_apps_on" translatable="false">Read app notifications</string>
+    <string name="nf_s_sender1" translatable="false">BEANBK</string>
+    <string name="nf_s_sender2" translatable="false">LEDGRB</string>
+    <string name="nf_s_search" translatable="false">Teacup</string>
+    <string name="nf_s_result" translatable="false">main.beancount, line 42</string>
+    <string name="nf_s_dir1" translatable="false">documents</string>
+    <string name="nf_s_dir2" translatable="false">scripts</string>
+    <string name="nf_s_file" translatable="false">main.beancount</string>
+    <string name="nf_s_read" translatable="false">Read by the ledger</string>
+    <string name="nf_s_notes" translatable="false">notes.txt</string>
+    <string name="nf_s_trash" translatable="false">Trash</string>
+    <string name="nf_s_ed_l1" translatable="false">2026-12-12 * \"Teacup Corner\"</string>
+    <string name="nf_s_ed_l2" translatable="false">"  Assets:Bank     -450.00 INR"</string>
+    <string name="nf_s_ed_pre" translatable="false">"  Expenses:"</string>
+    <string name="nf_s_ed_bad" translatable="false">Fod</string>
+    <string name="nf_s_ed_good" translatable="false">Food</string>
+    <string name="nf_s_ed_post" translatable="false">"     450.00 INR"</string>
+    <string name="nf_s_suggest" translatable="false">Expenses:Food</string>
+    <string name="nf_s_rent" translatable="false">Rent</string>
+    <string name="nf_s_every" translatable="false">Every month, on the 1st</string>
+    <string name="nf_s_rent_head" translatable="false">2026-12-01 * \"Rent\"</string>
+    <string name="nf_s_rent_acct" translatable="false">"  Expenses:Rent   "</string>
+    <string name="nf_s_rent_amount" translatable="false">12,000.00 INR</string>
+    <string name="nf_s_rent_zero" translatable="false">0.00 INR</string>
+    <string name="nf_s_period" translatable="false">December 2026</string>
+    <string name="nf_s_payeef" translatable="false">Teacup</string>
+    <string name="nf_s_row_a" translatable="false">Teacup Corner</string>
+    <string name="nf_s_amt_a" translatable="false">120.00</string>
+    <string name="nf_s_row_b" translatable="false">Grocer Lane</string>
+    <string name="nf_s_amt_b" translatable="false">1,850.00</string>
+    <string name="nf_s_row_c" translatable="false">Teacup Corner</string>
+    <string name="nf_s_amt_c" translatable="false">95.00</string>
+    <string name="nf_s_total_from" translatable="false">2,065.00 INR</string>
+    <string name="nf_s_total_to" translatable="false">215.00 INR</string>
+    <string name="nf_s_style_colour" translatable="false">Colour</string>
+    <string name="nf_s_style_document" translatable="false">Document</string>
+    <string name="nf_s_style_grey" translatable="false">Greyscale</string>
+    <string name="nf_s_pkg" translatable="false">ledger-tidy-tags</string>
+    <string name="nf_s_v_old" translatable="false">1.2.0</string>
+    <string name="nf_s_v_new" translatable="false">1.3.0</string>
+    <string name="nf_s_interval" translatable="false">Check for updates</string>
+    <string name="nf_s_weekly" translatable="false">Weekly</string>
+    <string name="nf_s_never" translatable="false">Never</string>
+    <string name="nf_s_auto" translatable="false">Install plugin updates</string>
     <string name="editor_error_at_line">Line %1$d: %2$s</string>
     <plurals name="editor_error_count"><item quantity="one">%1$d line in this file has an error.</item><item quantity="other">%1$d lines in this file have errors.</item></plurals>
     <string name="editor_save_with_errors_title">Save with errors?</string>

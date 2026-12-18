@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
 ### Added
 
+- After an update to a new feature release, a full-screen page shows what is new, and About has a "New in 1.1" row to see it again. ([#665], [#666])
 - The Expert edition can read notifications from banking apps you choose, the same way as bank texts, and a bank that sends both is added once. Android asks you to allow Notification access. ([#663])
 - The Expert edition can read bank texts from senders you list in More → Entry files: one a layout fits waits under Ready to add on Home, with a notice that shows no amount. Android asks to allow texts when you turn it on. ([#662])
 - Bank message layouts are included in backups and come back on restore. ([#660])
@@ -370,7 +373,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A refused save names the errors it would add; accounts the ledger has not opened are refused.
 - Widgets keep each project's figures.
 
-[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.0.8...HEAD
+[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/pintofi/beanbook/compare/v1.0.8...v1.1.0
 [1.0.8]: https://github.com/pintofi/beanbook/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/pintofi/beanbook/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/pintofi/beanbook/compare/v1.0.5...v1.0.6
@@ -625,3 +629,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#662]: https://github.com/pintofi/beanbook/issues/662
 [#663]: https://github.com/pintofi/beanbook/issues/663
 [#664]: https://github.com/pintofi/beanbook/issues/664
+[#665]: https://github.com/pintofi/beanbook/issues/665
+[#666]: https://github.com/pintofi/beanbook/issues/666
