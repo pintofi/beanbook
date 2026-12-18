@@ -22,5 +22,9 @@ class FeaturesDueTest {
     @Test fun jumpFromOldVersionToAPatchOfThePageMinorShowsIt() =
         assertEquals("1.1.0", WhatsNew.featuresDue("1.1.0", "1.0.8", "1.1.2"))
 
+    @Test fun aStalePageNeverShowsInALaterMinor() = assertNull(WhatsNew.featuresDue("1.1.0", "1.0.8", "1.2.0"))
+
+    @Test fun theSameVersionAgainShowsNothing() = assertNull(WhatsNew.featuresDue("1.1.0", "1.1.0", "1.1.0"))
+
     @Test fun noRecordShowsOnceForAnUpdate() = assertEquals("1.1.0", WhatsNew.featuresDue("1.1.0", null, "1.1.0"))
 }
