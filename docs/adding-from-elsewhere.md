@@ -21,10 +21,12 @@ amount if it holds exactly one amount with a currency it can tell: a currency co
 ## Layouts for bank messages
 
 A layout describes one kind of bank message: the message with its changing parts marked as the amount, the payee, the
-date or "any text". Press Make a layout in the form of a shared message that no layout fits, tap the parts, and name it.
-The layout is kept only if it reads that message back. Shared text that fits a layout arrives with the amount on the
+date or "changes each time". Press Make a layout in the form of a shared message that no layout fits, tap the parts in step
+1 (the amount, the payee, the date), then name it and pick its account in step 2. A bank account has to be a full account
+name such as Assets:Bank. The layout is kept only if it reads that message back. Shared text that fits a layout arrives with the amount on the
 first posting, the opposite amount on the layout's bank account when it has one, and the payee and date read from the
-message. Layouts are kept per ledger and listed, with a switch and a delete button, in More → Entry files. Words in a
+message. Layouts are kept per ledger and listed, with a switch, Edit and Delete, in More → Entry files. Edit changes the marks, name, account, direction and currency
+of a saved layout. Words in a
 layout match whole words, so "on" does not match inside "AMAZON". Layouts are in a backup when you tick Bank message layouts.
 
 ### Texts from your bank (Expert edition)

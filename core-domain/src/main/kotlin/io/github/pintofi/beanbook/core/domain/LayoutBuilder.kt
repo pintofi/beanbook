@@ -129,9 +129,77 @@ object LayoutBuilder {
         val made = assemble(chips, roles) ?: return null
         val cleanName = MessageLayouts.cleanName(name) ?: return null
         val cleanCurrency = MessageLayouts.cleanCurrency(currency) ?: return null
+        if (accountProblem(bankAccount)) return null
         val template = MessageLayouts.cleanTemplate(made.template) ?: return null
         val numbers = numberStyleFor(made.amountText ?: return null) ?: return null
         val dates = made.dateText?.let { dateStyleFor(it) ?: return null } ?: DateStyle.DAY_MONTH_NAME_YEAR
         return MessageLayout(cleanName, template, direction, cleanCurrency, numbers, dates, bankAccount)
+    }
+
+    /** Whether [account] is typed but is not a usable account name; blank is fine, it only means none was given. */
+    fun accountProblem(account: String) = account.isNotBlank() && ShareRules.cleanAccount(account) == null
+
+    private val BLANK = Regex("\\{(amount|payee|date|ignore)\\}")
+
+    /**
+     * The pieces of a saved [template] to edit: each blank is one piece of its own, already marked, and each word is
+     * a piece of fixed words. [Chip.text] of a blank is "…", so a blank can be re-marked but never turned into words.
+     */
+    fun fromTemplate(template: String): Pair<List<Chip>, List<Role>> {
+        val chips = mutableListOf<Chip>()
+        val roles = mutableListOf<Role>()
+        fun words(text: String, startsWithSpace: Boolean) {
+            var space = startsWithSpace
+            for (word in text.split(WHITESPACE)) {
+                if (word.isEmpty()) { space = true; continue }
+                chips += Chip(word, space && chips.isNotEmpty())
+                roles += Role.TEXT
+                space = true
+            }
+        }
+        var from = 0
+        var space = false
+        for (blank in BLANK.findAll(template)) {
+            val before = template.substring(from, blank.range.first)
+            words(before, space)
+            val gap = before.isEmpty() && space || before.lastOrNull()?.isWhitespace() == true
+            chips += Chip(BLANK_TEXT, gap && chips.isNotEmpty())
+            roles += when (blank.groupValues[1]) {
+                "amount" -> Role.AMOUNT
+                "payee" -> Role.PAYEE
+                "date" -> Role.DATE
+                else -> Role.SKIP
+            }
+            from = blank.range.last + 1
+            space = false
+        }
+        words(template.substring(from), space)
+        return chips to roles
+    }
+
+    /** What [fromTemplate] shows for a blank. */
+    const val BLANK_TEXT = "…"
+
+    /**
+     * [original] with the edited pieces: the number and date styles and the enabled switch stay as they were, since
+     * they belong to the messages the layout was made from. Null when the edit is not a usable layout.
+     */
+    fun edited(
+        original: MessageLayout,
+        name: String,
+        chips: List<Chip>,
+        roles: List<Role>,
+        direction: Direction,
+        currency: String,
+        bankAccount: String,
+    ): MessageLayout? {
+        val template = assemble(chips, roles)?.template?.let { MessageLayouts.cleanTemplate(it) } ?: return null
+        val cleanName = MessageLayouts.cleanName(name) ?: return null
+        val cleanCurrency = MessageLayouts.cleanCurrency(currency) ?: return null
+        if (accountProblem(bankAccount)) return null
+        return original.copy(
+            name = cleanName, template = template, direction = direction, currency = cleanCurrency,
+            bankAccount = bankAccount,
+        )
     }
 }

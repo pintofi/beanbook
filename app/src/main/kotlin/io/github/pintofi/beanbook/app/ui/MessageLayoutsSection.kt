@@ -1,17 +1,46 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.core.domain.MessageLayout
 
-/** The layouts that read bank messages: a switch for each, and a way to delete one. Empty when there are none. */
+/** The layouts that read bank messages: a switch, Edit and Delete for each. Empty when there are none. */
 @Composable
-internal fun MessageLayoutsSection(layouts: List<MessageLayout>, onChange: (List<MessageLayout>) -> Unit) {
+internal fun MessageLayoutsSection(
+    layouts: List<MessageLayout>,
+    accounts: List<String> = emptyList(),
+    onChange: (List<MessageLayout>) -> Unit,
+) {
     if (layouts.isEmpty()) return
+    var editing by rememberSaveable { mutableStateOf<Int?>(null) }
+    layouts.getOrNull(editing ?: -1)?.let { original ->
+        LayoutBuilderDialog(
+            sample = "",
+            accounts = accounts,
+            currency = original.currency,
+            editing = original,
+            onDismiss = { editing = null },
+            onSave = { saved ->
+                // Only if the list still holds what was opened, so a change made meanwhile is not overwritten.
+                val at = editing
+                if (at != null && layouts.getOrNull(at) == original) {
+                    onChange(layouts.toMutableList().also { it[at] = saved })
+                }
+                editing = null
+            },
+        )
+    }
     FolioHeading(stringResource(R.string.layouts_heading))
     FolioNote(stringResource(R.string.layouts_note))
     FolioGroup {
@@ -27,8 +56,13 @@ internal fun MessageLayoutsSection(layouts: List<MessageLayout>, onChange: (List
                         },
                     )
                     FolioBody {
-                        OutlinedButton(onClick = { onChange(layouts.filterIndexed { i, _ -> i != index }) }) {
-                            Text(stringResource(R.string.share_rule_delete))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { editing = index }) {
+                                Text(stringResource(R.string.layout_edit))
+                            }
+                            OutlinedButton(onClick = { onChange(layouts.filterIndexed { i, _ -> i != index }) }) {
+                                Text(stringResource(R.string.share_rule_delete))
+                            }
                         }
                     }
                 }
