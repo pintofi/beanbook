@@ -68,6 +68,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.compose.ui.window.DialogProperties
 import io.github.pintofi.beanbook.app.MoreSection
+import io.github.pintofi.beanbook.app.route
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.Surface as AppSurface
 import io.github.pintofi.beanbook.app.ui.RollingFigure
@@ -86,6 +87,12 @@ internal fun openLabel(open: String): String? {
     } else {
         MoreSection.entries.firstOrNull { it.name == section }?.label
     }
+}
+
+/** Goes to the page a feature's open button names, when the app has it. */
+internal fun openFeatureTarget(context: android.content.Context, target: String) {
+    val activity = context as? io.github.pintofi.beanbook.app.MainActivity
+    io.github.pintofi.beanbook.app.OpenPage.known(target)?.let { activity?.route(it) }
 }
 
 /**

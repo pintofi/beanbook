@@ -2,7 +2,7 @@
 
 The guide to using Beanbook. The app's **Help** row (More, Help) opens this page, and the **?** at the top of most screens opens the page for that screen.
 
-The app also has a short tour, under **Take the tour** in More, for a quick look at every part before the details here.
+The app also has a short tour, under **Take the tour** in More, for a quick look at every part before the details here. A release that adds a lot also has a short page of what it adds, under its own row in About, next to What's new.
 
 ## Start here
 
