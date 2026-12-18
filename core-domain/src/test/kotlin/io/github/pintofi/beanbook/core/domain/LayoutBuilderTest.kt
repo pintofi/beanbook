@@ -137,4 +137,39 @@ class LayoutBuilderTest {
         assertEquals("Pat Sample", other?.payee)
         assertEquals(LocalDate.of(2026, 12, 4), other?.date)
     }
+
+    @Test fun `a saved template comes back as the same template`() {
+        val template = "Rs.{amount} spent at {payee} on {date}. Ref {ignore}"
+        val (chips, roles) = LayoutBuilder.fromTemplate(template)
+        assertEquals(template, LayoutBuilder.assemble(chips, roles)?.template)
+        assertEquals(Role.AMOUNT, roles[1])
+    }
+
+    @Test fun `an account that is not a full name is not saved`() {
+        val chips = LayoutBuilder.chips("Rs.99.50 spent at SHOP")
+        val roles = LayoutBuilder.suggest(chips)
+        fun make(account: String) =
+            LayoutBuilder.layout("Spend", chips, roles, Direction.OUT, "USD", account)
+        assertNotNull(make(""))
+        assertNotNull(make("Assets:Bank"))
+        assertNull(make("Bank"))
+        assertNull(make("Assets: Bank"))
+    }
+
+    @Test fun `editing keeps the styles and the switch and changes what was asked`() {
+        val original = MessageLayout(
+            "Old", "Rs.{amount} at {payee}", currency = "USD", numbers = NumberStyle.COMMA_DECIMAL, enabled = false,
+        )
+        val (chips, roles) = LayoutBuilder.fromTemplate(original.template)
+        val newRoles = roles.toMutableList().also { it[chips.lastIndex] = Role.SKIP }
+        val edited = LayoutBuilder.edited(original, "New", chips, newRoles, Direction.IN, "EUR", "Assets:Bank")
+        assertEquals(
+            original.copy(
+                name = "New", template = "Rs.{amount} at {ignore}", direction = Direction.IN, currency = "EUR",
+                bankAccount = "Assets:Bank",
+            ),
+            edited,
+        )
+        assertNull(LayoutBuilder.edited(original, "New", chips, newRoles, Direction.IN, "EUR", "Bank"))
+    }
 }

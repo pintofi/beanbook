@@ -7,12 +7,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.core.domain.MessageLayout
 import io.github.pintofi.beanbook.core.domain.MessageLayouts
@@ -37,9 +39,10 @@ class LayoutBuilderUiTest {
     @Test fun savingWaitsForANameAndKeepsALayoutThatReadsTheMessage() {
         var saved: MessageLayout? = null
         show { saved = it }
+        compose.onNodeWithText("AMAZON").performClick()
+        compose.onNodeWithText("Next").performClick()
         compose.onNodeWithText("Save").assertIsNotEnabled()
-        compose.onNodeWithText("AMAZON").performScrollTo().performClick()
-        compose.onNodeWithText("Name of this layout").performScrollTo().performTextInput("Card spend")
+        compose.onNodeWithText("Name of this layout").performTextInput("Card spend")
         compose.onNodeWithText("Save").assertIsEnabled().performClick()
         val layout = saved!!
         assertEquals("Card spend", layout.name)
@@ -50,15 +53,44 @@ class LayoutBuilderUiTest {
         assertEquals("AMAZON", MessageLayouts.read(layout, sample)?.payee)
     }
 
-    @Test fun noAmountMeansNoLayout() {
+    @Test fun noAmountMeansNoNextStep() {
         var saved: MessageLayout? = null
         show { saved = it }
-        compose.onNodeWithText("Name of this layout").performScrollTo().performTextInput("Card spend")
-        compose.onNodeWithText("99.50 · Amount").performScrollTo().performClick()
-        compose.onNodeWithText("Save").assertIsNotEnabled()
-        compose.onNodeWithText("This does not read the message yet.", substring = true).performScrollTo()
-            .assertIsDisplayed()
+        compose.onNodeWithText("99.50 · Amount").performClick()
+        compose.onNodeWithText("Next").assertIsNotEnabled()
+        compose.onNodeWithText("Tap the amount.").assertIsDisplayed()
         assertNull(saved)
+    }
+
+    @Test fun anAccountThatIsNotAFullNameCannotBeSaved() {
+        show {}
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Name of this layout").performTextInput("Card spend")
+        compose.onNodeWithText("Bank account").performTextInput("Bank")
+        compose.onNodeWithText("Use a full account name, such as Assets:Bank.").assertIsDisplayed()
+        compose.onNodeWithText("Save").assertIsNotEnabled()
+    }
+
+    @Test fun typingTheAccountKeepsThePageStill() {
+        show {}
+        compose.onNodeWithText("Next").performClick()
+        val before = compose.onNodeWithText("Currency").getUnclippedBoundsInRoot()
+        compose.onNodeWithText("Bank account").performTextInput("Ass")
+        compose.waitForIdle()
+        assertEquals(before, compose.onNodeWithText("Currency").getUnclippedBoundsInRoot())
+    }
+
+    @Test fun editingChangesALayoutInPlaceAndKeepsItsSwitch() {
+        val one = MessageLayout("One", "Rs.{amount} paid to {payee}", currency = "USD", enabled = false)
+        val two = MessageLayout("Two", "Rs.{amount} sent", currency = "USD")
+        var layouts by mutableStateOf(listOf(one, two))
+        compose.setContent { MessageLayoutsSection(layouts, listOf("Assets:Bank")) { layouts = it } }
+        compose.onAllNodesWithText("Edit")[0].performClick()
+        compose.onNodeWithText("Edit layout").assertIsDisplayed()
+        compose.onNodeWithText("Next").performClick()
+        compose.onAllNodes(hasSetTextAction())[0].performTextReplacement("Renamed")
+        compose.onNodeWithText("Save").assertIsEnabled().performClick()
+        assertEquals(listOf(one.copy(name = "Renamed"), two), layouts)
     }
 
     @Test fun theListSwitchesAndDeletesLayouts() {

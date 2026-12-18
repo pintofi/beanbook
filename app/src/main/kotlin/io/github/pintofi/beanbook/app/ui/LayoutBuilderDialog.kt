@@ -4,14 +4,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,9 +28,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.core.domain.AccountSuggestions
 import io.github.pintofi.beanbook.core.domain.Direction
@@ -44,10 +55,29 @@ private fun Role.label() = stringResource(
     },
 )
 
+@Composable
+private fun Role.prompt() = stringResource(
+    when (this) {
+        Role.AMOUNT -> R.string.layout_prompt_amount
+        Role.PAYEE -> R.string.layout_prompt_payee
+        Role.DATE -> R.string.layout_prompt_date
+        Role.SKIP -> R.string.layout_prompt_skip
+        Role.TEXT -> R.string.layout_prompt_text
+    },
+)
+
+/** After the amount comes the payee, after the payee the date: the order people mark a message in. */
+private fun Role.next() = when (this) {
+    Role.AMOUNT -> Role.PAYEE
+    Role.PAYEE -> Role.DATE
+    else -> this
+}
+
 /**
- * Makes a layout from a message the person has in front of them: the message is cut into words, the first guess
- * marks the amount and date, and the person marks the rest. Saving is possible only when the layout reads this
- * message back, so a layout that does not work cannot be kept.
+ * Makes a layout from a message the person has in front of them, or edits a saved one ([editing]; then [sample] is
+ * ignored and the pieces come from its template). Step one marks the message, step two names the layout and picks
+ * the account. It fills the screen, so the keyboard never moves it, and saving is possible only when the layout
+ * reads the message back (a new one) or is still a usable layout (an edit).
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -57,94 +87,151 @@ internal fun LayoutBuilderDialog(
     currency: String,
     onDismiss: () -> Unit,
     onSave: (MessageLayout) -> Unit,
+    editing: MessageLayout? = null,
 ) {
-    val chips = remember(sample) { LayoutBuilder.chips(sample) }
-    val roles = remember(sample) { mutableStateListOf(*LayoutBuilder.suggest(chips).toTypedArray()) }
-    var paint by rememberSaveable { mutableStateOf(Role.PAYEE) }
-    var name by rememberSaveable { mutableStateOf("") }
-    var direction by rememberSaveable { mutableStateOf(Direction.OUT) }
-    var code by rememberSaveable { mutableStateOf(currency) }
-    var account by rememberSaveable { mutableStateOf("") }
-    val layout = LayoutBuilder.layout(name, chips, roles.toList(), direction, code, account.trim())
-    val read = layout?.let { MessageLayouts.read(it, sample) }
-    AlertDialog(
+    val start = remember(sample, editing) {
+        editing?.let { LayoutBuilder.fromTemplate(it.template) }
+            ?: LayoutBuilder.chips(sample).let { it to LayoutBuilder.suggest(it) }
+    }
+    val chips = start.first
+    val roles = remember(start) { mutableStateListOf(*start.second.toTypedArray()) }
+    var paint by rememberSaveable { mutableStateOf(if (Role.AMOUNT in start.second) Role.PAYEE else Role.AMOUNT) }
+    var step by rememberSaveable { mutableStateOf(1) }
+    var name by rememberSaveable { mutableStateOf(editing?.name.orEmpty()) }
+    var direction by rememberSaveable { mutableStateOf(editing?.direction ?: Direction.OUT) }
+    var code by rememberSaveable { mutableStateOf(editing?.currency ?: currency) }
+    var account by rememberSaveable { mutableStateOf(editing?.bankAccount.orEmpty()) }
+    val layout = if (editing == null) {
+        LayoutBuilder.layout(name, chips, roles.toList(), direction, code, account.trim())
+    } else {
+        LayoutBuilder.edited(editing, name, chips, roles.toList(), direction, code, account.trim())
+    }
+    val read = layout?.takeIf { editing == null }?.let { MessageLayouts.read(it, sample) }
+    val marked = LayoutBuilder.assemble(chips, roles.toList()) != null
+    Dialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.layout_make)) },
-        text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PAINTS.forEach { role ->
-                        FilterChip(selected = paint == role, onClick = { paint = role }, label = { Text(role.label()) })
-                    }
-                }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    chips.forEachIndexed { i, chip ->
-                        FilterChip(
-                            selected = roles[i] != Role.TEXT,
-                            onClick = { roles[i] = if (roles[i] == paint) Role.TEXT else paint },
-                            label = {
-                                Text(if (roles[i] == Role.TEXT) chip.text else "${chip.text} · ${roles[i].label()}")
-                            },
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                Column(
+                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        stringResource(if (editing == null) R.string.layout_make else R.string.layout_edit_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                    )
+                    Text(
+                        stringResource(R.string.layout_step, step) + " · " +
+                            stringResource(if (step == 1) R.string.layout_step_mark else R.string.layout_step_name),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    if (step == 1) {
+                        Text(paint.prompt(), style = MaterialTheme.typography.bodyLarge)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PAINTS.forEach { role ->
+                                FilterChip(
+                                    selected = paint == role,
+                                    onClick = { paint = role },
+                                    label = { Text(role.label()) },
+                                )
+                            }
+                        }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            chips.forEachIndexed { i, chip ->
+                                val locked = editing != null && chip.text == LayoutBuilder.BLANK_TEXT
+                                FilterChip(
+                                    selected = roles[i] != Role.TEXT,
+                                    onClick = {
+                                        val now = if (roles[i] == paint && !locked) Role.TEXT else paint
+                                        if (!(locked && now == Role.TEXT)) {
+                                            roles[i] = now
+                                            paint = when {
+                                                Role.AMOUNT !in roles -> Role.AMOUNT
+                                                now == Role.TEXT -> paint
+                                                else -> now.next()
+                                            }
+                                        }
+                                    },
+                                    label = {
+                                        val role = roles[i].label()
+                                        Text(if (roles[i] == Role.TEXT) chip.text else "${chip.text} · $role")
+                                    },
+                                )
+                            }
+                        }
+                    } else {
+                        OutlinedTextField(
+                            value = name,
+                            onValueChange = { name = it },
+                            label = { Text(stringResource(R.string.layout_name_label)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        SuggestingField(
+                            value = account,
+                            onValueChange = { account = it.filterNot(Char::isWhitespace) },
+                            label = stringResource(R.string.layout_account_label),
+                            suggestions = accounts,
+                            matcher = AccountSuggestions::matching,
+                        )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = direction == Direction.OUT,
+                                onClick = { direction = Direction.OUT },
+                                label = { Text(stringResource(R.string.layout_out)) },
+                            )
+                            FilterChip(
+                                selected = direction == Direction.IN,
+                                onClick = { direction = Direction.IN },
+                                label = { Text(stringResource(R.string.layout_in)) },
+                            )
+                        }
+                        OutlinedTextField(
+                            value = code,
+                            onValueChange = { code = it },
+                            label = { Text(stringResource(R.string.layout_currency_label)) },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
+                    // Last, so a message appearing while the account is typed pushes nothing the person is using.
+                    if (step == 2 && LayoutBuilder.accountProblem(account.trim())) {
+                        MessageBox(stringResource(R.string.layout_account_problem), kind = NoticeKind.ERROR)
+                    }
+                    if (read != null) {
+                        MessageBox(
+                            stringResource(
+                                R.string.layout_reads,
+                                read.amount.toPlainString(),
+                                layout.currency,
+                                read.date?.toString() ?: "-",
+                                read.payee ?: "-",
+                            ),
+                            kind = NoticeKind.INFO,
+                        )
+                    } else if (step == 2 && layout == null && !LayoutBuilder.accountProblem(account.trim())) {
+                        MessageBox(stringResource(R.string.layout_cannot_read), kind = NoticeKind.ERROR)
+                    }
                 }
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.layout_name_label)) },
-                    singleLine = true,
-                )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = direction == Direction.OUT,
-                        onClick = { direction = Direction.OUT },
-                        label = { Text(stringResource(R.string.layout_out)) },
-                    )
-                    FilterChip(
-                        selected = direction == Direction.IN,
-                        onClick = { direction = Direction.IN },
-                        label = { Text(stringResource(R.string.layout_in)) },
-                    )
-                }
-                OutlinedTextField(
-                    value = code,
-                    onValueChange = { code = it },
-                    label = { Text(stringResource(R.string.layout_currency_label)) },
-                    singleLine = true,
-                )
-                SuggestingField(
-                    value = account,
-                    onValueChange = { account = it.filterNot(Char::isWhitespace) },
-                    label = stringResource(R.string.layout_account_label),
-                    suggestions = accounts,
-                    matcher = AccountSuggestions::matching,
-                )
-                if (read != null) {
-                    MessageBox(
-                        stringResource(
-                            R.string.layout_reads,
-                            read.amount.toPlainString(),
-                            layout.currency,
-                            read.date?.toString() ?: "-",
-                            read.payee ?: "-",
-                        ),
-                        kind = NoticeKind.INFO,
-                    )
-                } else {
-                    MessageBox(stringResource(R.string.layout_cannot_read), kind = NoticeKind.ERROR)
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                ) {
+                    OutlinedButton(onClick = if (step == 1) onDismiss else ({ step = 1 })) {
+                        Text(stringResource(if (step == 1) R.string.share_rule_cancel else R.string.layout_back))
+                    }
+                    if (step == 1) {
+                        Button(enabled = marked, onClick = { step = 2 }) { Text(stringResource(R.string.layout_next)) }
+                    } else {
+                        Button(
+                            enabled = layout != null && (editing != null || read != null),
+                            onClick = { onSave(layout!!) },
+                        ) { Text(stringResource(R.string.share_rule_save)) }
+                    }
                 }
             }
-        },
-        confirmButton = {
-            Button(enabled = read != null, onClick = { onSave(layout!!) }) {
-                Text(stringResource(R.string.share_rule_save))
-            }
-        },
-        dismissButton = {
-            OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.share_rule_cancel)) }
-        },
-    )
+        }
+    }
 }
