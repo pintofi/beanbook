@@ -338,6 +338,7 @@ fun FolioCheckRow(
     detail: String? = null,
     enabled: Boolean = true,
     describe: String = title,
+    leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
     below: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
@@ -368,6 +369,10 @@ fun FolioCheckRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SquircleCheckbox(checked = checked, onCheckedChange = null, enabled = enabled)
+                if (leading != null) {
+                    leading()
+                    Spacer(Modifier.width(Measure.gap))
+                }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     val dimmed = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                     Text(

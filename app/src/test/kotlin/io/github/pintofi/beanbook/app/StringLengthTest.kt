@@ -16,7 +16,8 @@ class StringLengthTest {
 
     @Test
     fun `every string is short`() {
-        val xml = File("src/main/res/values/strings.xml").readText()
+        val xml = listOf("src/main/res/values/strings.xml", "src/expert/res/values/strings.xml")
+            .joinToString("\n") { File(it).readText() }
         val long = entry.findAll(xml).filter { "translatable=\"false\"" !in it.groupValues[2] }.mapNotNull {
             val (name, _, text) = it.destructured
             val sentences = stop.findAll(text).count()

@@ -31,7 +31,7 @@ layout match whole words, so "on" does not match inside "AMAZON". Layouts are in
 
 In More → Entry files, under Bank texts, list the senders whose texts Beanbook may read (the name a bank sends from,
 such as `HDFCBK`; `VM-HDFCBK` and `AD-HDFCBK-S` both match it, `HDFC` does not) and turn on Read bank texts. Android
-asks to allow texts at that moment. A text is read only when its sender is on the list and no code is in it (an OTP,
+asks to allow texts at that moment. If the switch stays off, the app says so and opens its App info on request: a build installed from a file may need **Allow restricted settings** from that page's top menu first, then SMS under Permissions. The switch turns on by itself when you come back. A text is read only when its sender is on the list and no code is in it (an OTP,
 verification code, password or PIN is never read). When one of your layouts fits it, the amount, payee and date wait
 under Ready to add on Home, and one notice says so without an amount or a name; it shows nothing on the lock screen.
 Add opens the form in that entry's ledger, filled in from the layout; you still press Save. The text and its sender
@@ -41,8 +41,8 @@ not read texts.
 ### Notifications from your bank's app (Expert edition)
 
 Some banks send a notification instead of a text. Under Bank app notifications, in the same place, press Choose apps,
-tick the banking apps, and turn on Read app notifications. Android then sends you to its Notification access page to
-allow Beanbook there; without that nothing is read. Only notifications from the apps you ticked are opened, and the
+tick the banking apps (each row shows the app's icon; chosen apps come first), and turn on Read app notifications. Android then sends you to its Notification access page to
+allow Beanbook there; without that nothing is read. If Android calls the setting restricted, choose **Allow restricted settings** from the top menu of Beanbook's App info first; the app has buttons for both pages. Only notifications from the apps you ticked are opened, and the
 rest are never looked at. They are read the same way as texts: one with a code in it is skipped, a layout must fit it,
 and the result waits under Ready to add. A bank that sends both a text and a notification for one payment is added
 once (same amount, currency, direction and date within 15 minutes). Switch it off, or take Beanbook off the Notification

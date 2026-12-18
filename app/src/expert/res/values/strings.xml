@@ -3,7 +3,8 @@
     <string name="texts_heading">Bank texts</string>
     <string name="texts_note">Texts from the senders you list are read with your layouts. A text with a code in it is never read, and no text is kept.</string>
     <string name="texts_switch">Read bank texts</string>
-    <string name="texts_refused">Allow texts in the phone\'s settings to turn this on.</string>
+    <!-- App info, Allow restricted settings, Permissions, SMS and Notification access are Android\'s own labels; use the phone\'s wording. -->
+    <string name="texts_refused">Texts are not allowed yet. In App info, choose Allow restricted settings from the menu at the top if you see it, then allow SMS under Permissions.</string>
     <string name="texts_sender_label">Sender name, such as HDFCBK</string>
     <string name="texts_sender_invalid">Type the name without spaces.</string>
     <string name="texts_sender_add">Add</string>
@@ -12,7 +13,12 @@
     <string name="apps_heading">Bank app notifications</string>
     <string name="apps_note">Notifications from the apps you choose are read with your layouts. One with a code in it is never read, and none is kept.</string>
     <string name="apps_switch">Read app notifications</string>
-    <string name="apps_access">Allow Beanbook under Notification access in the phone\'s settings.</string>
+    <string name="apps_access">Allow Beanbook under Notification access. If Android says the setting is restricted, first choose Allow restricted settings from the menu at the top of App info.</string>
+    <string name="capture_app_info">App info</string>
+    <string name="apps_access_open">Notification access</string>
+    <!-- chosen apps out of the most allowed -->
+    <string name="apps_count">%1$d of %2$d chosen</string>
+    <string name="apps_no_match">No app matches that search.</string>
     <string name="apps_choose">Choose apps</string>
     <string name="apps_search">Search apps</string>
     <string name="apps_done">Done</string>

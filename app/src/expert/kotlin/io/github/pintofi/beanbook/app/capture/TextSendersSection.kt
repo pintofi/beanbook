@@ -1,7 +1,11 @@
 package io.github.pintofi.beanbook.app.capture
 
 import android.Manifest
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
@@ -10,7 +14,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,7 +45,8 @@ internal fun TextSendersSection() {
     val context = LocalContext.current
     val app = context.applicationContext as BeancountApplication
     var rules by remember { mutableStateOf(app.smsSenderStore.load()) }
-    var refused by remember { mutableStateOf(false) }
+    var waiting by rememberSaveable { mutableStateOf(false) }
+    var resumed by remember { mutableIntStateOf(0) }
     var typed by remember { mutableStateOf("") }
     var invalid by remember { mutableStateOf(false) }
 
@@ -47,10 +56,24 @@ internal fun TextSendersSection() {
         SmsReceiver.setEnabled(context, next.enabled)
     }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        refused = !granted
+        waiting = !granted
         change(rules.copy(enabled = granted))
     }
-    val hasPermission = context.checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
+    LifecycleResumeEffect(Unit) {
+        resumed += 1
+        onPauseOrDispose { }
+    }
+    val hasPermission = remember(resumed) {
+        context.checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
+    }
+    // Android may refuse until restricted settings are allowed; when the person comes back with texts allowed,
+    // finish what they asked for instead of making them tap again.
+    LaunchedEffect(hasPermission) {
+        if (waiting && hasPermission) {
+            waiting = false
+            change(rules.copy(enabled = true))
+        }
+    }
 
     FolioHeading(stringResource(R.string.texts_heading))
     FolioNote(stringResource(R.string.texts_note))
@@ -67,6 +90,16 @@ internal fun TextSendersSection() {
                     }
                 },
             )
+        }
+        if (waiting && !hasPermission) {
+            item {
+                FolioBody {
+                    MessageBox(stringResource(R.string.texts_refused), kind = NoticeKind.ERROR)
+                    OutlinedButton(onClick = { openAppInfo(context) }) {
+                        Text(stringResource(R.string.capture_app_info))
+                    }
+                }
+            }
         }
         rules.senders.forEach { sender ->
             item {
@@ -113,6 +146,14 @@ internal fun TextSendersSection() {
             }
         }
     }
-    if (refused && !hasPermission) MessageBox(stringResource(R.string.texts_refused), kind = NoticeKind.ERROR)
     NotificationAppsSection()
+}
+
+/** Opens this app's page in Android's settings, where Allow restricted settings and Permissions are. */
+internal fun openAppInfo(context: Context) {
+    runCatching {
+        context.startActivity(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
+        )
+    }
 }
