@@ -1,0 +1,4 @@
+Get an entry in faster, and work in your ledger folder from the phone.
+• Share a bank message, name its layout, and the next one arrives filled in under Ready to add. Expert edition: read texts and notifications from senders and apps you choose.
+• Files is a file explorer for the whole ledger folder, and the editor suggests and flags lines Beancount cannot read.
+• Templates remind you on a schedule, Filters has a period picker, and an update shows a page of what is new.

@@ -860,6 +860,51 @@
     <string name="new_features_skip_describe">Skip the new features. They are listed in What\'s new.</string>
     <string name="new_features_open_page">Open %1$s</string>
     <string name="new_features_row_detail">A short look at what this version adds</string>
+    <string name="nf_layout_title">Bank messages become entries</string>
+    <string name="nf_layout_body">Share a bank message, tap the parts that change, and name it. The next one like it arrives with its amount, payee and date filled in.</string>
+    <string name="nf_layout_alt">A bank message waiting under Ready to add, with 450.00 INR and the payee filled in.</string>
+    <string name="nf_texts_title">Read texts and notifications</string>
+    <string name="nf_texts_body">Choose the senders and banking apps to read. A message a layout fits waits under Ready to add, and its notice never shows an amount.</string>
+    <string name="nf_texts_alt">Entry files with a switch for bank texts and two listed senders.</string>
+    <string name="nf_files_title">Files is a file explorer</string>
+    <string name="nf_files_body">Browse the whole ledger folder, make, rename, move and search files, and open PDFs and pictures. A deleted file stays in a 30-day trash.</string>
+    <string name="nf_files_alt">The ledger folder as a list: documents, a Beancount file and scripts.</string>
+    <string name="nf_editor_title">An editor that helps</string>
+    <string name="nf_editor_body">It suggests accounts, payees and tags as you type, underlines lines Beancount cannot read, and finds and replaces text.</string>
+    <string name="nf_editor_alt">A line with a wavy underline and a suggested account below it.</string>
+    <string name="nf_reminders_title">Entries that remind you</string>
+    <string name="nf_reminders_body">A template can repeat every few days, weeks, months or years. When one is due, it shows on Home and opens the form filled in.</string>
+    <string name="nf_reminders_alt">A rent template due today, with an Add button.</string>
+    <string name="nf_filters_title">Filter by period and payee</string>
+    <string name="nf_filters_body">Filters can pick a day, range, week, month or year, and narrow to one payee.</string>
+    <string name="nf_filters_alt">Two chosen filters: this month and one payee.</string>
+    <string name="nf_scan_title">Tidy a receipt photo</string>
+    <string name="nf_scan_body">An attached photo can be cropped to the page and drawn as a scan.</string>
+    <string name="nf_scan_alt">A tilted photo of a page next to the same page cropped straight.</string>
+    <string name="nf_plugins_title">Plugins update themselves</string>
+    <string name="nf_plugins_body">Beanbook can check for plugin updates on a schedule and install them by itself. Each has its own switch and asks you to confirm.</string>
+    <string name="nf_plugins_alt">A package with an update available and a switch to update by itself.</string>
+    <string name="nf_s_amount" translatable="false">450.00 INR</string>
+    <string name="nf_s_zero" translatable="false">0.00 INR</string>
+    <string name="nf_s_date" translatable="false">2026-12-12</string>
+    <string name="nf_s_payee" translatable="false">zomato@upi</string>
+    <string name="nf_s_texts" translatable="false">Bank texts</string>
+    <string name="nf_s_sender1" translatable="false">HDFCBK</string>
+    <string name="nf_s_sender2" translatable="false">ICICIB</string>
+    <string name="nf_s_dir1" translatable="false">documents</string>
+    <string name="nf_s_file" translatable="false">transactions.beancount</string>
+    <string name="nf_s_dir2" translatable="false">scripts</string>
+    <string name="nf_s_read" translatable="false">Read by the ledger</string>
+    <string name="nf_s_line1" translatable="false">2026-12-12 * \"zomato@upi\"</string>
+    <string name="nf_s_line2" translatable="false">  Expenses:Fod    450.00 INR</string>
+    <string name="nf_s_suggest" translatable="false">Expenses:Food</string>
+    <string name="nf_s_rent" translatable="false">Rent</string>
+    <string name="nf_s_due" translatable="false">Due today, 12,000.00 INR</string>
+    <string name="nf_s_period" translatable="false">This month</string>
+    <string name="nf_s_payeef" translatable="false">Zomato</string>
+    <string name="nf_s_pkg" translatable="false">fava-portfolio-returns</string>
+    <string name="nf_s_upd" translatable="false">Update available</string>
+    <string name="nf_s_auto" translatable="false">Update by itself</string>
     <string name="editor_error_at_line">Line %1$d: %2$s</string>
     <plurals name="editor_error_count"><item quantity="one">%1$d line in this file has an error.</item><item quantity="other">%1$d lines in this file have errors.</item></plurals>
     <string name="editor_save_with_errors_title">Save with errors?</string>
