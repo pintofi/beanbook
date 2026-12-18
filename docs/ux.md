@@ -285,11 +285,15 @@ downgrade, or the same one again) shows nothing and never lowers the record. The
 
 ### New features page
 
-After What's new, a release `x.y.0` may show one more sheet: its new features, one page each, with a picture and a
-line or two. It is the same sheet as What's new and the tour, with Skip on every page and an optional button that
-opens the page a feature lives on. It is shown once: it needs the last version shown to be older than the page, so
-a patch update, a downgrade or a fresh install shows nothing. The app ships only the current minor's page, and the
-pictures follow the app's own theme, not the system's. What's new, About's replay and the tour do not repeat it.
+After What's new, a release `x.y.0` may show one more screen: its new features, one page each. It is full screen,
+with a folio number and hairline at the start and **Skip** at the top end of every page, the last one included, and
+Back and Next below. Each page draws the feature itself, small, from the app's own components with invented values,
+so it follows the app's theme, language and text size. A feature may offer a button named for the page it lives on.
+It is shown once: it needs the installed version to be in the page's minor line and the last version shown to be
+older than the page, so a patch update inside the line, a downgrade, the same version again or a fresh install
+shows nothing, while skipping from 1.0.8 to 1.1.2 still shows the 1.1 page. System Back steps one page back and
+closes from the first. The app ships only the current minor's page, and a release with nothing to show leaves it
+out. **New in 1.1** in About, under What's new, opens the page again at any time; it does not change the record.
 
 ## 12. Tour
 

@@ -854,9 +854,12 @@
     <plurals name="diagnostics_warnings"><item quantity="one">%1$d warning</item><item quantity="other">%1$d warnings</item></plurals>
     <plurals name="diagnostics_info"><item quantity="one">%1$d info</item><item quantity="other">%1$d info</item></plurals>
     <plurals name="diagnostics_debug"><item quantity="one">%1$d debug</item><item quantity="other">%1$d debug</item></plurals>
-    <string name="new_features_title">New in Beanbook %1$s</string>
+    <string name="new_features_title">New in %1$s</string>
+    <string name="new_features_lead">New in</string>
+    <string name="new_features_skip">Skip</string>
     <string name="new_features_skip_describe">Skip the new features. They are listed in What\'s new.</string>
-    <string name="new_features_open">Open it</string>
+    <string name="new_features_open_page">Open %1$s</string>
+    <string name="new_features_row_detail">A short look at what this version adds</string>
     <string name="editor_error_at_line">Line %1$d: %2$s</string>
     <plurals name="editor_error_count"><item quantity="one">%1$d line in this file has an error.</item><item quantity="other">%1$d lines in this file have errors.</item></plurals>
     <string name="editor_save_with_errors_title">Save with errors?</string>

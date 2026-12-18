@@ -449,9 +449,10 @@ internal fun WhatsNewHost(
             },
         )
     } else if (page != null) {
-        NewFeaturesSheet(
+        NewFeaturesScreen(
             version = page.first,
             features = page.second,
+            rollFrom = lastSeen?.substringBeforeLast('.')?.takeIf { it != page.first.substringBeforeLast('.') },
             onClose = finish,
             onOpen = { target ->
                 val activity = context as? io.github.pintofi.beanbook.app.MainActivity
