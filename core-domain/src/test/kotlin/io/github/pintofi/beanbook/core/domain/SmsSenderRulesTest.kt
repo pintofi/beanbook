@@ -30,7 +30,10 @@ class SmsSenderRulesTest {
     @Test fun `a sender is cleaned or refused`() {
         assertEquals("HDFCBK", SmsSenderRules.clean("  HDFCBK "))
         assertEquals("VM-HDFCBK", SmsSenderRules.clean("VM-HDFCBK"))
-        assertNull(SmsSenderRules.clean("HDFC BANK"))
+        assertEquals("HDFC BANK", SmsSenderRules.clean("HDFC BANK"))
+        assertEquals("+00 000 0000000", SmsSenderRules.clean("+00 000 0000000"))
+        assertEquals("AD#Bank_1!&", SmsSenderRules.clean("AD#Bank_1!&"))
+        assertNull(SmsSenderRules.clean("two\nlines"))
         assertNull(SmsSenderRules.clean(""))
         assertNull(SmsSenderRules.clean("A".repeat(SmsSenderRules.MAX_SENDER + 1)))
     }

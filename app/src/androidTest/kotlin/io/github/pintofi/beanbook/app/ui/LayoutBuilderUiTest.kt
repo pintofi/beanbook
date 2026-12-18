@@ -44,7 +44,7 @@ class LayoutBuilderUiTest {
         val layout = saved!!
         assertEquals("Card spend", layout.name)
         assertEquals(
-            "Rs.{amount} spent on card ending {ignore} at {payee} on {date}. Avl bal Rs.{ignore}",
+            "Rs.{amount} spent on card ending {ignore} at {payee} on {date}. Avl bal {ignore}",
             layout.template,
         )
         assertEquals("AMAZON", MessageLayouts.read(layout, sample)?.payee)
