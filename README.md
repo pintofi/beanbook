@@ -22,13 +22,15 @@
 &nbsp;
 <a href="https://github.com/pintofi/beanbook/releases/latest"><img src="docs/assets/badges/get-it-on-github.png" height="64" alt="Download the APK from GitHub Releases"></a>
 
+<sub>On some phones Google Play Protect blocks the Expert edition during install. <a href="#installation"><b>Read Installation first</b></a>.</sub>
+
 <h3>Beancount's plain-text double-entry accounting, on your device</h3>
 
 Beancount and Fava running all on your device.<br>
 Take a glance at your net worth and account balances in your Beancount ledger, view Fava's reports,<br>
 and modify it with Beanbook's comprehensive entry form, all from the device in your hand.
 
-[**Website**](https://pintofi.github.io/beanbook/) &nbsp;·&nbsp; [**What it is**](#what-it-is) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Introduction**](#introduction-to-plain-text-accounting) &nbsp;·&nbsp; [**How a save is written**](#how-a-save-is-written) &nbsp;·&nbsp; [**Two editions**](#two-editions) &nbsp;·&nbsp; [**Privacy**](#privacy-and-network-use) &nbsp;·&nbsp; [**Getting started**](#getting-started) &nbsp;·&nbsp; [**Performance tests**](#performance-tests) &nbsp;·&nbsp; [**Use of AI**](#use-of-ai) &nbsp;·&nbsp; [**Roadmap**](#roadmap) &nbsp;·&nbsp; [**Documentation**](#documentation)
+[**Website**](https://pintofi.github.io/beanbook/) &nbsp;·&nbsp; [**What it is**](#what-it-is) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Introduction**](#introduction-to-plain-text-accounting) &nbsp;·&nbsp; [**How a save is written**](#how-a-save-is-written) &nbsp;·&nbsp; [**Two editions**](#two-editions) &nbsp;·&nbsp; [**Installation**](#installation) &nbsp;·&nbsp; [**Privacy**](#privacy-and-network-use) &nbsp;·&nbsp; [**Getting started**](#getting-started) &nbsp;·&nbsp; [**Performance tests**](#performance-tests) &nbsp;·&nbsp; [**Use of AI**](#use-of-ai) &nbsp;·&nbsp; [**Roadmap**](#roadmap) &nbsp;·&nbsp; [**Documentation**](#documentation)
 
 </div>
 
@@ -376,6 +378,35 @@ connection; it happens only when you type `http://` yourself.
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/rule-dark.svg">
   <img src="docs/assets/rule-light.svg" width="100%" alt="">
 </picture>
+
+## Installation
+
+Take the Expert edition from [F-Droid](https://f-droid.org/en/packages/io.github.pintofi.beanbook.expert/) or from
+the [latest GitHub release](https://github.com/pintofi/beanbook/releases/latest). The release has one APK per
+processor type; if you are not sure which, take the universal one. [Which file to take, and how to check
+it](docs/install-and-updates.md).
+
+<details>
+<summary><b>Android says "App blocked to protect your device"</b></summary>
+
+Expert can read bank texts and the notifications of banking apps, both off until you turn them on. An app that
+declares those permissions is one Google Play Protect treats with suspicion, and on some phones it refuses to
+install it from a file, with no *Install anyway* button. Nothing is wrong with the download. Pick one:
+
+- **Install from a computer.** Connect the phone with USB debugging on and run
+  `adb install beanbook-<version>-arm64-v8a.apk`.
+- **Pause Play Protect for the install.** In the Play Store, open your profile picture, then *Play Protect*, then the
+  gear icon, and turn off *Scan apps with Play Protect*. Install the APK, then turn scanning back on.
+
+On Android 13 and later, Android also keeps the text and notification permissions off for an app installed from a
+file until you allow them: open *Settings, Apps, Beanbook*, tap the three-dot menu and choose *Allow restricted
+settings*. Beanbook shows a button to App info when it hits this.
+</details>
+
+**Get new versions with Obtainium.** [Obtainium](https://github.com/ImranR98/Obtainium) installs and updates apps
+straight from their GitHub releases. Choose *Add app*, paste `https://github.com/pintofi/beanbook`, and under the
+app's options set *Filter APKs by regular expression* to `arm64-v8a` (or `universal`) so it takes one file from each
+release. The first install can still run into the Play Protect block above.
 
 ## Requirements
 
