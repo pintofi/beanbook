@@ -455,8 +455,7 @@ internal fun WhatsNewHost(
             rollFrom = lastSeen?.substringBeforeLast('.')?.takeIf { it != page.first.substringBeforeLast('.') },
             onClose = finish,
             onOpen = { target ->
-                val activity = context as? io.github.pintofi.beanbook.app.MainActivity
-                io.github.pintofi.beanbook.app.OpenPage.known(target)?.let { activity?.route(it) }
+                openFeatureTarget(context, target)
                 finish()
             },
         )
