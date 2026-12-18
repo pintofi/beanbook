@@ -25,3 +25,9 @@ internal class Feature(
  * `NewFeaturesTest` fails a build whose version has reached a new minor without its page.
  */
 internal val NEW_FEATURES: Pair<String, List<Feature>>? = null
+
+/** [NEW_FEATURES] as this edition shows it: without the Expert-only features in Play, and null when none is left. */
+internal fun newFeaturesPage(): Pair<String, List<Feature>>? = NEW_FEATURES?.let { (version, all) ->
+    all.filter { !it.expertOnly || io.github.pintofi.beanbook.app.BuildConfig.FLAVOR != "play" }
+        .takeIf { it.isNotEmpty() }?.let { version to it }
+}

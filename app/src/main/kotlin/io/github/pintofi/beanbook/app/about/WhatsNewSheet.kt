@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import io.github.pintofi.beanbook.app.ui.RollingFigure
 import io.github.pintofi.beanbook.app.ui.theme.rememberAnimationsEnabled
 import io.github.pintofi.beanbook.core.data.WhatsNewGroup
+import io.github.pintofi.beanbook.core.data.WhatsNewRecord
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -391,53 +393,59 @@ private fun styled(entry: String): AnnotatedString {
     }
 }
 
+private const val STAGE_WHATS_NEW = 0
+private const val STAGE_FEATURES = 1
+private const val STAGE_DONE = 2
+
 /**
- * Opens [WhatsNewSheet] once for each version after an update, from the top of Home. Returns whether it is open,
- * so the page can leave its other notice for the next launch.
+ * Opens [WhatsNewSheet] once for each version after an update, from the top of Home, and then the page of this
+ * release's new features when it has one that was not shown before. Returns whether either is open or has been in
+ * this launch, so the page leaves its other notice for the next launch.
  *
  * Only Home hosts it, and Home is composed only when it is the page in front and no entry is being added, so it
  * never opens over the entry form, setup, a restore or a passphrase prompt. A first install records the version
- * without showing anything: the introduction is for new people.
+ * without showing anything: the introduction is for new people. The version is recorded when the chain ends, and
+ * the stage is saved, so a font or language change mid-way keeps the place; a process that dies mid-way shows
+ * What's new again, which does no harm.
+ *
+ * [current], [page] and [record] are the installed version, the page and the record of the version shown; they
+ * are parameters so a test can choose them.
  */
 @Composable
-internal fun WhatsNewHost(freshInstall: Boolean? = null): Boolean {
+internal fun WhatsNewHost(
+    freshInstall: Boolean? = null,
+    current: String = BuildConfig.VERSION_NAME,
+    page: Pair<String, List<Feature>>? = newFeaturesPage(),
+    record: WhatsNewRecord? = null,
+): Boolean {
     val context = LocalContext.current
-    val app = context.applicationContext as? BeancountApplication ?: return false
+    val app = context.applicationContext as? BeancountApplication
+    val whatsNewRecord = record ?: app?.whatsNewRecord ?: return false
     // Read before the sheet can mark the version seen, so the versions since then can be labelled New.
-    val lastSeen = remember { app.whatsNewRecord.seen() }
-    var open by remember {
-        mutableStateOf(
+    val lastSeen = remember { whatsNewRecord.seen() }
+    var stage by rememberSaveable {
+        mutableIntStateOf(
             runCatching {
                 val info = context.packageManager.getPackageInfo(context.packageName, 0)
                 val fresh = freshInstall ?: (info.firstInstallTime == info.lastUpdateTime)
-                app.whatsNewRecord.isDue(BuildConfig.VERSION_NAME, freshInstall = fresh)
-            }.getOrDefault(false),
+                if (whatsNewRecord.isDue(current, freshInstall = fresh)) STAGE_WHATS_NEW else STAGE_DONE
+            }.getOrDefault(STAGE_DONE),
         )
     }
-    // After What's new, the page of this release's new features, when it has one that was not shown before.
-    var features by remember { mutableStateOf(false) }
-    if (!open && !features) return false
-    val page = NEW_FEATURES?.let { (version, all) ->
-        val shown = all.filter { !it.expertOnly || BuildConfig.FLAVOR != "play" }
-        if (shown.isEmpty()) null else version to shown
-    }
+    var shown by remember { mutableStateOf(stage != STAGE_DONE) }
+    if (stage == STAGE_DONE) return shown
+    shown = true
     val finish = {
-        runCatching { app.whatsNewRecord.markSeen(BuildConfig.VERSION_NAME) }
-        open = false
-        features = false
+        runCatching { whatsNewRecord.markSeen(current) }
+        stage = STAGE_DONE
     }
-    if (open) {
+    if (stage == STAGE_WHATS_NEW) {
         val releases = remember { loadWhatsNew(context) }
         WhatsNewSheet(
             releases = releases,
             lastSeen = lastSeen,
             onDismiss = {
-                if (WhatsNew.featuresDue(page?.first, lastSeen, BuildConfig.VERSION_NAME) != null) {
-                    open = false
-                    features = true
-                } else {
-                    finish()
-                }
+                if (WhatsNew.featuresDue(page?.first, lastSeen, current) != null) stage = STAGE_FEATURES else finish()
             },
         )
     } else if (page != null) {
@@ -451,6 +459,8 @@ internal fun WhatsNewHost(freshInstall: Boolean? = null): Boolean {
                 finish()
             },
         )
+    } else {
+        finish()
     }
     return true
 }
