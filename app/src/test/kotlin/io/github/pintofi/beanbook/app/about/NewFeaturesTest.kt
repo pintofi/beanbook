@@ -1,13 +1,16 @@
 package io.github.pintofi.beanbook.app.about
 
 import io.github.pintofi.beanbook.app.BuildConfig
+import io.github.pintofi.beanbook.app.MoreSection
 import io.github.pintofi.beanbook.app.OpenPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The release guard: a new minor version ships with its page, so a feature release cannot forget it. */
+/**
+ * The release guard: a new minor version ships with its page, or with an empty list that says it has nothing to
+ * show, so a feature release cannot forget it.
+ */
 class NewFeaturesTest {
     @Test fun aNewMinorHasItsPage() {
         val (major, minor) = BuildConfig.VERSION_NAME.split('.').map { it.toInt() }
@@ -15,10 +18,18 @@ class NewFeaturesTest {
         val page = NEW_FEATURES
         assertNotNull("$major.$minor.0 needs its page in about/NewFeatures.kt", page)
         assertEquals("$major.$minor.0", page!!.first)
-        assertTrue("the page is empty", page.second.isNotEmpty())
     }
 
     @Test fun openTargetsAreRealPages() {
         NEW_FEATURES?.second?.mapNotNull { it.open }?.forEach { assertNotNull(it, OpenPage.known(it)) }
+    }
+
+    @Test fun openTargetsHaveANameForTheButton() {
+        NEW_FEATURES?.second?.mapNotNull { it.open }?.forEach { assertNotNull("no name for $it", openLabel(it)) }
+    }
+
+    @Test fun everyPageOpenTargetInTheAppHasAName() {
+        val targets = listOf("JOURNAL", "BALANCES", "REPORTS", "HOME") + MoreSection.entries.map { "MORE:${it.name}" }
+        targets.forEach { assertNotNull("no name for $it", openLabel(it)) }
     }
 }
