@@ -29,7 +29,7 @@ class WhatsNewHostTest {
     private val record = WhatsNewRecord(dir)
 
     private val page = "1.1.0" to listOf(
-        Feature(R.string.captured_heading, R.string.captured_add, R.string.captured_dismiss, android.R.drawable.ic_dialog_info, android.R.drawable.ic_dialog_info),
+        Feature(R.string.captured_heading, R.string.captured_add, R.string.captured_dismiss, specimen = {}),
     )
 
     @After fun cleanUp() {
@@ -55,7 +55,7 @@ class WhatsNewHostTest {
         compose.onNodeWithText("What's new").assertIsDisplayed()
         compose.onNodeWithText("Close").performClick()
         compose.onNodeWithText("Ready to add").assertIsDisplayed()
-        compose.onNodeWithText("Skip tour").performClick()
+        compose.onNodeWithText("Skip").performClick()
         compose.waitForIdle()
 
         compose.onNodeWithText("Ready to add").assertDoesNotExist()
