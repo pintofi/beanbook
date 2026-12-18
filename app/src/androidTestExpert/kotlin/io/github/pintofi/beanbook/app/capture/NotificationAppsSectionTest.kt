@@ -123,4 +123,13 @@ class NotificationAppsSectionTest {
         compose.onNodeWithText("App info").assertExists()
         compose.onNodeWithText("Notification access").assertExists()
     }
+
+    @Test fun turningItOnExplainsFirstAndNotNowKeepsItOff() {
+        compose.setContent { androidx.compose.foundation.layout.Column { NotificationAppsSection() } }
+        compose.onNode(isToggleable()).performClick()
+        compose.onNodeWithText("Read bank app notifications?").assertExists()
+        compose.onNodeWithText("Not now").performClick()
+        compose.onNodeWithText("Read bank app notifications?").assertDoesNotExist()
+        assertTrue(!app.notificationAppStore.load().enabled)
+    }
 }

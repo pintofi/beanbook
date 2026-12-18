@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - After an update to a new feature release, a full-screen page shows what is new, and About has a "New in 1.1" row to see it again. ([#665], [#666])
 - The Expert edition can read notifications from banking apps you choose, the same way as bank texts, and a bank that sends both is added once. Android asks you to allow Notification access, and the apps are chosen from a short list with their icons. ([#663])
+- Before Android asks for text or notification access, Beanbook explains what it reads, what it keeps and how to stop, and a text from a sender you did not list is dropped before its body is touched. ([#672])
 - The Expert edition can read bank texts from senders you list in More → Entry files: one a layout fits waits under Ready to add on Home, with a notice that shows no amount. Android asks to allow texts when you turn it on, and if it blocks that, the app says how to allow it. ([#662])
 - A bank text sender can be any name, with spaces and symbols, and a layout reads a day written with one digit and a changing word such as a masked account or a time as one part. ([#671])
 - Bank message layouts are included in backups and come back on restore. ([#660])
@@ -633,3 +634,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#665]: https://github.com/pintofi/beanbook/issues/665
 [#666]: https://github.com/pintofi/beanbook/issues/666
 [#671]: https://github.com/pintofi/beanbook/issues/671
+[#672]: https://github.com/pintofi/beanbook/issues/672

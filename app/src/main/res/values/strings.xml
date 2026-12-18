@@ -877,7 +877,7 @@
     <string name="nf_texts_s1">From More, under Entry files, turn on Read bank texts and list your bank\'s sender names.</string>
     <string name="nf_texts_s2">Turn on Read app notifications and choose your banking apps. Android asks you to allow access.</string>
     <string name="nf_texts_s3">A message one of your layouts fits waits under Ready to add on Home.</string>
-    <string name="nf_texts_note">A message with a code in it is never read, and none is kept. The notice never shows an amount.</string>
+    <string name="nf_texts_note">A message that looks like it holds a code is skipped, and none is kept. The notice never shows an amount.</string>
     <string name="nf_files_title">A file explorer for your ledger</string>
     <string name="nf_files_hook">Files now shows the whole ledger folder, and you can work on any file in it.</string>
     <string name="nf_files_alt">The ledger folder as a list, a search for Teacup found on line 42, and a file moved to the trash.</string>

@@ -45,6 +45,7 @@ internal fun TextSendersSection() {
     val context = LocalContext.current
     val app = context.applicationContext as BeancountApplication
     var rules by remember { mutableStateOf(app.smsSenderStore.load()) }
+    var consent by rememberSaveable { mutableStateOf(false) }
     var waiting by rememberSaveable { mutableStateOf(false) }
     var resumed by remember { mutableIntStateOf(0) }
     var typed by remember { mutableStateOf("") }
@@ -75,6 +76,18 @@ internal fun TextSendersSection() {
         }
     }
 
+    if (consent) {
+        CaptureConsent(
+            R.string.texts_consent_title,
+            R.string.texts_consent_body,
+            R.string.texts_consent_note,
+            onTurnOn = {
+                consent = false
+                ask.launch(Manifest.permission.RECEIVE_SMS)
+            },
+            onNotNow = { consent = false },
+        )
+    }
     FolioHeading(stringResource(R.string.texts_heading))
     FolioNote(stringResource(R.string.texts_note))
     FolioGroup {
@@ -86,7 +99,7 @@ internal fun TextSendersSection() {
                     when {
                         !on -> change(rules.copy(enabled = false))
                         hasPermission -> change(rules.copy(enabled = true))
-                        else -> ask.launch(Manifest.permission.RECEIVE_SMS)
+                        else -> consent = true
                     }
                 },
             )

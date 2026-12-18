@@ -48,7 +48,7 @@ object SmsSenderRules {
     fun carriesCode(text: String): Boolean =
         CODE_AFTER_WORD.containsMatchIn(text) || CODE_BEFORE_WORD.containsMatchIn(text)
 
-    /** Whether a text from [address] is to be read with the layouts. The code guard comes first. */
+    /** Whether a text from [address] is read with the layouts: the sender is checked, then the code guard. */
     fun shouldRead(rules: SmsSenders, address: String?, text: String): Boolean =
-        rules.enabled && !carriesCode(text) && matches(rules.senders, address)
+        rules.enabled && matches(rules.senders, address) && !carriesCode(text)
 }
