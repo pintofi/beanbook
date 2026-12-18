@@ -368,7 +368,10 @@ an artifact, not one that was already wrong when first downloaded. Signatures ar
 
 ### Releasing
 
-A release is a tag, but the text is written before it. For version `x.y.z`:
+A release is a tag, but the text is written before it. Before step 1, read the tour pages (`tour_*` in `strings.xml`,
+laid out in `TourSheet.kt`), `docs/`, `site/` and the README against what the release changed, and fix what is
+stale: a change a person can see updates the pages that describe it in the same pull request, and this is the
+last check. For version `x.y.z`:
 
 1. Raise `versionName` and `versionCode` in `app/build.gradle.kts` (the code by one). For `x.y.0`, also replace
    `NEW_FEATURES` in `app/.../about/NewFeatures.kt` with this release's page: its strings go in `strings.xml`,

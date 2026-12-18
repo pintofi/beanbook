@@ -312,6 +312,9 @@ separate **Back** button, so Back does not step to the previous page here. Skipp
 way of closing all record it as seen. The tour can be taken again from **Take the tour** in More, under This
 app, and that replay records nothing.
 
+The pages are written against what the app does now, so a change to a part of More or a main page updates the
+tour's text in the same pull request.
+
 It is due only after a ledger has been set up (both buttons on the Finish page), so an update never shows it.
 Like What's new it is hosted by Home alone, and if both are due the tour goes first. The notification question
 waits until it closes. The record is one line, `due` or `seen`, in `state/tour`; it is not in a backup or a

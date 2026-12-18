@@ -108,6 +108,9 @@ no other time.
   still going after you leave the app, and to tell you when an entry you set a reminder for
   is due. A check every few hours reads only files on the phone. **Wake lock**, held with a timeout while that work
   finishes. **Network state**, to find the Wi-Fi address when you share Reports.
+- **Read texts** (`RECEIVE_SMS`) and **Notification access**, Expert edition only, and only when you turn on Read bank
+  texts or Read app notifications. Android asks at that moment, and Notification access is a switch on its own
+  Android page. Texts from senders you did not list and notifications from apps you did not choose are not read.
 - **Run at start-up**, added by the scheduler library so scheduled backups, reminders and update checks
   continue after a restart.
 - **Ignore battery optimisation**, Expert edition only, and only asked for: on the last setup step, and when you
