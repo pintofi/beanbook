@@ -64,6 +64,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- After an update, the one-time support notice waits for the next launch instead of appearing right after What's new. ([#664])
 - A file that fails during a mirror pass no longer stops the others, and Files updates when the pass ends. ([#642])
 - A `currency-column` of 0 in the ledger now means amounts are written with one space, not lined up. ([#636])
 - New documents are filed in the folder the ledger names with `option "documents"`, not always in `documents/`. ([#637])
@@ -623,3 +624,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#660]: https://github.com/pintofi/beanbook/issues/660
 [#662]: https://github.com/pintofi/beanbook/issues/662
 [#663]: https://github.com/pintofi/beanbook/issues/663
+[#664]: https://github.com/pintofi/beanbook/issues/664
