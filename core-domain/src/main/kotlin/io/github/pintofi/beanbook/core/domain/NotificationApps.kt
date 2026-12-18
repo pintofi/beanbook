@@ -7,6 +7,10 @@ data class NotificationApps(val enabled: Boolean = false, val packages: List<Str
 object NotificationAppRules {
     const val MAX_APPS = 20
 
+    /** An app already chosen can always be unticked; a new one only while there is room. */
+    fun canChoose(chosen: List<String>, packageName: String): Boolean =
+        packageName in chosen || chosen.size < MAX_APPS
+
     private val PACKAGE = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
 
     /** The package name as it is kept, or null when it cannot be one. */

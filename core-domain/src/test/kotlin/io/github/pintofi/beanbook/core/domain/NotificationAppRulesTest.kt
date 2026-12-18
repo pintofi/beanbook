@@ -19,6 +19,13 @@ class NotificationAppRulesTest {
         assertFalse(NotificationAppRules.allows(rules.copy(enabled = false), "com.hdfc.bank", "io.beanbook"))
     }
 
+    @Test fun `a chosen app can always be unticked, a new one only below the limit`() {
+        val full = List(NotificationAppRules.MAX_APPS) { "com.bank.app$it" }
+        assertTrue(NotificationAppRules.canChoose(full.drop(1), "com.new.app"))
+        assertFalse(NotificationAppRules.canChoose(full, "com.new.app"))
+        assertTrue(NotificationAppRules.canChoose(full, "com.bank.app3"))
+    }
+
     @Test fun `a package name is cleaned or refused`() {
         assertEquals("com.hdfc.bank", NotificationAppRules.clean(" com.hdfc.bank "))
         assertNull(NotificationAppRules.clean("hdfc"))

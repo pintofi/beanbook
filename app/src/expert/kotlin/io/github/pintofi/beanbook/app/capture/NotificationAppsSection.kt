@@ -1,19 +1,17 @@
 package io.github.pintofi.beanbook.app.capture
 
+import android.content.ComponentName
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.produceState
+import io.github.pintofi.beanbook.app.ui.theme.Measure
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -61,7 +59,9 @@ internal fun NotificationAppsSection() {
     var rules by remember { mutableStateOf(app.notificationAppStore.load()) }
     var picking by remember { mutableStateOf(false) }
     var checked by remember { mutableIntStateOf(0) }
-    val installed = remember { launchableApps(context) }
+    val installed by produceState(emptyList<LaunchableApp>()) {
+        value = withContext(Dispatchers.IO) { launchableApps(context) }
+    }
     val access = remember(checked) {
         context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
     }
@@ -85,7 +85,7 @@ internal fun NotificationAppsSection() {
                 checked = rules.enabled,
                 onCheckedChange = { on ->
                     change(rules.copy(enabled = on))
-                    if (on && !access) context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    if (on && !access) openNotificationAccess(context)
                 },
             )
         }
@@ -98,7 +98,7 @@ internal fun NotificationAppsSection() {
         item {
             FolioBody {
                 OutlinedButton(
-                    enabled = rules.packages.size < NotificationAppRules.MAX_APPS,
+                    enabled = installed.isNotEmpty() && rules.packages.size < NotificationAppRules.MAX_APPS,
                     onClick = { picking = true },
                 ) { Text(stringResource(R.string.apps_choose)) }
                 if (rules.packages.size >= NotificationAppRules.MAX_APPS) {
@@ -107,7 +107,15 @@ internal fun NotificationAppsSection() {
             }
         }
     }
-    if (rules.enabled && !access) MessageBox(stringResource(R.string.apps_access), kind = NoticeKind.ERROR)
+    if (rules.enabled && !access) {
+        MessageBox(stringResource(R.string.apps_access), kind = NoticeKind.ERROR)
+        Row(horizontalArrangement = Arrangement.spacedBy(Measure.snug)) {
+            OutlinedButton(onClick = { openNotificationAccess(context) }) {
+                Text(stringResource(R.string.apps_access_open))
+            }
+            OutlinedButton(onClick = { openAppInfo(context) }) { Text(stringResource(R.string.capture_app_info)) }
+        }
+    }
     if (picking) {
         AppPicker(installed, rules.packages, onDone = { picking = false }) { change(rules.copy(packages = it)) }
     }
@@ -126,44 +134,13 @@ private fun AppRow(label: String, onRemove: () -> Unit) {
     }
 }
 
-@Composable
-private fun AppPicker(
-    apps: List<LaunchableApp>,
-    chosen: List<String>,
-    onDone: () -> Unit,
-    onChange: (List<String>) -> Unit,
-) {
-    var search by remember { mutableStateOf("") }
-    val shown = apps.filter { search.isBlank() || it.label.contains(search.trim(), ignoreCase = true) }
-    AlertDialog(
-        onDismissRequest = onDone,
-        confirmButton = { TextButton(onClick = onDone) { Text(stringResource(R.string.apps_done)) } },
-        title = { Text(stringResource(R.string.apps_choose)) },
-        text = {
-            androidx.compose.foundation.layout.Column {
-                OutlinedTextField(
-                    value = search,
-                    onValueChange = { search = it },
-                    label = { Text(stringResource(R.string.apps_search)) },
-                    singleLine = true,
-                )
-                LazyColumn {
-                    items(shown, key = { it.packageName }) { app ->
-                        val on = app.packageName in chosen
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.toggleable(value = on, role = Role.Checkbox) { add ->
-                                val full = chosen.size >= NotificationAppRules.MAX_APPS
-                                if (!add) onChange(chosen - app.packageName)
-                                else if (!full) onChange(chosen + app.packageName)
-                            },
-                        ) {
-                            Checkbox(checked = on, onCheckedChange = null)
-                            Text(app.label)
-                        }
-                    }
-                }
-            }
-        },
+/** Opens the page where Notification access is allowed: Beanbook's own switch when Android has one. */
+private fun openNotificationAccess(context: Context) {
+    val own = Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(
+        Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME,
+        ComponentName(context, NotificationReader::class.java).flattenToString(),
     )
+    runCatching { context.startActivity(own) }.onFailure {
+        runCatching { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+    }
 }
