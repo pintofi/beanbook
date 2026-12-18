@@ -32,11 +32,11 @@ class AboutNewFeaturesRowTest {
         compose.setContent { MaterialTheme { AboutSection(onOpenLicences = {}, page = page) } }
 
         compose.onNodeWithText("New in 1.1").performScrollTo().performClick()
-        compose.onNodeWithText("Ready to add").assertIsDisplayed()
+        compose.onNodeWithText("Skip").assertIsDisplayed()
         compose.onNodeWithText("Skip").performClick()
         compose.waitForIdle()
 
-        compose.onNodeWithText("Ready to add").assertDoesNotExist()
+        compose.onNodeWithText("Skip").assertDoesNotExist()
         assertEquals(before, app.whatsNewRecord.seen())
     }
 

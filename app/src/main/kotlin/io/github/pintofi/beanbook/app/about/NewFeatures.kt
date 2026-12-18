@@ -3,18 +3,30 @@ package io.github.pintofi.beanbook.app.about
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 
-/** One new feature on the page shown after What's new: a live picture of it, a title and a line or two. */
+/**
+ * One new feature on the page shown after What's new: a hero that performs it once, a title, a one-line hook, two
+ * or three steps to try it and a note that carries what must not be missed.
+ */
 internal class Feature(
     @StringRes val title: Int,
-    @StringRes val body: Int,
-    /** What the picture shows, for a screen reader. It reads the whole picture as this one line. */
+    @StringRes val hook: Int,
+    /** What the hero shows, for a screen reader. It reads the whole hero as this one line. */
     @StringRes val alt: Int,
+    /** Two or three steps, numbered by the screen. Step i is inked when the hero reaches [stepAt] i. */
+    val steps: List<Int> = emptyList(),
+    @StringRes val note: Int? = null,
     /** An [io.github.pintofi.beanbook.app.OpenPage] value to offer a button that opens that page. */
     val open: String? = null,
     /** Left out of the Play edition, which does not have the feature. */
     val expertOnly: Boolean = false,
-    /** The feature drawn with the app's own components and invented values; it follows the app's theme. */
-    val specimen: @Composable () -> Unit,
+    /** Milliseconds on the hero's clock at which each step is shown, one per step. */
+    val stepAt: List<Int> = emptyList(),
+    /** How long the hero plays, once, when its page arrives; 0 for a hero that does not move. */
+    val totalMs: Int = 0,
+    /** The moment of the play shown when animation is off: the frame that explains the most. */
+    val stillMs: Int = totalMs,
+    /** The feature drawn with the app's own components and invented values, given the hero's clock in ms. */
+    val specimen: @Composable (clock: () -> Float) -> Unit,
 )
 
 /**

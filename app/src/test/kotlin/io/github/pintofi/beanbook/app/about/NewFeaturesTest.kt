@@ -5,6 +5,7 @@ import io.github.pintofi.beanbook.app.MoreSection
 import io.github.pintofi.beanbook.app.OpenPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -22,6 +23,14 @@ class NewFeaturesTest {
 
     @Test fun openTargetsAreRealPages() {
         NEW_FEATURES?.second?.mapNotNull { it.open }?.forEach { assertNotNull(it, OpenPage.known(it)) }
+    }
+
+    @Test fun everyFeatureHasTwoOrThreeStepsAndATimeForEach() {
+        NEW_FEATURES?.second?.forEach {
+            assertTrue("steps", it.steps.size in 2..3)
+            assertEquals("a time for each step", it.steps.size, it.stepAt.size)
+            assertTrue("the still frame is within the play", it.stillMs <= it.totalMs)
+        }
     }
 
     @Test fun openTargetsHaveANameForTheButton() {

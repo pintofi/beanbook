@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.app.about.NewFeaturesScreen
@@ -32,9 +33,18 @@ class NewFeaturesPageTest {
                 }
             }
         }
-        features.forEachIndexed { i, _ ->
+        // The cover first, then every feature, each with its hook, steps and note on the page.
+        (0..features.size).forEach { i ->
             compose.onNodeWithText("Skip").assertIsDisplayed()
-            if (i < features.lastIndex) {
+            if (i > 0) {
+                val f = features[i - 1]
+                val ctx = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+                compose.onNodeWithText(ctx.getString(f.title)).performScrollTo().assertIsDisplayed()
+                compose.onNodeWithText(ctx.getString(f.hook)).performScrollTo().assertIsDisplayed()
+                f.steps.forEach { compose.onNodeWithText(ctx.getString(it)).performScrollTo().assertIsDisplayed() }
+                f.note?.let { compose.onNodeWithText(ctx.getString(it)).performScrollTo().assertIsDisplayed() }
+            }
+            if (i < features.size) {
                 compose.onNodeWithText("Next").assertIsDisplayed().performClick()
                 compose.waitForIdle()
             }
