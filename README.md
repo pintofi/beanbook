@@ -30,7 +30,7 @@ Beancount and Fava running all on your device.<br>
 Take a glance at your net worth and account balances in your Beancount ledger, view Fava's reports,<br>
 and modify it with Beanbook's comprehensive entry form, all from the device in your hand.
 
-[**Website**](https://pintofi.github.io/beanbook/) &nbsp;·&nbsp; [**What it is**](#what-it-is) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Introduction**](#introduction-to-plain-text-accounting) &nbsp;·&nbsp; [**How a save is written**](#how-a-save-is-written) &nbsp;·&nbsp; [**Two editions**](#two-editions) &nbsp;·&nbsp; [**Installation**](#installation) &nbsp;·&nbsp; [**Privacy**](#privacy-and-network-use) &nbsp;·&nbsp; [**Getting started**](#getting-started) &nbsp;·&nbsp; [**Performance tests**](#performance-tests) &nbsp;·&nbsp; [**Use of AI**](#use-of-ai) &nbsp;·&nbsp; [**Roadmap**](#roadmap) &nbsp;·&nbsp; [**Documentation**](#documentation)
+[**Website**](https://pintofi.github.io/beanbook/) &nbsp;·&nbsp; [**Introduction**](#introduction) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Plain-text accounting**](#introduction-to-plain-text-accounting) &nbsp;·&nbsp; [**How a save is written**](#how-a-save-is-written) &nbsp;·&nbsp; [**Two editions**](#two-editions) &nbsp;·&nbsp; [**Installation**](#installation) &nbsp;·&nbsp; [**Privacy**](#privacy-and-network-use) &nbsp;·&nbsp; [**Getting started**](#getting-started) &nbsp;·&nbsp; [**Performance tests**](#performance-tests) &nbsp;·&nbsp; [**Use of AI**](#use-of-ai) &nbsp;·&nbsp; [**Roadmap**](#roadmap) &nbsp;·&nbsp; [**Documentation**](#documentation)
 
 </div>
 
@@ -39,7 +39,7 @@ and modify it with Beanbook's comprehensive entry form, all from the device in y
   <img src="docs/assets/rule-light.svg" width="100%" alt="">
 </picture>
 
-## What it is
+## Introduction
 
 Beanbook is an Android app for people who keep their accounts in
 [Beancount](https://github.com/beancount/beancount). Open your ledger, see where you stand, and add
@@ -403,10 +403,11 @@ file until you allow them: open *Settings, Apps, Beanbook*, tap the three-dot me
 settings*. Beanbook shows a button to App info when it hits this.
 </details>
 
-**Get new versions with Obtainium.** [Obtainium](https://github.com/ImranR98/Obtainium) installs and updates apps
-straight from their GitHub releases. Choose *Add app*, paste `https://github.com/pintofi/beanbook`, and under the
-app's options set *Filter APKs by regular expression* to `arm64-v8a` (or `universal`) so it takes one file from each
-release. The first install can still run into the Play Protect block above.
+> [!TIP]
+> Get new versions with **[Obtainium](https://github.com/ImranR98/Obtainium)**, which installs and updates apps
+> straight from their GitHub releases. Choose *Add app*, paste `https://github.com/pintofi/beanbook`, and in the
+> app's options set *Filter APKs by regular expression* to `arm64-v8a` (or `universal`) so it takes one file from
+> each release. The first install can still run into the Play Protect block above.
 
 ## Requirements
 
