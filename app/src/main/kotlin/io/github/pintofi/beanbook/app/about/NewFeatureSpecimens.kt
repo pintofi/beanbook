@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +54,7 @@ import io.github.pintofi.beanbook.app.ui.RollingFigure
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
+import io.github.pintofi.beanbook.app.ui.folioContainer
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.Motion
 import io.github.pintofi.beanbook.app.ui.theme.MotionRole
@@ -103,7 +105,10 @@ private fun Chip(text: String, modifier: Modifier = Modifier) =
 @Composable
 private fun Card(modifier: Modifier = Modifier, content: @Composable () -> Unit) = Surface(
     shape = BeanbookShape.notice,
-    color = MaterialTheme.colorScheme.surface,
+    // The raised colour the folio rows use, with an edge: on AMOLED the page's own surface is the same black
+    // as the plate behind a specimen, and a card the colour of its ground is not a card.
+    color = folioContainer(),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     shadowElevation = 1.dp,
     modifier = modifier.fillMaxWidth(),
 ) { Column(Modifier.padding(Measure.gap), verticalArrangement = Arrangement.spacedBy(4.dp)) { content() } }
@@ -411,7 +416,7 @@ private fun PagePicture(modifier: Modifier = Modifier, corners: () -> Float = { 
     val corner = MaterialTheme.colorScheme.primary
     Column(
         modifier.size(width = 120.dp, height = 156.dp)
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(4.dp))
+            .background(folioContainer(), RoundedCornerShape(4.dp))
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
             .drawBehind {
                 val a = corners()

@@ -8,6 +8,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -397,7 +398,11 @@ private fun HeroPlate(
 ) {
     val density = LocalDensity.current
     val alt = stringResource(feature.alt)
-    val ground = MaterialTheme.colorScheme.surfaceContainerLow
+    // On AMOLED the plate is the page's own black, so the rows and cards on it (raised above black, as everywhere
+    // else) keep their edge; in the other modes it is the slightly raised paper it always was.
+    val ground = MaterialTheme.colorScheme.let {
+        if (it.background.luminance() < AMOLED_LUMINANCE) it.background else it.surfaceContainerLow
+    }
     val lines = MaterialTheme.colorScheme.outlineVariant
     val margin = BeancountTheme.ledger.rule
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -405,6 +410,7 @@ private fun HeroPlate(
         modifier
             .clip(BeanbookShape.Folio.single)
             .background(ground)
+            .border(1.dp, lines, BeanbookShape.Folio.single)
             .drawWithCache {
                 val step = 24.dp.toPx()
                 val inset = 28.dp.toPx()
@@ -525,3 +531,6 @@ private fun Note(text: String) {
         Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+/** A background this dark is the AMOLED black. */
+private const val AMOLED_LUMINANCE = 0.002f
