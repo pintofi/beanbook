@@ -17,7 +17,7 @@ are named that way.
 
 ## Shipped
 
-- **1.1.0** (2026-12-18): capture. Share a bank message and name its layout, and the next one like it arrives filled in under Ready to add (the Expert edition can read texts and banking-app notifications too); entry templates with reminders and rules that suggest the account; shared photos and PDFs; Files as an explorer for the whole ledger folder with a better editor; a tour, Help buttons and a page of what is new after an update. See the [changelog](CHANGELOG.md).
+- **1.1.0** (2026-12-19): capture. Share a bank message and name its layout, and the next one like it arrives filled in under Ready to add (the Expert edition can read texts and banking-app notifications too); entry templates with reminders and rules that suggest the account; shared photos and PDFs; Files as an explorer for the whole ledger folder with a better editor; a tour, Help buttons and a page of what is new after an update. See the [changelog](CHANGELOG.md).
 - **1.0.8** (2026-12-10): add an entry from shared text, a Quick Settings tile or a launcher shortcut, each asking which project when there is more than one; an entry you are typing is kept; a Save to choice and an Entry files page; longer first-run pages with Read more links, a welcome page of three ways in, and a ready page that says what Beancount found. See the [changelog](CHANGELOG.md).
 - **1.0.7** (2026-12-05): an entry form you can finish from the keyboard (Next walks the boxes, a problem is said once its field is left, Save lists everything), a What's new sheet after each update, two short first-run pages on Beancount and Fava, and Undo for opening or closing an account
 - **1.0.6** (2026-11-24): one Filters sheet for Home, Journal and Balances with an amount box and account suggestions, a backup that can carry templates, plugins, scripts and preferences, a restore that turns plugins off, and a new file or line in your ledger made only after you approve it. See the [changelog](CHANGELOG.md).
@@ -61,4 +61,4 @@ when a milestone takes it. A bug is not a roadmap item: use the
 [bug form](https://github.com/pintofi/beanbook/issues/new?template=bug_report.yml). Security
 problems go through [SECURITY.md](SECURITY.md).
 
-Last reviewed: 2026-12-18. The README carries a shorter checklist of the same plan; this page is the detail.
+Last reviewed: 2026-12-19. The README carries a shorter checklist of the same plan; this page is the detail.
