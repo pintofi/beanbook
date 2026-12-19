@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,6 +61,14 @@ internal fun CapturedEntriesHost() {
     val titles = if (projects.size > 1) projects.associate { it.id to it.title } else emptyMap()
     // Not reset when the list is empty: after the process is restored the list loads a moment later.
     var open by rememberSaveable { mutableStateOf(false) }
+    // A notice tapped with several entries asks for the list; the flag is cleared either way.
+    val listAsked by app.captureInboxState.listRequested.collectAsStateWithLifecycle()
+    LaunchedEffect(listAsked) {
+        if (listAsked) {
+            if (items.size > 1) open = true
+            app.captureInboxState.listRequested.value = false
+        }
+    }
     val add: (CapturedEntry) -> Unit = { app.captureInboxState.requested.value = it }
     val dismiss: (CapturedEntry) -> Unit = { item ->
         app.workScope.launch {

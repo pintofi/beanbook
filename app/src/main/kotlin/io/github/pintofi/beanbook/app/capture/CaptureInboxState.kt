@@ -29,6 +29,9 @@ class CaptureInboxState(
     /** An entry the person asked to add; the activity opens the form for it and clears this. */
     val requested = MutableStateFlow<CapturedEntry?>(null)
 
+    /** Set when a notice was tapped with several entries waiting; Home opens the full list and clears it. */
+    val listRequested = MutableStateFlow(false)
+
     private val changes = Mutex()
 
     /** Reads what waits now: what is a week old, or belongs to a ledger that is gone, is dropped for good. */

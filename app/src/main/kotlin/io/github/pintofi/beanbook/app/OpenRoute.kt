@@ -54,13 +54,20 @@ internal fun MainActivity.openDue(page: String) {
 
 /**
  * A "bank message ready" notice was tapped. What waits is read now from the app's own file: with one entry the form
- * opens for it, otherwise Home shows the list. The tap carried no entry, so nothing here trusts it.
+ * opens for it, with several Home opens and shows the full list, and with none Home just shows. The tap carried no
+ * entry, so nothing here trusts it.
  */
 internal fun MainActivity.openCaptured(page: String) {
     val app = applicationContext as BeancountApplication
     lifecycleScope.launch {
-        val only = app.captureInboxState.refresh().singleOrNull()
-        if (only != null) app.captureInboxState.requested.value = only else route(page)
+        val waiting = app.captureInboxState.refresh()
+        val only = waiting.singleOrNull()
+        if (only != null) {
+            app.captureInboxState.requested.value = only
+        } else {
+            app.captureInboxState.listRequested.value = waiting.size > 1
+            route(page)
+        }
     }
 }
 
