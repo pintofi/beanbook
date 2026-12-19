@@ -16,7 +16,9 @@ Versions follow [semantic versioning](https://semver.org/): a new feature goes i
 are named that way.
 
 ## Shipped
-
+<details>
+<summary><b>Shipped 1.0.0 to 1.1.0:</b></summary>
+  
 - **1.1.0** (2026-12-19): capture. Share a bank message and name its layout, and the next one like it arrives filled in under Ready to add (the Expert edition can read texts and banking-app notifications too); entry templates with reminders and rules that suggest the account; shared photos and PDFs; Files as an explorer for the whole ledger folder with a better editor; a tour, Help buttons and a page of what is new after an update. See the [changelog](CHANGELOG.md).
 - **1.0.8** (2026-12-10): add an entry from shared text, a Quick Settings tile or a launcher shortcut, each asking which project when there is more than one; an entry you are typing is kept; a Save to choice and an Entry files page; longer first-run pages with Read more links, a welcome page of three ways in, and a ready page that says what Beancount found. See the [changelog](CHANGELOG.md).
 - **1.0.7** (2026-12-05): an entry form you can finish from the keyboard (Next walks the boxes, a problem is said once its field is left, Save lists everything), a What's new sheet after each update, two short first-run pages on Beancount and Fava, and Undo for opening or closing an account
@@ -27,6 +29,8 @@ are named that way.
 - **1.0.2** (2026-10-25): the document scanner reworked (review screen, crop screen with a magnifier, better page detection, flat black-and-white and greyscale styles, A4 or Letter), a guided first run and an Accounts page with account details, encrypted scheduled backups, a trash for deleted documents, a new entry form with standard buttons, and the safety fixes from a second review. See the [changelog](CHANGELOG.md).
 - **1.0.1** (2026-10-18): one APK per processor type for F-Droid, a Trash list for deleted projects, receipt-photo cleanup, a safer document Unlink, a more careful balance check, and many other fixes from the repository review. See the [changelog](CHANGELOG.md).
 - **1.0.0** (2026-10-15): local Beancount and Fava on the phone, entry forms and editors, documents and scanning, backup and restore, mirror, remote Fava, plugins and Fava extensions (Expert), Share on Wi-Fi. See the [changelog](CHANGELOG.md).
+
+</details>
 
 ## Now: 1.2.0 Reconcile and import
 
