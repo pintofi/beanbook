@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Expert edition can read bank texts from senders you list in More → Entry files: one a layout fits waits under Ready to add on Home, with a notice that shows no amount. Android asks to allow texts when you turn it on, and if it blocks that, the app says how to allow it. ([#662])
 - A bank text sender can be any name, with spaces and symbols, and a layout reads a day written with one digit and a changing word such as a masked account or a time as one part. ([#671])
 - Making a layout takes two steps and fills the screen, so typing an account no longer moves the page, and a saved layout can be edited from More → Entry files. A bank account that is not a full account name is no longer accepted. ([#673])
+- Making a layout shows the marks to pick and the message to tap as two separate areas, with the same colour and icon for a mark wherever it appears and a list of what the layout reads. ([#675])
 - Bank message layouts are included in backups and come back on restore. ([#660])
 - Making a layout from a shared bank message: tap the parts that change, name it, and the next message like it arrives with its amount, payee and date filled in. Layouts are listed in More → Entry files. ([#659])
 - Filters has a period picker (day, range, week, month or year) and a payee filter, and the search box sits beside Filters again. ([#653])
@@ -637,3 +638,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#671]: https://github.com/pintofi/beanbook/issues/671
 [#672]: https://github.com/pintofi/beanbook/issues/672
 [#673]: https://github.com/pintofi/beanbook/issues/673
+[#675]: https://github.com/pintofi/beanbook/issues/675

@@ -52,9 +52,16 @@
     <string name="layout_cannot_read">This does not read the message yet. Mark an amount, name the layout and give a currency.</string>
     <string name="layout_edit_title">Edit layout</string>
     <string name="layout_edit">Edit</string>
-    <string name="layout_step">Step %1$d of 2</string>
+    <string name="layout_step_line">Step %1$d of 2: %2$s</string>
     <string name="layout_step_mark">Mark the message</string>
     <string name="layout_step_name">Name and account</string>
+    <string name="layout_marks_heading">Pick a mark</string>
+    <string name="layout_message_heading">Tap it in your message</string>
+    <string name="layout_result_heading">What the layout reads</string>
+    <string name="layout_not_marked">Not marked</string>
+    <string name="layout_read_each_time">Read from each message</string>
+    <string name="layout_mark_as">Mark as %1$s</string>
+    <string name="layout_message_describe">Your message, in pieces to tap</string>
     <string name="layout_next">Next</string>
     <string name="layout_back">Back</string>
     <string name="layout_prompt_amount">Tap the amount.</string>

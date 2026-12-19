@@ -5,10 +5,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -39,7 +44,7 @@ class LayoutBuilderUiTest {
     @Test fun savingWaitsForANameAndKeepsALayoutThatReadsTheMessage() {
         var saved: MessageLayout? = null
         show { saved = it }
-        compose.onNodeWithText("AMAZON").performClick()
+        compose.onNode(hasText("AMAZON") and hasClickAction()).performClick()
         compose.onNodeWithText("Next").performClick()
         compose.onNodeWithText("Save").assertIsNotEnabled()
         compose.onNodeWithText("Name of this layout").performTextInput("Card spend")
@@ -56,10 +61,29 @@ class LayoutBuilderUiTest {
     @Test fun noAmountMeansNoNextStep() {
         var saved: MessageLayout? = null
         show { saved = it }
-        compose.onNodeWithText("99.50 · Amount").performClick()
+        compose.onNode(hasText("99.50") and hasClickAction()).performClick()
         compose.onNodeWithText("Next").assertIsNotEnabled()
         compose.onNodeWithText("Tap the amount.").assertIsDisplayed()
         assertNull(saved)
+    }
+
+    @Test fun markingAPieceShowsItInWhatTheLayoutReads() {
+        show {}
+        compose.onNodeWithText("Not marked").assertIsDisplayed()
+        compose.onNode(hasText("AMAZON") and hasClickAction()).performClick()
+        compose.onAllNodesWithText("AMAZON").assertCountEquals(2)
+        compose.onNode(hasText("AMAZON") and hasClickAction() and hasStateDescription("Payee")).assertIsDisplayed()
+    }
+
+    @Test fun aBlankInEditCannotBecomeFixedWords() {
+        val layout = MessageLayout("One", "Rs.{amount} paid to {payee}", currency = "USD")
+        compose.setContent {
+            LayoutBuilderDialog("", emptyList(), "USD", {}, {}, editing = layout)
+        }
+        compose.onNodeWithText("Fixed words").performClick()
+        compose.onAllNodes(hasText("…") and hasClickAction()).onFirst().performClick()
+        compose.onAllNodes(hasText("…") and hasClickAction() and hasStateDescription("Amount")).onFirst()
+            .assertIsDisplayed()
     }
 
     @Test fun anAccountThatIsNotAFullNameCannotBeSaved() {
