@@ -5,7 +5,7 @@
     <string name="texts_switch">Read bank texts</string>
     <!-- App info, Allow restricted settings, Permissions, SMS and Notification access are Android\'s own labels; use the phone\'s wording. -->
     <string name="texts_refused">Texts are not allowed yet. In App info, choose Allow restricted settings from the menu at the top if you see it, then allow SMS under Permissions.</string>
-    <string name="texts_sender_label">Sender name, such as HDFCBK</string>
+    <string name="texts_sender_label">Sender or number, such as HDFCBK or 1234</string>
     <string name="texts_sender_invalid">Type a name of up to 30 characters.</string>
     <string name="texts_sender_add">Add</string>
     <string name="texts_sender_remove">Remove %1$s</string>
