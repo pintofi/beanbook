@@ -53,24 +53,55 @@ leaves the number and date styles as they were.
 
 ### Texts from your bank (Expert edition)
 
-In More → Entry files, under Bank texts, list the senders whose texts Beanbook may read (the name a bank sends from,
-such as `HDFCBK`; `VM-HDFCBK` and `AD-HDFCBK-S` both match it, `HDFC` does not) and turn on Read bank texts. Android
-asks to allow texts at that moment. If the switch stays off, the app says so and opens its App info on request: a build installed from a file may need **Allow restricted settings** from that page's top menu first, then SMS under Permissions. The switch turns on by itself when you come back. A text is read only when its sender is on the list and no code is in it (an OTP,
-verification code, password or PIN is never read). When one of your layouts fits it, the amount, payee and date wait
-under Ready to add on Home, and one notice says so without an amount or a name; it shows nothing on the lock screen.
-Add opens the form in that entry's ledger, filled in from the layout; you still press Save. The text and its sender
-are never stored, and what waits is kept for 7 days, at most 20 entries, and is not in a backup. The Play edition does
-not read texts.
+1. Open **More → Entry files**. Under **Bank texts**, type a sender and tap **Add**.
+2. Turn on **Read bank texts**. Beanbook explains what it reads, then Android asks to allow texts.
+3. If the switch stays off, the app says so and offers **App info**. A build installed from a file may need **Allow
+   restricted settings** from that page's top menu first, then SMS under Permissions. The switch turns on by itself
+   when you come back.
+
+What to type as the sender:
+
+- **It is the address the text arrives from, not a contact name.** Banks send from a name such as `HDFCBK`, or from a
+  short number such as `1234`. A person sends from a phone number. Whatever name your Messages app shows for a saved
+  contact is never what Beanbook sees, so type the number or name exactly as the message's details show it.
+- **A bank name matches with its prefix.** `HDFCBK` matches `VM-HDFCBK` and `AD-HDFCBK-S`, but `HDFC` does not.
+- **A number must match as it is written.** `1234` matches a sender of exactly `1234`; `+15551234567` does not
+  match `5551234567`. Capital letters do not matter.
+
+What happens to a text:
+
+- It is read only when its sender is on the list and no code is in it (an OTP, verification code, password or PIN is
+  never read).
+- When one of your layouts fits it, the amount, payee and date wait under **Ready to add** on Home. One notice says
+  so, without an amount or a name, and it shows nothing on the lock screen.
+- **Add** opens the form in that entry's ledger, filled in from the layout; you still press Save.
+- The text and its sender are never stored. What waits is kept for 7 days, at most 20 entries, and is not in a
+  backup.
+
+A text that no layout fits is ignored, so make a layout for each kind of message first. The Play edition does not
+read texts.
 
 ### Notifications from your bank's app (Expert edition)
 
-Some banks send a notification instead of a text. Under Bank app notifications, in the same place, press Choose apps,
-tick the banking apps (each row shows the app's icon; chosen apps come first), and turn on Read app notifications. Android then sends you to its Notification access page to
-allow Beanbook there; without that nothing is read. If Android calls the setting restricted, choose **Allow restricted settings** from the top menu of Beanbook's App info first; the app has buttons for both pages. Only notifications from the apps you ticked are opened, and the
-rest are never looked at. They are read the same way as texts: one with a code in it is skipped, a layout must fit it,
-and the result waits under Ready to add. A bank that sends both a text and a notification for one payment is added
-once (same amount, currency, direction and date within 15 minutes). Switch it off, or take Beanbook off the Notification
-access page, to stop. The Play edition does not read notifications.
+Some banks send a notification instead of a text.
+
+1. Under **Bank app notifications**, in the same place, press **Choose apps** and tick the banking apps. Each row
+   shows the app's icon, and chosen apps come first.
+2. Turn on **Read app notifications**. Android sends you to its Notification access page.
+3. Allow Beanbook there. Without that, nothing is read.
+4. If Android calls the setting restricted, choose **Allow restricted settings** from the top menu of Beanbook's App
+   info first. The app has buttons for both pages.
+
+Then:
+
+- Only notifications from the apps you ticked are opened; the rest are never looked at.
+- They are read the same way as texts: one with a code in it is skipped, a layout must fit it, and the result waits
+  under Ready to add.
+- A bank that sends both a text and a notification for one payment is added once (same amount, currency, direction
+  and date within 15 minutes).
+- To stop, switch it off, or take Beanbook off the Notification access page.
+
+The Play edition does not read notifications.
 
 ### What Beanbook reads, and what it keeps
 

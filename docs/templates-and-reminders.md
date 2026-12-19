@@ -12,11 +12,17 @@ Manage templates in **More, Entry files**: rename, delete, or set a reminder. De
 
 ## Set a reminder
 
-Each template in **More, Entry files** (and in the form) has a bell on each template to set a reminder, and rename and delete buttons: every month, 3 months,
-6 months or year, or a number of days, weeks, months or years of your own, from a first day you pick. When a day comes, the
-entry shows under **Due** at the top of Home. **Enter** opens the form on that day, filled in from the template, and you
-save it yourself; **Mark done** clears it without adding an entry, for one you made elsewhere or want to skip. Days you
-missed queue up oldest first. A reminder is kept with its template, in backups too.
+1. Open **More, Entry files**, or the form. Each template has a bell, and rename and delete buttons.
+2. Tap the bell and choose how often: every month, 3 months, 6 months or year, or a number of days, weeks, months
+   or years of your own.
+3. Pick the first day.
+
+When a day comes, the entry shows under **Due** at the top of Home:
+
+- **Enter** opens the form on that day, filled in from the template, and you save it yourself.
+- **Mark done** clears it without adding an entry, for one you made elsewhere or want to skip.
+
+Days you missed queue up oldest first. A reminder is kept with its template, in backups too.
 
 On the day, Beanbook also posts one notice ("Rent is due"); tapping it opens the form for that entry, or the Due list when
 several are waiting. On the lock screen it says only that an entry is due, and it never shows an amount. Notices come between
