@@ -897,7 +897,7 @@
     <string name="nf_layout_hook">Teach Beanbook a bank\'s message once, and the next one like it fills itself in.</string>
     <string name="nf_layout_alt">A bank message with its amount, payee and date marked, and the entry it fills in for 450.00 INR.</string>
     <string name="nf_layout_s1">Share a bank message to Beanbook, then tap Make a layout.</string>
-    <string name="nf_layout_s2">Mark the amount, the payee and the date, then name the layout.</string>
+    <string name="nf_layout_s2">Pick a mark, tap the parts of the message it covers, then name the layout.</string>
     <string name="nf_layout_s3">Share the next message like it, and the entry opens with all three filled in.</string>
     <string name="nf_layout_note">Layouts are listed under Entry files in More, where you can edit them, and come back when you restore a backup.</string>
     <string name="nf_texts_title">Read bank texts and notifications</string>

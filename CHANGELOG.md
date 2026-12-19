@@ -7,20 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.1.0] - 2026-12-18
+## [1.1.0] - 2026-12-19
 
 ### Added
 
+- Making a layout from a shared bank message: pick a mark (amount, payee, date, changes each time), tap the parts of the message it covers, name it, and the next message like it arrives with its amount, payee and date filled in. A layout reads a one-digit day and a changing part such as a masked account or a time, can be edited, and is listed in More → Entry files. ([#659], [#671], [#673], [#675])
+- Expert edition: Beanbook can read bank texts from senders you list (a name or a number) and notifications from banking apps you choose. A message a layout fits waits under Ready to add on Home, as a count with Show all when several wait, and the notice shows no amount. ([#662], [#663], [#671], [#677], [#681])
+- Expert edition: before Android asks for text or notification access, Beanbook explains what it reads, what it keeps and how to stop, and a text from a sender you did not list is dropped before it is read. ([#672])
 - After an update to a new feature release, a full-screen page shows what is new, and About has a "New in 1.1" row to see it again. ([#665], [#666])
-- The Expert edition can read notifications from banking apps you choose, the same way as bank texts, and a bank that sends both is added once. Android asks you to allow Notification access, and the apps are chosen from a short list with their icons. ([#663])
-- Before Android asks for text or notification access, Beanbook explains what it reads, what it keeps and how to stop, and a text from a sender you did not list is dropped before its body is touched. ([#672])
-- The Expert edition can read bank texts from senders you list in More → Entry files: one a layout fits waits under Ready to add on Home, with a notice that shows no amount. Android asks to allow texts when you turn it on, and if it blocks that, the app says how to allow it. ([#662])
-- A bank text sender can be any name, with spaces and symbols, and a layout reads a day written with one digit and a changing word such as a masked account or a time as one part. ([#671])
-- Making a layout takes two steps and fills the screen, so typing an account no longer moves the page, and a saved layout can be edited from More → Entry files. A bank account that is not a full account name is no longer accepted. ([#673])
-- Making a layout shows the marks to pick and the message to tap as two separate areas, with the same colour and icon for a mark wherever it appears and a list of what the layout reads. ([#675])
-- Several bank messages waiting under Ready to add show as a count with Show all, which opens them in a full-screen list, so Home no longer grows with each one; tapping the notice opens that list. ([#677], [#681])
 - Bank message layouts are included in backups and come back on restore. ([#660])
-- Making a layout from a shared bank message: tap the parts that change, name it, and the next message like it arrives with its amount, payee and date filled in. Layouts are listed in More → Entry files. ([#659])
 - Filters has a period picker (day, range, week, month or year) and a payee filter, and the search box sits beside Filters again. ([#653])
 - A folder in Files can be renamed or moved with its contents. ([#651])
 - A Python file in Files can be run as a script from its menu. ([#648])
@@ -32,15 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Opening a ledger removes the leftovers Beanbook or Beancount made in its folder. ([#635])
 - Files renames, moves, copies and shares a file. ([#634])
 - Files makes new files and folders and deletes them; a deleted file stays in a 30-day trash. ([#633])
-- The introduction explains each of the five kinds of account in one line. ([#630])
-- The mirror now sends what a script wrote even when a pass was already running, and Files marks a file Mirrored only when it matches the folder. ([#632])
-- Files no longer opens a ledger file that is not UTF-8 for editing, and a file with CRLF line endings keeps them. ([#631])
-- A mirror conflict now keeps one copy of the folder's file instead of a new one on every pass, and choosing another mirror folder starts fresh. ([#626])
 - Files is now a file explorer for the whole ledger folder, with folders, labels for what the ledger reads and what is mirrored, and editing for any text file. ([#627])
-- The mirror now follows every save, Undo and script run without waiting for the app to be opened again, and says why when it does not run. ([#625])
-- The package update check no longer fails when one fetched package is gone upstream, and skips withdrawn releases. ([#619])
 - Plugins: an updated package keeps its earlier version, and Go back under it puts that one back alone. ([#618])
-- Tapping the plugin updates notice after the app was closed checks again, so the updates are listed. ([#617])
 - The editor's find bar can replace one match or all, match whole words or a regular expression, and jump to a line. ([#608])
 - The file editor underlines lines Beancount cannot read with a red wave and says why, and Save asks first when an edit adds errors. ([#606])
 - Diagnostics: hold a line to select several, then copy or share them; a notice appears after a crash. ([#603])
@@ -52,7 +40,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Expert edition: Plugins can check for newer plugins and packages on its own, daily, weekly or monthly, and post a notice. ([#593])
 - Diagnostics shows each line with its time, a marked level and tag, and can search, filter by level, copy one line and show Android's own record. ([#594])
 - A Help button at the top of most screens opens the guide page for that screen. ([#585])
-- The app says ledger everywhere it used to say project, including More, Ledgers. ([#571])
 - A Help row in More opens the user guide on GitHub. ([#570])
 - A template with a reminder posts one notice on the day, which opens the entry; the hours it may come between can be changed. The lock screen never shows a name or amount. ([#564])
 - Templates can be managed from More → Entry files, with their reminders, rename and delete. ([#563])
@@ -64,6 +51,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Expert edition: Google Play Protect can block installing the APK from a file, because the app can read texts and notifications; the install guide gives the steps. ([#674])
+- The mirror now follows every save, Undo and script run without waiting for the app to be opened again, and says why when it does not run. ([#625])
+- The introduction explains each of the five kinds of account in one line. ([#630])
+- The app says ledger everywhere it used to say project, including More, Ledgers. ([#571])
 - Setting up a new ledger always asks the language and financial year end, and sets decimal places and tolerance for each currency. ([#639])
 - A new ledger keeps accounts, commodities, documents and prices under `files/`, with fuller options and plugins in its main file. ([#638])
 - The welcome page lists what Beanbook does for a Beancount ledger, and the introduction for newcomers is three pages: double-entry accounting, plain-text accounting, and your first ledger. ([#610])
@@ -72,6 +63,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The mirror now sends what a script wrote even when a pass was already running, and Files marks a file Mirrored only when it matches the folder. ([#632])
+- Files no longer opens a ledger file that is not UTF-8 for editing, and a file with CRLF line endings keeps them. ([#631])
+- A mirror conflict now keeps one copy of the folder's file instead of a new one on every pass, and choosing another mirror folder starts fresh. ([#626])
+- The package update check no longer fails when one fetched package is gone upstream, and skips withdrawn releases. ([#619])
+- Tapping the plugin updates notice after the app was closed checks again, so the updates are listed. ([#617])
 - After an update, the one-time support notice waits for the next launch instead of appearing right after What's new. ([#664])
 - A file that fails during a mirror pass no longer stops the others, and Files updates when the pass ends. ([#642])
 - A `currency-column` of 0 in the ledger now means amounts are written with one space, not lined up. ([#636])
@@ -639,6 +635,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#671]: https://github.com/pintofi/beanbook/issues/671
 [#672]: https://github.com/pintofi/beanbook/issues/672
 [#673]: https://github.com/pintofi/beanbook/issues/673
+[#674]: https://github.com/pintofi/beanbook/issues/674
 [#675]: https://github.com/pintofi/beanbook/issues/675
 [#677]: https://github.com/pintofi/beanbook/issues/677
 [#681]: https://github.com/pintofi/beanbook/issues/681
