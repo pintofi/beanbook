@@ -1,6 +1,35 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Autorenew
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role as SemRole
+import androidx.compose.ui.semantics.role
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -66,6 +95,21 @@ private fun Role.prompt() = stringResource(
     },
 )
 
+private class RoleStyle(val fill: Color, val ink: Color, val icon: ImageVector, val outlined: Boolean)
+
+/** One look per role, shared by the mark buttons, the message pieces and the result rows, so they read as one. */
+@Composable
+private fun Role.style(): RoleStyle {
+    val c = MaterialTheme.colorScheme
+    return when (this) {
+        Role.AMOUNT -> RoleStyle(c.primaryContainer, c.onPrimaryContainer, Icons.Filled.Payments, false)
+        Role.PAYEE -> RoleStyle(c.tertiaryContainer, c.onTertiaryContainer, Icons.Filled.Person, false)
+        Role.DATE -> RoleStyle(c.secondaryContainer, c.onSecondaryContainer, Icons.Filled.DateRange, false)
+        Role.SKIP -> RoleStyle(c.surfaceContainerHighest, c.onSurface, Icons.Filled.Autorenew, true)
+        Role.TEXT -> RoleStyle(Color.Transparent, c.onSurface, Icons.Filled.TextFields, false)
+    }
+}
+
 /** After the amount comes the payee, after the payee the date: the order people mark a message in. */
 private fun Role.next() = when (this) {
     Role.AMOUNT -> Role.PAYEE
@@ -107,56 +151,128 @@ internal fun LayoutBuilderDialog(
         LayoutBuilder.edited(editing, name, chips, roles.toList(), direction, code, account.trim())
     }
     val read = layout?.takeIf { editing == null }?.let { MessageLayouts.read(it, sample) }
+    val eachTime = stringResource(R.string.layout_read_each_time)
+    val notMarked = stringResource(R.string.layout_not_marked)
     val marked = LayoutBuilder.assemble(chips, roles.toList()) != null
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+            val short = LocalConfiguration.current.screenHeightDp < SHORT_SCREEN_DP
+            val header: @Composable ColumnScope.() -> Unit = {
+                Text(
+                    stringResource(if (editing == null) R.string.layout_make else R.string.layout_edit_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Text(
+                    stringResource(
+                        R.string.layout_step_line,
+                        step,
+                        stringResource(if (step == 1) R.string.layout_step_mark else R.string.layout_step_name),
+                    ),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                if (step == 1) {
+                    SectionLabel(stringResource(R.string.layout_marks_heading))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PAINTS.forEach { role ->
+                            val look = role.style()
+                            FilterChip(
+                                selected = paint == role,
+                                onClick = { paint = role },
+                                label = { Text(role.label()) },
+                                leadingIcon = { Icon(look.icon, contentDescription = null, Modifier.size(18.dp)) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = look.fill.takeIf { it != Color.Transparent }
+                                        ?: MaterialTheme.colorScheme.surfaceContainerHighest,
+                                    selectedLabelColor = look.ink,
+                                    selectedLeadingIconColor = look.ink,
+                                ),
+                            )
+                        }
+                    }
+                    Text(paint.prompt(), style = MaterialTheme.typography.bodyMedium)
+                }
+            }
             Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+                if (!short) {
+                    Column(
+                        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        content = header,
+                    )
+                }
                 Column(
                     modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text(
-                        stringResource(if (editing == null) R.string.layout_make else R.string.layout_edit_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                    Text(
-                        stringResource(R.string.layout_step, step) + " · " +
-                            stringResource(if (step == 1) R.string.layout_step_mark else R.string.layout_step_name),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
+                    if (short) header()
                     if (step == 1) {
-                        Text(paint.prompt(), style = MaterialTheme.typography.bodyLarge)
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            PAINTS.forEach { role ->
-                                FilterChip(
-                                    selected = paint == role,
-                                    onClick = { paint = role },
-                                    label = { Text(role.label()) },
-                                )
+                        SectionLabel(stringResource(R.string.layout_message_heading))
+                        val describe = stringResource(R.string.layout_message_describe)
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth().semantics { contentDescription = describe },
+                        ) {
+                            FlowRow(modifier = Modifier.padding(12.dp)) {
+                                chips.forEachIndexed { i, chip ->
+                                    val locked = editing != null && chip.text == LayoutBuilder.BLANK_TEXT
+                                    Piece(
+                                        text = chip.text,
+                                        role = roles[i],
+                                        spaced = chip.spaceBefore,
+                                        markAs = paint.label(),
+                                        onClick = {
+                                            val now = if (roles[i] == paint && !locked) Role.TEXT else paint
+                                            if (!(locked && now == Role.TEXT)) {
+                                                roles[i] = now
+                                                paint = when {
+                                                    Role.AMOUNT !in roles -> Role.AMOUNT
+                                                    now == Role.TEXT -> paint
+                                                    else -> now.next()
+                                                }
+                                            }
+                                        },
+                                    )
+                                }
                             }
                         }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            chips.forEachIndexed { i, chip ->
-                                val locked = editing != null && chip.text == LayoutBuilder.BLANK_TEXT
-                                FilterChip(
-                                    selected = roles[i] != Role.TEXT,
-                                    onClick = {
-                                        val now = if (roles[i] == paint && !locked) Role.TEXT else paint
-                                        if (!(locked && now == Role.TEXT)) {
-                                            roles[i] = now
-                                            paint = when {
-                                                Role.AMOUNT !in roles -> Role.AMOUNT
-                                                now == Role.TEXT -> paint
-                                                else -> now.next()
-                                            }
-                                        }
-                                    },
-                                    label = {
-                                        val role = roles[i].label()
-                                        Text(if (roles[i] == Role.TEXT) chip.text else "${chip.text} · $role")
+                        SectionLabel(stringResource(R.string.layout_result_heading))
+                        listOf(Role.AMOUNT, Role.PAYEE, Role.DATE).forEach { role ->
+                            val value = chips.indices.filter { roles[it] == role }
+                                .joinToString("") { at ->
+                                    val text = if (chips[at].text == LayoutBuilder.BLANK_TEXT) {
+                                        eachTime
+                                    } else {
+                                        chips[at].text
+                                    }
+                                    (if (chips[at].spaceBefore) " " else "") + text
+                                }.trim()
+                            val look = role.style()
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                modifier = Modifier.semantics(mergeDescendants = true) {},
+                            ) {
+                                Icon(
+                                    look.icon, contentDescription = null, tint = look.ink,
+                                    modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(look.fill)
+                                        .padding(6.dp).size(20.dp),
+                                )
+                                Text(
+                                    role.label(),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    modifier = Modifier.width(RESULT_LABEL_WIDTH),
+                                )
+                                Text(
+                                    value.ifEmpty { notMarked },
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = if (value.isEmpty()) {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
                                     },
                                 )
                             }
@@ -232,6 +348,47 @@ internal fun LayoutBuilderDialog(
                     }
                 }
             }
+        }
+    }
+}
+
+private const val SHORT_SCREEN_DP = 480
+private val RESULT_LABEL_WIDTH = 72.dp
+
+@Composable
+private fun SectionLabel(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.semantics { heading() },
+    )
+}
+
+/** One tappable piece of the message: plain words as they are, a marked piece tinted with its role's icon. */
+@Composable
+private fun Piece(text: String, role: Role, spaced: Boolean, markAs: String, onClick: () -> Unit) {
+    val look = role.style()
+    val roleName = role.label()
+    val clickLabel = stringResource(R.string.layout_mark_as, markAs)
+    val shape = RoundedCornerShape(8.dp)
+    val outline = MaterialTheme.colorScheme.outline
+    Box(modifier = Modifier.padding(start = if (spaced) 4.dp else 0.dp).minimumInteractiveComponentSize()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier
+                .clip(shape)
+                .background(look.fill)
+                .then(if (look.outlined) Modifier.border(BorderStroke(1.dp, outline), shape) else Modifier)
+                .clickable(onClickLabel = clickLabel, role = SemRole.Button, onClick = onClick)
+                .semantics(mergeDescendants = true) { stateDescription = roleName }
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+        ) {
+            if (role != Role.TEXT) {
+                Icon(look.icon, contentDescription = null, tint = look.ink, modifier = Modifier.size(16.dp))
+            }
+            Text(text, style = MaterialTheme.typography.bodyLarge, color = look.ink)
         }
     }
 }
