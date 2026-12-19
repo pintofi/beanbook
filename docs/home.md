@@ -14,7 +14,7 @@ Home is the first page you see. It answers questions the Journal cannot: where y
 - **Where the money went**: spending by category, against the period before. You choose the period and how many categories to list.
 - **Needs attention**: ledger errors, documents that are not linked, and the mirror, in one place.
 - **Uncleared and pending**: every entry marked with `!`.
-- **Ready to add** (Expert edition, when [bank texts or app notifications](adding-from-elsewhere.md#texts-from-your-bank-expert-edition) are on): messages a layout has read. One shows with Add and Dismiss; several show a count and **Show all**, which opens them in a full-screen list, each with Add and Dismiss.
+- **Ready to add** (Expert edition, when [bank texts or app notifications](adding-from-elsewhere.md#texts-from-your-bank-expert-edition) are on): messages a layout has read. One shows with Add and Dismiss; several show a count and **Show all**, which opens them in a full-screen list, each with Add and Dismiss. Tapping the bank-message notice opens that list when several wait, and the form when one does.
 - **Due**: entries from [templates with a reminder](templates-and-reminders.md). It sits at the top of Home, whatever cards you choose.
 
 ## Good to know
