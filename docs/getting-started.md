@@ -30,26 +30,25 @@ A launcher shortcut, a Quick Settings tile and Android's Share sheet each open a
 
 ## Importing an existing ledger
 
-Tap **Choose your main Beancount file** and pick your ledger's main file. Its name does not matter
-(`main.beancount`, `household.bean`, or just `household`); it only has to be text. The app follows what that file
-links to (its `include` lines, `document` links and `option "documents"` folder, and the like) and
-brings exactly those files, with their names and folders as they are. It shows you the list of files
-first, with **Import** and **Cancel**; nothing is copied until you tap Import, and nothing else in your
-folder is read, listed or changed. Your main file keeps its own name and place.
+1. Tap **Choose your main Beancount file** and pick your ledger's main file. Its name does not matter
+   (`main.beancount`, `household.bean`, or just `household`); it only has to be text.
+2. If that file links to others, Android asks you to allow the folder that holds it, for this import only. If you
+   would rather not, the file comes in on its own and the links it could not follow are listed.
+3. Beanbook follows what the file links to (its `include` lines, `document` links and `option "documents"` folder,
+   and the like) and shows you the list of files it would bring, as they are, with their names and folders.
+4. Tap **Import**, or **Cancel**. Nothing is copied until you tap Import, and nothing else in your folder is read,
+   listed or changed. Your main file keeps its own name and place.
 
-Android gives the app access to the one file you picked. If that file links to others, it asks you to
-allow the folder that holds it, for this import only. If you would rather not, the file can come in on
-its own, and the links it could not follow are listed. A ledger directly in the `Download` folder can
-only come in on its own, because Android does not let an app be given that folder; move it into a
-subfolder first.
+Good to know:
 
-Before writing anything, the import refuses path traversal, absolute paths, symlinks, case
-collisions, and duplicate names, and a ledger over the size limit. It always creates a new ledger
-rather than overwriting one you already have.
-
-An import finishes even when Beancount reports errors, so you can fix them in the raw editor
-with the file, line, and column in front of you. A ledger that will not parse is reported, not
-quietly reinterpreted.
+- **The `Download` folder.** A ledger directly in it can only come in on its own, because Android does not let an
+  app be given that folder. Move it into a subfolder first.
+- **Checks before anything is written.** The import refuses path traversal, absolute paths, symlinks, case
+  collisions, duplicate names and a ledger over the size limit.
+- **It never overwrites.** An import always creates a new ledger.
+- **Errors do not stop it.** An import finishes even when Beancount reports errors, so you can fix them in the raw
+  editor with the file, line and column in front of you. A ledger that will not parse is reported, not quietly
+  reinterpreted.
 
 ## Where your files live
 
@@ -72,43 +71,46 @@ belonging to the app.
 
 ## Getting data out
 
-**Export a copy** writes the ledger into a folder you pick. Includes and document links stay
-valid, so the exported tree opens in desktop Beancount unchanged.
+- **Export a copy** writes the ledger into a folder you pick. Includes and document links stay valid, so the
+  exported tree opens in desktop Beancount unchanged.
+- **Backup archives** are a single file with a manifest and per-file checksums. Encryption is optional; when you
+  turn it on, the archive uses AES-256-GCM with a key derived from your passphrase using Argon2id. Nobody can
+  recover the contents if you lose the passphrase.
+- **Auto-mirror** keeps a chosen folder in step after each successful write. It never picks a winner silently. If a
+  file changed both in the app and in the folder, both are kept, you get a conflict card, and you decide per file
+  with a diff in front of you.
+- **Scheduled backups** run through Android's `WorkManager`. Android does not guarantee exact timing for background
+  work, and the app says so. Retention is configurable by count and age, and a partial failure is reported per file
+  instead of being rounded up to success.
 
-**Backup archives** are a single file with a manifest and per-file checksums. Encryption is
-optional; when you turn it on, the archive uses AES-256-GCM with a key derived from your
-passphrase using Argon2id. Nobody can recover the contents if you lose the passphrase.
-
-**Auto-mirror** keeps a chosen folder in step after each successful write. It never
-picks a winner silently. If a file changed both in the app and in the folder, both are kept,
-you get a conflict card, and you decide per file with a diff in front of you.
-
-**Scheduled backups** run through Android's `WorkManager`. Android does not guarantee
-exact timing for background work, and the app says so rather than pretending otherwise. Retention is
-configurable by count and age, and a partial failure is reported per file instead of being
-rounded up to success.
-
-Import, export, backup, and restore are free in both editions, like everything else.
+Import, export, backup and restore are free in both editions, like everything else.
 
 ## Restoring
 
-Restore is staged, never in place. The app verifies the manifest and every checksum first,
-extracts into a staging ledger, parses it, and shows you a summary and a diff against what you
-have now. Only when you confirm does it activate the restored copy, and the previous ledger is
-kept as a rollback point until you remove it. A backup chosen from **Ledgers** or the first screen
-comes back as a new ledger and never overwrites an existing one.
+Restore is staged, never in place:
+
+1. Beanbook verifies the manifest and every checksum.
+2. It extracts into a staging ledger and parses it.
+3. It shows you a summary and a diff against what you have now.
+4. Only when you confirm does it activate the restored copy. The previous ledger is kept as a rollback point until
+   you remove it.
+
+A backup chosen from **Ledgers** or the first screen comes back as a new ledger and never overwrites an existing
+one. [Backup and restore](backup-and-restore.md) has the steps in the app.
 
 ## Remote mode
 
-Remote mode points the app at a Fava server you host. It is a client, not a sync engine: you
-get reports and quick-add while the server is reachable, and that is the whole of it. There is
-no offline copy, no editing of existing remote entries, and no two-way sync.
+Remote mode points the app at a Fava server you host. It is a client, not a sync engine: you get reports and
+quick-add while the server is reachable, and that is the whole of it. There is no offline copy, no editing of
+existing remote entries, and no two-way sync.
 
-Enter the address yourself. If it starts with `https://`, certificate errors end the
-connection, in every build, with no override. If it starts with `http://`, the connection is
-unencrypted and anything on the network path can read or change it, including your password;
-the app warns you on screen before you connect. Cleartext is used only when you type it, and
-never as a fallback after HTTPS fails.
+You enter the address yourself, and it decides how safe the connection is:
+
+- **`https://`:** certificate errors end the connection, in every build, with no override.
+- **`http://`:** the connection is unencrypted, and anything on the network path can read or change it, including
+  your password. The app warns you on screen before you connect.
+
+Cleartext is used only when you type it, and never as a fallback after HTTPS fails.
 
 ## When something goes wrong
 
