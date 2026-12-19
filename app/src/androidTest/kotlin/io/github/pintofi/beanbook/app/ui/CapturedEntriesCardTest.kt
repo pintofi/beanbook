@@ -17,7 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The Home card for bank messages that were read. */
+/** The Home card for bank messages that were read, and the page that lists them all. */
 @RunWith(AndroidJUnit4::class)
 class CapturedEntriesCardTest {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
@@ -27,27 +27,55 @@ class CapturedEntriesCardTest {
         "zomato@upi", LocalDate.of(2026, 12, 12),
     )
 
-    @Test fun eachWaitingMessageHasItsFieldsAndAnAddAndADismissButton() {
+    @Test fun oneWaitingMessageShowsItsFieldsAndAnAddAndADismissButton() {
         val added = mutableListOf<String>()
         val dismissed = mutableListOf<String>()
         compose.setContent {
             CapturedEntriesCard(
-                listOf(item, item.copy(id = "a2", payee = null)), mapOf("home" to "Household"),
-                onAdd = { added += it.id }, onDismiss = { dismissed += it.id },
+                listOf(item), emptyMap(), onAdd = { added += it.id }, onDismiss = { dismissed += it.id },
+                onShowAll = {},
             )
         }
         compose.onNodeWithText("Ready to add").assertIsDisplayed()
         compose.onNodeWithText("zomato@upi").assertIsDisplayed()
-        compose.onNodeWithText("HDFC UPI").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Add the entry read from the bank message of zomato@upi").performClick()
+        compose.onNodeWithContentDescription("Dismiss the bank message of zomato@upi without adding it").performClick()
+        assertEquals(listOf("a1"), added)
+        assertEquals(listOf("a1"), dismissed)
+    }
+
+    @Test fun severalWaitingMessagesShowACountAndShowAllInsteadOfARowEach() {
+        var shown = 0
+        compose.setContent {
+            CapturedEntriesCard(
+                listOf(item, item.copy(id = "a2", payee = null, receivedAt = item.receivedAt + 1)),
+                emptyMap(), onAdd = {}, onDismiss = {}, onShowAll = { shown++ },
+            )
+        }
+        compose.onNodeWithText("2 entries wait to be checked").assertIsDisplayed()
+        compose.onNodeWithText("Add").assertDoesNotExist()
+        compose.onNodeWithText("Show all").performClick()
+        assertEquals(1, shown)
+    }
+
+    @Test fun thePageListsEveryMessageWithAddAndDismiss() {
+        val order = mutableListOf<String>()
+        val dismissed = mutableListOf<String>()
+        compose.setContent {
+            CapturedEntriesPage(
+                listOf(item, item.copy(id = "a2", payee = null)), mapOf("home" to "Household"),
+                onAdd = { order += "add ${it.id}" }, onDismiss = { dismissed += it.id }, onClose = { order += "close" },
+            )
+        }
         assertEquals(2, compose.onAllNodesWithText("450.00 INR", substring = true).fetchSemanticsNodes().size)
         compose.onNodeWithContentDescription("Add the entry read from the bank message of zomato@upi").performClick()
         compose.onNodeWithContentDescription("Dismiss the bank message of HDFC UPI without adding it").performClick()
-        assertEquals(listOf("a1"), added)
+        assertEquals(listOf("add a1"), order)
         assertEquals(listOf("a2"), dismissed)
     }
 
     @Test fun nothingWaitingShowsNothing() {
-        compose.setContent { CapturedEntriesCard(emptyList(), emptyMap(), onAdd = {}, onDismiss = {}) }
+        compose.setContent { CapturedEntriesCard(emptyList(), emptyMap(), onAdd = {}, onDismiss = {}, onShowAll = {}) }
         compose.onNodeWithText("Ready to add").assertDoesNotExist()
     }
 }

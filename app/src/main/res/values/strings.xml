@@ -83,6 +83,14 @@
         <item quantity="other">%d bank messages are ready to add</item>
     </plurals>
     <string name="captured_heading">Ready to add</string>
+    <plurals name="captured_count">
+        <item quantity="one">%d entry waits to be checked</item>
+        <item quantity="other">%d entries wait to be checked</item>
+    </plurals>
+    <string name="captured_show_all">Show all</string>
+    <string name="captured_show_all_description">Show all %1$d entries ready to add</string>
+    <string name="captured_page_note">Each waits for 7 days. Add opens the form in its ledger, and nothing is saved until you save.</string>
+    <string name="captured_close">Close</string>
     <string name="captured_row_detail">%1$s %2$s · %3$s</string>
     <string name="captured_in_project">In %1$s</string>
     <string name="captured_add">Add</string>
