@@ -20,15 +20,36 @@ amount if it holds exactly one amount with a currency it can tell: a currency co
 
 ## Layouts for bank messages
 
-A layout describes one kind of bank message: the message with its changing parts marked as the amount, the payee, the
-date or "changes each time". Press Make a layout in the form of a shared message that no layout fits, pick a mark (amount,
-payee, date, changes each time or fixed words) and tap the parts of the message it covers in step 1, with a list under
-the message showing what the layout reads, then name it and pick its account in step 2. A bank account has to be a full account
-name such as Assets:Bank. The layout is kept only if it reads that message back. Shared text that fits a layout arrives with the amount on the
-first posting, the opposite amount on the layout's bank account when it has one, and the payee and date read from the
-message. Layouts are kept per ledger and listed, with a switch, Edit and Delete, in More → Entry files. Edit changes the marks, name, account, direction and currency
-of a saved layout. Words in a
-layout match whole words, so "on" does not match inside "AMAZON". Layouts are in a backup when you tick Bank message layouts.
+A layout teaches Beanbook one kind of bank message: which part is the amount, which is the payee, which is the date,
+and which parts change every time. Once a layout fits a message, the entry form opens already filled in.
+
+### Make a layout
+
+1. Share a bank message to Beanbook. If no layout fits it, the form shows **Make a layout**.
+2. Press **Make a layout**. Step 1 is **Mark the message**.
+3. Under **Pick a mark**, choose what you are marking: **Amount**, **Payee**, **Date**, **Changes each time** (a
+   reference or a masked account number) or **Fixed words**. Then, in the message below, tap the pieces that mark
+   covers. Beanbook guesses the amount and the date first, and moves on to the next mark by itself.
+4. Check **What the layout reads** under the message. Tap a marked piece again to turn it back into fixed words.
+5. Press **Next**. Step 2 is **Name and account**: give the layout a name, the bank account the money moved through
+   (a full account name such as `Assets:Bank`, or leave it empty), whether it is money out or in, and the currency.
+6. Press **Save**. A layout is kept only if it reads the message you made it from.
+
+### Use it
+
+Shared text that fits a layout arrives with the amount on the first posting, the opposite amount on the layout's bank
+account when it has one, and the payee and date read from the message. You still press Save on the entry.
+
+### Edit, switch off or delete
+
+Layouts are kept per ledger and listed in More → Entry files, each with a switch, **Edit** and **Delete**. Edit opens
+the same two steps with the marks already in place; it changes the marks, name, account, direction and currency, and
+leaves the number and date styles as they were.
+
+### Good to know
+
+- Words in a layout match whole words, so "on" does not match inside "AMAZON".
+- Layouts are in a backup when you tick **Bank message layouts**.
 
 ### Texts from your bank (Expert edition)
 
