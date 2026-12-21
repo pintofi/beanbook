@@ -96,7 +96,7 @@ class WhatsNewSheetTest {
         java.io.File(context.filesDir, "state/whats-new").delete()
 
         compose.setContent {
-            MaterialTheme { androidx.compose.foundation.layout.Column { WhatsNewHost(freshInstall = false) } }
+            MaterialTheme { androidx.compose.foundation.layout.Column { WhatsNewHost(freshInstall = false, page = null) } }
         }
         compose.onNodeWithText("Close").assertIsDisplayed()
         compose.onNodeWithText("Close").performClick()
