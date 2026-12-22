@@ -57,6 +57,13 @@ import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import io.github.pintofi.beanbook.core.engine.EngineStatus
 import io.github.pintofi.beanbook.core.engine.OriginAllowlist
 import io.github.pintofi.beanbook.core.engine.ReportPath
+/** Where a page can send the reader: another destination, or one Journal entry held as its [entryId]. */
+internal class PageNavigation(
+    val onSelectSurface: (Surface) -> Unit = {},
+    val openEntry: String? = null,
+    val onOpenEntry: (String?) -> Unit = {},
+)
+
 // What each destination renders. Split out of MainActivity.kt; see LedgerApp.kt.
 @Composable
 internal fun SurfaceContent(
@@ -75,11 +82,8 @@ internal fun SurfaceContent(
     remote: io.github.pintofi.beanbook.app.ui.RemoteUi,
     moreSection: MoreSection?,
     onMoreSection: (MoreSection?) -> Unit,
-    /** Moving to another destination from inside one, which is what Home's rows do. */
-    onSelectSurface: (Surface) -> Unit = {},
-    /** The Journal entry open on its own page, as [entryId], and the way to open or close one. */
-    openEntry: String? = null,
-    onOpenEntry: (String?) -> Unit = {},
+    /** Moving on from inside a page: to another destination, or to one entry. */
+    navigation: PageNavigation = PageNavigation(),
     twoPane: Boolean,
     themeChoice: io.github.pintofi.beanbook.app.ui.theme.ThemeChoice,
     dynamicColour: Boolean,
@@ -182,25 +186,25 @@ internal fun SurfaceContent(
                         it.status == io.github.pintofi.beanbook.core.domain.DocumentStatus.MISSING
                     },
                     mirrorConflicts = mirror.conflicts.size,
-                    onOpenJournal = { onSelectSurface(Surface.JOURNAL) },
-                    onOpenBalances = { onSelectSurface(Surface.BALANCES) },
+                    onOpenJournal = { navigation.onSelectSurface(Surface.JOURNAL) },
+                    onOpenBalances = { navigation.onSelectSurface(Surface.BALANCES) },
                     onOpenEntry = {
-                        onSelectSurface(Surface.JOURNAL)
-                        onOpenEntry(entryId(it))
+                        navigation.onSelectSurface(Surface.JOURNAL)
+                        navigation.onOpenEntry(entryId(it))
                     },
                     onOpenDocuments = {
                         // Home only offers this for a document with a problem to fix (not
                         // linked, or its file gone), and that is done in Organize.
                         documentsTabState.tab = io.github.pintofi.beanbook.app.ui.DocumentsMode.ORGANIZE
-                        onSelectSurface(Surface.MORE)
+                        navigation.onSelectSurface(Surface.MORE)
                         onMoreSection(MoreSection.DOCUMENTS)
                     },
                     onOpenPlugins = {
-                        onSelectSurface(Surface.MORE)
+                        navigation.onSelectSurface(Surface.MORE)
                         onMoreSection(MoreSection.PLUGINS)
                     },
                     onOpenMirror = {
-                        onSelectSurface(Surface.MORE)
+                        navigation.onSelectSurface(Surface.MORE)
                         onMoreSection(MoreSection.MIRROR)
                     },
                 )
@@ -529,8 +533,8 @@ QuickAddScreen(
                 if (ledger == null) {
                     LoadingOrError(engineStatus, Modifier.padding(padding), onRetry = onEngineRetry)
                 } else if (selected == Surface.JOURNAL) {
-                    val entry = remember(ledger.journal, openEntry) {
-                        openEntry?.let { id -> ledger.journal.firstOrNull { entryId(it) == id } }
+                    val entry = remember(ledger.journal, navigation.openEntry) {
+                        navigation.openEntry?.let { id -> ledger.journal.firstOrNull { entryId(it) == id } }
                     }
                     // The list keeps its place while an entry is open over it.
                     val list = rememberSaveableStateHolder()
@@ -540,7 +544,7 @@ QuickAddScreen(
                                 JournalScreen(
                                     shown ?: ledger,
                                     Modifier.padding(padding),
-                                    onOpenEntry = { onOpenEntry(entryId(it)) },
+                                    onOpenEntry = { navigation.onOpenEntry(entryId(it)) },
                                     onDeleteEntries = onDeleteEntries,
                                 )
                             }
@@ -548,10 +552,10 @@ QuickAddScreen(
                     } else {
                         EntryDetailScreen(
                             entry = entry,
-                            onClone = { onEnterAgain(entry); onOpenEntry(null) },
-                            onClose = { onOpenEntry(null) },
-                            onEdit = { onEditEntry(entry); onOpenEntry(null) },
-                            onDelete = { onDeleteEntry(entry); onOpenEntry(null) },
+                            onClone = { onEnterAgain(entry); navigation.onOpenEntry(null) },
+                            onClose = { navigation.onOpenEntry(null) },
+                            onEdit = { onEditEntry(entry); navigation.onOpenEntry(null) },
+                            onDelete = { onDeleteEntry(entry); navigation.onOpenEntry(null) },
                             onOpenDocument = documentsUi.onShare,
                             fileForDocument = documentsUi.fileFor,
                             format = ledger.format,
