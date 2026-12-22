@@ -260,6 +260,9 @@ fun KeyFigure(
     colour: Color = MaterialTheme.colorScheme.onSurface,
     /** Roll the digits in from zero and draw the total rule, once. */
     introduce: Boolean = false,
+    /** The label and the total rule, when the figure sits on a filled surface. */
+    labelColour: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+    ruleColour: Color = BeancountTheme.ledger.rule,
 ) {
     Column(
         modifier = modifier.semantics { contentDescription = "$label: $value" },
@@ -267,7 +270,6 @@ fun KeyFigure(
     ) {
         // The figure a screen is about is a total, so it is double-ruled the way a bookkeeper
         // closes a column, and its digits roll when it changes.
-        val rule = BeancountTheme.ledger.rule
         val ruleDrawn = rememberRuleProgress(drawIn = introduce)
         RollingFigure(
             text = value,
@@ -276,12 +278,12 @@ fun KeyFigure(
             ),
             color = colour,
             rollInFrom = if (introduce) zeroed(value) else null,
-            modifier = if (emphasis) Modifier.totalRule(rule, ruleDrawn) else Modifier,
+            modifier = if (emphasis) Modifier.totalRule(ruleColour, ruleDrawn) else Modifier,
         )
         Text(
             label,
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = labelColour,
         )
     }
 }
