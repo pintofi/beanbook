@@ -1,19 +1,15 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
-import io.github.pintofi.beanbook.core.domain.ViewRequest
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -33,15 +29,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.AccountSuggestions
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
+import io.github.pintofi.beanbook.core.domain.ViewRequest
 
 /*
  * The filters Home, Journal and Balances share, written once: the Filters button, the sheet it
@@ -76,6 +76,8 @@ internal fun offeredPayees(snapshot: LedgerSnapshot?): List<String> =
         snapshot?.journal.orEmpty().mapNotNull { it.payee?.takeIf(String::isNotBlank) }.distinct()
     }
 
+private val SEARCH_MIN_WIDTH = 160.dp
+
 /**
  * The search box, the Filters button beside it, what is on, and the period: the top of Home and
  * Journal. Balances has its own box (it searches accounts) and uses the same button, line and sheet.
@@ -93,10 +95,11 @@ internal fun EntryFilterBar(
     val clearSearch = stringResource(R.string.clear_search)
     val searchDescribed = stringResource(R.string.search_entries_describe)
     Column(modifier = modifier) {
-        Row(
+        // At large text the search box keeps its width and Filters moves to the line below.
+        val searchMinWidth = SEARCH_MIN_WIDTH * LocalDensity.current.fontScale
+        FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = inset, vertical = Measure.snug),
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
-            verticalAlignment = Alignment.Top,
         ) {
             OutlinedTextField(
                 value = query,
@@ -115,6 +118,7 @@ internal fun EntryFilterBar(
                 shape = BeanbookShape.control,
                 modifier = Modifier
                     .weight(1f)
+                    .width(searchMinWidth)
                     .semantics { contentDescription = searchDescribed },
             )
             FiltersButton(

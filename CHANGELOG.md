@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- At large text sizes, the search box on Home and Journal keeps its width and Filters moves below it. ([#684])
+
 ## [1.1.0] - 2026-12-19
 
 ### Added
@@ -639,3 +643,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#675]: https://github.com/pintofi/beanbook/issues/675
 [#677]: https://github.com/pintofi/beanbook/issues/677
 [#681]: https://github.com/pintofi/beanbook/issues/681
+[#684]: https://github.com/pintofi/beanbook/issues/684
