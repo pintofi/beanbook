@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- A new look for type, shape and colour: larger headings and headline figures, rounder buttons, fields and groups, and clearer field borders. ([#686])
+- A new look for type, shape and colour: larger headings and headline figures, rounder buttons, fields and groups, and clearer field borders. ([#689])
 
 ### Fixed
 
@@ -648,4 +648,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#677]: https://github.com/pintofi/beanbook/issues/677
 [#681]: https://github.com/pintofi/beanbook/issues/681
 [#684]: https://github.com/pintofi/beanbook/issues/684
-[#686]: https://github.com/pintofi/beanbook/issues/686
+[#689]: https://github.com/pintofi/beanbook/issues/689
