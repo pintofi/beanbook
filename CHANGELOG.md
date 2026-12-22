@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Journal groups entries under month headings that stay in view as you scroll. ([#693])
 - The Journal keeps its place when you close an entry, and a pending row on Home opens that entry. ([#692])
 - Home opens on a coloured card holding net worth and its Units, At cost and Market value choice, with income and expenses as two tiles under it. ([#690])
 - Large ledgers open a little faster, and typing in the Journal search no longer stutters on them. ([#691])
@@ -655,3 +656,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#690]: https://github.com/pintofi/beanbook/issues/690
 [#691]: https://github.com/pintofi/beanbook/issues/691
 [#692]: https://github.com/pintofi/beanbook/issues/692
+[#693]: https://github.com/pintofi/beanbook/issues/693
