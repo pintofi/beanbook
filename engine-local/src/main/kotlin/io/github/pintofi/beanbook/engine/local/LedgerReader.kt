@@ -114,13 +114,15 @@ class LedgerReader(
                 .mapCatching { result ->
                     check(result == "ok") { result.removePrefix("error: ") }
                     val text = payload.consumeText()
-                    val snapshot = parse(JSONObject(text))
+                    // Parsed once: for a large ledger this is megabytes of JSON.
+                    val root = JSONObject(text)
+                    val snapshot = parse(root)
                     // Cached against the files this load actually read, which is what makes
                     // an added `include` invalidate it next time.
                     // Not when the extension answer is "not known yet": a cache would keep
                     // that for as long as the ledger's files did not change.
-                    if (JSONObject(text).optBoolean("extension_health_complete", true)) {
-                        cache.write(ledgerPath, snapshot.includedFiles + ledgerPath, inputs, text)
+                    if (root.optBoolean("extension_health_complete", true)) {
+                        cache.write(ledgerPath, snapshot.includedFiles + ledgerPath, inputs, text, root)
                     }
                     // Wall clock, not the engine's own `load_ms`, and on both paths.
                     //

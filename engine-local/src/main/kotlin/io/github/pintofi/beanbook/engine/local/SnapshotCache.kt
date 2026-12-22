@@ -82,9 +82,16 @@ internal class SnapshotCache(private val dir: File) {
      * A failure here is logged and dropped: not caching is a slow app, and there is nothing
      * a user could do about it that is worth an error on screen.
      */
-    fun write(ledgerPath: String, files: List<String>, inputs: Inputs, payload: String) {
+    fun write(
+        ledgerPath: String,
+        files: List<String>,
+        inputs: Inputs,
+        payload: String,
+        /** [payload] already parsed, when the caller has it. */
+        parsed: JSONObject? = null,
+    ) {
         runCatching {
-            val documentDirs = documentRoots(ledgerPath, payload)
+            val documentDirs = documentRoots(ledgerPath, parsed ?: JSONObject(payload))
             val print = fingerprint(files, inputs, documentDirs) ?: return
             dir.mkdirs()
             val entry = entryFor(ledgerPath)
@@ -175,9 +182,9 @@ internal class SnapshotCache(private val dir: File) {
      * The folders the ledger keeps documents in, as the load that made [payload] reported them,
      * made absolute against the ledger's own folder the way Beancount does.
      */
-    private fun documentRoots(ledgerPath: String, payload: String): List<File> {
+    private fun documentRoots(ledgerPath: String, payload: JSONObject): List<File> {
         val base = File(ledgerPath).absoluteFile.parentFile
-        val names = JSONObject(payload).optJSONArray("document_dirs") ?: return emptyList()
+        val names = payload.optJSONArray("document_dirs") ?: return emptyList()
         return List(names.length()) { names.getString(it) }
             .filter { it.isNotBlank() }
             .map { File(it).let { path -> if (path.isAbsolute) path else File(base, it) } }
