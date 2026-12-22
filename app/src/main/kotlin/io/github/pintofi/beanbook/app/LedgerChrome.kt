@@ -2,12 +2,8 @@ package io.github.pintofi.beanbook.app
 
 import androidx.compose.ui.res.stringResource
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -37,67 +33,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.pintofi.beanbook.app.ui.LedgerHairline
-import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
-import io.github.pintofi.beanbook.app.ui.theme.MotionRole
-import io.github.pintofi.beanbook.app.ui.theme.rememberAnimationsEnabled
 
 // The app's chrome around the destinations: the bar, the rail, and the add button
 //. Split out of LedgerApp.kt and AppChrome.kt so the shell
 // stays a list of decisions rather than a wall of components.
-
-/**
- * A destination's icon, with the rule that marks the one you are on.
- *
- * The rule grows from the centre rather than fading in: it is the same gesture as the column
- * rule drawing down a surface, at the size of a tab, so moving between destinations reads as
- * the same app doing the same thing. Material's filled pill is replaced rather than recoloured
- * -- a lozenge under a column of figures is the loudest thing on the screen, and this design
- * marks things with rules.
- */
-@Composable
-internal fun DestinationMark(icon: ImageVector, selected: Boolean) {
-    val colour = BeancountTheme.ledger.rule
-    val animate = rememberAnimationsEnabled()
-    val extent by animateFloatAsState(
-        targetValue = if (selected) 1f else 0f,
-        // The expressive control spring: the mark is the bar's selection indicator, a control
-        // and not a figure, so it may land with the scheme's small overshoot.
-        animationSpec = if (animate) MotionRole.control() else snap(),
-        label = stringResource(R.string.destination),
-    )
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(
-            modifier = Modifier
-                .width(20.dp)
-                .height(2.dp)
-                .clearAndSetSemantics { },
-        ) {
-            if (extent > 0f) {
-                drawRect(
-                    color = colour,
-                    topLeft = Offset(x = size.width * (1f - extent) / 2f, y = 0f),
-                    size = Size(size.width * extent, size.height),
-                )
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        Icon(icon, contentDescription = null)
-    }
-}
 
 /**
  * A destination's label, which never clips.
@@ -134,20 +83,19 @@ private const val LABEL_SCALE_CAP = 1.5f
 /** How far it may then shrink to fit a narrow item. */
 private const val LABEL_MIN_FRACTION = 0.7f
 
-/** The bar's and the rail's colours: ink for the chosen destination, no pill behind it. */
+/** The bar's and the rail's colours: a pill behind the chosen destination's icon. */
 @Composable
 private fun destinationColours(): NavigationItemColors = ShortNavigationBarItemDefaults.colors(
-    selectedIconColor = MaterialTheme.colorScheme.onSurface,
+    selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
     selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
     selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
-    selectedIndicatorColor = Color.Transparent,
+    selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
 )
 
 /**
- * The destination bar on a phone: Material 3 Expressive's short bar, on the band, with the
- * app's rule as the selection mark.
+ * The destination bar on a phone: Material 3 Expressive's short bar, on the band.
  *
  * The footer rule: a hairline above it, no shadow. Nothing is selected while the entry
  * form is open: the form is not a destination.
@@ -162,7 +110,7 @@ internal fun LedgerBottomBar(selected: Surface, adding: Boolean, onSelect: (Surf
                 ShortNavigationBarItem(
                     selected = chosen,
                     onClick = { onSelect(surface) },
-                    icon = { DestinationMark(surface.icon, chosen) },
+                    icon = { Icon(surface.icon, contentDescription = null) },
                     label = { DestinationLabel(surface.label) },
                     colors = destinationColours(),
                     // No contentDescription: the label supplies one, and setting both made
@@ -216,12 +164,12 @@ internal fun LedgerNavigationRail(
             NavigationRailItem(
                 selected = chosen,
                 onClick = { onSelect(surface) },
-                icon = { DestinationMark(surface.icon, chosen) },
+                icon = { Icon(surface.icon, contentDescription = null) },
                 label = { DestinationLabel(surface.label) },
                 colors = NavigationRailItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.onSurface,
+                    selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                    indicatorColor = Color.Transparent,
+                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
