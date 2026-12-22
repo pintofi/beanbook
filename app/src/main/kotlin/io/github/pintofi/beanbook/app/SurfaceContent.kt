@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.Composable
 import io.github.pintofi.beanbook.core.domain.filteredBy
 import androidx.compose.runtime.getValue
@@ -76,6 +77,9 @@ internal fun SurfaceContent(
     onMoreSection: (MoreSection?) -> Unit,
     /** Moving to another destination from inside one, which is what Home's rows do. */
     onSelectSurface: (Surface) -> Unit = {},
+    /** The Journal entry open on its own page, as [entryId], and the way to open or close one. */
+    openEntry: String? = null,
+    onOpenEntry: (String?) -> Unit = {},
     twoPane: Boolean,
     themeChoice: io.github.pintofi.beanbook.app.ui.theme.ThemeChoice,
     dynamicColour: Boolean,
@@ -180,7 +184,10 @@ internal fun SurfaceContent(
                     mirrorConflicts = mirror.conflicts.size,
                     onOpenJournal = { onSelectSurface(Surface.JOURNAL) },
                     onOpenBalances = { onSelectSurface(Surface.BALANCES) },
-                    onOpenEntry = { onSelectSurface(Surface.JOURNAL) },
+                    onOpenEntry = {
+                        onSelectSurface(Surface.JOURNAL)
+                        onOpenEntry(entryId(it))
+                    },
                     onOpenDocuments = {
                         // Home only offers this for a document with a problem to fix (not
                         // linked, or its file gone), and that is done in Organize.
@@ -522,28 +529,29 @@ QuickAddScreen(
                 if (ledger == null) {
                     LoadingOrError(engineStatus, Modifier.padding(padding), onRetry = onEngineRetry)
                 } else if (selected == Surface.JOURNAL) {
-                    // The open entry lives here rather than in LedgerApp: it means nothing
-                    // unless the Journal is showing, and its Back behaviour belongs with it.
-                    var openEntry by remember { mutableStateOf<JournalEntry?>(null) }
-                    BackHandler(enabled = openEntry != null) { openEntry = null }
-
-                    val entry = openEntry
+                    val entry = remember(ledger.journal, openEntry) {
+                        openEntry?.let { id -> ledger.journal.firstOrNull { entryId(it) == id } }
+                    }
+                    // The list keeps its place while an entry is open over it.
+                    val list = rememberSaveableStateHolder()
                     if (entry == null) {
-                        Refreshable(refreshing, onRefresh) {
-                            JournalScreen(
-                                shown ?: ledger,
-                                Modifier.padding(padding),
-                                onOpenEntry = { openEntry = it },
-                                onDeleteEntries = onDeleteEntries,
-                            )
+                        list.SaveableStateProvider("journal") {
+                            Refreshable(refreshing, onRefresh) {
+                                JournalScreen(
+                                    shown ?: ledger,
+                                    Modifier.padding(padding),
+                                    onOpenEntry = { onOpenEntry(entryId(it)) },
+                                    onDeleteEntries = onDeleteEntries,
+                                )
+                            }
                         }
                     } else {
                         EntryDetailScreen(
                             entry = entry,
-                            onClone = { onEnterAgain(entry); openEntry = null },
-                            onClose = { openEntry = null },
-                            onEdit = { onEditEntry(entry); openEntry = null },
-                            onDelete = { onDeleteEntry(entry); openEntry = null },
+                            onClone = { onEnterAgain(entry); onOpenEntry(null) },
+                            onClose = { onOpenEntry(null) },
+                            onEdit = { onEditEntry(entry); onOpenEntry(null) },
+                            onDelete = { onDeleteEntry(entry); onOpenEntry(null) },
                             onOpenDocument = documentsUi.onShare,
                             fileForDocument = documentsUi.fileFor,
                             format = ledger.format,

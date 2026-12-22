@@ -59,4 +59,18 @@ class BackstackTest {
         assertTrue(stack.isAdding)
         assertNull("the section is underneath, not open", stack.openSection)
     }
+
+    @Test fun backClosesAnOpenEntryBeforeLeavingTheJournal() {
+        val reading = Backstack(tab = Surface.JOURNAL).open(Overlay.Entry)
+
+        val list = reading.back()!!
+
+        assertEquals(Surface.JOURNAL, list.tab)
+        assertNull(list.top)
+    }
+
+    @Test fun theAddButtonIsNotOfferedOverAnOpenEntry() {
+        assertTrue(showsAddAction(Surface.JOURNAL, adding = false, hasLedger = true))
+        assertTrue(!showsAddAction(Surface.JOURNAL, adding = false, hasLedger = true, reading = true))
+    }
 }
