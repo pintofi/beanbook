@@ -306,7 +306,8 @@ fun JournalScreen(
         val runs = mutableListOf<MutableList<JournalEntry>>()
         for (e in visible) {
             val last = runs.lastOrNull()
-            if (last != null && last.first().date.take(MONTH) == e.date.take(MONTH)) last.add(e) else runs.add(mutableListOf(e))
+            val sameMonth = last?.first()?.date?.take(MONTH) == e.date.take(MONTH)
+            if (sameMonth) last?.add(e) else runs.add(mutableListOf(e))
         }
         runs
     }
