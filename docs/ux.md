@@ -36,7 +36,7 @@ confirmations) is rendered natively. Web content never asks for trust.
 
 Bottom navigation (phone) / navigation rail (tablet):
 
-1. **Journal**: the default surface. Chronological entries, search, filter, quick-add FAB.
+1. **Journal**: the default surface. Chronological entries under month headings, search, filter, quick-add FAB.
 2. **Balances**: account tree with balances (free), linking to Fava reports.
 3. **Reports**: the Fava WebView host, with balance sheet, income statement, trial balance,
    holdings, commodities, queries, charts, extension pages.

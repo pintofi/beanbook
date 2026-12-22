@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -74,6 +75,8 @@ import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import io.github.pintofi.beanbook.core.domain.LedgerSummary
 import io.github.pintofi.beanbook.core.domain.PriceBook
 import io.github.pintofi.beanbook.core.domain.Valuation
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -298,6 +301,16 @@ fun JournalScreen(
         }
         keys
     }
+    // Neighbouring entries of one month, under one heading.
+    val months = remember(visible) {
+        val runs = mutableListOf<MutableList<JournalEntry>>()
+        for (e in visible) {
+            val last = runs.lastOrNull()
+            val sameMonth = last?.first()?.date?.take(MONTH) == e.date.take(MONTH)
+            if (sameMonth) last?.add(e) else runs.add(mutableListOf(e))
+        }
+        runs
+    }
     // What no entry owns. The rest is shown on the entries themselves, and repeating it here
     // would say the same thing twice at the top of the screen.
     val loose = remember(snapshot.journal, snapshot.errors) {
@@ -458,37 +471,41 @@ fun JournalScreen(
                 }
             }
         }
-        items(visible, key = { rowKeys[it] ?: "${it.file}:${it.line}" }) { entry ->
-            // No placement animation. Filtering moved the surviving rows up while the rows
-            // that left vanished and the rows that stayed slid past each other, so for a
-            // fraction of a second while typing in the search box two entries were drawn on
-            // top of one another. A journal is read row by row; a filter that simply shows its
-            // result is clearer than one that shows its working.
-            val key = keyOf(entry)
-            JournalRow(
-                entry = entry,
-                format = snapshot.format,
-                onClick = {
-                    if (selecting) {
-                        if (entry.file != null) picked = if (key in picked) picked - key else picked + key
-                    } else {
-                        onOpenEntry(entry)
-                    }
-                },
-                // Opening-balance rows Fava makes up for a period are in no file, so they cannot be deleted.
-                onLongClick = { if (entry.file != null) picked = picked + key },
-                selected = key in picked,
-                selecting = selecting,
-                errors = faults[JournalErrors.keyOf(entry)].orEmpty(),
-                valuation = basis,
-                book = book,
-                operating = operating,
-            )
-            // Indented to where the entry's own text starts, so the hairlines run down the
-            // page as one column rather than cutting across the marks in the gutter.
-            LedgerHairline(
-                Modifier.padding(start = Measure.gutter + Measure.stamp + Measure.gap),
-            )
+        months.forEach { run ->
+            // The key carries the first entry's, because a generated journal can return to a month it has left.
+            stickyHeader(key = "month:${rowKeys[run.first()]}") { MonthHeading(run.first().date) }
+            items(run, key = { rowKeys[it] ?: "${it.file}:${it.line}" }) { entry ->
+                // No placement animation. Filtering moved the surviving rows up while the rows
+                // that left vanished and the rows that stayed slid past each other, so for a
+                // fraction of a second while typing in the search box two entries were drawn on
+                // top of one another. A journal is read row by row; a filter that simply shows its
+                // result is clearer than one that shows its working.
+                val key = keyOf(entry)
+                JournalRow(
+                    entry = entry,
+                    format = snapshot.format,
+                    onClick = {
+                        if (selecting) {
+                            if (entry.file != null) picked = if (key in picked) picked - key else picked + key
+                        } else {
+                            onOpenEntry(entry)
+                        }
+                    },
+                    // Opening-balance rows Fava makes up for a period are in no file, so they cannot be deleted.
+                    onLongClick = { if (entry.file != null) picked = picked + key },
+                    selected = key in picked,
+                    selecting = selecting,
+                    errors = faults[JournalErrors.keyOf(entry)].orEmpty(),
+                    valuation = basis,
+                    book = book,
+                    operating = operating,
+                )
+                // Indented to where the entry's own text starts, so the hairlines run down the
+                // page as one column rather than cutting across the marks in the gutter.
+                LedgerHairline(
+                    Modifier.padding(start = Measure.gutter + Measure.stamp + Measure.gap),
+                )
+            }
         }
         if (shown < found.size) {
             item {
@@ -511,6 +528,26 @@ fun JournalScreen(
     }
     }
 }
+
+/** "July 2023" over the entries of that month; it stays at the top while they scroll under it. */
+@Composable
+private fun MonthHeading(date: String) {
+    Text(
+        text = remember(date) {
+            runCatching { LocalDate.parse(date).format(DateTimeFormatter.ofPattern("LLLL yyyy")) }.getOrDefault(date)
+        },
+        style = MaterialTheme.typography.titleSmallEmphasized,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(horizontal = Measure.gutter, vertical = Measure.snug)
+            .semantics { heading() },
+    )
+}
+
+/** The "2023-07" at the front of an entry's date. */
+private const val MONTH = 7
 
 /** Rows added each time the reader reaches the end of what is drawn. */
 private const val JOURNAL_PAGE = 30
