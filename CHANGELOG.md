@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A new look for type, shape and colour: larger headings and headline figures, rounder buttons, fields and groups, and clearer field borders. ([#686])
+
 ### Fixed
 
 - At large text sizes, the search box on Home and Journal keeps its width and Filters moves below it. ([#684])
@@ -644,3 +648,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#677]: https://github.com/pintofi/beanbook/issues/677
 [#681]: https://github.com/pintofi/beanbook/issues/681
 [#684]: https://github.com/pintofi/beanbook/issues/684
+[#686]: https://github.com/pintofi/beanbook/issues/686

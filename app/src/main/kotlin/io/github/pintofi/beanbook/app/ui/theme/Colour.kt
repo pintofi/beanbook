@@ -11,9 +11,9 @@ import androidx.compose.ui.graphics.Color
  * The app is a ledger, and a ledger is ink on ruled paper. So the ground is *paper* -- a
  * neutral with a faint green cast taken from the teal, not the warm cream that every
  * editorial template reaches for -- and the type is *ink*, a green-black rather than a grey.
- * The teal is the rule: it appears as lines, marks and the band across the top of a surface,
- * and almost never as a filled area. That is what keeps a screen full of figures calm while
- * still being unmistakably this app's.
+ * The teal is the rule: it appears as lines and marks, and as a fill only on the one hero of a
+ * screen, the New entry button, the chosen item of a set and main buttons. That is what keeps a
+ * screen full of figures calm while still being unmistakably this app's.
  *
  * Terracotta is the third voice and is deliberately rationed: it marks things a person has
  * not finished -- a pending flag, an unreconciled row -- and never money. Nothing in the app
@@ -79,7 +79,7 @@ internal val LightColours = lightColorScheme(
 
     // Hairlines. `outlineVariant` is the rule the whole layout is built on, so it is a real
     // colour rather than a near-invisible grey: a rule that cannot be seen is not structure.
-    outline = Color(0xFF8A958F),
+    outline = Color(0xFF79847E),
     outlineVariant = Color(0xFFC3CDC7),
     inverseSurface = Color(0xFF1E2927),
     inverseOnSurface = Color(0xFFEDF1EE),

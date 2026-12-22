@@ -107,8 +107,11 @@ internal fun EntryFilterBar(
                 label = { Text(stringResource(R.string.search_entries)) },
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
+                // Null when empty: an empty slot still takes its width from the label.
+                trailingIcon = if (query.isEmpty()) {
+                    null
+                } else {
+                    {
                         IconButton(
                             onClick = { shared.setQuery("") },
                             modifier = Modifier.semantics { contentDescription = clearSearch },

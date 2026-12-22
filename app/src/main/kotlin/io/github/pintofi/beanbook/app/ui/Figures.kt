@@ -18,12 +18,12 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
-import io.github.pintofi.beanbook.app.ui.theme.AmountTextStyle
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.Measure
+import io.github.pintofi.beanbook.app.ui.theme.asAmount
 import io.github.pintofi.beanbook.core.domain.HeadlineFigures
 import io.github.pintofi.beanbook.core.domain.LedgerFormat
 
@@ -95,7 +95,7 @@ fun FitFigure(
     Text(
         text = text,
         modifier = modifier,
-        style = style.merge(AmountTextStyle).copy(textAlign = textAlign),
+        style = style.asAmount().copy(textAlign = textAlign),
         color = color,
         maxLines = 2,
         // A figure that still does not fit ends in an ellipsis, so a cut is visible as a cut.
