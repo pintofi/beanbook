@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -73,6 +74,9 @@ import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import io.github.pintofi.beanbook.core.domain.LedgerSummary
 import io.github.pintofi.beanbook.core.domain.PriceBook
 import io.github.pintofi.beanbook.core.domain.Valuation
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 /**
  * The native surfaces: the account balances list and the journal
@@ -267,7 +271,7 @@ fun JournalScreen(
     var filter by rememberSaveable { mutableStateOf<JournalFilter?>(null) }
     // The chips are always on screen; a filter that is on with nothing to match simply shows
     // an empty list and says why, rather than hiding.
-    val found = remember(snapshot.journal, faults, query, filter) {
+    val found = rememberSearched(snapshot.journal.size, snapshot.journal, faults, query, filter) {
         snapshot.journal
             .let { all ->
                 when (filter) {
@@ -849,3 +853,22 @@ internal fun DisclosureChevron(
         modifier = modifier.graphicsLayer { rotationZ = turn },
     )
 }
+
+/**
+ * [search], run off the main thread after a short pause once a ledger is long enough for it to cost frames: at
+ * 25,000 entries each typed letter read every entry between two frames. A short ledger is searched at once.
+ */
+@Composable
+internal fun <T> rememberSearched(size: Int, vararg keys: Any?, search: () -> T): T {
+    if (size < SEARCH_OFF_MAIN_FROM) return remember(*keys) { search() }
+    val first = remember { search() }
+    val result by produceState(first, *keys) {
+        delay(TYPING_PAUSE_MS)
+        value = withContext(Dispatchers.Default) { search() }
+    }
+    return result
+}
+
+private const val SEARCH_OFF_MAIN_FROM = 5_000
+private const val TYPING_PAUSE_MS = 150L
+
