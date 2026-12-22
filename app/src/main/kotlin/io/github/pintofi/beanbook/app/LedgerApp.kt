@@ -37,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -125,8 +126,9 @@ class RemoteReports(
  * over; not while the form is already open, where a button that opens it is noise; and not
  * before there is a ledger to add to.
  */
-internal fun showsAddAction(selected: Surface, adding: Boolean, hasLedger: Boolean): Boolean =
+internal fun showsAddAction(selected: Surface, adding: Boolean, hasLedger: Boolean, reading: Boolean = false): Boolean =
     !adding &&
+        !reading &&
         hasLedger &&
         selected in setOf(Surface.HOME, Surface.JOURNAL, Surface.BALANCES)
 
@@ -351,6 +353,8 @@ internal fun LedgerApp(
         val named = request?.substringAfter(':', "")
         mutableStateOf(listOfNotNull(MoreSection.entries.firstOrNull { it.name == named }))
     }
+    // The Journal entry being read, by [entryId]. Saved, so turning the phone keeps the page open.
+    var openEntry by rememberSaveable(openOn) { mutableStateOf<String?>(null) }
     val moreSection = moreStack.lastOrNull()
     // Opening the section already open would stack it twice; `null` closes the top one.
     fun openSection(section: MoreSection?) {
@@ -365,6 +369,7 @@ internal fun LedgerApp(
     fun goTo(surface: Surface) {
         adding = false
         moreStack = emptyList()
+        openEntry = null
         selected = surface
     }
 
@@ -381,6 +386,7 @@ internal fun LedgerApp(
         tab = selected,
         overlays = buildList {
             moreStack.forEach { add(Overlay.Section(it)) }
+            if (openEntry != null && selected == Surface.JOURNAL) add(Overlay.Entry)
             if (adding) add(Overlay.AddEntry)
         },
     )
@@ -388,6 +394,7 @@ internal fun LedgerApp(
         leavingAdd {
             stack.back()?.let { previous ->
                 adding = previous.isAdding
+                if (Overlay.Entry !in previous.overlays) openEntry = null
                 moreStack = previous.overlays.filterIsInstance<Overlay.Section>().map { it.section }
                 selected = previous.tab
             }
@@ -419,7 +426,8 @@ internal fun LedgerApp(
     // on every move, so a destination always opens with its button in view.
     val actionScroll = remember { ActionScroll() }
     androidx.compose.runtime.LaunchedEffect(selected, adding, moreSection, ledger) { actionScroll.reset() }
-    val addable = showsAddAction(selected, adding, hasLedger = ledger != null)
+    val reading = openEntry != null && selected == Surface.JOURNAL
+    val addable = showsAddAction(selected, adding, hasLedger = ledger != null, reading = reading)
     // What the form's save bar says: only what happened since this form opened. The
     // message is shared with deletes and document filing, and a refused delete from the
     // Journal used to greet the next new entry in red on its sticky bar.
@@ -616,7 +624,11 @@ internal fun LedgerApp(
                 adding = shownAdding,
                 moreSection = shownSection,
                 onMoreSection = { openSection(it) },
-                onSelectSurface = { leavingAdd { goTo(it) } },
+                navigation = PageNavigation(
+                    onSelectSurface = { leavingAdd { goTo(it) } },
+                    openEntry = openEntry,
+                    onOpenEntry = { openEntry = it },
+                ),
                 twoPane = layout == PaneLayout.EXPANDED,
                 documentCapture = documentCapture,
                 documents = documents,

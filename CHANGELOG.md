@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Journal keeps its place when you close an entry, and a pending row on Home opens that entry. ([#692])
 - Home opens on a coloured card holding net worth and its Units, At cost and Market value choice, with income and expenses as two tiles under it. ([#690])
 - Large ledgers open a little faster, and typing in the Journal search no longer stutters on them. ([#691])
 - A new look for type, shape and colour: larger headings and headline figures, rounder buttons, fields and groups, and clearer field borders. ([#689])
@@ -653,3 +654,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#689]: https://github.com/pintofi/beanbook/issues/689
 [#690]: https://github.com/pintofi/beanbook/issues/690
 [#691]: https://github.com/pintofi/beanbook/issues/691
+[#692]: https://github.com/pintofi/beanbook/issues/692
