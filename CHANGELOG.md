@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Saving now checks the ledger with your installed plugins, so a plugin's accounts no longer block a save and its rules apply at once. ([#712])
 - Switches now give the tick; it had gone to checkboxes. ([#699])
 - The buttons after setting up a ledger no longer move when its summary appears. ([#697])
 - At large text sizes, the search box on Home and Journal keeps its width and Filters moves below it. ([#684])
@@ -695,3 +696,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#708]: https://github.com/pintofi/beanbook/issues/708
 [#709]: https://github.com/pintofi/beanbook/issues/709
 [#710]: https://github.com/pintofi/beanbook/issues/710
+[#712]: https://github.com/pintofi/beanbook/issues/712
