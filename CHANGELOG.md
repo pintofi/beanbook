@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Filter and choice chips take Material's newer shape and are more compact. ([#696])
 - Buttons change shape while you press them, and are a little narrower. ([#695])
 - The Journal groups entries under month headings that stay in view as you scroll. ([#693])
 - The bottom bar and side rail mark the current page with a pill behind its icon. ([#694])
@@ -661,3 +662,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#693]: https://github.com/pintofi/beanbook/issues/693
 [#694]: https://github.com/pintofi/beanbook/issues/694
 [#695]: https://github.com/pintofi/beanbook/issues/695
+[#696]: https://github.com/pintofi/beanbook/issues/696
