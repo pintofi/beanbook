@@ -151,11 +151,15 @@ private fun <T> ChoiceButton(
     shapes: ToggleButtonShapes,
     modifier: Modifier,
 ) {
+    val haptics = rememberOutcomeHaptics()
     ToggleButton(
         checked = chosen,
         // A chosen segment stays chosen when tapped again: one option is always on,
         // as it was in the segmented row this replaces.
-        onCheckedChange = { onSelect(option) },
+        onCheckedChange = {
+            if (!chosen) haptics.choose()
+            onSelect(option)
+        },
         modifier = modifier.semantics {
             role = Role.RadioButton
             this.selected = chosen

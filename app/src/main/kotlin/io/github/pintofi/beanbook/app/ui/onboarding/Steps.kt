@@ -543,6 +543,8 @@ internal fun FinishPage(
                         creation.factsPending -> WorkingBanner("Having Beancount read it…")
                     }
                 }
+                // At the foot, so they do not move under a finger when Beancount's summary arrives above.
+                Spacer(Modifier.weight(1f))
                 Button(
                     onClick = { onFinish(creation.projectId, true) }, modifier = Modifier.fillMaxWidth(),
                     shapes = ButtonDefaults.shapes(),

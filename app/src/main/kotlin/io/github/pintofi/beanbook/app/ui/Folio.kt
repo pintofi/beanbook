@@ -342,6 +342,7 @@ fun FolioCheckRow(
     trailing: (@Composable RowScope.() -> Unit)? = null,
     below: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
+    val haptics = rememberOutcomeHaptics()
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -356,7 +357,10 @@ fun FolioCheckRow(
                         value = checked,
                         enabled = enabled,
                         role = Role.Checkbox,
-                        onValueChange = onCheckedChange,
+                        onValueChange = {
+                    haptics.toggle(it)
+                    onCheckedChange(it)
+                },
                     )
                     .semantics(mergeDescendants = true) { contentDescription = describe }
                     .heightIn(min = if (detail != null) 64.dp else Measure.rowMinHeight)
