@@ -41,7 +41,7 @@ class ProjectFileWritesTest {
         "core/data/MirrorPlan.kt" to 5, // planning; applied through the writer
         "core/data/EntryDraftStore.kt" to 3, // the entry being typed, outside the project tree
         "core/data/EntryFileDefaults.kt" to 3, // which file each kind of entry goes to, outside the project tree
-        "core/data/ProjectRegistry.kt" to 30, // trash, restore and rename of whole projects, and their app files
+        "core/data/ProjectRegistry.kt" to 33, // whole projects (trash, restore, rename) and their app files
         "core/data/ProjectWorkspace.kt" to 15, // creating a new ledger the person asked for
         "core/data/ProjectWriter.kt" to 4, // the write protocol itself
         "core/data/MessageLayoutStore.kt" to 3, // the message layouts, outside the project tree
