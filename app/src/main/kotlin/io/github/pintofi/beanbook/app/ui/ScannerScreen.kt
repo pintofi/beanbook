@@ -771,10 +771,14 @@ fun ScannerScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     val options: List<ScanStyle?> = listOf(null) + ScanStyle.entries
+                    val haptics = rememberOutcomeHaptics()
                     options.forEach { option ->
                         FilterChip(
                             selected = chosenStyle == option?.name,
-                            onClick = { chosenStyle = option?.name },
+                            onClick = {
+                                if (chosenStyle != option?.name) haptics.choose()
+                                chosenStyle = option?.name
+                            },
                             label = { Text(option?.label() ?: "Automatic") },
                             leadingIcon = if (chosenStyle == option?.name) {
                                 {
