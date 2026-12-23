@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A plugin installed from a file is no longer left out as changed after its first use. ([#718])
 - Mirroring no longer carries a trashed ledger's folder over to a new ledger, or overwrites an edit made while a sync was bringing a file in. ([#714])
 - Saving now checks the ledger with your installed plugins, so a plugin's accounts no longer block a save and its rules apply at once, whichever ledger you save to. ([#712], [#713])
 - Switches now give the tick; it had gone to checkboxes. ([#699])
@@ -707,3 +708,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#713]: https://github.com/pintofi/beanbook/issues/713
 [#714]: https://github.com/pintofi/beanbook/issues/714
 [#715]: https://github.com/pintofi/beanbook/issues/715
+[#718]: https://github.com/pintofi/beanbook/issues/718

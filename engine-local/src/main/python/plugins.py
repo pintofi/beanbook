@@ -29,6 +29,10 @@ import traceback
 from contextlib import contextmanager, redirect_stderr, redirect_stdout, suppress
 from pathlib import Path
 
+# Nothing this app imports from a ledger or a plugin folder may write bytecode beside it: the integrity check
+# counts every file, so a __pycache__ written by the first load made the plugin read as changed and left out.
+sys.dont_write_bytecode = True
+
 # Top-level packages that are the bridge, or a way to it.
 BRIDGE_MODULES = ("java", "javax", "jnius", "android", "com.chaquo.python", "chaquopy")
 
