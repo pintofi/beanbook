@@ -184,6 +184,8 @@ fun DocumentsScreen(
             selected = shownMode,
             onSelect = { showMode(it) },
             label = { it.label },
+            // Two choices with the colour to tell them apart; a tick would break "Organize" at large text.
+            showCheck = false,
         )
 
         if (shownMode == DocumentsMode.ADD) {
