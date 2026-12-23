@@ -3,11 +3,13 @@ package io.github.pintofi.beanbook.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -51,6 +53,7 @@ import io.github.pintofi.beanbook.core.domain.Amount
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import io.github.pintofi.beanbook.core.domain.LedgerSummary
 import io.github.pintofi.beanbook.core.domain.Valuation
+import io.github.pintofi.beanbook.core.domain.shareOfParent
 
 // The account balances surface, split out of LedgerScreens.kt.
 
@@ -176,6 +179,9 @@ fun BalancesScreen(
                     }
                 }
                 collect(tree)
+                // What each row is a part of: its parent's branch, or the whole tree for a first level.
+                val byName = rows.associateBy { it.name }
+                val rootTotals = LedgerSummary.sumByCurrency(accounts.flatMap { basis.of(it) })
 
                 item(key = "header-$root") {
                     // The header totals the accounts *shown*, not the whole root: a total
@@ -212,6 +218,7 @@ fun BalancesScreen(
                             },
                             format = snapshot.format,
                             operating = snapshot.operatingCurrencies,
+                            parent = byName[node.name.substringBeforeLast(':')]?.subtotal(basis::of) ?: rootTotals,
                         )
                     }
                 }
@@ -310,14 +317,14 @@ private fun LabelAndFigures(
     if (large) {
         Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Measure.tight)) {
             label()
-            androidx.compose.foundation.layout.Box(
+            Box(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.CenterEnd,
             ) { figures() }
         }
     } else {
         Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-            androidx.compose.foundation.layout.Box(
+            Box(
                 modifier = Modifier
                     .weight(1f)
                     .padding(end = Measure.gap),
@@ -379,6 +386,8 @@ private fun AccountRow(
     onToggle: () -> Unit,
     format: io.github.pintofi.beanbook.core.domain.LedgerFormat,
     operating: List<String>,
+    /** What this account is a part of, for the length of the line under it. */
+    parent: List<Amount>,
 ) {
     // A parent shows what its whole branch holds, so folding it hides rows rather than
     // money. A leaf shows its own balance, which is the same figure by definition. A parent
@@ -444,6 +453,12 @@ private fun AccountRow(
         },
         figures = { FigureColumn(figures = figures, format = format, style = LedgerType.row) },
     )
-    LedgerHairline(Modifier.padding(start = Measure.gutter + Measure.rule + Measure.gap))
+    val share = shareOfParent(node.subtotal(basis::of), parent, operating.firstOrNull())
+    Box(Modifier.padding(start = Measure.gutter + Measure.rule + Measure.gap)) {
+        LedgerHairline()
+        if (share != null) {
+            Box(Modifier.fillMaxWidth(share).height(Measure.rule).background(BeancountTheme.ledger.rule))
+        }
+    }
 }
 

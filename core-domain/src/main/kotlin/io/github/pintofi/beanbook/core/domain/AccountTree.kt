@@ -36,6 +36,20 @@ data class AccountNode(
     fun names(): List<String> = listOf(name) + children.flatMap { it.names() }
 }
 
+/**
+ * The part of [parent] that [child] is, 0..1, in [currency] or in the parent's only one. Null when there is
+ * no share to speak of: a currency missing from either, a parent of zero, or the two on opposite sides.
+ */
+fun shareOfParent(child: List<Amount>, parent: List<Amount>, currency: String?): Float? {
+    val code = currency?.takeIf { code -> parent.any { it.currency == code } }
+        ?: parent.singleOrNull()?.currency
+        ?: return null
+    val part = child.firstOrNull { it.currency == code }?.number ?: return null
+    val whole = parent.first { it.currency == code }.number
+    if (whole.signum() == 0 || part.signum() != whole.signum()) return null
+    return part.divide(whole, 4, java.math.RoundingMode.HALF_UP).toFloat().coerceIn(0f, 1f)
+}
+
 /** Builds the account tree Balances draws. */
 object AccountTree {
 
