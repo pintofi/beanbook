@@ -15,6 +15,7 @@ import io.github.pintofi.beanbook.app.ui.EntryDetailScreen
 import io.github.pintofi.beanbook.app.ui.HomeScreen
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -31,6 +32,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -980,18 +982,12 @@ class AccessibilityTest {
             // inside the window, because only the painting is cut off. Catching it needs
             // pixel comparison, which is the screenshot-diff gate.
             unmerged.forEach { node ->
-                // A control scrolled out of the viewport has empty bounds; it is brought on
-                // screen first. If it cannot be scrolled to there is nothing to measure.
+                // Scrolled out of view, a node has empty bounds; its place and size still say how wide it lies,
+                // which scrolling down would not change. Scrolling to it never settled on the introduction's
+                // pager. One wholly to the side is another page's, not this one's.
                 val bounds = node.boundsInRoot.takeIf { !it.isEmpty }
-                    ?: runCatching {
-                        compose.onNode(
-                            SemanticsMatcher("node ${node.id}") { it.id == node.id },
-                            useUnmergedTree = true,
-                        )
-                            .performScrollTo()
-                            .fetchSemanticsNode()
-                            .boundsInRoot
-                    }.getOrNull()?.takeIf { !it.isEmpty }
+                    ?: Rect(node.positionInRoot, node.size.toSize())
+                        .takeIf { !it.isEmpty && it.right > 0f && it.left < windowWidth }
                     ?: return@forEach
                 if (bounds.left < -1f || bounds.right > windowWidth + 1f) {
                     add(
