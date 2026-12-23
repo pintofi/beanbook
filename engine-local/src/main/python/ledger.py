@@ -10,9 +10,13 @@ Nothing here writes. Mutation is M4's business.
 
 from __future__ import annotations
 
+import contextlib
 import datetime
+import glob
 import hashlib
 import json
+import os
+import re
 import threading
 import time
 import time as time_module
@@ -234,11 +238,10 @@ def _meta_str(value) -> str:
     return str(value)
 
 
-def _load(ledger_path: str, plugin_dirs: str, allow_bridge: bool):
-    """Load a ledger the way every read of it does: user plugins made findable for the load only.
+def _parse(ledger_path: str, plugin_dirs: str, allow_bridge: bool):
+    """Load a ledger from its files: user plugins made findable for the load only.
 
-    Returns (entries, errors, options_map, plugin_failure, load_ms). Shared by `inspect` and
-    `matching_transactions` so a filter is applied to exactly the entries the summary was built from.
+    Returns (entries, errors, options_map, plugin_failure, load_ms).
     """
     from beancount import loader
 
@@ -717,50 +720,273 @@ def digest(ledger_path: str) -> str:
 
 _FILTER_LOCK = threading.Lock()
 
-# The entries of the last ledger a filter was applied to, so the next filter on the same ledger
-# does not load it again (a load is most of what a filter costs). One ledger at a time: it holds
-# tens of megabytes on a large one. See `_load_for_filter` for when it may be used.
+# The last parse of a ledger, shared by the screens, the check around a save, the filters and Fava, so
+# one content is parsed once. One ledger at a time: it holds tens of megabytes on a large one.
 _ENTRY_CACHE = None
-_ENTRY_CACHE_LOCK = threading.Lock()
-# A file changed this recently when a load started may have changed while it was read, so what was
-# loaded is not kept. Larger than the coarsest timestamps a phone's filesystems give.
+# One load at a time, so a caller waits for a parse in progress instead of starting a second one.
+_LOAD_LOCK = threading.RLock()
+# A file no earlier parse read, or a documents folder, changed this recently when a load started is
+# not trusted. Larger than the coarsest timestamps a phone's filesystems give.
 _RACY_NS = 2_000_000_000
+_INCLUDE = re.compile(r'^include[ \t]*"([^"\n]*)"', re.MULTILINE)
 
 
 def drop_entry_cache() -> None:
-    """Forget the cached entries. Called when the system asks for memory, and on a new ledger."""
+    """Forget the kept parse. Called when the system asks for memory, and when the engine stops."""
     global _ENTRY_CACHE
-    with _ENTRY_CACHE_LOCK:
-        _ENTRY_CACHE = None
+    _ENTRY_CACHE = None
+
+
+def _include_matches(files) -> set:
+    """What the files' `include` lines name on disk now, expanded the way Beancount expands them."""
+    found = set()
+    for name in files:
+        try:
+            text = Path(name).read_text(encoding="utf-8-sig", errors="replace")
+        except OSError:
+            continue
+        for pattern in _INCLUDE.findall(text):
+            search = os.path.join(os.path.dirname(name), pattern)
+            found.update(os.path.normpath(match) for match in glob.glob(search, recursive=True))
+    return found
+
+
+def _include_tree(main: str) -> set:
+    """The files a parse of [main] is about to read, as far as the `include` lines say."""
+    seen: set = set()
+    todo = [os.path.normpath(main)]
+    while todo:
+        name = todo.pop()
+        if name not in seen:
+            seen.add(name)
+            todo.extend(_include_matches([name]))
+    return seen
+
+
+def _folders(roots) -> list:
+    """Every folder under the `documents` roots, with what is in it."""
+    return sorted(
+        (folder, sorted(dirs), sorted(names)) for root in roots for folder, dirs, names in os.walk(root)
+    )
+
+
+def _signature(files, roots, documents) -> tuple:
+    """Everything on disk that a parse of built-in plugins read: a change to any of it is a new parse."""
+    return (
+        _content_hash(files),
+        sorted(_include_matches(files)),
+        _folders(roots),
+        [(name, os.path.exists(name)) for name in documents],
+    )
+
+
+def _stamps(files) -> dict:
+    """What tells whether a file was written, even back to the same bytes, while a load ran."""
+    stamps = {}
+    for name in files:
+        try:
+            st = os.stat(name)
+            stamps[name] = (st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns, _content_hash([name]))
+        except OSError:
+            stamps[name] = None
+    return stamps
+
+
+def _kept(key, loaded, before: dict, known: set, started_ns: int, any_plugin: bool):
+    """The cache record for a parse just made, or None if it cannot be shown to match the disk."""
+    from beancount.core import data
+
+    entries, _errors, options_map, plugin_failure, _load_ms = loaded
+    files = [str(f) for f in options_map.get("include", [])] or [key[0]]
+    # Only Beancount's own plugins read nothing but what the signature covers. Any other may read
+    # any file or keep state, so its ledger is parsed every time (a filter still reuses it).
+    pure = (
+        plugin_failure is None
+        and not any(f.endswith((".gpg", ".asc")) for f in files)
+        and _builtin_only(options_map)
+    )
+    if not pure and not any_plugin:
+        return None
+    main = os.path.normpath(options_map.get("filename") or key[0])
+    base = os.path.dirname(main)
+    roots = [os.path.abspath(os.path.join(base, root)) for root in options_map.get("documents") or []]
+    documents = sorted({e.filename for e in entries if isinstance(e, data.Document)})
+    signature = _signature(files, roots, documents)
+
+    def old(name) -> bool:
+        return os.stat(name).st_mtime_ns < started_ns - _RACY_NS
+
+    def old_folder(name) -> bool:
+        st = os.stat(name)  # ctime too: a sync tool can put an old mtime back
+        return st.st_mtime_ns < started_ns - _RACY_NS and st.st_ctime_ns < started_ns
+
+    # Checked after the signature was taken, so a change before it shows here and one after it
+    # shows at the next lookup.
+    now = _stamps(files)
+    try:
+        settled = (
+            set(signature[1]) | {main} == set(files)
+            # Stamped before the parse and unmoved since, content included.
+            and all(now[f] is not None and before.get(f) == now[f] and (f in known or old(f)) for f in files)
+            and all(old_folder(folder) for folder, _dirs, _names in signature[2])
+            and all(old_folder(os.path.dirname(d)) for d in documents)
+        )
+    except OSError:
+        settled = False
+    if not settled:
+        return None
+    return {
+        "key": key,
+        "files": files,
+        "roots": roots,
+        "documents": documents,
+        "signature": signature,
+        "loaded": loaded,
+        "pure": pure,
+        "extensions": any(isinstance(e, data.Custom) and e.type == "fava-extension" for e in entries),
+    }
+
+
+def _builtin_only(options_map) -> bool:
+    return all(p[0].startswith("beancount.") for p in options_map.get("plugin") or [])
+
+
+def _pickle_of(ledger_path: str, directories):
+    """Where Beancount saves its own parse of this ledger, or None if that cannot be worked out."""
+    from beancount import loader
+
+    import plugins
+
+    try:
+        return Path(loader.get_cache_filename(plugins.use_loader_cache(directories), ledger_path))
+    except OSError:
+        return None
+    finally:
+        plugins.use_loader_cache([])
+
+
+def _discard(pickle) -> None:
+    # Only a saving: failing to remove it must not fail the check of a write.
+    if pickle is not None:
+        with contextlib.suppress(OSError):
+            pickle.unlink(missing_ok=True)
+
+
+def _file_id(path):
+    try:
+        st = os.stat(path)
+    except (OSError, TypeError):
+        return None
+    return st.st_ino, st.st_mtime_ns
+
+
+def _current(cached) -> bool:
+    return _signature(cached["files"], cached["roots"], cached["documents"]) == cached["signature"]
+
+
+def _shared(ledger_path: str, plugin_dirs: str, allow_bridge: bool, any_plugin: bool):
+    """`_parse`, or the kept parse if nothing it read has changed. Returns (parse, came from cache).
+
+    [any_plugin] also takes a kept parse of a ledger with installed plugins, checked by its files only:
+    right for a filter over what the screen already shows, never for a check or a reload.
+    """
+    global _ENTRY_CACHE
+    import plugins
+
+    directories = plugins._module_names(plugin_dirs)
+    key = (ledger_path, plugin_dirs, bool(allow_bridge), plugins.loader_cache_pattern(directories))
+    with _LOAD_LOCK:
+        cached = _ENTRY_CACHE
+        if cached is not None and cached["key"][0] != ledger_path:
+            cached = None
+        current = cached is not None and _current(cached)
+        if current and cached["key"] == key and (any_plugin or (cached["pure"] and not cached["saved"])):
+            return cached["loaded"], True
+        pickle = _pickle_of(ledger_path, directories)
+        if cached is not None and not current:
+            # The files are known to have changed, so Beancount's saved parse is stale: reading it
+            # only costs time, and it goes by modification times, which a sync tool can preserve.
+            _discard(pickle)
+        # Only files an earlier parse read are trusted however recently they were written.
+        known = set(cached["files"]) if cached is not None else set()
+        # Let go of it before the parse, so two are not held at once. A filter's parse that a check
+        # cannot use, and that still matches the disk, stays for the next filter.
+        if not current or cached["pure"] or any_plugin:
+            _ENTRY_CACHE = None
+        cached = None
+        started_ns = time.time_ns()
+        before = _stamps(_include_tree(ledger_path) | known)
+        saved_as = _file_id(pickle)
+        loaded = _parse(ledger_path, plugin_dirs, allow_bridge)
+        # Untouched by the load, so the load was answered from it, not from the files.
+        saved = saved_as is not None and _file_id(pickle) == saved_as
+        record = _kept(key, loaded, before, known, started_ns, any_plugin)
+        if record is None and _builtin_only(loaded[2]) and _stamps(before) != before:
+            # A file changed during the load: the parse Beancount just saved would pass for current.
+            _discard(pickle)
+        if record is not None:
+            record["saved"] = saved
+            _ENTRY_CACHE = record
+    return loaded, False
+
+
+def _copies(loaded):
+    """Each reader gets its own lists and options, so none can change what the next one sees."""
+    entries, errors, options_map = loaded[:3]
+    return list(entries), list(errors), dict(options_map)
+
+
+def _load(ledger_path: str, plugin_dirs: str, allow_bridge: bool):
+    """Load a ledger the way every read of it does.
+
+    Returns (entries, errors, options_map, plugin_failure, load_ms). Shared by `inspect`,
+    `writer.validate` and `matching_transactions`, so a filter is applied to exactly the entries the
+    summary was built from.
+    """
+    started = time.monotonic()
+    loaded, cached = _shared(ledger_path, plugin_dirs, allow_bridge, any_plugin=False)
+    load_ms = (time.monotonic() - started) * 1000 if cached else loaded[4]
+    return _copies(loaded) + (loaded[3], load_ms)
 
 
 def _load_for_filter(ledger_path: str, plugin_dirs: str, allow_bridge: bool):
-    """`_load`, from the cache when the ledger's files have not changed since it was filled.
+    """`_load` for a filter, plus whether it came from the cache.
 
-    Same result as `_load` (entries, errors, options_map, plugin_failure, load_ms) plus whether it
-    came from the cache. A hit is checked against the files' content, not their times, so a file that
-    was only touched still hits and one that was edited never does. A load is kept only when every
-    file it read was already old when the load began, so an edit made during the load cannot leave
-    old entries stored under the new content.
+    A hit is checked against the files' content, not their times, so a file that was only touched
+    still hits and one that was edited never does.
     """
-    global _ENTRY_CACHE
-    key = (ledger_path, plugin_dirs, bool(allow_bridge))
-    with _ENTRY_CACHE_LOCK:
-        cached = _ENTRY_CACHE
-    if cached is not None and cached["key"] == key and _content_hash(cached["files"]) == cached["hash"]:
-        return cached["loaded"] + (True,)
-    started_ns = time.time_ns()
-    loaded = _load(ledger_path, plugin_dirs, allow_bridge)
-    files = [str(f) for f in loaded[2].get("include", [])] or [ledger_path]
-    try:
-        settled = all(Path(f).stat().st_mtime_ns < started_ns - _RACY_NS for f in files)
-    except OSError:
-        settled = False
-    with _ENTRY_CACHE_LOCK:
-        _ENTRY_CACHE = (
-            {"key": key, "files": files, "hash": _content_hash(files), "loaded": loaded} if settled else None
-        )
-    return loaded + (False,)
+    loaded, cached = _shared(ledger_path, plugin_dirs, allow_bridge, any_plugin=True)
+    return _copies(loaded) + (loaded[3], loaded[4], cached)
+
+
+def share_with_fava() -> None:
+    """Fava's loads take the app's parse of the same content when there is one. Safe to call again.
+
+    One way only: Fava never fills the cache, so the app's loads keep writing Beancount's saved
+    parse, which the next start reads.
+    """
+    import fava.core
+
+    original = fava.core.load_uncached
+    if getattr(original, "_beanbook_shared", False):
+        return
+
+    def load_uncached(beancount_file_path, *, is_encrypted):
+        with _LOAD_LOCK:  # waits out a parse the app has in progress
+            cached = _ENTRY_CACHE
+        if (
+            cached is not None
+            and cached["key"][0] == str(beancount_file_path)
+            and cached["pure"]
+            and not cached["saved"]
+            and not cached["extensions"]
+            and _current(cached)
+        ):
+            return _copies(cached["loaded"])
+        return original(beancount_file_path, is_encrypted=is_encrypted)
+
+    load_uncached._beanbook_shared = True
+    fava.core.load_uncached = load_uncached
 
 
 def matching_transactions(
