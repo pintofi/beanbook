@@ -1,5 +1,15 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.SelectAll
+import androidx.compose.material.icons.filled.Deselect
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
@@ -45,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
@@ -129,7 +138,8 @@ fun DiagnosticsScreen(
             start = Measure.gutter,
             end = Measure.gutter,
             top = Measure.snug,
-            bottom = Measure.section,
+            // Room for the selection toolbar to float below the last line.
+            bottom = if (selecting) Measure.actionClearance else Measure.section,
         ),
     ) {
         item(key = "head") {
@@ -242,18 +252,6 @@ fun DiagnosticsScreen(
                 }
             }
         }
-        if (selecting) {
-            stickyHeader(key = "selection") {
-                SelectionBar(
-                    count = selected.size,
-                    allSelected = shown.isNotEmpty() && shown.all { it.id in selected },
-                    onSelectAll = { selected = shown.map { it.id }.toSet() },
-                    onDeselect = { selected = emptySet(); anchor = null },
-                    onCopy = { onCopyLines(joinSelected(lines, selected)) },
-                    onShare = { onShareText(joinSelected(lines, selected)) },
-                )
-            }
-        }
         // Each entry keeps its own row, with a hairline between (device audit 2026-10-10: lines that scrolled
         // sideways were cut at the edge and nothing said they went further).
         items(shown, key = { it.id }, contentType = { it.level }) { line ->
@@ -284,7 +282,17 @@ fun DiagnosticsScreen(
             LedgerHairline()
         }
     }
-    if (listState.firstVisibleItemIndex > 1) {
+    if (selecting) {
+        SelectionBar(
+            count = selected.size,
+            allSelected = shown.isNotEmpty() && shown.all { it.id in selected },
+            onSelectAll = { selected = shown.map { it.id }.toSet() },
+            onDeselect = { selected = emptySet(); anchor = null },
+            onCopy = { onCopyLines(joinSelected(lines, selected)) },
+            onShare = { onShareText(joinSelected(lines, selected)) },
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Measure.gap),
+        )
+    } else if (listState.firstVisibleItemIndex > 1) {
         val cd = stringResource(R.string.diagnostics_newest_cd)
         SmallFloatingActionButton(
             onClick = { scope.launch { listState.animateScrollToItem(0) } },
@@ -368,8 +376,8 @@ private fun describeSize(bytes: Long): String =
     if (bytes < 1024) stringResource(R.string.diagnostics_size_bytes, bytes.toInt())
     else stringResource(R.string.diagnostics_size_kb, (bytes / 1024).toInt())
 
-/** Pinned above the rows while some are selected: how many, and what can be done with them. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** What can be done with the picked lines, floating over the foot of the log. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SelectionBar(
     count: Int,
@@ -378,45 +386,47 @@ private fun SelectionBar(
     onDeselect: () -> Unit,
     onCopy: () -> Unit,
     onShare: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    androidx.compose.material3.Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth().padding(vertical = Measure.snug),
+    val selectedCount = pluralStringResource(R.plurals.diagnostics_selected, count, count)
+    // At large text only the number fits between the buttons; it is still announced in words.
+    val roomForWords = LocalDensity.current.fontScale <= TOOLBAR_WORDS_FONT_SCALE
+    HorizontalFloatingToolbar(
+        expanded = true,
+        colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+        modifier = modifier,
     ) {
-        androidx.compose.foundation.layout.FlowRow(
-            modifier = Modifier.padding(horizontal = Measure.tight, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                pluralStringResource(R.plurals.diagnostics_selected, count, count),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.semantics { heading() },
-            )
-            OutlinedButton(onClick = if (allSelected) onDeselect else onSelectAll, shapes = ButtonDefaults.shapes()) {
-                Text(
-                    stringResource(
-                        if (allSelected) R.string.diagnostics_deselect else R.string.diagnostics_select_all,
-                    ),
-                )
-            }
-            Button(
-                onClick = onCopy,
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(R.string.diagnostics_copy_selected)) }
-            Button(
-                onClick = onShare,
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(R.string.diagnostics_share_selected)) }
-            OutlinedButton(
-                onClick = onDeselect,
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(R.string.diagnostics_selection_done)) }
+        ToolbarAction(R.string.diagnostics_selection_done, Icons.Filled.Close, onDeselect)
+        Text(
+            if (roomForWords) selectedCount else count.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = 8.dp)
+                .semantics {
+                    contentDescription = selectedCount
+                    liveRegion = LiveRegionMode.Polite
+                },
+        )
+        if (allSelected) {
+            ToolbarAction(R.string.diagnostics_deselect, Icons.Filled.Deselect, onDeselect)
+        } else {
+            ToolbarAction(R.string.diagnostics_select_all, Icons.Filled.SelectAll, onSelectAll)
         }
+        ToolbarAction(R.string.diagnostics_copy_selected, Icons.Filled.ContentCopy, onCopy)
+        ToolbarAction(R.string.diagnostics_share_selected, Icons.Filled.Share, onShare)
     }
 }
+
+@Composable
+private fun ToolbarAction(label: Int, icon: ImageVector, onClick: () -> Unit) {
+    val describe = stringResource(label)
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.semantics { contentDescription = describe },
+        shapes = IconButtonDefaults.shapes(),
+    ) { Icon(icon, contentDescription = null) }
+}
+
+private const val TOOLBAR_WORDS_FONT_SCALE = 1.3f
 
 /** What the log holds right now: the lines to show, and what they cost on the device. */
 data class DiagnosticsRecord(val lines: List<String>, val sizeBytes: Long)

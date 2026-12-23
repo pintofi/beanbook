@@ -27,6 +27,7 @@ import io.github.pintofi.beanbook.core.domain.JournalEntry
 import io.github.pintofi.beanbook.app.ui.HomeScreen
 import io.github.pintofi.beanbook.app.ui.BalancesScreen
 import io.github.pintofi.beanbook.app.ui.JournalScreen
+import io.github.pintofi.beanbook.app.ui.LedgerRefreshIndicator
 import io.github.pintofi.beanbook.app.ui.ReportsPane
 import io.github.pintofi.beanbook.app.ui.EditableFile
 import io.github.pintofi.beanbook.app.ui.ProjectPickerScreen
@@ -696,10 +697,13 @@ private fun Refreshable(
     onRefresh: () -> Unit,
     content: @Composable () -> Unit,
 ) {
+    val pull = androidx.compose.material3.pulltorefresh.rememberPullToRefreshState()
     androidx.compose.material3.pulltorefresh.PullToRefreshBox(
         isRefreshing = refreshing,
         onRefresh = onRefresh,
         modifier = Modifier.fillMaxSize(),
+        state = pull,
+        indicator = { LedgerRefreshIndicator(pull, refreshing) },
     ) {
         content()
     }

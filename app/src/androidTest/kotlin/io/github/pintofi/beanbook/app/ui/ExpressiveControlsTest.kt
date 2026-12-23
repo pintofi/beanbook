@@ -28,7 +28,7 @@ import org.junit.runner.RunWith
 
 /**
  * The Material 3 Expressive controls keep what the controls they replaced said to a screen
- * reader (docs/material-expressive.md).
+ * reader.
  */
 @RunWith(AndroidJUnit4::class)
 class ExpressiveControlsTest {

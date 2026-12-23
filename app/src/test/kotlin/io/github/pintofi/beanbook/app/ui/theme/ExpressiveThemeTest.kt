@@ -13,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The Material 3 Expressive theme tokens (docs/material-expressive.md): the parts that are
+ * The Material 3 Expressive theme tokens: the parts that are
  * plain values and can be checked without a device.
  */
 class ExpressiveThemeTest {

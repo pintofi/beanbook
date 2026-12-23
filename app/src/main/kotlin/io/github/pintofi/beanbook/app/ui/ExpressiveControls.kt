@@ -1,5 +1,10 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -300,6 +305,35 @@ fun PageLoadingIndicator(modifier: Modifier = Modifier) {
             contentAlignment = Alignment.Center,
         ) { LedgerLoadingIndicator(color = mark) }
     }
+}
+
+/**
+ * The mark under a pull to refresh: the Expressive morphing shapes, or Material's plain ring with animation
+ * off, which only turns while the pull is being worked on.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun BoxScope.LedgerRefreshIndicator(state: PullToRefreshState, refreshing: Boolean) {
+    val place = Modifier.align(Alignment.TopCenter)
+    if (LocalMotionEnabled.current) {
+        PullToRefreshDefaults.LoadingIndicator(state = state, isRefreshing = refreshing, modifier = place)
+    } else {
+        PullToRefreshDefaults.Indicator(state = state, isRefreshing = refreshing, modifier = place)
+    }
+}
+
+/** A different badge shape for each group of More, so a group is told apart at a glance. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun groupBadgeShape(group: Int): Shape {
+    val shapes = listOf(
+        MaterialShapes.Square,
+        MaterialShapes.Cookie4Sided,
+        MaterialShapes.Cookie9Sided,
+        MaterialShapes.Clover4Leaf,
+        MaterialShapes.Circle,
+    )
+    return shapes[group % shapes.size].toShape()
 }
 
 /** The soft shaped ground an empty state's drawing sits on. Decorative and still. */

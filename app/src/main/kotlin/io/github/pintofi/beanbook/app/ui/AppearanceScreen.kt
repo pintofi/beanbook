@@ -1,5 +1,11 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.toShape
 import io.github.pintofi.beanbook.app.R
 
 import androidx.compose.ui.res.stringResource
@@ -19,6 +25,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pintofi.beanbook.app.ui.theme.AccentPalette
+import io.github.pintofi.beanbook.app.ui.theme.MotionRole
 import io.github.pintofi.beanbook.app.ui.theme.ProjectColour
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -56,6 +63,7 @@ import io.github.pintofi.beanbook.app.ui.theme.DarkColours
 import io.github.pintofi.beanbook.app.ui.theme.LightColours
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.ThemeChoice
+import io.github.pintofi.beanbook.app.ui.theme.motionSpec
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 
 /**
@@ -278,6 +286,7 @@ private fun ReadingSection() {
 }
 
 /** A row of accent swatches. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AccentChoices(selected: AccentPalette?, onSelect: (AccentPalette) -> Unit) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -298,20 +307,20 @@ private fun AccentChoices(selected: AccentPalette?, onSelect: (AccentPalette) ->
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Surface(
-                    shape = androidx.compose.foundation.shape.CircleShape,
+                    shape = if (picked) MaterialShapes.Cookie9Sided.toShape() else CircleShape,
                     color = palette.swatch(dark),
                     border = BorderStroke(
                         if (picked) 3.dp else 1.dp,
                         if (picked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outlineVariant,
                     ),
-                    modifier = Modifier.size(32.dp),
+                    modifier = Modifier.size(48.dp),
                 ) {
                     if (picked) {
                         Icon(
                             Icons.Filled.CheckCircle,
                             contentDescription = null,
                             tint = if (dark) Color.Black else Color.White,
-                            modifier = Modifier.padding(4.dp),
+                            modifier = Modifier.padding(12.dp),
                         )
                     }
                 }
@@ -334,6 +343,12 @@ private fun ThemeSwatch(
 ) {
     val light = LightColours
     val dark = DarkColours
+    // The chosen tile changes shape as well as border: rounder, with its mark below.
+    val corner by animateDpAsState(
+        if (selected) 24.dp else 8.dp,
+        motionSpec { MotionRole.press() },
+        label = "theme tile",
+    )
     Column(
         modifier = modifier
             .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
@@ -343,7 +358,7 @@ private fun ThemeSwatch(
         verticalArrangement = Arrangement.spacedBy(Measure.tight),
     ) {
         Surface(
-            shape = io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.notice,
+            shape = RoundedCornerShape(corner.coerceAtLeast(0.dp)),
             border = BorderStroke(
                 width = if (selected) 3.dp else 1.dp,
                 color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,

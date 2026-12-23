@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -486,7 +487,8 @@ internal fun MoreMenu(
         // go looking for what the app can do, rather than over their ledger.
         io.github.pintofi.beanbook.app.about.EditionNotice()
         io.github.pintofi.beanbook.app.ui.FolioPage(modifier = Modifier.readableMeasureCentred()) {
-            groups.forEach { (heading, members) ->
+            groups.forEachIndexed { group, (heading, members) ->
+                val badge = io.github.pintofi.beanbook.app.ui.groupBadgeShape(group)
                 val rows = if (heading == "This app") members + leftOver else members
                 io.github.pintofi.beanbook.app.ui.FolioHeading(heading)
                 io.github.pintofi.beanbook.app.ui.FolioGroup {
@@ -496,6 +498,7 @@ internal fun MoreMenu(
                                 title = stringResource(R.string.help),
                                 detail = stringResource(R.string.help_detail),
                                 icon = Icons.Filled.HelpOutline,
+                                badgeShape = badge,
                                 onClick = {
                                     runCatching {
                                         context.startActivity(
@@ -516,6 +519,7 @@ internal fun MoreMenu(
                                 title = stringResource(R.string.tour_row),
                                 detail = stringResource(R.string.tour_row_detail),
                                 icon = Icons.Filled.HelpOutline,
+                                badgeShape = badge,
                                 onClick = { touring = true },
                             )
                         }
@@ -526,6 +530,7 @@ internal fun MoreMenu(
                                 title = entry.label,
                                 detail = descriptions[entry],
                                 icon = iconFor(entry),
+                                badgeShape = badge,
                                 modifier = Modifier.semantics { if (open != null) selected = entry == open },
                                 tone = if (entry == (open ?: MoreSection.PROJECTS)) {
                                     io.github.pintofi.beanbook.app.ui.FolioTone.ACCENT
@@ -623,11 +628,18 @@ internal fun LoadingOrError(
     // No edition line here: which edition this is belongs on More, not on a screen that
     // is only waiting for the ledger.
     Column(
-        modifier = modifier.padding(horizontal = Measure.gutter, vertical = Measure.chapter),
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Measure.gutter, vertical = Measure.chapter),
         verticalArrangement = Arrangement.spacedBy(Measure.section),
     ) {
         when (status) {
             is EngineStatus.Failed -> {
+                io.github.pintofi.beanbook.app.ui.ShapedGround(Modifier.align(Alignment.CenterHorizontally)) {
+                    io.github.pintofi.beanbook.app.ui.EmptyIllustration(
+                        io.github.pintofi.beanbook.app.ui.EmptyArt.SHEET,
+                    )
+                }
                 val (headline, detail) = engineFailure(status.message)
                 Notice(NoticeTone.PROBLEM) {
                     Text(headline, style = MaterialTheme.typography.titleSmall)

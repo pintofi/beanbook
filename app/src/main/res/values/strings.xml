@@ -1080,4 +1080,6 @@
         <item quantity="one">Show %1$d entry</item>
         <item quantity="other">Show %1$d entries</item>
     </plurals>
+    <string name="no_account_matches">No account matches.</string>
+    <string name="resize_panes">Resize the two panes</string>
 </resources>

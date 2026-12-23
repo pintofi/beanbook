@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app
 
+import io.github.pintofi.beanbook.app.ui.paneShare
 import androidx.activity.BackEventCompat
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
@@ -74,6 +75,11 @@ class LedgerBackTest {
         compose.waitForIdle()
 
         assertEquals(1, backs)
+    }
+
+    @Test fun neitherPaneCanBeDraggedAway() {
+        assertEquals(0.35f, paneShare(0f), 0f)
+        assertEquals(0.65f, paneShare(1f), 0f)
     }
 
     @Test fun twoPanesShowTheListBesideThePage() {

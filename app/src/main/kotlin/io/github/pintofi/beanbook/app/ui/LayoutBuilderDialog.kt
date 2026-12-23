@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -174,6 +175,21 @@ internal fun LayoutBuilderDialog(
                     ),
                     style = MaterialTheme.typography.titleSmall,
                 )
+                // The two steps as rules, filled as far as this one. The line above says it in words.
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    repeat(2) { i ->
+                        val reached = i < step
+                        Box(
+                            Modifier.weight(1f).height(4.dp).background(
+                                if (reached) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.outlineVariant
+                                },
+                            ),
+                        )
+                    }
+                }
                 if (step == 1) {
                     SectionLabel(stringResource(R.string.layout_marks_heading))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -94,12 +96,13 @@ fun BalancesScreen(
                 .fillMaxWidth()
                 .padding(horizontal = Measure.gutter, vertical = Measure.snug),
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
-            verticalAlignment = Alignment.Top,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            AccountSearch(snapshot, basis)
             FiltersButton(
                 active = extra,
                 onClick = { filtering = true },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
         }
         LedgerFilterBar()
@@ -222,6 +225,62 @@ fun BalancesScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Balances' search, the same icon as Home's: each account whose name holds the words, with the figure its row
+ * in the tree shows. It only looks; the tree underneath and the shared filter are left as they were.
+ */
+@Composable
+private fun AccountSearch(snapshot: LedgerSnapshot, basis: Valuation) {
+    SearchIcon(
+        describe = stringResource(R.string.search_accounts),
+        placeholder = stringResource(R.string.search_accounts),
+    ) { query, _ ->
+        val nodes = remember(snapshot.accounts, snapshot.accountNames) {
+            val open = snapshot.accounts.filterNot { it.isClosed && it.positions.all { p -> p.number.signum() == 0 } }
+            fun flat(node: AccountNode): List<AccountNode> = listOf(node) + node.children.flatMap(::flat)
+            snapshot.accountNames.roots.flatMap { AccountTree.of(open, it) }.flatMap(::flat)
+        }
+        val found = remember(nodes, query) { nodes.filter { it.name.contains(query.trim(), ignoreCase = true) } }
+        if (found.isEmpty()) {
+            Text(
+                stringResource(R.string.no_account_matches),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(Measure.gutter),
+            )
+        }
+        LazyColumn(Modifier.fillMaxWidth()) {
+            items(found, key = { it.name }) { node ->
+                val figures = io.github.pintofi.beanbook.core.domain.HeadlineFigures.of(
+                    node.subtotal(basis::of).map { snapshot.format.signed(it, node.name) },
+                    snapshot.operatingCurrencies,
+                    max = if (node.hasChildren) {
+                        io.github.pintofi.beanbook.core.domain.HeadlineFigures.DEFAULT_LINES
+                    } else {
+                        Int.MAX_VALUE
+                    },
+                )
+                LabelAndFigures(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = Measure.gutter, vertical = Measure.snug)
+                        .semantics(mergeDescendants = true) {},
+                    label = {
+                        // Read out as written, without the break points the drawn name carries.
+                        Text(
+                            breakableAccount(node.name),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.semantics { contentDescription = node.name },
+                        )
+                    },
+                    figures = { FigureColumn(figures = figures, format = snapshot.format, style = LedgerType.row) },
+                )
+                LedgerHairline()
             }
         }
     }

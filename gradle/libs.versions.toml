@@ -16,7 +16,7 @@ kotlin = "2.5.0"
 composeBom = "2026.12.00"
 # Material 3 is pinned above the BOM (which carries 1.4.0) for the Expressive components --
 # MaterialExpressiveTheme, MotionScheme, ButtonGroup, LoadingIndicator, MaterialShapes --
-# none of which 1.4.0 contains (docs/material-expressive.md). Apache-2.0 AndroidX like the
+# none of which 1.4.0 contains. Apache-2.0 AndroidX like the
 # rest of Compose. 1.5.0-beta01 asks for Compose foundation/ui 1.12.0, which is exactly what
 # the BOM above already resolves, so nothing else moves; it adds one transitive AndroidX
 # module, androidx.graphics:graphics-shapes 1.0.1 (Apache-2.0), for the shape morphs.

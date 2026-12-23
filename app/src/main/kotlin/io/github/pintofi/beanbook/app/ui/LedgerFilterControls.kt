@@ -238,6 +238,8 @@ internal fun FiltersSheet(
     accountSuggestions: List<String>,
     onDismiss: () -> Unit,
     countable: Boolean = false,
+    /** False draws the content with no sheet window around it, for the screenshot tests. */
+    asSheet: Boolean = true,
 ) {
     var draft by rememberSaveable(stateSaver = ViewRequestSaver) { mutableStateOf(view) }
     var accountDraft by rememberSaveable { mutableStateOf(account) }
@@ -273,12 +275,7 @@ internal fun FiltersSheet(
             onDismiss = { picking = false },
         )
     }
-    androidx.compose.material3.ModalBottomSheet(
-        onDismissRequest = close,
-        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.sheet,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-    ) {
+    val content: @Composable () -> Unit = {
         Column(modifier = Modifier.navigationBarsPadding()) {
         Column(
             modifier = Modifier
@@ -389,6 +386,18 @@ internal fun FiltersSheet(
             )
         }
         }
+    }
+    if (!asSheet) {
+        content()
+        return
+    }
+    androidx.compose.material3.ModalBottomSheet(
+        onDismissRequest = close,
+        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.sheet,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        content()
     }
 }
 

@@ -1,5 +1,27 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.VerticalDragHandle
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SharedTransitionScope
@@ -34,12 +56,14 @@ internal fun <T : Any> ListAndPage(
     page: @Composable (T) -> Unit,
 ) {
     if (twoPane) {
-        Row(Modifier.fillMaxSize()) {
-            Box(Modifier.weight(1f)) { list() }
-            VerticalDivider()
+        var share by rememberSaveable { mutableFloatStateOf(HALF) }
+        var width by remember { mutableIntStateOf(0) }
+        Row(Modifier.fillMaxSize().onSizeChanged { width = it.width }) {
+            Box(Modifier.weight(share)) { list() }
+            PaneHandle(share, width) { dragged -> if (width > 0) share = paneShare(share + dragged / width) }
             LedgerContent(
                 targetState = open,
-                modifier = Modifier.weight(1f).fillMaxSize(),
+                modifier = Modifier.weight(1f - share).fillMaxSize(),
                 label = "page",
                 contentKey = { it?.let(key) },
                 move = { _, _ -> Move.none },
@@ -77,6 +101,47 @@ internal fun <T : Any> ListAndPage(
         }
     }
 }
+
+/**
+ * The line between the panes, which can be dragged. A screen reader adjusts it like a slider. [onDrag] takes
+ * the distance towards the second pane, in pixels.
+ */
+@Composable
+private fun PaneHandle(share: Float, width: Int, onDrag: (Float) -> Unit) {
+    val interactions = remember { MutableInteractionSource() }
+    val towardsEnd = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    val describe = stringResource(R.string.resize_panes)
+    Box(
+        modifier = Modifier
+            .width(PANE_HANDLE_WIDTH.dp)
+            .fillMaxHeight()
+            .draggable(
+                state = rememberDraggableState { onDrag(it * towardsEnd) },
+                orientation = Orientation.Horizontal,
+                interactionSource = interactions,
+            )
+            .semantics {
+                contentDescription = describe
+                progressBarRangeInfo = ProgressBarRangeInfo(share, MIN_SHARE..MAX_SHARE)
+                setProgress {
+                    onDrag((paneShare(it) - share) * width)
+                    true
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        VerticalDivider()
+        VerticalDragHandle(interactionSource = interactions)
+    }
+}
+
+/** The list's part of the width, kept where both panes stay readable. */
+internal fun paneShare(wanted: Float): Float = wanted.coerceIn(MIN_SHARE, MAX_SHARE)
+
+private const val HALF = 0.5f
+private const val MIN_SHARE = 0.35f
+private const val MAX_SHARE = 0.65f
+private const val PANE_HANDLE_WIDTH = 24
 
 /** What a row and the page it opens need to be drawn as one thing changing size. */
 internal class SharedEntryScopes(val transition: SharedTransitionScope, val visibility: AnimatedVisibilityScope)
