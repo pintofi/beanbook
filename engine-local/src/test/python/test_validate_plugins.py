@@ -42,7 +42,10 @@ class ValidateWithPlugins(unittest.TestCase):
         (root / "site" / f"{module}.py").write_text(textwrap.dedent(source))
         main = root / "main.beancount"
         main.write_text(f'plugin "{module}"\n2026-01-01 open Assets:Cash\n' + textwrap.dedent(ledger))
-        return [e["message"] for e in json.loads(writer.validate(str(main), str(root / "site")))["errors"]]
+        found = [e["message"] for e in json.loads(writer.validate(str(main), str(root / "site")))["errors"]]
+        # A file written into the folder would make the integrity check call the plugin changed.
+        self.assertEqual([f"{module}.py"], [p.name for p in (root / "site").iterdir()])
+        return found
 
     def test_an_account_a_plugin_opens_is_not_an_error(self):
         errors = self.check("open_fees_plugin", OPENS_FEE_ACCOUNTS, """

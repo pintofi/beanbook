@@ -40,8 +40,8 @@ are named that way.
 | Import bank statements on the phone ([#27](https://github.com/pintofi/beanbook/issues/27)) | proposed | The importers are already bundled |
 | Syncthing conflict files in Mirror ([#28](https://github.com/pintofi/beanbook/issues/28)) | proposed | A common way to sync a ledger folder |
 
-The visual redesign (grouped folio rows, shapes, motion and wide screens) is **in progress**. The screens
-it changes are checked by screenshot tests, whose pictures are recorded once the design settles.
+The visual redesign (grouped folio rows, shapes, motion and wide screens) is **accepted** and on `main`, not yet
+in a release. The screens it changes are checked by screenshot tests.
 
 ## Later
 
