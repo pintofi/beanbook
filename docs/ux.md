@@ -67,8 +67,8 @@ Dark theme is first-class and follows the system setting with a manual override.
 
 ## 4. Entry workflows
 
-**Quick-add** (one screen, no scrolling on a phone): date, payee with completion,
-narration, amount, from/to account. Sensible defaults from recent usage; opening the
+**Quick-add** (one screen, no scrolling on a phone): a large amount field first, then date, payee with completion,
+narration, from/to account. Attach, scan and commodity details wait behind More details. Sensible defaults from recent usage; opening the
 account picker is one tap.
 
 **Full entry**: multi-posting, costs `{}`, prices `@`/`@@`, totals, metadata, tags,

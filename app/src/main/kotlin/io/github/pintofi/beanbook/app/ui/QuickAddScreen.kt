@@ -28,11 +28,13 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CurrencyExchange
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Tag
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -54,6 +56,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -118,7 +121,8 @@ import kotlinx.coroutines.launch
  *   it is read.
  * - **One idea per line, and cognitive load.** The account takes the whole row, because an
  *   account name is the longest thing typed; the amount and commodity share the line beneath.
- *   A posting reads top to bottom as the file does: where, then how much.
+ *   The first posting's amount is the exception: it is the large field at the top of the form,
+ *   the one thing every entry is opened to type. Its commodity stays with its account below.
  * - **Fitts's law.** The one primary action, Save, is the full width of the form. Removing a
  *   posting or a detail is a real 48dp button with a visible icon, not a glyph in a text button.
  *
@@ -466,6 +470,8 @@ fun QuickAddScreen(
         var ruleMade by rememberSaveable { mutableStateOf(false) }
         var layoutOpen by rememberSaveable { mutableStateOf(false) }
         var layoutMade by rememberSaveable { mutableStateOf(false) }
+        // Shows the buttons for the rarer extras. One way: a field with something in it is never behind it.
+        var moreDetails by rememberSaveable { mutableStateOf(false) }
         if (sharedNote != null) {
             MessageBox(
                 if (sharedNote.reminder != null) {
@@ -499,6 +505,28 @@ fun QuickAddScreen(
             TemplatePicker(templates, onApply = ::applyTemplate, onDelete = onDeleteTemplate, onSave = onSaveTemplate)
             FormGap()
         }
+
+        // ---- How much -------------------------------------------------------------------
+        // The first posting's own amount, not a copy of it: the draft, its problems and the kept entry read
+        // the row as before. Keyed on the row, since a template or Use last replaces the rows.
+        rows.firstOrNull()?.let { first ->
+            key(first) {
+                AmountField(
+                    value = first.amount,
+                    onValueChange = { first.amount = it },
+                    modifier = Modifier.fillMaxWidth().whenLeft { first.amountLeft = true }
+                        .focusRequester(first.amountFocus)
+                        .focusProperties {
+                            next = rows.getOrNull(1)?.accountFocus?.takeIf { first.account.isNotBlank() }
+                                ?: payeeFocus
+                        },
+                    imeAction = ImeAction.Next,
+                    textStyle = MaterialTheme.typography.headlineMedium,
+                    suffix = first.commodity.ifBlank { commodity }.trim().takeIf { first.amount.isNotBlank() },
+                )
+            }
+        }
+        FormGap()
 
         // ---- When and who -------------------------------------------------------------
         FormGroup {
@@ -602,6 +630,11 @@ fun QuickAddScreen(
                         }
                     },
                     label = { Text("Use last: ${last.postings.firstOrNull()?.account?.substringAfterLast(':')}") },
+                    colors = AssistChipDefaults.assistChipColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
+                    border = null,
                     modifier = Modifier.semantics {
                         contentDescription = "Reuse the last entry for ${payee.trim()}"
                     },
@@ -649,6 +682,14 @@ fun QuickAddScreen(
                     },
                     onClick = { metaRows.add(MetadataRow()) },
                 )
+                if (!moreDetails) {
+                    SmallAction(
+                        text = stringResource(R.string.more_details),
+                        icon = Icons.Filled.ExpandMore,
+                        describe = stringResource(R.string.more_details),
+                        onClick = { moreDetails = true },
+                    )
+                }
                 if (sharedNote?.onMakeRule != null && !ruleMade) {
                     SmallAction(
                         text = stringResource(R.string.share_rule_make),
@@ -665,7 +706,7 @@ fun QuickAddScreen(
                         onClick = { layoutOpen = true },
                     )
                 }
-                if (capture != null) {
+                if (capture != null && (moreDetails || attachedFiles.isNotEmpty())) {
                     SmallAction(
                         text = if (attachedFiles.isEmpty()) "Attach file" else "Another file",
                         icon = Icons.Filled.AttachFile,
@@ -673,7 +714,7 @@ fun QuickAddScreen(
                         onClick = { pickFile.launch(arrayOf("application/pdf", "image/*")) },
                     )
                 }
-                if (capture != null && capture.pages.isEmpty) {
+                if (capture != null && capture.pages.isEmpty && moreDetails) {
                     SmallAction(
                         text = stringResource(R.string.scan_document),
                         icon = Icons.Filled.PhotoCamera,
@@ -771,6 +812,7 @@ fun QuickAddScreen(
                     defaultCommodity = commodity.trim(),
                     removable = rows.size > 2,
                     nextAccount = rows.getOrNull(index + 1)?.accountFocus,
+                    moreDetails = moreDetails,
                     onRemove = { rows.removeAt(index) },
                 )
             }
@@ -1084,7 +1126,7 @@ private fun FormGap() {
 }
 
 /**
- * An action on the form: Material's own outlined button with an icon that says what it adds or does (a plus
+ * An action on the form: Material's own tonal button with an icon that says what it adds or does (a plus
  * only where it adds a row, as Add posting does), so it reads as something to press without competing with
  * Save, which is filled. It is the same button as on every other page, in the standard size and with the
  * standard icon padding; several sit on one line,
@@ -1184,8 +1226,16 @@ private fun PostingEditor(
     removable: Boolean,
     /** The next posting's account box, which the keyboard's Next key leads to from this amount; null on the last. */
     nextAccount: FocusRequester?,
+    /** Whether the buttons that add commodity details and a detail are shown. */
+    moreDetails: Boolean,
     onRemove: () -> Unit,
 ) {
+    // The first posting's amount is the large field above the form, so it has none here.
+    val ownAmount = index > 0
+    // Where Next goes from the account: to the amount still to be typed, else to the next posting.
+    val afterAccount = {
+        if (!ownAmount && row.amount.isNotBlank() && nextAccount != null) nextAccount else row.amountFocus
+    }
     Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
         Row(verticalAlignment = Alignment.Top) {
             SuggestingField(
@@ -1196,9 +1246,9 @@ private fun PostingEditor(
                 describe = "Account for posting ${index + 1}",
                 matcher = AccountSuggestions::matching,
                 modifier = Modifier.weight(1f).whenLeft { row.accountLeft = true }
-                    .focusRequester(row.accountFocus).focusProperties { next = row.amountFocus },
+                    .focusRequester(row.accountFocus).focusProperties { next = afterAccount() },
                 imeAction = ImeAction.Next,
-                onPicked = { row.amountFocus.requestFocus() },
+                onPicked = { afterAccount().requestFocus() },
             )
             if (removable) {
                 androidx.compose.foundation.layout.Spacer(Modifier.width(Measure.tight))
@@ -1209,17 +1259,19 @@ private fun PostingEditor(
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
             verticalAlignment = Alignment.Top,
         ) {
-            AmountField(
-                value = row.amount,
-                onValueChange = { row.amount = it },
-                placeholder = if (index == 0) null else "optional",
-                // Even halves: at 3:2 the commodity box was too narrow for "Commodity · PKR",
-                // and the default it falls back to was cut off its own label.
-                modifier = Modifier.weight(1f).whenLeft { row.amountLeft = true }
-                    .focusRequester(row.amountFocus)
-                    .focusProperties { if (nextAccount != null) next = nextAccount },
-                imeAction = if (nextAccount != null) ImeAction.Next else ImeAction.Done,
-            )
+            if (ownAmount) {
+                AmountField(
+                    value = row.amount,
+                    onValueChange = { row.amount = it },
+                    placeholder = "optional",
+                    // Even halves: at 3:2 the commodity box was too narrow for "Commodity · PKR",
+                    // and the default it falls back to was cut off its own label.
+                    modifier = Modifier.weight(1f).whenLeft { row.amountLeft = true }
+                        .focusRequester(row.amountFocus)
+                        .focusProperties { if (nextAccount != null) next = nextAccount },
+                    imeAction = if (nextAccount != null) ImeAction.Next else ImeAction.Done,
+                )
+            }
             SuggestingField(
                 value = row.commodity,
                 onValueChange = { row.commodity = it },
@@ -1269,7 +1321,7 @@ private fun PostingEditor(
         androidx.compose.foundation.layout.FlowRow(
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
         ) {
-            if (!row.showDetails) {
+            if (!row.showDetails && moreDetails) {
                 SmallAction(
                     text = stringResource(R.string.commodity_details),
                     icon = Icons.Filled.CurrencyExchange,
@@ -1277,16 +1329,18 @@ private fun PostingEditor(
                     onClick = { row.showDetails = true },
                 )
             }
-            SmallAction(
-                text = if (row.metadata.isEmpty()) "Detail" else "Another detail",
-                icon = Icons.AutoMirrored.Filled.Notes,
-                describe = if (row.metadata.isEmpty()) {
-                    "Add a detail to posting ${index + 1}"
-                } else {
-                    "Add another detail to posting ${index + 1}"
-                },
-                onClick = { row.metadata.add(MetadataRow()) },
-            )
+            if (moreDetails || row.metadata.isNotEmpty()) {
+                SmallAction(
+                    text = if (row.metadata.isEmpty()) "Detail" else "Another detail",
+                    icon = Icons.AutoMirrored.Filled.Notes,
+                    describe = if (row.metadata.isEmpty()) {
+                        "Add a detail to posting ${index + 1}"
+                    } else {
+                        "Add another detail to posting ${index + 1}"
+                    },
+                    onClick = { row.metadata.add(MetadataRow()) },
+                )
+            }
         }
     }
 }

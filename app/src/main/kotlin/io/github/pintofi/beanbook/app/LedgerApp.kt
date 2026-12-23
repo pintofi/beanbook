@@ -1,7 +1,6 @@
 package io.github.pintofi.beanbook.app
 
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -382,6 +381,10 @@ internal fun LedgerApp(
     // Disabled once the stack has nothing left, so the system takes Back and the app closes
     // from Home. That is what the platform expects of a top-level destination, and what
     // predictive back animates against.
+    //
+    // One handler whether or not the form holds something: swapping two would register the new one
+    // last, ahead of the handlers inside the page. Only the preview under the finger is switched off,
+    // for a changed form and for Fava's WebView.
     val stack = Backstack(
         tab = selected,
         overlays = buildList {
@@ -390,7 +393,10 @@ internal fun LedgerApp(
             if (adding) add(Overlay.AddEntry)
         },
     )
-    BackHandler(enabled = stack.back() != null) {
+    val backProgress = ledgerBack(
+        enabled = stack.back() != null,
+        preview = !(adding && addDirty) && selected != Surface.REPORTS,
+    ) {
         leavingAdd {
             stack.back()?.let { previous ->
                 adding = previous.isAdding
@@ -427,7 +433,9 @@ internal fun LedgerApp(
     val actionScroll = remember { ActionScroll() }
     var actionHeld by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(selected, adding, moreSection, ledger) { actionScroll.reset() }
-    val reading = openEntry != null && selected == Surface.JOURNAL
+    // Beside the list, an open entry leaves the rail's add button where it is.
+    val addBesideEntry = layout == PaneLayout.EXPANDED && railHoldsAdd()
+    val reading = openEntry != null && selected == Surface.JOURNAL && !addBesideEntry
     val addable = showsAddAction(selected, adding, hasLedger = ledger != null, reading = reading)
     // What the form's save bar says: only what happened since this form opened. The
     // message is shared with deletes and document filing, and a refused delete from the
@@ -621,6 +629,7 @@ internal fun LedgerApp(
             io.github.pintofi.beanbook.app.ui.LedgerContent(
                 targetState = Triple(selected, adding, moreSection),
                 label = stringResource(R.string.destination),
+                modifier = Modifier.backPreview(backProgress),
                 move = { from, to -> surfaceMove(from, to) },
             ) { (shownSurface, shownAdding, shownSection) ->
             // Painted on the app's own paper. Without a background the page being left shows

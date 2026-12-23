@@ -225,32 +225,12 @@ fun AccountsScreen(
             val currencies = editCurrencies.split(',', ' ')
                 .map { it.trim().uppercase() }.filter { it.isNotEmpty() }.distinct()
             val badCurrency = currencies.firstOrNull { !BeancountText.CURRENCY.matches(it) }
-            AlertDialog(
-                onDismissRequest = { editing = null },
-                title = { Text("Details of ${account.name}") },
-                text = {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
-                    ) {
-                        OutlinedTextField(
-                            value = editCurrencies,
-                            onValueChange = { editCurrencies = it },
-                            label = { Text(stringResource(R.string.currencies_it_allows)) },
-                            supportingText = { Text(
-                                stringResource(R.string.separate_with_commas_leave_empty_to_allo),
-                            ) },
-                            singleLine = true,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .semantics { contentDescription = "Currencies the account allows" },
-                        )
-                        badCurrency?.let { Hint("\"$it\" is not a currency name. Use capital letters, like USD.") }
-                        DetailsFields(editDetails) { editDetails = it }
-                        badKey?.let { Hint("\"$it\" is not a valid name. Use lower-case letters, digits, - and _.") }
-                    }
-                },
-                confirmButton = {
+            FormSheet(
+                title = "Details of ${account.name}",
+                dirty = editDetails != DetailRows.encode(account.metadata.toList()) ||
+                    editCurrencies != account.allowed.joinToString(", "),
+                onDismiss = { editing = null },
+                confirm = {
                     Button(
                         onClick = {
                             // Only a changed list is sent, so a line the person did not touch is not rewritten.
@@ -261,10 +241,23 @@ fun AccountsScreen(
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.save_details)) }
                 },
-                dismissButton = { OutlinedButton(onClick = { editing = null }, shapes = ButtonDefaults.shapes()) { Text(
-                    stringResource(R.string.cancel),
-                ) } },
-            )
+            ) {
+                OutlinedTextField(
+                    value = editCurrencies,
+                    onValueChange = { editCurrencies = it },
+                    label = { Text(stringResource(R.string.currencies_it_allows)) },
+                    supportingText = { Text(
+                        stringResource(R.string.separate_with_commas_leave_empty_to_allo),
+                    ) },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = "Currencies the account allows" },
+                )
+                badCurrency?.let { Hint("\"$it\" is not a currency name. Use capital letters, like USD.") }
+                DetailsFields(editDetails) { editDetails = it }
+                badKey?.let { Hint("\"$it\" is not a valid name. Use lower-case letters, digits, - and _.") }
+            }
         }
     }
     closing?.let { name ->

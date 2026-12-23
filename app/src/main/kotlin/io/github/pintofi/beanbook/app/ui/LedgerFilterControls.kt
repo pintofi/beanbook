@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -90,6 +91,9 @@ internal fun EntryFilterBar(
     modifier: Modifier = Modifier,
     inset: Dp = Measure.gutter,
     tagSuggestions: List<String>? = null,
+    /** False while a list scrolled down wants the room; the chips of what is on stay. */
+    showRow: Boolean = true,
+    onRowFocus: (Boolean) -> Unit = {},
     /** In place of the search box, where a screen searches its own way. */
     search: (@Composable () -> Unit)? = null,
 ) {
@@ -101,46 +105,51 @@ internal fun EntryFilterBar(
     Column(modifier = modifier) {
         // At large text the search box keeps its width and Filters moves to the line below.
         val searchMinWidth = SEARCH_MIN_WIDTH * LocalDensity.current.fontScale
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = inset, vertical = Measure.snug),
-            horizontalArrangement = Arrangement.spacedBy(Measure.snug),
-            // The search icon is shorter than Filters; the text box is lined up by the padding below.
-            itemVerticalAlignment = if (search == null) Alignment.Top else Alignment.CenterVertically,
-        ) {
-            if (search != null) {
-                search()
-            } else {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = shared::setQuery,
-                    label = { Text(stringResource(R.string.search_entries)) },
-                    singleLine = true,
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                    // Null when empty: an empty slot still takes its width from the label.
-                    trailingIcon = if (query.isEmpty()) {
-                        null
-                    } else {
-                        {
-                            IconButton(
-                                onClick = { shared.setQuery("") },
-                                modifier = Modifier.semantics { contentDescription = clearSearch },
-                                shapes = IconButtonDefaults.shapes(),
-                            ) { Icon(Icons.Filled.Close, contentDescription = null) }
-                        }
-                    },
-                    shape = BeanbookShape.control,
-                    modifier = Modifier
-                        .weight(1f)
-                        .width(searchMinWidth)
-                        .semantics { contentDescription = searchDescribed },
+        LedgerReveal(visible = showRow) {
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { onRowFocus(it.hasFocus) }
+                    .padding(horizontal = inset, vertical = Measure.snug),
+                horizontalArrangement = Arrangement.spacedBy(Measure.snug),
+                // The search icon is shorter than Filters; the text box is lined up by the padding below.
+                itemVerticalAlignment = if (search == null) Alignment.Top else Alignment.CenterVertically,
+            ) {
+                if (search != null) {
+                    search()
+                } else {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = shared::setQuery,
+                        label = { Text(stringResource(R.string.search_entries)) },
+                        singleLine = true,
+                        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                        // Null when empty: an empty slot still takes its width from the label.
+                        trailingIcon = if (query.isEmpty()) {
+                            null
+                        } else {
+                            {
+                                IconButton(
+                                    onClick = { shared.setQuery("") },
+                                    modifier = Modifier.semantics { contentDescription = clearSearch },
+                                    shapes = IconButtonDefaults.shapes(),
+                                ) { Icon(Icons.Filled.Close, contentDescription = null) }
+                            }
+                        },
+                        shape = BeanbookShape.control,
+                        modifier = Modifier
+                            .weight(1f)
+                            .width(searchMinWidth)
+                            .semantics { contentDescription = searchDescribed },
+                    )
+                }
+                FiltersButton(
+                    active = activeFilterCount(),
+                    onClick = { filtering = true },
+                    // Lined up with the field's box, under the floating label's notch.
+                    modifier = Modifier.padding(top = if (search == null) Measure.snug else 0.dp),
                 )
             }
-            FiltersButton(
-                active = activeFilterCount(),
-                onClick = { filtering = true },
-                // Lined up with the field's box, under the floating label's notch.
-                modifier = Modifier.padding(top = if (search == null) Measure.snug else 0.dp),
-            )
         }
         LedgerFilterBar(inset = inset)
     }

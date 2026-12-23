@@ -3,6 +3,7 @@ package io.github.pintofi.beanbook.app
 import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,7 +26,13 @@ import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.WideNavigationRail
+import androidx.compose.material3.WideNavigationRailDefaults
+import androidx.compose.material3.WideNavigationRailItem
+import androidx.compose.material3.WideNavigationRailValue
+import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +51,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.pintofi.beanbook.app.ui.LedgerHairline
+import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 
 // The app's chrome around the destinations: the bar, the rail, and the add button
 //. Split out of LedgerApp.kt and AppChrome.kt so the shell
@@ -88,7 +97,8 @@ private const val LABEL_MIN_FRACTION = 0.7f
 private fun destinationColours(): NavigationItemColors = ShortNavigationBarItemDefaults.colors(
     selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
     selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
-    selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
+    // Beside the icon, the words sit inside the pill.
+    selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSecondaryContainer,
     selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -125,6 +135,8 @@ internal fun LedgerBottomBar(selected: Surface, adding: Boolean, onSelect: (Surf
  * The navigation rail, for windows too wide for a bottom bar, with the add button in its header
  *: in landscape the floating button sat in the far corner, a hand's width
  * from the content it adds to; on the rail it is beside the destinations, where a hand already is.
+ *
+ * The wide rail has no scrolling of its own, so a short window keeps the narrow one, which scrolls.
  */
 @Composable
 internal fun LedgerNavigationRail(
@@ -134,6 +146,11 @@ internal fun LedgerNavigationRail(
     onAdd: () -> Unit,
     onSelect: (Surface) -> Unit,
 ) {
+    val window = LocalConfiguration.current
+    if (window.screenHeightDp >= WIDE_RAIL_MIN_HEIGHT_DP) {
+        WideRail(selected, adding, showAdd, window.screenWidthDp >= EXPANDED_RAIL_MIN_WIDTH_DP, onAdd, onSelect)
+        return
+    }
     NavigationRail(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         header = {
@@ -179,6 +196,54 @@ internal fun LedgerNavigationRail(
         }
     }
 }
+
+/** The Expressive rail: icons over words, or, on an expanded window, a wider one with the words beside. */
+@Composable
+private fun WideRail(
+    selected: Surface,
+    adding: Boolean,
+    showAdd: Boolean,
+    expanded: Boolean,
+    onAdd: () -> Unit,
+    onSelect: (Surface) -> Unit,
+) {
+    val value = if (expanded) WideNavigationRailValue.Expanded else WideNavigationRailValue.Collapsed
+    val state = rememberWideNavigationRailState(initialValue = value)
+    val motion = LocalMotionEnabled.current
+    // The remembered state outlives a resize or a turn, so it is brought to the window's width.
+    LaunchedEffect(value, motion) {
+        when {
+            !motion -> state.snapTo(value)
+            expanded -> state.expand()
+            else -> state.collapse()
+        }
+    }
+    WideNavigationRail(
+        state = state,
+        colors = WideNavigationRailDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        header = {
+            if (showAdd) {
+                Box(Modifier.padding(start = 20.dp)) { AddEntryButton(onClick = onAdd, collapsed = !expanded) }
+            }
+        },
+    ) {
+        Surface.entries.forEach { surface ->
+            WideNavigationRailItem(
+                selected = !adding && selected == surface,
+                onClick = { onSelect(surface) },
+                icon = { Icon(surface.icon, contentDescription = null) },
+                label = {
+                    if (expanded) Text(surface.label, maxLines = 1) else DestinationLabel(surface.label)
+                },
+                railExpanded = expanded,
+                colors = destinationColours(),
+            )
+        }
+    }
+}
+
+private const val WIDE_RAIL_MIN_HEIGHT_DP = 600
+private const val EXPANDED_RAIL_MIN_WIDTH_DP = 840
 
 /**
  * Whether the rail has room for the add button above its five destinations. Below about

@@ -198,6 +198,8 @@ class EntryFormLayoutTest {
                 )
             }
         }
-        compose.onNodeWithContentDescription("Attach a file to this transaction").assertIsDisplayed()
+        compose.onNodeWithContentDescription("More details").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Attach a file to this transaction").performScrollTo()
+            .assertIsDisplayed()
     }
 }

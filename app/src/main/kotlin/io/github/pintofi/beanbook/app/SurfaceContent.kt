@@ -538,18 +538,23 @@ QuickAddScreen(
                     }
                     // The list keeps its place while an entry is open over it.
                     val list = rememberSaveableStateHolder()
-                    if (entry == null) {
-                        list.SaveableStateProvider("journal") {
-                            Refreshable(refreshing, onRefresh) {
-                                JournalScreen(
-                                    shown ?: ledger,
-                                    Modifier.padding(padding),
-                                    onOpenEntry = { navigation.onOpenEntry(entryId(it)) },
-                                    onDeleteEntries = onDeleteEntries,
-                                )
+                    io.github.pintofi.beanbook.app.ui.ListAndPage(
+                        twoPane = twoPane,
+                        open = entry,
+                        key = { entryId(it) },
+                        list = {
+                            list.SaveableStateProvider("journal") {
+                                Refreshable(refreshing, onRefresh) {
+                                    JournalScreen(
+                                        shown ?: ledger,
+                                        Modifier.padding(padding),
+                                        onOpenEntry = { navigation.onOpenEntry(entryId(it)) },
+                                        onDeleteEntries = onDeleteEntries,
+                                    )
+                                }
                             }
-                        }
-                    } else {
+                        },
+                    ) { entry ->
                         EntryDetailScreen(
                             entry = entry,
                             onClone = { onEnterAgain(entry); navigation.onOpenEntry(null) },

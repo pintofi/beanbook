@@ -5,7 +5,7 @@ The Journal lists every entry in your ledger, newest first, with its postings. I
 ## Use it
 
 1. Open **Journal** from the bottom bar.
-2. Type in **Search entries** to narrow the list. A comma means "or".
+2. Type in **Search entries** to narrow the list. A comma means "or". The search row tucks away as you scroll down and comes back when you scroll up.
 3. Tap **Filters** for more ways to narrow it (below).
 4. Tap an entry to see it in full: its postings, tags, links, documents, and the file and line it is written at.
 5. From an entry you can **Edit**, **Clone** or **Delete** it. The last change can be undone from the bar that appears at the bottom.

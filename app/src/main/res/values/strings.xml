@@ -263,6 +263,8 @@
     <string name="install">Install</string>
     <string name="install_from_a_file">Install from a file</string>
     <string name="keep_editing">Keep editing</string>
+    <string name="discard_typed_title">Discard what you changed?</string>
+    <string name="more_details">More details</string>
     <string name="keep_it">Keep it</string>
     <string name="keep_it_open">Keep it open</string>
     <string name="keep_them">Keep them</string>
@@ -429,6 +431,8 @@
     <string name="scan_document">Scan document</string>
     <string name="search_accounts">Search accounts</string>
     <string name="clear_search">Clear the search</string>
+    <string name="turn_off_this_filter">Turn off this filter</string>
+    <string name="clear_filters_to_see_every_entry">Clear them to see every entry.</string>
     <string name="search_entries_describe">Search entries by date, payee, description or account</string>
     <string name="filter_by_payee">Filter by payee</string>
     <string name="period_earlier_year">Earlier year</string>
@@ -1069,4 +1073,5 @@
     <string name="backup_hero_none">No scheduled backup has run yet.</string>
     <string name="remote_reports_from_server">Reports come from this server. The Reports tab shows it.</string>
     <string name="stop_script">Stop</string>
+    <string name="pick_an_entry">Pick an entry from the list to read it here.</string>
 </resources>

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- New entry starts with a large amount field, with rarer extras under More details; reminders, share rules and account details open as sheets. ([#711])
+- The Journal's search row tucks away as you scroll, and an empty search offers a button to undo it. ([#711])
+- Wide screens get a labelled side rail and show a Journal entry beside the list; Back previews where Android supports it. ([#711])
 - Documents and the scanner: Attach a file is in the Scan button's menu, each document has its own menu, and the scanner has one toolbar. ([#710])
 - More and its pages show the open ledger, backup, mirror and sharing state first, with rarer actions in menus. ([#710])
 - First run, the import preview, loading, undo and the Home screen widgets have a new look. ([#710])
@@ -695,3 +698,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#708]: https://github.com/pintofi/beanbook/issues/708
 [#709]: https://github.com/pintofi/beanbook/issues/709
 [#710]: https://github.com/pintofi/beanbook/issues/710
+[#711]: https://github.com/pintofi/beanbook/issues/711

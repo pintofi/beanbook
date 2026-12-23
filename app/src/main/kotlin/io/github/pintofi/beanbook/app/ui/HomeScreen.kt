@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -819,7 +820,7 @@ private fun CustomiseHomeSheet(
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.weight(1f),
                             )
-                            IconButton(
+                            FilledTonalIconButton(
                                 onClick = {
                                     categories = (categories - 1).coerceAtLeast(HomePreferences.MIN_CATEGORIES)
                                 },
@@ -834,7 +835,7 @@ private fun CustomiseHomeSheet(
                                     contentDescription = "$categories categories shown"
                                 },
                             )
-                            IconButton(
+                            FilledTonalIconButton(
                                 onClick = {
                                     categories = (categories + 1).coerceAtMost(HomePreferences.MAX_CATEGORIES)
                                 },
