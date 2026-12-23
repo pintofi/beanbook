@@ -26,7 +26,8 @@ class ButtonStylesTest {
         "ui/onboarding/OnboardingFlow.kt" to "Create with defaults, beside the filled Set it up",
         "ui/PluginsScreen.kt" to "Install and Update, repeated down a list",
         "ui/DocumentsScreen.kt" to "View, repeated down the list of documents",
-        "ui/LedgerScreens.kt" to "the one way out of a Journal that a search or chip has emptied",
+        "ui/LedgerScreens.kt" to "the ways out of an empty Journal",
+        "ui/HomeScreen.kt" to "Open a ledger, on a Home with none open",
     )
 
     private val others = listOf("FilledTonalButton(", "ElevatedButton(", "TextButton(", "SecondaryButton")

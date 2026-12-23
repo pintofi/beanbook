@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.ui.Notice
@@ -424,6 +425,8 @@ internal fun MoreMenu(
     onOpen: (MoreSection) -> Unit,
     /** Ends the engine and the app and opens it again. */
     onRestartApp: () -> Unit = {},
+    /** The section shown beside the menu; null where the menu is on its own. */
+    open: MoreSection? = null,
 ) {
     var confirmingRestart by remember { androidx.compose.runtime.mutableStateOf(false) }
     var touring by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -523,7 +526,8 @@ internal fun MoreMenu(
                                 title = entry.label,
                                 detail = descriptions[entry],
                                 icon = iconFor(entry),
-                                tone = if (entry == MoreSection.PROJECTS) {
+                                modifier = Modifier.semantics { if (open != null) selected = entry == open },
+                                tone = if (entry == (open ?: MoreSection.PROJECTS)) {
                                     io.github.pintofi.beanbook.app.ui.FolioTone.ACCENT
                                 } else {
                                     io.github.pintofi.beanbook.app.ui.FolioTone.PLAIN

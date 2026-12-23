@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -115,7 +116,8 @@ fun HomeScreen(
     stamped: Boolean = false,
     /** Opens Balances, where a headline's left-out commodities are listed in full. */
     onOpenBalances: () -> Unit = {},
-    /** The period the figures cover, as Fava's time filter expresses it, and how to change it. */
+    /** Opens the list of ledgers, offered when none is open. */
+    onOpenLedgers: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val store = remember(context) { HomePreferences(context) }
@@ -174,6 +176,13 @@ fun HomeScreen(
                     title = stringResource(R.string.no_ledger_open),
                     detail = "Open a ledger to see where it stands.",
                     art = EmptyArt.SHEET,
+                    action = onOpenLedgers?.let { open ->
+                        {
+                            FilledTonalButton(onClick = open, shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(R.string.open_a_ledger))
+                            }
+                        }
+                    },
                 )
                 return@Column
             }

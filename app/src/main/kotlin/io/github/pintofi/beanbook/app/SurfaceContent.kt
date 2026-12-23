@@ -62,6 +62,7 @@ internal class PageNavigation(
     val onSelectSurface: (Surface) -> Unit = {},
     val openEntry: String? = null,
     val onOpenEntry: (String?) -> Unit = {},
+    val onAdd: () -> Unit = {},
 )
 
 // What each destination renders. Split out of MainActivity.kt; see LedgerApp.kt.
@@ -144,7 +145,10 @@ internal fun SurfaceContent(
     val filter = filterState.filter
     // Fava's own filter runs in the engine; it is asked again whenever the ledger or the expression
     // changes, and a stale answer is refused by `filteredBy` rather than shown.
-    androidx.compose.runtime.LaunchedEffect(ledger, filter.view) { filterState.resolve() }
+    androidx.compose.runtime.LaunchedEffect(ledger, filter.view) {
+        filterState.whole = ledger
+        filterState.resolve()
+    }
     val answer = filterState.answer
     val shown = remember(ledger, filter, answer) { ledger?.filteredBy(filter, answer) }
     // The tags and links the ledger has, whatever is filtered, so the filter sheet can offer them.
@@ -191,6 +195,10 @@ internal fun SurfaceContent(
                     onOpenEntry = {
                         navigation.onSelectSurface(Surface.JOURNAL)
                         navigation.onOpenEntry(entryId(it))
+                    },
+                    onOpenLedgers = {
+                        navigation.onSelectSurface(Surface.MORE)
+                        onMoreSection(MoreSection.PROJECTS)
                     },
                     onOpenDocuments = {
                         // Home only offers this for a document with a problem to fix (not
@@ -550,6 +558,8 @@ QuickAddScreen(
                                         Modifier.padding(padding),
                                         onOpenEntry = { navigation.onOpenEntry(entryId(it)) },
                                         onDeleteEntries = onDeleteEntries,
+                                        openId = navigation.openEntry.takeIf { twoPane },
+                                        onAdd = navigation.onAdd,
                                     )
                                 }
                             }

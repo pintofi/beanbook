@@ -22,5 +22,5 @@ summary for the widgets to draw, and the widgets read only that. So:
 
 ## Colours
 
-When dynamic colour is on, widgets take their colours from the system palette. On Android 14 and later they
+The Net worth widget stands on the accent colour. When dynamic colour is on, widgets take their colours from the system palette. On Android 14 and later they
 follow the system's light or dark setting.

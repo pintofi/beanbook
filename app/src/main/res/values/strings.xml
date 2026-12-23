@@ -1074,4 +1074,10 @@
     <string name="remote_reports_from_server">Reports come from this server. The Reports tab shows it.</string>
     <string name="stop_script">Stop</string>
     <string name="pick_an_entry">Pick an entry from the list to read it here.</string>
+    <string name="pick_a_page">Pick a page from the list to open it here.</string>
+    <string name="open_a_ledger">Open a ledger</string>
+    <plurals name="show_entries">
+        <item quantity="one">Show %1$d entry</item>
+        <item quantity="other">Show %1$d entries</item>
+    </plurals>
 </resources>

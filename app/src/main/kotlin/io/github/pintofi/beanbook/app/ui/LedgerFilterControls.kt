@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -33,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -40,11 +42,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.core.domain.EntryFilter
+import io.github.pintofi.beanbook.core.domain.matchCount
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.AccountSuggestions
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import io.github.pintofi.beanbook.core.domain.ViewRequest
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /*
  * The filters Home, Journal and Balances share, written once: the Filters button, the sheet it
@@ -96,6 +102,8 @@ internal fun EntryFilterBar(
     onRowFocus: (Boolean) -> Unit = {},
     /** In place of the search box, where a screen searches its own way. */
     search: (@Composable () -> Unit)? = null,
+    /** Whether the sheet may say how many entries it will show: only over a list of them that nothing else narrows. */
+    countable: Boolean = false,
 ) {
     val shared = ledgerFilter()
     val query = shared.filter.query
@@ -165,6 +173,7 @@ internal fun EntryFilterBar(
             tagSuggestions = offeredTags(snapshot, tagSuggestions),
             accountSuggestions = snapshot?.accounts.orEmpty().map { it.name },
             onDismiss = { filtering = false },
+            countable = countable,
         )
     }
 }
@@ -228,18 +237,28 @@ internal fun FiltersSheet(
     tagSuggestions: List<String>,
     accountSuggestions: List<String>,
     onDismiss: () -> Unit,
+    countable: Boolean = false,
 ) {
     var draft by rememberSaveable(stateSaver = ViewRequestSaver) { mutableStateOf(view) }
     var accountDraft by rememberSaveable { mutableStateOf(account) }
     var payeeDraft by rememberSaveable { mutableStateOf(payee) }
     var picking by rememberSaveable { mutableStateOf(false) }
-    val close = {
-        onView(
-            draft.copy(
-                time = draft.time.trim(), text = draft.text.trim(), tags = draft.tags.trim(),
-                amount = draft.amount.trim(),
-            ),
+    val trimmed = {
+        draft.copy(
+            time = draft.time.trim(), text = draft.text.trim(), tags = draft.tags.trim(),
+            amount = draft.amount.trim(),
         )
+    }
+    val shared = ledgerFilter()
+    val typed = EntryFilter(shared.filter.query, accountDraft.trim(), trimmed(), payeeDraft.trim())
+    // Off the main thread, as a long ledger takes more than a frame. A number for other inputs is never shown.
+    val inputs = Triple(typed, shared.whole.takeIf { countable }, shared.answer)
+    val counted by produceState<Pair<Any, Int?>?>(null, inputs) {
+        value = inputs to withContext(Dispatchers.Default) { inputs.second?.matchCount(typed, inputs.third) }
+    }
+    val count = counted?.takeIf { it.first == inputs }?.second
+    val close = {
+        onView(trimmed())
         onAccount(accountDraft.trim())
         onPayee(payeeDraft.trim())
         onDismiss()
@@ -360,7 +379,15 @@ internal fun FiltersSheet(
                 .fillMaxWidth()
                 .padding(horizontal = Measure.gutter, vertical = Measure.gap)
                 .heightIn(min = 52.dp),
-        ) { Text(stringResource(R.string.done)) }
+        ) {
+            Text(
+                if (count == null) {
+                    stringResource(R.string.done)
+                } else {
+                    pluralStringResource(R.plurals.show_entries, count, count)
+                },
+            )
+        }
         }
     }
 }

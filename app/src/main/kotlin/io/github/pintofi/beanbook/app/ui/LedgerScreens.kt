@@ -69,6 +69,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.entryId
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
@@ -261,8 +262,13 @@ fun JournalScreen(
     onOpenEntry: (JournalEntry) -> Unit = {},
     /** Deletes the entries picked by holding one and tapping others. */
     onDeleteEntries: (List<JournalEntry>) -> Unit = {},
-    /** The period the figures cover, as Fava's time filter expresses it, and how to change it. */
+    /** The entry shown beside the list, by [entryId]; null where the list is on its own. */
+    openId: String? = null,
+    /** Opens the entry form, offered when the ledger has no entries. */
+    onAdd: (() -> Unit)? = null,
 ) {
+    // The last row opened, which the entry page shrinks back into.
+    var opened by rememberSaveable { mutableStateOf<String?>(null) }
     // Picked by holding a row; then a tap adds or removes rather than opening. Keyed by
     // file and line, which is what identifies an entry until the ledger is read again.
     var picked by remember(snapshot) { mutableStateOf(emptySet<String>()) }
@@ -368,6 +374,7 @@ fun JournalScreen(
         snapshot,
         showRow = !scrollAway.away || query.isNotBlank() || searchFocused,
         onRowFocus = { searchFocused = it },
+        countable = filter == null,
     )
     BasisChoice(describe = { "Show amounts ${it.label}" })
 
@@ -521,6 +528,13 @@ fun JournalScreen(
                         title = stringResource(R.string.no_transactions_yet),
                         detail = "Tap + to write your first one.",
                         art = EmptyArt.SHEET,
+                        action = onAdd?.let { add ->
+                            {
+                                FilledTonalButton(onClick = add, shapes = ButtonDefaults.shapes()) {
+                                    Text(stringResource(R.string.new_entry))
+                                }
+                            }
+                        },
                     )
                 }
             }
@@ -535,13 +549,21 @@ fun JournalScreen(
                 // top of one another. A journal is read row by row; a filter that simply shows its
                 // result is clearer than one that shows its working.
                 val key = keyOf(entry)
+                val id = entryId(entry)
                 JournalRow(
                     entry = entry,
+                    // A second row at the same place keeps out of it: two cannot shrink into one page.
+                    modifier = Modifier.sharedEntry(
+                        id.takeIf { it == opened && rowKeys[entry]?.contains('#') == false },
+                    ),
+                    // While picking, only what is picked may look it.
+                    open = !selecting && id == openId,
                     format = snapshot.format,
                     onClick = {
                         if (selecting) {
                             if (entry.file != null) picked = if (key in picked) picked - key else picked + key
                         } else {
+                            opened = id
                             onOpenEntry(entry)
                         }
                     },
@@ -673,6 +695,8 @@ private fun JournalRow(
     errors: List<LedgerError> = emptyList(),
     onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
+    /** Whether this entry is the one shown beside the list. */
+    open: Boolean = false,
     /** Whether rows are being picked, so every row shows whether it is one of them. */
     selecting: Boolean = false,
     /** The basis the amounts are shown on, with the prices and the currency market value is in. */
@@ -690,7 +714,7 @@ private fun JournalRow(
             .fillMaxWidth()
             .pressResponse(interactions)
             .then(
-                if (selected) {
+                if (selected || open) {
                     Modifier.background(MaterialTheme.colorScheme.secondaryContainer)
                 } else {
                     Modifier
@@ -707,7 +731,7 @@ private fun JournalRow(
             // The whole row, not the text inside it: a row that reads as one thing and
             // responds only where the words happen to be is one people tap twice.
             .semantics(mergeDescendants = true) {
-                this.selected = selected
+                this.selected = selected || open
                 contentDescription = buildString {
                     append(entry.date).append(", ").append(entry.description.ifBlank { NO_DESCRIPTION })
                     // Said only when it is not the ordinary case, so a page of cleared entries

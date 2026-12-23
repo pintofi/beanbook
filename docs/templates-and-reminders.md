@@ -26,8 +26,8 @@ Days you missed queue up oldest first. A reminder is kept with its template, in 
 
 On the day, Beanbook also posts one notice ("Rent is due"); tapping it opens the form for that entry, or the Due list when
 several are waiting. On the lock screen it says only that an entry is due, and it never shows an amount. Notices come between
-8:00 and 22:00 by default; **Change hours** in the reminder dialog sets the hours for this phone. If notifications are off, the
-dialog says so and Home still lists what is due.
+8:00 and 22:00 by default; **Change hours** in the reminder sheet sets the hours for this phone. If notifications are off, the
+sheet says so and Home still lists what is due.
 
 ## Good to know
 

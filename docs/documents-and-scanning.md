@@ -15,9 +15,8 @@ A document is a receipt, an invoice or a statement kept with your ledger and lin
 
 Under **Add**:
 
-1. Get the pages in one of three ways: **Scan pages** opens the scanner, **Attach a file** (in the menu
-   beside it) takes a PDF or image you already have, and **Add pages from photos on this phone** takes
-   photos from the gallery.
+1. **Scan pages** opens the scanner. **Attach a file**, in the menu beside it, takes a PDF or image you
+   already have. To use photos from your gallery, tap the photos button inside the scanner.
 2. Enter the account to file it under, for example `Expenses:Groceries`.
 3. Give it a short name if you like (letters, numbers and dashes). It is added to the file name so you
    can tell documents apart.
@@ -41,7 +40,9 @@ you photograph a page. If you refuse, attach files instead.
 
 - **Shooting.** By default the scanner shoots a page as soon as it is in frame. You can switch automatic
   shooting off and tap the shutter yourself.
-- **Light and zoom.** The flash button cycles automatic, on and off. A zoom control sits above the shutter.
+- **Toolbar.** One toolbar at the top holds the flash (off, on, automatic), the light, automatic shooting,
+  cropping and the photo size.
+- **Zoom.** A zoom control sits above the shutter.
 - **Cropping.** The scanner finds the page and crops to it. Turn that off to keep the whole photo.
 - **Style.** Automatic picks one for you. Document, Greyscale and Black and white are there to choose.
 - **Review.** Tapping the tick opens the pages you took. Tap a page to rotate it, crop it or change how it
@@ -52,7 +53,7 @@ you photograph a page. If you refuse, attach files instead.
 
 Beanbook says which of two things you are doing:
 
-**View** opens a document. Its menu has Share, Refile and these two:
+**View** opens a document. The menu on its row has Share, Refile (File for one not yet linked) and these two:
 
 - **Unlink** removes the `document` line, or the `document:` metadata on an entry, and keeps the file.
 - **Delete file** moves the file to the Trash.
