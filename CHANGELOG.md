@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The file editor completes after an account name with non-English letters. ([#725])
 - A Mirror sync no longer overwrites or removes a file changed in your folder while it runs. ([#723])
 - On a right-to-left device, amounts and section rules are drawn in the right place. ([#721])
 - A plugin installed from a file is no longer left out as changed after its first use. ([#718])
@@ -715,3 +716,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#721]: https://github.com/pintofi/beanbook/issues/721
 [#722]: https://github.com/pintofi/beanbook/issues/722
 [#723]: https://github.com/pintofi/beanbook/issues/723
+[#725]: https://github.com/pintofi/beanbook/issues/725
