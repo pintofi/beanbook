@@ -20,6 +20,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -103,6 +104,7 @@ internal fun PeriodPickerDialog(today: LocalDate, onPick: (String) -> Unit, onDi
                         selected = kind == option,
                         onClick = { kind = option },
                         label = { Text(stringResource(option.label)) },
+                        shapes = FilterChipDefaults.shapes(),
                     )
                 }
             }
@@ -168,6 +170,7 @@ private fun MonthChoice(year: Int, month: Int, onYear: (Int) -> Unit, onMonth: (
                 selected = m.value == month,
                 onClick = { onMonth(m.value) },
                 label = { Text(m.getDisplayName(TextStyle.SHORT, locale)) },
+                shapes = FilterChipDefaults.shapes(),
             )
         }
     }
