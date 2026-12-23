@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Picking Journal entries shows a floating bar with Select all and Delete. ([#703])
+- The ledger switcher is a tonal pill, and the scanner's marks follow your colour. ([#704])
 - In Balances, a line under each account shows its share of the account above it. ([#700])
 - The New entry button shrinks to its icon while you scroll instead of hiding, and switches show a check when on. ([#701])
 - An entry's page has a larger title and a floating bar with Clone and Edit, with Delete in its menu. ([#699])
@@ -679,3 +680,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#700]: https://github.com/pintofi/beanbook/issues/700
 [#701]: https://github.com/pintofi/beanbook/issues/701
 [#703]: https://github.com/pintofi/beanbook/issues/703
+[#704]: https://github.com/pintofi/beanbook/issues/704

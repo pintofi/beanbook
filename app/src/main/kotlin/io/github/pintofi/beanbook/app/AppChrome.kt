@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -148,10 +149,11 @@ internal fun LedgerTopBar(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 modifier = if (switchable) {
                     Modifier
-                        .clip(io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.control)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         .clickable(role = Role.Button, onClick = onSwitchProject)
                         .heightIn(min = 48.dp)
-                        .padding(horizontal = 8.dp)
+                        .padding(horizontal = 16.dp)
                         .semantics(mergeDescendants = true) {
                             contentDescription = "Switch ledger. Currently open: $projectName"
                         }
