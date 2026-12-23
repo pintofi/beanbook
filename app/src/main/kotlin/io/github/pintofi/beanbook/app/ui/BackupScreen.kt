@@ -133,6 +133,8 @@ fun BackupScreen(
 
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
+        BackupHero(scheduleEnabled, lastRun)
+
         FolioHeading("Back up now")
         FolioGroup {
             item {
@@ -224,9 +226,9 @@ fun BackupScreen(
             enabled = !encrypt || passphrasesMatch,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 52.dp)
+                .heightIn(min = ButtonDefaults.MediumContainerHeight)
                 .semantics { contentDescription = "Back up $projectTitle now" },
-            shapes = ButtonDefaults.shapes(),
+            shapes = ButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
         ) { Text(if (encrypt) "Back up, encrypted" else "Back up now") }
 
         message?.let {
@@ -432,8 +434,25 @@ fun BackupScreen(
                 }
             }
         }
-        lastRun?.let { FolioNote(it) }
     }
+    }
+}
+
+/** Whether scheduled backups run, and what became of the last one. Backups made by hand are not recorded. */
+@Composable
+private fun BackupHero(scheduleEnabled: Boolean, lastRun: String?) {
+    val failed = lastRun != null && noticeKindOf(lastRun) == NoticeKind.ERROR
+    PageHero(tone = if (failed) FolioTone.PROBLEM else FolioTone.ACCENT) {
+        HeroWords(
+            stringResource(
+                when {
+                    failed -> R.string.backup_hero_failed
+                    scheduleEnabled -> R.string.backup_hero_on
+                    else -> R.string.backup_hero_off
+                },
+            ),
+            lastRun ?: stringResource(R.string.backup_hero_none),
+        )
     }
 }
 

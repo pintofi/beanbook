@@ -32,6 +32,8 @@
             android:id="@+id/widget_rule"
             android:layout_width="2dp"
             android:layout_height="match_parent"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="20dp"
             android:scaleType="fitXY"
             android:importantForAccessibility="no"
             android:src="@drawable/widget_rule" />
@@ -62,15 +64,36 @@
                     android:text=""
                     android:textColor="@color/widget_label" />
 
-                <TextView
-                    android:id="@+id/widget_add"
+                <!-- The shaped ground is drawn smaller than the target, which stays 44 by 40. -->
+                <FrameLayout
                     android:layout_width="44dp"
                     android:layout_height="40dp"
-                    android:gravity="center"
-                    android:text="+"
-                    android:textSize="22sp"
-                    android:contentDescription="@string/add_an_entry"
-                    android:textColor="@color/widget_rule" />
+                    android:layout_marginEnd="4dp"
+                    android:layout_marginRight="4dp">
+
+                    <ImageView
+                        android:id="@+id/widget_add_ground"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_gravity="center"
+                        android:scaleType="fitXY"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/widget_add_ground" />
+
+                    <TextView
+                        android:id="@+id/widget_add"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="+"
+                        android:textSize="22sp"
+                        android:autoSizeTextType="uniform"
+                        android:autoSizeMinTextSize="12sp"
+                        android:autoSizeMaxTextSize="22sp"
+                        android:contentDescription="@string/add_an_entry"
+                        android:textColor="@color/widget_on_rule" />
+                </FrameLayout>
             </LinearLayout>
 
             <!-- The figure shrinks to the height it has, and the footnote keeps to one line:
@@ -94,6 +117,41 @@
                 android:fontFamily="monospace"
                 android:text="—"
                 android:textColor="@color/widget_value" />
+
+            <!-- The same figure on one larger line, shown by the renderer instead of the one above on a widget
+                 with the room, when the whole figure fits. -->
+            <TextView
+                android:id="@+id/widget_value_large"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:paddingEnd="12dp"
+                android:paddingRight="12dp"
+                android:gravity="bottom"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:textSize="36sp"
+                android:autoSizeTextType="uniform"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeMaxTextSize="36sp"
+                android:autoSizeStepGranularity="1sp"
+                android:fontFamily="monospace"
+                android:text="—"
+                android:textColor="@color/widget_value"
+                android:visibility="gone" />
+
+            <!-- The double rule a bookkeeper draws under a total: net worth only, where there is room. -->
+            <ImageView
+                android:id="@+id/widget_total_rule"
+                android:layout_width="match_parent"
+                android:layout_height="5dp"
+                android:layout_marginBottom="8dp"
+                android:layout_marginEnd="12dp"
+                android:layout_marginRight="12dp"
+                android:scaleType="fitXY"
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_total_rule"
+                android:visibility="gone" />
 
             <!-- Units, At cost, Market value: the same three choices as Home, Journal and Balances,
                  on the widget itself. Selecting one changes this widget only. Hidden by the renderer on

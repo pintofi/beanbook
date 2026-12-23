@@ -5,6 +5,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -108,30 +109,19 @@ object BeanbookShape {
      */
     object Folio {
         private val outer = CornerSize(24.dp)
-        private val seam = CornerSize(4.dp)
 
         /** A group of one row. */
         val single: RoundedCornerShape = RoundedCornerShape(outer)
-        val top: RoundedCornerShape = RoundedCornerShape(
-            topStart = outer,
-            topEnd = outer,
-            bottomStart = seam,
-            bottomEnd = seam,
-        )
-        val middle: RoundedCornerShape = RoundedCornerShape(seam)
-        val bottom: RoundedCornerShape = RoundedCornerShape(
-            topStart = seam,
-            topEnd = seam,
-            bottomStart = outer,
-            bottomEnd = outer,
-        )
 
-        /** The shape for the row at [index] of [count]. */
-        fun at(index: Int, count: Int): RoundedCornerShape = when {
-            count <= 1 -> single
-            index == 0 -> top
-            index == count - 1 -> bottom
-            else -> middle
+        /** The corners where two rows meet, at rest and while the row is pressed. */
+        val seam: Dp = 4.dp
+        val seamPressed: Dp = 16.dp
+
+        /** The shape for the row at [index] of [count], with [inner] corners where it meets another row. */
+        fun at(index: Int, count: Int, inner: Dp = seam): RoundedCornerShape {
+            val top = if (index == 0) outer else CornerSize(inner)
+            val bottom = if (index >= count - 1) outer else CornerSize(inner)
+            return RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
         }
     }
 

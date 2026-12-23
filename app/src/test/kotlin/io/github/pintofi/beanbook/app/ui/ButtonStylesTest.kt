@@ -25,6 +25,7 @@ class ButtonStylesTest {
         "ui/QuickAddScreen.kt" to "the quiet repeated Tag, Link and Detail actions on New entry",
         "ui/onboarding/OnboardingFlow.kt" to "Create with defaults, beside the filled Set it up",
         "ui/PluginsScreen.kt" to "Install and Update, repeated down a list",
+        "ui/DocumentsScreen.kt" to "View, repeated down the list of documents",
     )
 
     private val others = listOf("FilledTonalButton(", "ElevatedButton(", "TextButton(", "SecondaryButton")

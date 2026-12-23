@@ -70,8 +70,8 @@ class WidgetThemeTest {
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bitmap))
         save(bitmap, name)
-        // A pixel of blank paper, near the bottom right: the label, value and rule are on the left.
-        val paper = bitmap.getPixel(width - 24, height - 24)
+        // A pixel of blank ground: under the footnote, and clear of the rounded corner on any screen.
+        val paper = bitmap.getPixel(width - (40 * density).toInt(), height - (6 * density).toInt())
         return paper to root.findViewById<TextView>(R.id.widget_value).currentTextColor
     }
 
@@ -110,8 +110,8 @@ class WidgetThemeTest {
         draw(night = true, name = "widget-dynamic-night")
         assertNotEquals("paper ignored dynamic colour", own.first, dynamic.first)
         assertEquals(
-            "paper is not the system's neutral surface",
-            context.getColor(android.R.color.system_neutral1_10), dynamic.first,
+            "the net worth ground is not the system's accent",
+            context.getColor(android.R.color.system_accent1_100), dynamic.first,
         )
     }
 

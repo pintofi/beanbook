@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -350,10 +351,21 @@ private fun ReviewBody(
         ) {
             onAddPage?.let { OutlinedButton(
                 onClick = it,
+                modifier = Modifier.align(Alignment.CenterVertically),
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.add_page)) } }
-            Button(onClick = onDone, shapes = ButtonDefaults.shapes()) {
-                Text(if (pages.size == 1) "Finish with 1 page" else "Finish with ${pages.size} pages")
+            // The page's main action, so it is Material's medium size; a minimum, so large text still fits.
+            val medium = ButtonDefaults.MediumContainerHeight
+            Button(
+                onClick = onDone,
+                modifier = Modifier.heightIn(min = medium),
+                shapes = ButtonDefaults.shapesFor(medium),
+                contentPadding = ButtonDefaults.contentPaddingFor(medium),
+            ) {
+                Text(
+                    if (pages.size == 1) "Finish with 1 page" else "Finish with ${pages.size} pages",
+                    style = ButtonDefaults.textStyleFor(medium),
+                )
             }
         }
     }

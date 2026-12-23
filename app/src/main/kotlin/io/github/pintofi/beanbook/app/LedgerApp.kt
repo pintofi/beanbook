@@ -491,6 +491,14 @@ internal fun LedgerApp(
         }
         if (!onHome || (errorCount ?: 0) > 0) stampShowing = false
     }
+    val largeTitle = if (hasLargeTitle(selected, adding, moreSection)) {
+        // Keyed by page, so a page opens with its title at full size.
+        androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+            androidx.compose.runtime.key(moreSection) { androidx.compose.material3.rememberTopAppBarState() },
+        )
+    } else {
+        null
+    }
     Scaffold(
         // The keyboard is handled once, here, for every screen inside. Each form used
         // to apply `imePadding()` itself while the Scaffold went on reserving space for a
@@ -521,6 +529,7 @@ internal fun LedgerApp(
                 adding = adding,
                 editing = adding && editSession != null,
                 help = helpLink(selected, moreSection.takeIf { selected == Surface.MORE }, adding),
+                largeTitle = largeTitle,
                 onBack = { if (adding) leavingAdd { adding = false } else openSection(null) },
                 onSwitchProject = {
                     goTo(Surface.MORE)
@@ -569,7 +578,8 @@ internal fun LedgerApp(
         Column(
             modifier = Modifier
                 .padding(padding)
-                .nestedScroll(actionScroll),
+                .nestedScroll(actionScroll)
+                .then(largeTitle?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
         ) {
             // The banner makes room for itself rather than appearing in place, so the page
             // under it is pushed down by something arriving instead of being covered by

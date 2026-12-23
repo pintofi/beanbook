@@ -214,6 +214,8 @@ class ScannerScreenTest {
         compose.onNodeWithContentDescription("Photo size: ${first.label}").performClick()
         // Every size the system lists is in the menu, with its pixels, and none that it does not.
         offered.forEach { compose.onNodeWithText(it.label, substring = true).assertIsDisplayed() }
+        // The size in use is the selected item.
+        compose.onNodeWithText(first.label, substring = true).assertIsSelected()
         val other = offered.first { it.key != first.key }
         compose.onNodeWithText(other.label, substring = true).performClick()
         compose.onNodeWithContentDescription("Photo size: ${other.label}").assertIsDisplayed()

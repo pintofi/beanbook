@@ -31,6 +31,11 @@ internal data class WidgetPalette(
     /** The chosen segment: the app's sage container, with [segmentOnText] on it. */
     val segmentOn: Int,
     val segmentOnText: Int,
+    /** What is written on [rule] where it is a fill, as behind the + button. */
+    val onRule: Int = value,
+    /** The accent ground a net worth widget stands on, as the net worth cover on Home does, and its text. */
+    val hero: Int = paper,
+    val onHero: Int = value,
     /**
      * The same colours for dark, when the launcher is to pick between light and dark itself
      * (Android 14 and later), so a change of the system's setting shows without a redraw. Null where
@@ -38,6 +43,20 @@ internal data class WidgetPalette(
      */
     val night: WidgetPalette? = null,
 ) {
+
+    /**
+     * These colours on the accent ground, for net worth. The chosen segment takes the accent itself: the
+     * sage it has on paper is nearly the ground's own colour.
+     */
+    fun onAccent(): WidgetPalette = copy(
+        paper = hero,
+        label = onHero,
+        value = onHero,
+        footnote = onHero,
+        segmentOn = rule,
+        segmentOnText = onRule,
+        night = night?.onAccent(),
+    )
 
     companion object {
 
@@ -81,6 +100,7 @@ internal data class WidgetPalette(
             } else {
                 accent.swatch(dark).toArgb()
             }
+            val tones = if (dark) accent.dark else accent.light
             val base = if (dark) {
                 WidgetPalette(
                     // AMOLED is black paper in the app, and the widget follows it.
@@ -105,7 +125,13 @@ internal data class WidgetPalette(
                     segmentOnText = 0xFF05201C.toInt(),
                 )
             }
-            if (dynamic == null) return base
+            if (dynamic == null) {
+                return base.copy(
+                    onRule = tones.onPrimary.toArgb(),
+                    hero = tones.primaryContainer.toArgb(),
+                    onHero = tones.onPrimaryContainer.toArgb(),
+                )
+            }
             fun pick(light: Int, night: Int) = dynamic(if (dark) night else light)
             return base.copy(
                 paper = if (black) BLACK else pick(
@@ -117,6 +143,9 @@ internal data class WidgetPalette(
                 segment = pick(android.R.color.system_neutral1_100, android.R.color.system_neutral1_800),
                 segmentOn = pick(android.R.color.system_accent2_100, android.R.color.system_accent2_700),
                 segmentOnText = pick(android.R.color.system_accent2_900, android.R.color.system_accent2_100),
+                onRule = pick(android.R.color.system_accent1_0, android.R.color.system_accent1_800),
+                hero = pick(android.R.color.system_accent1_100, android.R.color.system_accent1_700),
+                onHero = pick(android.R.color.system_accent1_900, android.R.color.system_accent1_100),
             )
         }
 

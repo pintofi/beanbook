@@ -23,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.DriveFolderUpload
 import androidx.compose.material.icons.outlined.Edit
@@ -34,7 +33,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -119,48 +117,26 @@ fun ProjectPickerScreen(
             busyMessage?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
 
             FolioHeading("Your ledgers")
+            // Rename, export and delete are the rare choices, so they are in a menu; deleting asks first.
+            val menu: @Composable (ProjectSummary) -> Unit = { project ->
+                LedgerMenu(
+                    project,
+                    onRename = { pendingRename = project },
+                    onExport = onExport.takeIf { project.id == activeId },
+                    onDelete = { pendingDelete = project },
+                )
+            }
+            projects.firstOrNull { it.id == activeId }?.let { OpenLedgerHero(it, onOpen) { menu(it) } }
             FolioGroup {
-                projects.forEach { project ->
+                projects.filter { it.id != activeId }.forEach { project ->
                     item {
-                        val open = project.id == activeId
                         FolioRow(
                             title = project.title,
-                            detail = if (open) "Open now · ${project.describe()}" else project.describe(),
-                            icon = if (open) Icons.Filled.FolderOpen else Icons.Outlined.Folder,
-                            tone = if (open) FolioTone.ACCENT else FolioTone.PLAIN,
+                            detail = project.describe(),
+                            icon = Icons.Outlined.Folder,
                             onClick = { onOpen(project.id) },
-                            describe = "Open ${project.title}, ${project.describe()}" +
-                                if (open) ". This is the open ledger" else "",
-                        ) {
-                            // An icon, not a second text button of the same weight as the row's
-                            // own action (audit): deleting is the rare choice, and it asks first.
-                            IconButton(
-                                onClick = { pendingRename = project },
-                                modifier = Modifier.semantics {
-                                    contentDescription = "Rename ${project.title}"
-                                },
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Edit,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            IconButton(
-                                onClick = { pendingDelete = project },
-                                modifier = Modifier.semantics {
-                                    contentDescription = "Delete ${project.title}"
-                                },
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Delete,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
+                            describe = "Open ${project.title}, ${project.describe()}",
+                        ) { menu(project) }
                     }
                 }
             }
@@ -211,23 +187,6 @@ fun ProjectPickerScreen(
             }
 
             TrashSection(trash)
-
-            if (activeId != null) {
-                FolioHeading("The open ledger")
-                FolioGroup {
-                    item {
-                        FolioRow(
-                            title = stringResource(R.string.export_a_copy),
-                            detail = "The ledger, everything it includes, and its documents, written " +
-                                "into a folder you choose. A copy taken now; Mirror is the one that " +
-                                "stays in step.",
-                            icon = Icons.Outlined.Output,
-                            onClick = onExport,
-                            describe = "Export a copy of the open ledger to a folder",
-                        )
-                    }
-                }
-            }
         }
     }
 
@@ -276,6 +235,58 @@ fun ProjectPickerScreen(
     }
 }
 
+/** The open ledger as the page's subject, with its menu. */
+@Composable
+private fun OpenLedgerHero(project: ProjectSummary, onOpen: (String) -> Unit, menu: @Composable () -> Unit) {
+    PageHero {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(role = Role.Button) { onOpen(project.id) }
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = "Open ${project.title}, ${project.describe()}. This is the open ledger"
+                    },
+            ) {
+                Text(stringResource(R.string.ledger_open_now), style = MaterialTheme.typography.labelLarge)
+                HeroWords(project.title, project.describe())
+            }
+            menu()
+        }
+    }
+}
+
+/** What can be done to a ledger besides opening it. [onExport] is null for one that is not open. */
+@Composable
+private fun LedgerMenu(
+    project: ProjectSummary,
+    onRename: () -> Unit,
+    onExport: (() -> Unit)?,
+    onDelete: () -> Unit,
+) {
+    OverflowMenu(
+        stringResource(R.string.files_actions_for, project.title),
+        listOfNotNull(
+            MenuAction(
+                stringResource(R.string.rename), "Rename ${project.title}", Icons.Outlined.Edit, onClick = onRename,
+            ),
+            onExport?.let {
+                MenuAction(
+                    stringResource(R.string.export_a_copy),
+                    stringResource(R.string.export_a_copy_describe),
+                    Icons.Outlined.Output,
+                    onClick = it,
+                )
+            },
+            MenuAction(
+                stringResource(R.string.delete), "Delete ${project.title}", Icons.Outlined.Delete,
+                removes = true, onClick = onDelete,
+            ),
+        ),
+    )
+}
+
 /** Asks for a project's new name. The folder, the id and everything keyed by them stay as they are. */
 @Composable
 private fun RenameDialog(project: ProjectSummary, onRename: (String) -> Unit, onDismiss: () -> Unit) {
@@ -314,34 +325,6 @@ private fun RenameDialog(project: ProjectSummary, onRename: (String) -> Unit, on
             shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.cancel)) } },
     )
-}
-
-/**
- * The mark, the name, and one sentence.
- *
- * The icon is rebuilt from its two layers rather than loaded, because `painterResource`
- * cannot take the `AdaptiveIconDrawable` that `@mipmap/ic_launcher` resolves to, and the
- * foreground is a 108dp drawable whose visible area is the central 72 — the same reason and
- * the same arithmetic as the About screen.
- */
-@Composable
-internal fun WelcomeHeader(mark: @Composable () -> Unit = { BeanbookMark(size = 72.dp) }) {
-    // Left-aligned, like every other page in the app. Centred type is what a marketing
-    // splash does; this is the first page of a ledger, and a ledger has a margin.
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(Measure.gap),
-    ) {
-        // In the theme's colours, so the first thing the app shows is in the palette of
-        // everything after it.
-        mark()
-        Text(stringResource(R.string.beanbook), style = MaterialTheme.typography.displaySmall)
-        Text(
-            stringResource(R.string.welcome_tagline),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
 }
 
 /**

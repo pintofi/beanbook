@@ -252,8 +252,8 @@ private fun DrawScope.drawCrop(
         val point = points[index]
         val held = (editor.holding as? CropHandle.Corner)?.corner == corner
         val grow = if (held) HELD_GROWTH else 1f
-        drawCircle(Color.Black.copy(alpha = 0.5f), radius = 7.dp.toPx() * grow, center = point)
-        drawCircle(if (held) ink else Color.White, radius = 5.dp.toPx() * grow, center = point)
+        drawCircle(Color.Black.copy(alpha = 0.5f), radius = (CORNER_DOT + 2).dp.toPx() * grow, center = point)
+        drawCircle(if (held) ink else Color.White, radius = CORNER_DOT.dp.toPx() * grow, center = point)
     }
     val held = editor.holding
     if (held != null && finger != null) drawLoupe(image, editor, layout, finger, held, ink)
@@ -408,7 +408,8 @@ private const val CANVAS_PADDING = 24
 /** A press within this of a handle holds it: a 48 dp target. */
 private const val TOUCH_RADIUS = 24
 private const val EDGE_PILL_LENGTH = 28
-private const val EDGE_PILL_THICKNESS = 6
+private const val EDGE_PILL_THICKNESS = 10
+private const val CORNER_DOT = 8
 private const val HELD_GROWTH = 1.25f
 private const val LOUPE_DIAMETER = 112
 private const val LOUPE_GAP = 40

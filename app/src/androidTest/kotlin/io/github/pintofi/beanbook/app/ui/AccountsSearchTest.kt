@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.core.domain.AccountBalance
@@ -105,6 +106,21 @@ class AccountsSearchTest {
 
         assertTrue("form $form above search $search", form < search)
         assertTrue("search $search above the first group $assets", search < assets)
+    }
+
+    @Test fun theFormIsFoldedOnceAnAccountIsOpenAndKeepsWhatWasTyped() {
+        showEditable()
+        val heading = compose.onNodeWithText("Open an account")
+        compose.onNodeWithText("Name under Assets").assertDoesNotExist()
+
+        heading.performClick()
+        compose.onNodeWithText("Name under Assets").performTextInput("Savings")
+        heading.performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Name under Assets").assertDoesNotExist()
+
+        heading.performClick()
+        compose.onNodeWithText("Name under Assets").assertTextContains("Savings")
     }
 
     @Test fun aGroupCollapsesAndOpensAgainAndSaysWhichItIs() {

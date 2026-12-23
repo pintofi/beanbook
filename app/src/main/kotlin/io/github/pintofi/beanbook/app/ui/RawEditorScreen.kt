@@ -337,6 +337,7 @@ private fun Editor(
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             // The same arrow as the section top bar, for the same act. It carries its own
             // description because there is no longer a label to supply one, and it says
@@ -354,9 +355,9 @@ private fun Editor(
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 2,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(top = 14.dp),
+                modifier = Modifier.weight(1f),
             )
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 val findCd = stringResource(R.string.find_in_file)
                 IconButton(
                     onClick = { finding = !finding },
@@ -371,7 +372,8 @@ private fun Editor(
                 ) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) }
                 Button(
                     onClick = { if (newErrors) confirmingSave = true else onSave() },
-                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier.heightIn(min = ButtonDefaults.MediumContainerHeight),
+                    shapes = ButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
                 ) {
                     Text(stringResource(R.string.save), maxLines = 1, softWrap = false)
                 }

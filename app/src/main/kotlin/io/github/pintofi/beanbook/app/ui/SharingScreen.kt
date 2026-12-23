@@ -1,14 +1,11 @@
 package io.github.pintofi.beanbook.app.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Key
@@ -18,7 +15,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -29,9 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,7 +33,6 @@ import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.sharing.ShareAccess
 import io.github.pintofi.beanbook.app.sharing.SharingStatus
-import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 import kotlinx.coroutines.Dispatchers
@@ -111,21 +104,8 @@ fun SharingScreen(modifier: Modifier = Modifier) {
         // While sharing, the address is the subject of the page: large, selectable, first.
         (status as? SharingStatus.On)?.let { current ->
             FolioHeading("Open this address on the other device")
-            FolioGroup {
-                item {
-                    FolioBody {
-                        SelectionContainer {
-                            Text(
-                                current.address,
-                                style = LedgerType.figure.copy(
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Start,
-                                ),
-                            )
-                        }
-                        StatusLine("Sharing. Stops when you tap Stop sharing, or from the notification.")
-                    }
-                }
-            }
+            AddressHero(current.address)
+            StatusLine("Sharing. Stops when you tap Stop sharing, or from the notification.")
         }
 
         FolioHeading("Sign-in")
@@ -195,9 +175,9 @@ fun SharingScreen(modifier: Modifier = Modifier) {
 
         if (status is SharingStatus.Off || status is SharingStatus.Failed) {
             FolioHeading("Access")
-            FolioGroup {
+            FolioGroup(Modifier.selectableGroup()) {
                 item {
-                    AccessChoice(
+                    FolioRadioRow(
                         selected = access == ShareAccess.READ_ONLY,
                         title = stringResource(R.string.read_only),
                         detail = "The other device can look and search. Nothing can be changed from it.",
@@ -205,7 +185,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                     )
                 }
                 item {
-                    AccessChoice(
+                    FolioRadioRow(
                         selected = access == ShareAccess.CAN_EDIT,
                         title = stringResource(R.string.can_edit),
                         detail = stringResource(R.string.sharing_can_edit_detail),
@@ -263,27 +243,6 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                 stringResource(R.string.cancel),
             ) } },
         )
-    }
-}
-
-@Composable
-private fun AccessChoice(selected: Boolean, title: String, detail: String, onSelect: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
-            .padding(horizontal = Measure.tight, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Column {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                detail,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }
 

@@ -4,14 +4,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -82,13 +88,24 @@ fun SaveToMenu(targets: SaveTargets, kind: String, open: Boolean, onDismiss: () 
     var naming by rememberSaveable { mutableStateOf(false) }
     val default = targets.defaultFor(kind)
     DropdownMenu(expanded = open, onDismissRequest = onDismiss) {
-        DropdownMenuItem(
-            text = { Text("Default" + (default?.let { " · $it" }.orEmpty())) },
+        val tick: @Composable () -> Unit = { Icon(Icons.Filled.Check, contentDescription = null) }
+        SelectableDropdownMenuItem(
+            selected = targets.selected == null,
             onClick = { onDismiss(); targets.onSelect(null) },
+            text = { Text("Default" + (default?.let { " · $it" }.orEmpty())) },
+            shapes = MenuDefaults.itemShapes(),
+            selectedLeadingIcon = tick,
         )
         targets.files.forEach { file ->
-            DropdownMenuItem(text = { Text(file) }, onClick = { onDismiss(); targets.onSelect(file) })
+            SelectableDropdownMenuItem(
+                selected = targets.selected == file,
+                onClick = { onDismiss(); targets.onSelect(file) },
+                text = { Text(file) },
+                shapes = MenuDefaults.itemShapes(),
+                selectedLeadingIcon = tick,
+            )
         }
+        HorizontalDivider()
         DropdownMenuItem(text = { Text(
             stringResource(R.string.new_file),
         ) }, onClick = { onDismiss(); naming = true })

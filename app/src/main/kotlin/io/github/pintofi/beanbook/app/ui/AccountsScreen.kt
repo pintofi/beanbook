@@ -2,7 +2,6 @@ package io.github.pintofi.beanbook.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,8 +14,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -25,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,24 +86,40 @@ fun AccountsScreen(
     // killed process, and is not a preference. One text with a line per group, because a set does not save.
     var collapsedGroups by rememberSaveable(projectKey) { mutableStateOf("") }
     var opening by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // Null until the person opens or closes the form: with no account yet, opening one is what the page is for.
+    var formChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val formShown = formChoice ?: accounts.all { it.isClosed }
+    // Keeps what was typed while the form is folded away.
+    val formState = rememberSaveableStateHolder()
     val collapsed = collapsedGroups.split('\n').filter { it.isNotEmpty() }.toSet()
     val (closed, open) = accounts.filter { it.matchesQuery(query) }.partition { it.isClosed }
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FolioPage(modifier = Modifier.readableMeasureCentred()) {
             // While an account is being opened the answer is beside the button that asked, where it cannot be
             // scrolled out of sight; success is said by the Undo bar.
-            if (!opening) {
+            if (!opening || !formShown) {
                 message?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
             }
 
             // Opening an account comes first, then the search, then the accounts by kind.
             if (onSave != null) {
-                FolioHeading("Open an account")
-                FolioGroup {
-                    item {
-                        FolioBody {
-                            OpenAccountForm(names, accounts.map { it.name }, today, onSave, message, opening) {
-                                opening = it
+                FolioToggleHeading(
+                    text = "Open an account",
+                    count = "",
+                    expanded = formShown,
+                    onToggle = { formChoice = !formShown },
+                )
+                LedgerReveal(visible = formShown, label = "open an account") {
+                    formState.SaveableStateProvider("form") {
+                        FolioGroup {
+                            item {
+                                FolioBody {
+                                    OpenAccountForm(names, accounts.map { it.name }, today, onSave, message, opening) {
+                                        opening = it
+                                        // Opening the first account must not fold the form before it has answered.
+                                        formChoice = true
+                                    }
+                                }
                             }
                         }
                     }
@@ -371,13 +385,16 @@ private fun OpenAccountForm(
             onOpening(false)
         }
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        names.roots.forEach { FilterChip(
-            selected = root == it,
-            onClick = { root = it },
-            label = { Text(it) },
-            shapes = FilterChipDefaults.shapes(),
-        ) }
+    // Three to a row, so the names stay whole on a phone; no tick, which would take their room.
+    names.roots.chunked(3).forEach { few ->
+        ConnectedChoiceRow(
+            options = few,
+            selected = root,
+            onSelect = { root = it },
+            label = { it },
+            showCheck = false,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
     OutlinedTextField(
         value = typed,

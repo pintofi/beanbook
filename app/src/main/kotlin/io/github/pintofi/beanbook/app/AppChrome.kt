@@ -129,7 +129,21 @@ internal fun LedgerTopBar(
     healthy: Boolean = health?.contains("no errors") == true,
     /** The guide page for what is on screen, or null where there is none. */
     help: io.github.pintofi.beanbook.app.about.HelpLink? = null,
+    /** Set on a page whose name is set large and folds into the bar as the page scrolls ([hasLargeTitle]). */
+    largeTitle: androidx.compose.material3.TopAppBarScrollBehavior? = null,
 ) {
+    if (largeTitle != null) {
+        val ledger = listOfNotNull(projectName, health).joinToString(" · ")
+        LargeTitleBar(sectionTitle, ledger, onBack, help, largeTitle) {
+            val switch = "Switch ledger. Currently open: $projectName"
+            IconButton(
+                onClick = onSwitchProject,
+                modifier = Modifier.semantics { contentDescription = switch },
+                shapes = IconButtonDefaults.shapes(),
+            ) { Icon(Icons.Filled.ExpandMore, contentDescription = null) }
+        }
+        return
+    }
     androidx.compose.material3.TopAppBar(
         // The band: a tint one step off the paper, so the chrome reads as a strip laid over
         // the page rather than as more page. The rule below starts here and continues
@@ -247,19 +261,55 @@ internal fun LedgerTopBar(
 
                     // An arrow, which is what a person expects in this corner. AutoMirrored,
                     // so it points the other way in a right-to-left layout.
-                    NavigationAffordance.BACK -> IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.semantics { contentDescription = "Back to More" },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
+                    NavigationAffordance.BACK -> BackToMore(onBack)
 
                     NavigationAffordance.NONE -> Unit
                 }
             }
         },
         actions = { help?.let { HelpAction(it) } },
+    )
+}
+
+@Composable
+private fun BackToMore(onBack: () -> Unit) {
+    IconButton(
+        onClick = onBack,
+        modifier = Modifier.semantics { contentDescription = "Back to More" },
+        shapes = IconButtonDefaults.shapes(),
+    ) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+    }
+}
+
+/** The bar of More itself, with the open [ledger] under the title, and of the More pages that are read. */
+@Composable
+private fun LargeTitleBar(
+    sectionTitle: String?,
+    ledger: String,
+    onBack: () -> Unit,
+    help: io.github.pintofi.beanbook.app.about.HelpLink?,
+    scrollBehavior: androidx.compose.material3.TopAppBarScrollBehavior,
+    /** Offered on More itself, where the bar is the only way to switch without opening Ledgers. */
+    switcher: @Composable () -> Unit,
+) {
+    val band = MaterialTheme.colorScheme.surfaceContainerLow
+    val oneLine: @Composable (String) -> Unit = {
+        Text(it, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
+    androidx.compose.material3.MediumFlexibleTopAppBar(
+        title = { oneLine(sectionTitle ?: io.github.pintofi.beanbook.app.Surface.MORE.label) },
+        subtitle = if (sectionTitle == null) ({ oneLine(ledger) }) else null,
+        navigationIcon = { if (sectionTitle != null) BackToMore(onBack) },
+        actions = {
+            if (sectionTitle == null) switcher()
+            help?.let { HelpAction(it) }
+        },
+        colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+            containerColor = band,
+            scrolledContainerColor = band,
+        ),
+        scrollBehavior = scrollBehavior,
     )
 }
 
@@ -579,19 +629,28 @@ internal fun LoadingOrError(
                     Text(headline, style = MaterialTheme.typography.titleSmall)
                     Text(detail, style = MaterialTheme.typography.bodyMedium)
                 }
-                androidx.compose.material3.Button(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
+                androidx.compose.material3.Button(
+                    onClick = onRetry,
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.try_again)) }
             }
             else -> {
-                // A rule filling, rather than a spinner: the mark the rest of the app uses to
-                // say "this is the ledger", drawn while there is not a ledger yet.
-                // Still when animations are off (LedgerProgressRule): the audit found this bar
-                // sliding regardless.
-                io.github.pintofi.beanbook.app.ui.LedgerProgressRule()
-                Text(
-                    "Reading your ledger…",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                // The page has nothing else on it, so the wait is the page's subject. A ledger
+                // already on screen keeps the flat rule (LedgerProgressRule).
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = Measure.chapter),
+                    verticalArrangement = Arrangement.spacedBy(Measure.gutter),
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                ) {
+                    io.github.pintofi.beanbook.app.ui.PageLoadingIndicator()
+                    Text(
+                        // Starting is the engine coming up; after it, Beancount reads the files.
+                        stringResource(
+                            if (status is EngineStatus.Starting) R.string.engine_starting else R.string.engine_reading,
+                        ),
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                    )
+                }
             }
         }
     }

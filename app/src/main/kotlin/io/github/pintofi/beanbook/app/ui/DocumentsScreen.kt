@@ -7,28 +7,42 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SecondaryTabRow
-import androidx.compose.material3.Tab
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -165,23 +179,19 @@ fun DocumentsScreen(
         // Two jobs, kept apart. Beyond being what the user asked for, it is what keeps the
         // camera unbound while somebody is only tidying up: CameraPane below is reached only
         // in ADD, so ORGANIZE never opens the device.
-        // SecondaryTabRow, not PrimaryTabRow: plain `TabRow` is deprecated in favour of
-        // both, and the secondary one keeps the indicator these tabs already had. The
-        // primary variant draws a wider, rounded indicator, which would be a visual
-        // change smuggled in under a deprecation fix.
-        SecondaryTabRow(selectedTabIndex = shownMode.ordinal) {
-            DocumentsMode.entries.forEach { entry ->
-                Tab(
-                    selected = shownMode == entry,
-                    onClick = { showMode(entry) },
-                    text = { Text(entry.label) },
-                )
-            }
-        }
+        ConnectedChoiceRow(
+            options = DocumentsMode.entries,
+            selected = shownMode,
+            onSelect = { showMode(it) },
+            label = { it.label },
+            // Two choices with the colour to tell them apart; a tick would break "Organize" at large text.
+            showCheck = false,
+        )
 
         if (shownMode == DocumentsMode.ADD) {
         Text(stringResource(R.string.attach_a_document), style = MaterialTheme.typography.titleMedium)
 
+        val attachFile = { pickFile.launch(arrayOf("application/pdf", "image/*")) }
         if (!granted) {
             // Asked for at the moment it is needed, with the reason, rather than at first
             // launch: nothing else in this app needs the camera.
@@ -192,23 +202,23 @@ fun DocumentsScreen(
             Button(onClick = { askForCamera.launch(Manifest.permission.CAMERA) }, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.allow_the_camera))
             }
+            // In the open here, not in a menu: without the camera this is the only way in.
+            val attach = stringResource(R.string.attach_file_from_phone)
+            OutlinedButton(
+                onClick = attachFile,
+                modifier = Modifier.semantics { contentDescription = attach },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.attach_a_file)) }
         } else {
             // Opens the fullscreen scanner rather than embedding a viewfinder in the form.
             // The camera is the whole job once you are in it, and a preview boxed between a
             // heading and a page list is neither a good viewfinder nor a good form.
-            Button(
-                onClick = capture.onStartScanning,
-                modifier = Modifier.semantics {
-                    contentDescription = "Open the scanner and photograph pages"
-                },
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(if (capture.pages.isEmpty) "Scan pages" else "Scan more pages") }
+            ScanSplitButton(
+                label = if (capture.pages.isEmpty) "Scan pages" else "Scan more pages",
+                onScan = capture.onStartScanning,
+                onAttachFile = attachFile,
+            )
         }
-        OutlinedButton(
-            onClick = { pickFile.launch(arrayOf("application/pdf", "image/*")) },
-            modifier = Modifier.semantics { contentDescription = "Attach a file from this phone" },
-            shapes = ButtonDefaults.shapes(),
-        ) { Text(stringResource(R.string.attach_a_file)) }
 
         val pictures by capture.attachedPictures.collectAsState()
         var openLastPage by remember { mutableStateOf(false) }
@@ -318,7 +328,7 @@ fun DocumentsScreen(
         if (shownMode == DocumentsMode.ORGANIZE && documents.isEmpty()) {
             EmptyState(
                 title = stringResource(R.string.no_documents_yet),
-                detail = "Scan a receipt or attach a file on the Add tab to file it under an account.",
+                detail = "Scan a receipt or attach a file under Add to file it under an account.",
                 art = EmptyArt.RECEIPT,
             )
         }
@@ -411,7 +421,7 @@ fun DocumentsScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             if (fileForDocument != null && row.status != DocumentStatus.MISSING) {
-                                OutlinedButton(
+                                FilledTonalButton(
                                     onClick = { viewing = path },
                                     modifier = Modifier.semantics {
                                         contentDescription = "View $path"
@@ -419,55 +429,12 @@ fun DocumentsScreen(
                                     shapes = ButtonDefaults.shapes(),
                                 ) { Text(stringResource(R.string.view)) }
                             }
-                            OutlinedButton(
-                                onClick = { onShare(path) },
-                                modifier = Modifier.semantics {
-                                    contentDescription = "Share $path"
-                                },
-                                shapes = ButtonDefaults.shapes(),
-                            ) { Text(stringResource(R.string.share)) }
-                            // Two separate actions, deliberately worded differently: one
-                            // removes the reference, the other removes the file.
-                            // "File" and "Refile" are different acts: one gives a document
-                            // its first directive, the other moves the one it has.
-                            val unfiled = !row.linked
-                            OutlinedButton(
-                                onClick = { refiling = row },
-                                modifier = Modifier.semantics {
-                                    contentDescription = if (unfiled) {
-                                        "File $path under an account"
-                                    } else {
-                                        "File $path under a different account"
-                                    }
-                                },
-                                shapes = ButtonDefaults.shapes(),
-                            ) { Text(if (unfiled) "File" else "Refile") }
-                            // Each removal is offered only where there is something to
-                            // remove: nothing refers to an unfiled document, and a missing
-                            // one has no file left. Showing them anyway would offer an
-                            // action whose only possible outcome is an error.
-                            // Anything the ledger says about this file counts as a link, not
-                            // just a `document` directive: an entry that attaches it as
-                            // `document:` metadata is a link too, and hiding Unlink for those
-                            // left a document listed as attached with no way to detach it.
-                            if (row.linked) {
-                                OutlinedButton(
-                                    onClick = { pendingRemoval = row to DocumentRemoval.UNLINK },
-                                    modifier = Modifier.semantics {
-                                        contentDescription = "Unlink $path from its entry"
-                                    },
-                                    shapes = ButtonDefaults.shapes(),
-                                ) { Text(stringResource(R.string.unlink)) }
-                            }
-                            if (row.status != DocumentStatus.MISSING) {
-                                OutlinedButton(
-                                    onClick = { pendingRemoval = row to DocumentRemoval.DELETE_FILE },
-                                    modifier = Modifier.semantics {
-                                        contentDescription = "Delete the file $path"
-                                    },
-                                    shapes = ButtonDefaults.shapes(),
-                                ) { Text(stringResource(R.string.delete_file)) }
-                            }
+                            DocumentMenu(
+                                row = row,
+                                onShare = { onShare(path) },
+                                onRefile = { refiling = row },
+                                onRemove = { pendingRemoval = row to it },
+                            )
                         }
                     }
                 }
@@ -633,6 +600,119 @@ fun DocumentsScreen(
                 ) { Text(stringResource(R.string.cancel)) }
             },
         )
+    }
+}
+
+/** Scans on the wide side; the narrow side opens the other way in, a file already on the phone. */
+@Composable
+private fun ScanSplitButton(label: String, onScan: () -> Unit, onAttachFile: () -> Unit) {
+    var choosing by remember { mutableStateOf(false) }
+    val more = stringResource(R.string.document_more_ways)
+    val attach = stringResource(R.string.attach_file_from_phone)
+    SplitButtonLayout(
+        leadingButton = {
+            SplitButtonDefaults.LeadingButton(
+                onClick = onScan,
+                modifier = Modifier.heightIn(min = 52.dp).semantics {
+                    contentDescription = "Open the scanner and photograph pages"
+                },
+            ) { Text(label) }
+        },
+        trailingButton = {
+            Box {
+                SplitButtonDefaults.TrailingButton(
+                    checked = choosing,
+                    onCheckedChange = { choosing = it },
+                    modifier = Modifier.heightIn(min = 52.dp).semantics { contentDescription = more },
+                ) { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) }
+                DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.attach_a_file)) },
+                        onClick = {
+                            choosing = false
+                            onAttachFile()
+                        },
+                        modifier = Modifier.semantics { contentDescription = attach },
+                    )
+                }
+            }
+        },
+    )
+}
+
+/**
+ * What can be done with a document besides reading it. Deleting the file is in a group of its own at the
+ * end, away from Unlink: one removes the reference, the other removes the file.
+ *
+ * Each removal is offered only where there is something to remove: nothing refers to an unfiled document,
+ * and a missing one has no file left. An entry that attaches the file as `document:` metadata is a link
+ * too, not just a `document` directive.
+ */
+@Composable
+private fun DocumentMenu(
+    row: DocumentRow,
+    onShare: () -> Unit,
+    onRefile: () -> Unit,
+    onRemove: (DocumentRemoval) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    val path = row.path
+    val more = stringResource(R.string.document_more_actions, path)
+    val hasFile = row.status != DocumentStatus.MISSING
+    val groups = if (hasFile) 2 else 1
+    fun choose(action: () -> Unit) {
+        open = false
+        action()
+    }
+    Box {
+        IconButton(
+            onClick = { open = true },
+            modifier = Modifier.semantics { contentDescription = more },
+            shapes = IconButtonDefaults.shapes(),
+        ) { Icon(Icons.Filled.MoreVert, contentDescription = null) }
+        DropdownMenuPopup(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, groups)) {
+                DropdownMenuItem(
+                    onClick = { choose(onShare) },
+                    text = { Text(stringResource(R.string.share)) },
+                    shape = MenuDefaults.leadingItemShape,
+                    modifier = Modifier.semantics { contentDescription = "Share $path" },
+                )
+                // "File" and "Refile" are different acts: one gives a document its first
+                // directive, the other moves the one it has.
+                DropdownMenuItem(
+                    onClick = { choose(onRefile) },
+                    text = { Text(if (row.linked) "Refile" else "File") },
+                    shape = if (row.linked) MenuDefaults.middleItemShape else MenuDefaults.trailingItemShape,
+                    modifier = Modifier.semantics {
+                        contentDescription = if (row.linked) {
+                            "File $path under a different account"
+                        } else {
+                            "File $path under an account"
+                        }
+                    },
+                )
+                if (row.linked) {
+                    DropdownMenuItem(
+                        onClick = { choose { onRemove(DocumentRemoval.UNLINK) } },
+                        text = { Text(stringResource(R.string.unlink)) },
+                        shape = MenuDefaults.trailingItemShape,
+                        modifier = Modifier.semantics { contentDescription = "Unlink $path from its entry" },
+                    )
+                }
+            }
+            if (hasFile) {
+                Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+                DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, groups)) {
+                    DropdownMenuItem(
+                        onClick = { choose { onRemove(DocumentRemoval.DELETE_FILE) } },
+                        text = { Text(stringResource(R.string.delete_file)) },
+                        shape = MenuDefaults.standaloneItemShape,
+                        modifier = Modifier.semantics { contentDescription = "Delete the file $path" },
+                    )
+                }
+            }
+        }
     }
 }
 

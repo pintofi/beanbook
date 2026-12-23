@@ -130,25 +130,19 @@ fun RemoteScreen(
         when (status) {
             is EngineStatus.Starting ->
                 StatusLine("Connecting…", modifier = Modifier.padding(horizontal = Measure.indent))
-            is EngineStatus.Serving ->
-                Notice(NoticeTone.QUIET) {
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        StampMark(
-                            LedgerMark.CLEARED,
-                            decorative = true,
-                            modifier = Modifier.padding(end = Measure.snug),
-                        )
-                        Text(
-                            capabilities?.describe() ?: "Connected.",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
+            is EngineStatus.Serving -> {
+                val connected: @Composable () -> Unit = {
                     Text(
-                        "Reports come from this server; the Reports tab shows it.",
+                        capabilities?.describe() ?: "Connected.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        stringResource(R.string.remote_reports_from_server),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (savedAddress != null) AddressHero(savedAddress) { connected() } else PageHero { connected() }
+            }
             is EngineStatus.Failed ->
                 Notice(NoticeTone.PROBLEM) {
                     Text(status.message, style = MaterialTheme.typography.bodyMedium)

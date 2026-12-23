@@ -15,9 +15,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -87,7 +89,7 @@ fun <T> ConnectedChoiceRow(
         // A label may wrap between words, but never inside one: "Mar / ket / val / ue" is not a
         // label. When even the longest word does not fit its share of the row, as with three
         // choices at 200% text on a narrow phone, the segments stack, one to a line.
-        val stacked = maxLines == Int.MAX_VALUE && !wordsFit(options.map(label), maxWidth)
+        val stacked = maxLines == Int.MAX_VALUE && !wordsFit(options.map(label), maxWidth, showCheck)
         if (stacked) {
             Column(
                 modifier = Modifier.fillMaxWidth().selectableGroup(),
@@ -125,13 +127,14 @@ fun <T> ConnectedChoiceRow(
 
 /** Whether the longest word of every label fits its share of a row [width] wide, at the current text size. */
 @Composable
-private fun wordsFit(labels: List<String>, width: Dp): Boolean {
+private fun wordsFit(labels: List<String>, width: Dp, showCheck: Boolean): Boolean {
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.labelLarge
     val density = LocalDensity.current
-    return remember(labels, width, style, density) {
+    return remember(labels, width, showCheck, style, density) {
         val gaps = ButtonGroupDefaults.ConnectedSpaceBetween * (labels.size - 1)
-        val room = (width - gaps) / labels.size - ConnectedChoicePadding.horizontal() - CHECK_ROOM
+        val check = if (showCheck) CHECK_ROOM else 0.dp
+        val room = (width - gaps) / labels.size - ConnectedChoicePadding.horizontal() - check
         val share = with(density) { room.toPx() }
         labels.flatMap { it.split(' ') }.all { measurer.measure(it, style).size.width <= share }
     }
@@ -274,6 +277,45 @@ fun LedgerLoadingIndicator(
         }
     }
 }
+
+/**
+ * A whole page waiting: the loading indicator in its own accent container, over the words that say what
+ * is happening. Only for a page with nothing else on it. Still when animation is off, like
+ * [LedgerLoadingIndicator].
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun PageLoadingIndicator(modifier: Modifier = Modifier) {
+    val container = MaterialTheme.colorScheme.primaryContainer
+    val mark = MaterialTheme.colorScheme.onPrimaryContainer
+    if (LocalMotionEnabled.current) {
+        ContainedLoadingIndicator(
+            modifier = modifier.size(PAGE_INDICATOR_SIZE.dp),
+            containerColor = container,
+            indicatorColor = mark,
+        )
+    } else {
+        Box(
+            modifier = modifier.size(PAGE_INDICATOR_SIZE.dp).background(container, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { LedgerLoadingIndicator(color = mark) }
+    }
+}
+
+/** The soft shaped ground an empty state's drawing sits on. Decorative and still. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun ShapedGround(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val shape = MaterialShapes.Cookie9Sided.toShape()
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        // Wider than the drawing, and square, so the shape keeps its proportions.
+        Box(Modifier.size(GROUND_SIZE.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, shape))
+        content()
+    }
+}
+
+private const val PAGE_INDICATOR_SIZE = 72
+private const val GROUND_SIZE = 176
 
 /** Material's loading indicator container, in dp. */
 private const val LOADING_INDICATOR_SIZE = 48

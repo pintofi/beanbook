@@ -134,8 +134,8 @@ internal fun AboutSection(
             ) {
                 // The mark in the theme's own colours: it was fixed teal
                 // while the rest of the app wore the wallpaper's colour (device audit 2026-10-10).
-                io.github.pintofi.beanbook.app.ui.BeanbookMark(size = 72.dp)
-                Text(stringResource(R.string.beanbook), style = MaterialTheme.typography.headlineSmallEmphasized)
+                io.github.pintofi.beanbook.app.ui.BeanbookMark(size = 112.dp)
+                Text(stringResource(R.string.beanbook), style = MaterialTheme.typography.headlineLargeEmphasized)
                 Text(
                     "$version  ·  ${EditionFacts.NAME} edition",
                     style = MaterialTheme.typography.bodySmall,

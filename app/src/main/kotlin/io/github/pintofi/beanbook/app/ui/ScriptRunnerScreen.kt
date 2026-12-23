@@ -96,14 +96,18 @@ fun ScriptRunnerScreen(
             )
             WorkingBar()
             LiveTerminal(running)
-            OutlinedButton(
+            Button(
                 onClick = onCancel,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .semantics { contentDescription = "Cancel the running script" },
+                    .semantics { contentDescription = "Stop the running script" },
                 shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(R.string.cancel)) }
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.error,
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
+            ) { Text(stringResource(R.string.stop_script)) }
         } else {
             Button(
                 onClick = onPick,

@@ -20,10 +20,11 @@ class DrawnShapesTest {
         assertTrue(DrawnShapes.isDrawn(9002, tall))
     }
 
-    @Test fun `losing the basis row or moving to the lock screen is drawn`() {
+    @Test fun `losing the basis row, gaining room or moving to the lock screen is drawn`() {
         DrawnShapes.remember(9003, tall)
         assertFalse(DrawnShapes.isDrawn(9003, short))
         assertFalse(DrawnShapes.isDrawn(9003, lockScreen))
+        assertFalse(DrawnShapes.isDrawn(9003, tall.copy(roomy = true)))
     }
 
     @Test fun `each widget has its own shape, and a removed one is forgotten`() {
