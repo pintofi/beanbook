@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- An entry's page has a larger title and a floating bar with Clone and Edit, with Delete in its menu. ([#699])
 - Choice rows and switches give a light tick on Android 14 and later. ([#697])
 - Quiet actions such as Tag, Install and Create with defaults are tonal buttons. ([#698])
 - Home's search is an icon that opens a full-screen search. ([#699])

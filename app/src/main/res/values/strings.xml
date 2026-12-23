@@ -436,6 +436,10 @@
     <string name="payee_filter_note">Lists only entries whose payee contains this. Figures are worked out again from those entries.</string>
     <string name="search_entries">Search entries</string>
     <string name="close_search">Close search</string>
+    <string name="clone_describe">Clone this transaction into a new entry</string>
+    <string name="edit_describe">Edit this transaction</string>
+    <string name="delete_describe">Delete this transaction</string>
+    <string name="more_entry_actions">More actions for this entry</string>
     <string name="no_entries_match">No entries match</string>
     <string name="search_plugins">Search plugins</string>
     <string name="search_templates">Search templates</string>
