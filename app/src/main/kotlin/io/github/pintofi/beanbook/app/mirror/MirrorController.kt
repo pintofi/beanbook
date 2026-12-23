@@ -57,6 +57,8 @@ class MirrorController(
     private val writer: ProjectWriter,
     private val scope: CoroutineScope,
     private val settings: MirrorSettings,
+    /** The folder behind the chosen address. A test hands in a plain directory, which no picker can give it. */
+    private val openFolder: (Uri) -> DocumentFile? = { DocumentFile.fromTreeUri(context, it) },
 ) {
     private val state = MirrorState(workspace)
     private val pass = Mutex()
@@ -254,7 +256,7 @@ class MirrorController(
     }
 
     private suspend fun runPass(projectId: String, folderUri: Uri): MirrorPassOutcome {
-        val root = DocumentFile.fromTreeUri(context, folderUri)
+        val root = openFolder(folderUri)
             ?: error("that folder is no longer reachable")
         val projectDir = workspace.projectDir(projectId)
 
@@ -322,6 +324,7 @@ class MirrorController(
         refused += MirrorApply.each(plan.actions, { it.path }) { action ->
             when (action) {
                 is MirrorAction.PushOut -> {
+                    checkUnchangedThere(root, action.path, external[action.path])
                     write(root, action.path, File(projectDir, action.path).readBytes())
                     synced[action.path] = local.getValue(action.path)
                 }
@@ -351,6 +354,7 @@ class MirrorController(
                 is MirrorAction.DeleteThere -> {
                     // The record goes only when the file really did: a provider that refuses the delete
                     // leaves it there, and a record saying it is settled would hide that.
+                    checkUnchangedThere(root, action.path, external[action.path])
                     if (externalFiles[action.path]?.delete() != false) {
                         synced.remove(action.path)
                     } else {
@@ -468,7 +472,7 @@ class MirrorController(
             pass.withLock {
                 val outcome = withContext(Dispatchers.IO) {
                     runCatching {
-                        val root = DocumentFile.fromTreeUri(context, Uri.parse(folder))
+                        val root = openFolder(Uri.parse(folder))
                             ?: error("that folder is no longer reachable")
                         apply(projectId, root, path, seen, choice)
                     }
@@ -567,6 +571,15 @@ class MirrorController(
     private fun read(document: DocumentFile): ByteArray =
         context.contentResolver.openInputStream(document.uri)?.use { it.readBytes() }
             ?: error("could not read ${document.name}")
+
+    /**
+     * The folder's copy is read again just before it is sent over or removed: one changed since the pass compared
+     * it is left alone, and the next pass offers both versions.
+     */
+    private fun checkUnchangedThere(root: DocumentFile, path: String, compared: String?) {
+        val now = externals.findOne(root, path)?.let { hash(it) }
+        check(now == null || now == compared) { "it changed in your folder during the sync, so it was left as it is" }
+    }
 
     private fun write(root: DocumentFile, path: String, bytes: ByteArray) {
         val segments = path.split('/')
