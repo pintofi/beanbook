@@ -118,7 +118,7 @@ class FiltersAndBasisTest {
         }
         compose.onNodeWithContentDescription(filtersButton).performClick()
         compose.onNodeWithContentDescription("Filter by payee").performScrollTo().performTextInput("Corner")
-        compose.onNodeWithText("Done").performScrollTo().performClick()
+        compose.onNodeWithText("Done").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Payee: Corner").assertIsDisplayed()
         assert(shared.filter.payee == "Corner") { "the payee reached the filter as \"${shared.filter.payee}\"" }

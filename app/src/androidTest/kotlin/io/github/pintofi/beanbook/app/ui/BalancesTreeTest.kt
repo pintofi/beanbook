@@ -84,7 +84,7 @@ class BalancesTreeTest {
         render()
         compose.onNodeWithContentDescription("Filters: period, text, tags, amount and account").performClick()
         compose.onNodeWithContentDescription("Filter by account").performScrollTo().performTextInput("Savings")
-        compose.onNodeWithText("Done").performScrollTo().performClick()
+        compose.onNodeWithText("Done").performClick()
         compose.waitForIdle()
         // A search that hid its own result behind a fold would have answered nothing. By
         // content description, because the filter chip now holds the word "Savings" too.

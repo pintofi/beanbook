@@ -81,6 +81,27 @@ fun AppearanceScreen(
 ) {
     Column(modifier = modifier.verticalScroll(rememberScrollState())) {
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
+        // A preview, because a colour choice you cannot see the effect of is a colour choice
+        // people make once and never revisit.
+        FolioHeading("Preview")
+        FolioGroup {
+            item {
+                FolioBody {
+                    // Both sides of one entry in ink: the minus sign says which way the money
+                    // went. Colour is kept for a difference -- this month
+                    // against the last -- which is the one place the app paints a figure.
+                    AmountRow("Expenses:Food:Groceries", "262.00", Color.Unspecified)
+                    AmountRow("Assets:Bank:Checking", "-262.00", Color.Unspecified)
+                    LedgerHairline()
+                    AmountRow("More than last month", "+40.00", BeancountTheme.ledger.positive)
+                    AmountRow("Less than last month", "-15.00", BeancountTheme.ledger.negative)
+                }
+            }
+        }
+        FolioNote(
+            stringResource(R.string.appearance_figures_note),
+        )
+
         FolioHeading("Theme")
         Row(
             modifier = Modifier
@@ -143,27 +164,6 @@ fun AppearanceScreen(
                 )
             }
         }
-
-        // A preview, because a colour choice you cannot see the effect of is a colour choice
-        // people make once and never revisit.
-        FolioHeading("Preview")
-        FolioGroup {
-            item {
-                FolioBody {
-                    // Both sides of one entry in ink: the minus sign says which way the money
-                    // went. Colour is kept for a difference -- this month
-                    // against the last -- which is the one place the app paints a figure.
-                    AmountRow("Expenses:Food:Groceries", "262.00", Color.Unspecified)
-                    AmountRow("Assets:Bank:Checking", "-262.00", Color.Unspecified)
-                    LedgerHairline()
-                    AmountRow("More than last month", "+40.00", BeancountTheme.ledger.positive)
-                    AmountRow("Less than last month", "-15.00", BeancountTheme.ledger.negative)
-                }
-            }
-        }
-        FolioNote(
-            stringResource(R.string.appearance_figures_note),
-        )
     }
     }
 }

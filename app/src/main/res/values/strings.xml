@@ -1044,4 +1044,8 @@
     <string name="journal_select_all">Select all entries shown</string>
     <string name="journal_delete_selected">Delete the selected entries</string>
     <string name="choose_save_file">Choose the file to save to</string>
+    <string name="period_this_month">This month</string>
+    <string name="period_last_month">Last month</string>
+    <string name="period_this_year">This year</string>
+    <string name="period_last_year">Last year</string>
 </resources>
