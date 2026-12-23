@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.SelectAll
@@ -18,9 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.padding
+import io.github.pintofi.beanbook.app.R
 
 /** Lets a page ask the shell to put the add button away while something of its own sits where it floats. */
 val LocalHoldAction = compositionLocalOf<(Boolean) -> Unit> { {} }
@@ -35,6 +38,9 @@ internal fun SelectionToolbar(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val cancel = stringResource(R.string.journal_cancel_selection)
+    val selectAll = stringResource(R.string.journal_select_all)
+    val delete = stringResource(R.string.journal_delete_selected)
     HorizontalFloatingToolbar(
         expanded = true,
         colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
@@ -42,22 +48,22 @@ internal fun SelectionToolbar(
     ) {
         IconButton(
             onClick = onCancel,
-            modifier = Modifier.semantics { contentDescription = "Cancel selection" },
+            modifier = Modifier.semantics { contentDescription = cancel },
             shapes = IconButtonDefaults.shapes(),
         ) { Icon(Icons.Filled.Close, contentDescription = null) }
         Text(
-            "$count selected",
+            pluralStringResource(R.plurals.diagnostics_selected, count, count),
             style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.padding(horizontal = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
         )
         IconButton(
             onClick = onSelectAll,
-            modifier = Modifier.semantics { contentDescription = "Select all entries shown" },
+            modifier = Modifier.semantics { contentDescription = selectAll },
             shapes = IconButtonDefaults.shapes(),
         ) { Icon(Icons.Filled.SelectAll, contentDescription = null) }
         IconButton(
             onClick = onDelete,
-            modifier = Modifier.semantics { contentDescription = "Delete the selected entries" },
+            modifier = Modifier.semantics { contentDescription = delete },
             shapes = IconButtonDefaults.shapes(),
         ) { Icon(Icons.Outlined.Delete, contentDescription = null) }
     }
