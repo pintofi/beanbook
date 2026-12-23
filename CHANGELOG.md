@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- In Files, New file and New folder are behind one add button at the bottom. ([#709])
 - The Save button says which file it writes to, and Select all in the Journal leaves generated entries alone. ([#708])
 - Filters have one-tap periods and a Done button that stays in view; Appearance previews at the top; widgets take the system's corners. ([#707])
 - Home's "Needs attention" box is tinted, and its error line reads correctly for one error. ([#705])
@@ -689,3 +690,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#706]: https://github.com/pintofi/beanbook/issues/706
 [#707]: https://github.com/pintofi/beanbook/issues/707
 [#708]: https://github.com/pintofi/beanbook/issues/708
+[#709]: https://github.com/pintofi/beanbook/issues/709

@@ -29,9 +29,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -177,21 +174,15 @@ fun DiagnosticsScreen(
                     }
                 }
                 message?.let { StatusLine(it) }
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf(false, true).forEachIndexed { i, isSystem ->
-                        SegmentedButton(
-                            selected = system == isSystem,
-                            onClick = { system = isSystem; expanded = emptySet() },
-                            shape = SegmentedButtonDefaults.itemShape(i, 2),
-                        ) {
-                            Text(
-                                stringResource(
-                                    if (isSystem) R.string.diagnostics_system else R.string.diagnostics_app,
-                                ),
-                            )
-                        }
-                    }
-                }
+                val appLog = stringResource(R.string.diagnostics_app)
+                val systemLog = stringResource(R.string.diagnostics_system)
+                ConnectedChoiceRow(
+                    options = listOf(false, true),
+                    selected = system,
+                    onSelect = { system = it; expanded = emptySet() },
+                    label = { if (it) systemLog else appLog },
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },

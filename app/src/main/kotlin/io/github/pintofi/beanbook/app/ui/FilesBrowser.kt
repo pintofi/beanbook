@@ -3,8 +3,10 @@ package io.github.pintofi.beanbook.app.ui
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.data.FolderEntry
 
 /** Whether a file is in the mirror folder: sent already, waiting to be, or never sent by design. */
@@ -68,7 +71,7 @@ internal fun FolderBrowser(
     Column(modifier.fillMaxSize()) {
         header()
         if (actions != null) {
-            FilesToolbar(folder?.path.orEmpty(), actions, onOpenTrash, onOpenSearch)
+            FilesToolbar(actions, onOpenTrash, onOpenSearch)
             FileProblemDialog(actions.problem, actions.onClearProblem)
         }
         Breadcrumb(folder?.path.orEmpty(), onShowFolder)
@@ -80,10 +83,15 @@ internal fun FolderBrowser(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(folder?.rows.orEmpty(), key = { it.entry.relativePath }) { row ->
-                BrowserRow(row, onShowFolder, onOpen, actions)
-                HorizontalDivider()
+        Box(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Measure.actionClearance)) {
+                items(folder?.rows.orEmpty(), key = { it.entry.relativePath }) { row ->
+                    BrowserRow(row, onShowFolder, onOpen, actions)
+                    HorizontalDivider()
+                }
+            }
+            if (actions != null) {
+                NewInFolderMenu(folder?.path.orEmpty(), actions, Modifier.align(Alignment.BottomEnd))
             }
         }
     }

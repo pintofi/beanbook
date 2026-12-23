@@ -1049,4 +1049,5 @@
     <string name="period_this_year">This year</string>
     <string name="period_last_year">Last year</string>
     <string name="saves_to_file">Saves to %1$s</string>
+    <string name="files_add">New file or folder</string>
 </resources>
