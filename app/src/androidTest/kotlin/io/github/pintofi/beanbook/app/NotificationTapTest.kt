@@ -52,4 +52,20 @@ class NotificationTapTest {
             ReminderNotice.build(context, listOf("Rent"), total = 1).extras.getCharSequence(Notification.EXTRA_TITLE),
         )
     }
+
+    @Test fun aBankMessageNoticeOpensItsPageAndShowsNoAmountAnywhere() {
+        val notice = io.github.pintofi.beanbook.app.capture.CaptureNotice.build(context, total = 2)
+        assertNotNull("tapping it should open what is waiting", notice.contentIntent)
+        org.junit.Assert.assertEquals(Notification.VISIBILITY_PRIVATE, notice.visibility)
+        val all = listOf(notice, notice.publicVersion).flatMap {
+            listOf(Notification.EXTRA_TITLE, Notification.EXTRA_TEXT).map { key -> it.extras.getCharSequence(key) }
+        }.filterNotNull().joinToString(" ")
+        org.junit.Assert.assertFalse("no amount, payee or account in a notice", all.any { it.isDigit() && it != '2' })
+        org.junit.Assert.assertEquals(
+            "1 bank message is ready to add",
+            io.github.pintofi.beanbook.app.capture.CaptureNotice.build(context, total = 1)
+                .extras.getCharSequence(Notification.EXTRA_TITLE),
+        )
+        org.junit.Assert.assertEquals(OpenPage.CAPTURED, OpenPage.known(OpenPage.CAPTURED))
+    }
 }

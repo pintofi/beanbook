@@ -5,10 +5,9 @@ Balances shows every account as a tree, with what it holds. Parent accounts add 
 ## Use it
 
 1. Open **Balances** from the bottom bar.
-2. Tap a group to open or close it.
-3. Tap an account to see its details and the entries that touch it.
-4. Use **Filter accounts** to find one by name.
-5. Use the **Units**, **At cost** and **Market value** switch to change how amounts are shown.
+2. Tap a group to open or close it. A line under each account shows its share of the account above it.
+3. To narrow the list to some accounts, use **Filters**, then **Account**.
+4. Use the **Units**, **At cost** and **Market value** switch to change how amounts are shown.
 
 ## Units, At cost and Market value
 

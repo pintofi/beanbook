@@ -1,5 +1,10 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.material3.pulltorefresh.PullToRefreshState
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,9 +20,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
@@ -87,7 +94,7 @@ fun <T> ConnectedChoiceRow(
         // A label may wrap between words, but never inside one: "Mar / ket / val / ue" is not a
         // label. When even the longest word does not fit its share of the row, as with three
         // choices at 200% text on a narrow phone, the segments stack, one to a line.
-        val stacked = maxLines == Int.MAX_VALUE && !wordsFit(options.map(label), maxWidth)
+        val stacked = maxLines == Int.MAX_VALUE && !wordsFit(options.map(label), maxWidth, showCheck)
         if (stacked) {
             Column(
                 modifier = Modifier.fillMaxWidth().selectableGroup(),
@@ -125,13 +132,14 @@ fun <T> ConnectedChoiceRow(
 
 /** Whether the longest word of every label fits its share of a row [width] wide, at the current text size. */
 @Composable
-private fun wordsFit(labels: List<String>, width: Dp): Boolean {
+private fun wordsFit(labels: List<String>, width: Dp, showCheck: Boolean): Boolean {
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.labelLarge
     val density = LocalDensity.current
-    return remember(labels, width, style, density) {
+    return remember(labels, width, showCheck, style, density) {
         val gaps = ButtonGroupDefaults.ConnectedSpaceBetween * (labels.size - 1)
-        val room = (width - gaps) / labels.size - ConnectedChoicePadding.horizontal() - CHECK_ROOM
+        val check = if (showCheck) CHECK_ROOM else 0.dp
+        val room = (width - gaps) / labels.size - ConnectedChoicePadding.horizontal() - check
         val share = with(density) { room.toPx() }
         labels.flatMap { it.split(' ') }.all { measurer.measure(it, style).size.width <= share }
     }
@@ -151,11 +159,15 @@ private fun <T> ChoiceButton(
     shapes: ToggleButtonShapes,
     modifier: Modifier,
 ) {
+    val haptics = rememberOutcomeHaptics()
     ToggleButton(
         checked = chosen,
         // A chosen segment stays chosen when tapped again: one option is always on,
         // as it was in the segmented row this replaces.
-        onCheckedChange = { onSelect(option) },
+        onCheckedChange = {
+            if (!chosen) haptics.choose()
+            onSelect(option)
+        },
         modifier = modifier.semantics {
             role = Role.RadioButton
             this.selected = chosen
@@ -270,6 +282,74 @@ fun LedgerLoadingIndicator(
         }
     }
 }
+
+/**
+ * A whole page waiting: the loading indicator in its own accent container, over the words that say what
+ * is happening. Only for a page with nothing else on it. Still when animation is off, like
+ * [LedgerLoadingIndicator].
+ */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun PageLoadingIndicator(modifier: Modifier = Modifier) {
+    val container = MaterialTheme.colorScheme.primaryContainer
+    val mark = MaterialTheme.colorScheme.onPrimaryContainer
+    if (LocalMotionEnabled.current) {
+        ContainedLoadingIndicator(
+            modifier = modifier.size(PAGE_INDICATOR_SIZE.dp),
+            containerColor = container,
+            indicatorColor = mark,
+        )
+    } else {
+        Box(
+            modifier = modifier.size(PAGE_INDICATOR_SIZE.dp).background(container, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) { LedgerLoadingIndicator(color = mark) }
+    }
+}
+
+/**
+ * The mark under a pull to refresh: the Expressive morphing shapes, or Material's plain ring with animation
+ * off, which only turns while the pull is being worked on.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun BoxScope.LedgerRefreshIndicator(state: PullToRefreshState, refreshing: Boolean) {
+    val place = Modifier.align(Alignment.TopCenter)
+    if (LocalMotionEnabled.current) {
+        PullToRefreshDefaults.LoadingIndicator(state = state, isRefreshing = refreshing, modifier = place)
+    } else {
+        PullToRefreshDefaults.Indicator(state = state, isRefreshing = refreshing, modifier = place)
+    }
+}
+
+/** A different badge shape for each group of More, so a group is told apart at a glance. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun groupBadgeShape(group: Int): Shape {
+    val shapes = listOf(
+        MaterialShapes.Square,
+        MaterialShapes.Cookie4Sided,
+        MaterialShapes.Cookie9Sided,
+        MaterialShapes.Clover4Leaf,
+        MaterialShapes.Circle,
+    )
+    return shapes[group % shapes.size].toShape()
+}
+
+/** The soft shaped ground an empty state's drawing sits on. Decorative and still. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun ShapedGround(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val shape = MaterialShapes.Cookie9Sided.toShape()
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+        // Wider than the drawing, and square, so the shape keeps its proportions.
+        Box(Modifier.size(GROUND_SIZE.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, shape))
+        content()
+    }
+}
+
+private const val PAGE_INDICATOR_SIZE = 72
+private const val GROUND_SIZE = 176
 
 /** Material's loading indicator container, in dp. */
 private const val LOADING_INDICATOR_SIZE = 48

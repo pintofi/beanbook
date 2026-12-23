@@ -1,20 +1,20 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import android.graphics.BitmapFactory
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
-import sh.calvin.reorderable.ReorderableItem
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,75 +24,88 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Crop
+import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.FlashAuto
 import androidx.compose.material.icons.filled.FlashOff
-import androidx.compose.material.icons.filled.Highlight
-import androidx.compose.material.icons.filled.PhotoSizeSelectLarge
-import androidx.compose.material.icons.filled.CropFree
-import androidx.compose.material.icons.filled.Crop
-import androidx.compose.material.icons.filled.HighlightOff
 import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.Highlight
+import androidx.compose.material.icons.filled.HighlightOff
 import androidx.compose.material.icons.filled.MotionPhotosAuto
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.PhotoSizeSelectLarge
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.ui.theme.MotionRole
+import io.github.pintofi.beanbook.app.ui.theme.motionSpec
 import io.github.pintofi.beanbook.core.domain.CapturedPage
+import io.github.pintofi.beanbook.core.domain.CropQuad
 import io.github.pintofi.beanbook.core.domain.PageEdit
 import io.github.pintofi.beanbook.core.domain.apply
-import io.github.pintofi.beanbook.core.domain.CropQuad
 import io.github.pintofi.beanbook.scanner.ScanStyle
 import io.github.pintofi.beanbook.scanner.Scanner
 import java.io.File
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import sh.calvin.reorderable.ReorderableItem
 
 /**
  * The scanner, filling the screen.
@@ -558,6 +571,7 @@ fun ScannerScreen(
             label = stringResource(R.string.auto_capture_hold),
         )
         liveQuad?.let { quad ->
+            val scanInk = scannerInk()
             androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                 if (liveFrame.width == 0 || liveFrame.height == 0) return@Canvas
                 val fit = minOf(size.width / liveFrame.width, size.height / liveFrame.height)
@@ -570,13 +584,13 @@ fun ScannerScreen(
                     pts.drop(1).forEach { lineTo(it.x, it.y) }
                     close()
                 }
-                drawPath(path, SCAN_INK.copy(alpha = 0.18f))
-                drawPath(path, SCAN_INK.copy(alpha = 0.7f), style = Stroke(width = 2.dp.toPx()))
+                drawPath(path, scanInk.copy(alpha = 0.18f))
+                drawPath(path, scanInk.copy(alpha = 0.7f), style = Stroke(width = 2.dp.toPx()))
                 // The page's corners, bracketed: the same mark the crop editor uses for
                 // its handles, so the page found here is recognisably the page cropped there.
                 val corners = listOf(quad.topLeft, quad.topRight, quad.bottomRight, quad.bottomLeft)
                 pageBrackets(
-                    colour = SCAN_INK,
+                    colour = scanInk,
                     points = corners.map { Offset(left + it.x * fit, top + it.y * fit) },
                     arm = SCAN_BRACKET_ARM.dp.toPx(),
                     thickness = 4.dp.toPx(),
@@ -634,11 +648,13 @@ fun ScannerScreen(
         Column(modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(
                     onClick = { leaveOrReturn() },
                     modifier = Modifier.semantics { contentDescription = "Leave the scanner" },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
@@ -646,120 +662,101 @@ fun ScannerScreen(
                         tint = Color.White,
                     )
                 }
-                if (target is ScanTarget.Replace) {
-                    Text(
-                        "Retake page ${target.index + 1}",
-                        color = Color.White,
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
+                // Dark whatever the app's theme is: it lies on the camera's picture.
+                HorizontalFloatingToolbar(
+                    expanded = true,
+                    colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+                        toolbarContainerColor = Color.Black.copy(alpha = TOOLBAR_ALPHA),
+                        toolbarContentColor = Color.White,
+                    ),
+                    expandedShadowElevation = 0.dp,
+                ) {
+                    ScannerToggle(
+                        checked = flash != ImageCapture.FLASH_MODE_OFF,
+                        onToggle = {
+                            flash = when (flash) {
+                                ImageCapture.FLASH_MODE_OFF -> ImageCapture.FLASH_MODE_ON
+                                ImageCapture.FLASH_MODE_ON -> ImageCapture.FLASH_MODE_AUTO
+                                else -> ImageCapture.FLASH_MODE_OFF
+                            }
+                        },
+                        icon = when (flash) {
+                            ImageCapture.FLASH_MODE_OFF -> Icons.Filled.FlashOff
+                            ImageCapture.FLASH_MODE_ON -> Icons.Filled.FlashOn
+                            else -> Icons.Filled.FlashAuto
+                        },
+                        spoken = when (flash) {
+                            ImageCapture.FLASH_MODE_OFF -> "Flash is off"
+                            ImageCapture.FLASH_MODE_ON -> "Flash is on"
+                            else -> "Flash is automatic"
+                        },
                     )
-                } else {
-                    Box(Modifier.weight(1f))
-                }
-            IconButton(
-                onClick = {
-                    flash = when (flash) {
-                        ImageCapture.FLASH_MODE_OFF -> ImageCapture.FLASH_MODE_ON
-                        ImageCapture.FLASH_MODE_ON -> ImageCapture.FLASH_MODE_AUTO
-                        else -> ImageCapture.FLASH_MODE_OFF
-                    }
-                },
-                modifier = Modifier.semantics {
-                    contentDescription = when (flash) {
-                        ImageCapture.FLASH_MODE_OFF -> "Flash is off"
-                        ImageCapture.FLASH_MODE_ON -> "Flash is on"
-                        else -> "Flash is automatic"
-                    }
-                },
-            ) {
-                Icon(
-                    when (flash) {
-                        ImageCapture.FLASH_MODE_OFF -> Icons.Filled.FlashOff
-                        ImageCapture.FLASH_MODE_ON -> Icons.Filled.FlashOn
-                        else -> Icons.Filled.FlashAuto
-                    },
-                    contentDescription = null,
-                    tint = Color.White,
-                )
-            }
-            IconButton(
-                onClick = {
-                    torch = !torch
-                    camera?.cameraControl?.enableTorch(torch)
-                },
-                modifier = Modifier.semantics {
-                    contentDescription = if (torch) "Turn the light off" else "Turn the light on"
-                },
-            ) {
-                // A lamp, not a flash: two struck-through bolts side by side said nothing
-                // about which was which.
-                Icon(
-                    if (torch) Icons.Filled.Highlight else Icons.Filled.HighlightOff,
-                    contentDescription = null,
-                    tint = if (torch) Color(0xFF80D5D4) else Color.White,
-                )
-            }
-            IconButton(
-                onClick = { autoCapture = !autoCapture },
-                modifier = Modifier.semantics {
-                    contentDescription = if (autoCapture) {
-                        "Stop shooting pages automatically"
-                    } else {
-                        "Shoot a page as soon as it is in frame"
-                    }
-                },
-            ) {
-                Icon(
-                    if (autoCapture) Icons.Filled.MotionPhotosAuto else Icons.Filled.PhotoCamera,
-                    contentDescription = null,
-                    tint = if (aimed) Color(0xFF80D5D4) else Color.White,
-                )
-                }
-                IconButton(
-                    onClick = { autoCrop = !autoCrop },
-                    modifier = Modifier.semantics {
-                        contentDescription = if (autoCrop) {
+                    ScannerToggle(
+                        checked = torch,
+                        onToggle = {
+                            torch = !torch
+                            camera?.cameraControl?.enableTorch(torch)
+                        },
+                        // A lamp, not a flash: two struck-through bolts side by side said nothing
+                        // about which was which.
+                        icon = if (torch) Icons.Filled.Highlight else Icons.Filled.HighlightOff,
+                        spoken = if (torch) "Turn the light off" else "Turn the light on",
+                    )
+                    ScannerToggle(
+                        checked = autoCapture,
+                        onToggle = { autoCapture = !autoCapture },
+                        icon = if (autoCapture) Icons.Filled.MotionPhotosAuto else Icons.Filled.PhotoCamera,
+                        spoken = if (autoCapture) {
+                            "Stop shooting pages automatically"
+                        } else {
+                            "Shoot a page as soon as it is in frame"
+                        },
+                    )
+                    ScannerToggle(
+                        checked = autoCrop,
+                        onToggle = { autoCrop = !autoCrop },
+                        icon = if (autoCrop) Icons.Filled.Crop else Icons.Filled.CropFree,
+                        spoken = if (autoCrop) {
                             "Crop to the page automatically is on"
                         } else {
                             "Keep the whole photo is on"
-                        }
-                    },
-                ) {
-                    Icon(
-                        if (autoCrop) Icons.Filled.Crop else Icons.Filled.CropFree,
-                        contentDescription = null,
-                        tint = if (autoCrop) Color(0xFF80D5D4) else Color.White,
-                    )
-                }
-                if (photoSizes.isNotEmpty()) Box {
-                    IconButton(
-                        onClick = { photoMenu = true },
-                        modifier = Modifier.semantics {
-                            contentDescription = "Photo size: ${shownSize?.label}"
                         },
-                    ) { Icon(Icons.Filled.PhotoSizeSelectLarge, contentDescription = null, tint = Color.White) }
-                    androidx.compose.material3.DropdownMenu(
-                        expanded = photoMenu,
-                        onDismissRequest = { photoMenu = false },
-                    ) {
-                        photoSizes.forEach { size ->
-                            androidx.compose.material3.DropdownMenuItem(
-                                text = {
-                                    val note = when {
-                                        size.key == shownSize?.key -> " (selected)"
-                                        else -> ""
-                                    }
-                                    val default = if (size.key == defaultSize?.key) " · default" else ""
-                                    Text(size.label + default + note)
-                                },
-                                onClick = {
-                                    chosenSize = size.key.takeUnless { it == defaultSize?.key }
-                                    photoMenu = false
-                                },
-                            )
+                    )
+                    if (photoSizes.isNotEmpty()) Box {
+                        IconButton(
+                            onClick = { photoMenu = true },
+                            modifier = Modifier.semantics {
+                                contentDescription = "Photo size: ${shownSize?.label}"
+                            },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) { Icon(Icons.Filled.PhotoSizeSelectLarge, contentDescription = null, tint = Color.White) }
+                        // The scrolling menu, since a camera can list more sizes than fit on the screen.
+                        DropdownMenu(expanded = photoMenu, onDismissRequest = { photoMenu = false }) {
+                            photoSizes.forEachIndexed { index, size ->
+                                SelectableDropdownMenuItem(
+                                    selected = size.key == shownSize?.key,
+                                    onClick = {
+                                        chosenSize = size.key.takeUnless { it == defaultSize?.key }
+                                        photoMenu = false
+                                    },
+                                    text = {
+                                        Text(size.label + if (size.key == defaultSize?.key) " · default" else "")
+                                    },
+                                    shapes = MenuDefaults.itemShape(index, photoSizes.size),
+                                    selectedLeadingIcon = { Icon(Icons.Filled.Check, contentDescription = null) },
+                                )
+                            }
                         }
                     }
                 }
+            }
+            if (target is ScanTarget.Replace) {
+                Text(
+                    "Retake page ${target.index + 1}",
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
             }
 
             // What a new page is turned into: the scanner's own choice from the page (the default), or
@@ -779,6 +776,17 @@ fun ScannerScreen(
                             selected = chosenStyle == option?.name,
                             onClick = { chosenStyle = option?.name },
                             label = { Text(option?.label() ?: "Automatic") },
+                            leadingIcon = if (chosenStyle == option?.name) {
+                                {
+                                    Icon(
+                                        Icons.Filled.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                    )
+                                }
+                            } else {
+                                null
+                            },
                             modifier = Modifier.semantics {
                                 contentDescription = if (option == null) {
                                     "Capture pages in the style the scanner chooses"
@@ -787,6 +795,7 @@ fun ScannerScreen(
                                 }
                                 role = androidx.compose.ui.semantics.Role.RadioButton
                             },
+                            shapes = FilterChipDefaults.shapes(),
                         )
                     }
                 }
@@ -840,6 +849,7 @@ fun ScannerScreen(
                     modifier = Modifier.size(56.dp).semantics {
                         contentDescription = "Add pages from photos on this phone"
                     },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(Icons.Filled.PhotoLibrary, contentDescription = null, tint = Color.White)
                 }
@@ -858,6 +868,7 @@ fun ScannerScreen(
                     modifier = Modifier.size(56.dp).semantics {
                         contentDescription = "Review the ${pages.size} pages"
                     },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
                         Icons.Filled.Check,
@@ -952,7 +963,10 @@ private fun PageStrip(
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
-                IconButton(onClick = { onOpen(index) }, modifier = Modifier.fillMaxSize()) {}
+                IconButton(
+                    onClick = { onOpen(index) }, modifier = Modifier.fillMaxSize(),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {}
                 Text(
                     "${index + 1}",
                     color = Color.White,
@@ -967,6 +981,7 @@ private fun PageStrip(
                         .align(Alignment.TopEnd)
                         .size(24.dp)
                         .semantics { contentDescription = "Remove page ${index + 1}" },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
                         Icons.Filled.Close,
@@ -1000,13 +1015,19 @@ private fun ShutterButton(
 ) {
     val ring = when {
         !auto -> Color.White
-        aimed -> Color(0xFF80D5D4)
-        else -> Color(0xFF80D5D4).copy(alpha = 0.5f)
+        aimed -> scannerInk()
+        else -> scannerInk().copy(alpha = 0.5f)
     }
+    // A circle at rest, a rounded square while the page is being taken.
+    val corner by animateFloatAsState(
+        targetValue = if (busy) SHUTTER_BUSY_CORNER else SHUTTER_SIZE / 2f,
+        animationSpec = motionSpec { MotionRole.control() },
+        label = "shutter corner",
+    )
     Box(
         modifier = Modifier
-            .size(76.dp)
-            .clip(CircleShape)
+            .size(SHUTTER_SIZE.dp)
+            .clip(RoundedCornerShape(corner.dp))
             .background(Color.White)
             .pointerInput(busy) {
                 detectTapGestures(
@@ -1024,9 +1045,11 @@ private fun ShutterButton(
         contentAlignment = Alignment.Center,
     ) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-            drawCircle(
+            drawRoundRect(
                 color = ring,
-                radius = size.minDimension / 2 - 4f,
+                topLeft = Offset(RING_INSET, RING_INSET),
+                size = Size(size.width - 2 * RING_INSET, size.height - 2 * RING_INSET),
+                cornerRadius = CornerRadius(corner.dp.toPx() - RING_INSET),
                 style = Stroke(width = 6f),
             )
         }
@@ -1043,12 +1066,45 @@ private fun ShutterButton(
 }
 
 
+/**
+ * One switch on the scanner's toolbar: its corners change with its state, as well as its fill.
+ */
+@Composable
+private fun ScannerToggle(checked: Boolean, onToggle: () -> Unit, icon: ImageVector, spoken: String) {
+    FilledTonalIconToggleButton(
+        checked = checked,
+        onCheckedChange = { onToggle() },
+        shapes = IconButtonDefaults.toggleableShapes(),
+        modifier = Modifier.semantics { contentDescription = spoken },
+        colors = IconButtonDefaults.filledTonalIconToggleButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = Color.White,
+            checkedContainerColor = scannerInk(),
+            checkedContentColor = Color.Black,
+        ),
+    ) { Icon(icon, contentDescription = null) }
+}
+
+/** The scanner's ink: the palette's dark-theme tone, legible over any camera picture. */
+@Composable
+internal fun scannerInk(): Color = MaterialTheme.colorScheme.run {
+    if (surface.luminance() < DARK_BELOW) primary else inversePrimary
+}
+
+private const val DARK_BELOW = 0.5f
+
+/** How much of the camera's picture the toolbar covers, so its white icons read on a pale page. */
+private const val TOOLBAR_ALPHA = 0.6f
+
+/** The shutter's width and its corners while it works, in dp; the ring's inset, in pixels. */
+private const val SHUTTER_SIZE = 76
+private const val SHUTTER_BUSY_CORNER = 22f
+private const val RING_INSET = 4f
+
 /** How much a page grows while it is being dragged, so it reads as lifted. */
 private const val DRAG_SCALE = 1.08f
 
 /** The focus ring: how long it shows, how big it starts, and when it stops closing and fades. */
-/** The scanner's ink: the dark theme's rule colour, legible over any camera picture. */
-private val SCAN_INK = Color(0xFF80D5D4)
 private const val SCAN_BRACKET_ARM = 28
 
 private const val FOCUS_RING_MILLIS = 900

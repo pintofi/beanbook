@@ -22,6 +22,26 @@ Each release lists three files:
 
 If you are not sure, take the universal one.
 
+## If Android blocks the install
+
+The Expert edition can read bank texts and the notifications of banking apps, both off until you turn them on. An app
+that declares those permissions is one Google Play Protect treats with suspicion. On some phones it refuses to
+install it from a file or a browser, with "App blocked to protect your device" and no *Install anyway* button.
+Nothing is wrong with the download. Either:
+
+- **Install from a computer.** Turn on USB debugging, connect the phone, and run
+  `adb install beanbook-<version>-arm64-v8a.apk`.
+- **Pause Play Protect for the install.** In the Play Store, open your profile picture, then *Play Protect*, then the
+  gear icon, and turn off *Scan apps with Play Protect*. Install the APK and turn scanning back on.
+
+On Android 13 and later there is a second step. An app installed from a file has its text and notification
+permissions held back until you allow them: open *Settings, Apps, Beanbook*, tap the three-dot menu, and choose
+*Allow restricted settings*. Then turn on Read bank texts or Read app notifications in More, Entry files. When
+Android has held a permission back, Beanbook says so and offers a button to App info.
+
+The Play edition declares neither permission, so this does not apply to it
+([editions](editions.md)).
+
 ## Checking a download
 
 Each release page lists the SHA-256 of every file and the SHA-256 of the signing certificate.
@@ -34,6 +54,14 @@ Each release page lists the SHA-256 of every file and the SHA-256 of the signing
   Android SDK build tools.
 
 A different number means the file is not the one that was published. Delete it and download it again.
+
+## Updates with Obtainium
+
+[Obtainium](https://github.com/ImranR98/Obtainium) installs and updates apps straight from their GitHub releases.
+In Obtainium choose *Add app*, paste `https://github.com/pintofi/beanbook`, and open the app's options. Each release
+carries three APKs, so set *Filter APKs by regular expression* to `arm64-v8a` (or `universal`) and Obtainium takes
+one. It checks the release page for new versions and offers each as an update. Obtainium installs the file itself,
+so the first install can meet the Play Protect block above.
 
 ## Updating
 

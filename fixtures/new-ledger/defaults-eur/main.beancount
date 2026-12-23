@@ -1,63 +1,102 @@
-; My ledger
-;
+* My ledger
 ; The top of your ledger: Beancount and Fava start reading here.
-; It is plain text and yours to edit, in Beanbook or on a computer. Beanbook
-; never rewrites parts of it you did not change. Lines that start with a
-; semicolon are comments, and Beancount ignores them.
+; It is plain text and yours to edit. Lines starting with ; are comments,
+; and lines starting with * are headings.
 
 option "title" "My ledger"
 
-;; Currencies
-; The first operating currency is the one totals and the dashboard use.
-; Add another operating_currency line to see reports in that currency too.
+; Plugins run only as listed below, in that order. pad and balance come last.
+; https://github.com/beancount/beancount/issues/742
+option "plugin_processing_mode" "raw"
+
+; Lets a plugin kept in this folder be loaded.
+option "insert_pythonpath" "true"
+
+* Operating currencies
+; The first one is used for totals and the dashboard.
 option "operating_currency" "EUR"
 
-; How a sale chooses which purchase it comes from. STRICT asks you whenever it
-; is not clear. Others: FIFO, LIFO, HIFO, STRICT_WITH_SIZE. One account can
-; differ: put the method after its currency in its open line.
+; How a sale picks the lot it comes from. STRICT asks you when it is not clear.
 option "booking_method" "STRICT"
 
-;; Precision
-; How far apart the two sides of an entry may be and still balance, when the
-; amounts do not say (an amount written as 12, with no decimals). The star is
-; every currency; a currency named on its own line uses that figure instead.
+** Precision
+; How far an entry may be off and still balance. The * line covers every other commodity.
 ; https://beancount.github.io/docs/precision_tolerances.html
 option "inferred_tolerance_default" "*:0.005"
+option "inferred_tolerance_default" "EUR:0.005"
 
-; How many decimal places figures are shown with.
+; Where tiny rounding differences are posted.
+option "account_rounding" "Equity:RoundingError"
+
+; Group thousands, as in 1,234.56.
+option "render_commas" "TRUE"
+
+; Decimal places shown. Beancount reads only the commodities named, so each has its own line.
+option "display_precision" "*:0.01"
 option "display_precision" "EUR:0.01"
 
-;; Documents
-; Receipts and statements are kept in this folder, one folder per account.
-option "documents" "documents"
+; Receipts and statements, in one folder per account.
+option "documents" "files/documents"
 
-;; Plugins
-; Plugins check or add to entries as the ledger loads. Their order matters.
-
-; Opens the receipt named in an entry's document: line. Part of Fava.
-plugin "fava.plugins.link_documents"
-
-; More checks. Remove the semicolon at the start of a line to turn one on.
-; Every currency needs a commodity line in files/commodities.beancount:
-plugin "beancount.plugins.check_commodity"
-; Post only to the last level of an account, Expenses:Food:Groceries and not Expenses:Food:
-plugin "beancount.plugins.leafonly"
-; Two different prices for one commodity on the same day are an error:
-plugin "beancount.plugins.unique_prices"
+* Plugins
+; Turns files in the documents folder into document entries.
+plugin "beancount.ops.documents"
+; Spreads a purchase over its useful life. Needs the beancount_interpolate package, which
+; Beanbook does not include: install it, then remove the semicolons.
+; plugin "beancount_interpolate.depreciate" "{
+;     'account_income': 'Income',
+;     'account_expenses': 'Expenses',
+;     'account_assets': 'Assets:Non-Current',
+;     'account_liab': 'Liabilities:Non-Current',
+;     'aliases_after': ['deprAfter', 'depr'],
+;     'default_duration': 'Year',
+;     'default_step': 'Day',
+;     'min_value': 0.05,  # cannot be smaller than 0.01
+;     'max_new_tx': 9999,
+;     'suffix': ' (depr %d/%d)',
+;     'tag': 'depred'
+; }"
+;plugin "beancount.plugins.auto_accounts"
 ; A sale at a price must post its gain or loss to an Income account:
 plugin "beancount.plugins.sellgains"
+; Links an entry to the receipt named in its document: line.
+plugin "fava.plugins.link_documents"
+; Post only to the last level of an account, Expenses:Food:Groceries and not Expenses:Food:
+plugin "beancount.plugins.leafonly"
+;plugin "beancount.plugins.implicit_prices"
+; Two different prices for one commodity on the same day are an error:
+plugin "beancount.plugins.unique_prices"
 ; Every opened account must be used. Turn on once your accounts are in use:
 ; plugin "beancount.plugins.nounused"
+; Every currency needs a commodity line in files/commodities.beancount:
+plugin "beancount.plugins.check_commodity"
+; Every commodity line must carry these details.
+plugin "beancount.plugins.commodity_attr" "{
+  'name': None,
+  'initials': None,
+  'price': None,
+  'asset-class': None,
+  'precision': None,
+}"
+; Fills pad entries, then checks balance lines. Keep these two last.
+plugin "beancount.ops.pad"
+plugin "beancount.ops.balance"
 
-;; Fava
-; Settings for the reports. Fava reads them from these dated lines; the date
-; means nothing else.
+* Fava options
+; Settings for the reports. Fava reads them from these dated lines; the date means nothing else.
+; The file Fava's editor opens first.
 2026-09-30 custom "fava-option" "default-file" "files/transactions.beancount"
-; The day your financial year ends, as month-day. 12-31 when left out.
-; 2026-09-30 custom "fava-option" "fiscal-year-end" "06-30"
+; The last day of your financial year, as month-day.
+2026-09-30 custom "fava-option" "fiscal-year-end" "12-31"
+; 0 writes amounts without lining them up in a column.
+2026-09-30 custom "fava-option" "currency-column" "0"
+2026-09-30 custom "fava-option" "auto-reload" "true"
+; Fava's language and number format.
+2026-09-30 custom "fava-option" "locale" "en"
 
-;; Files
-include "files/commodities.beancount"
+* Includes
 include "files/accounts.beancount"
-include "prices/prices.beancount"
+include "files/commodities.beancount"
+include "files/prices/*.beancount"
 include "files/transactions.beancount"
+include "files/documents.beancount"

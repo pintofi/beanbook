@@ -1,21 +1,24 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.core.domain.NewLedgerFile
 
@@ -58,7 +63,6 @@ const val ACCOUNT_KIND = "ACCOUNT"
 @Composable
 fun SaveToPicker(targets: SaveTargets, kind: String, modifier: Modifier = Modifier, label: String = "Save to") {
     var open by remember { mutableStateOf(false) }
-    var naming by rememberSaveable { mutableStateOf(false) }
     val default = targets.defaultFor(kind)
     val current = targets.selected
     val shown = if (current != null) {
@@ -68,21 +72,43 @@ fun SaveToPicker(targets: SaveTargets, kind: String, modifier: Modifier = Modifi
     }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge)
-        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        OutlinedButton(
+            onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shapes = ButtonDefaults.shapes(),
+        ) {
             Text(shown, style = LedgerType.source, maxLines = 2)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text("Default" + (default?.let { " · $it" }.orEmpty())) },
-                onClick = { open = false; targets.onSelect(null) },
+        SaveToMenu(targets, kind, open, onDismiss = { open = false })
+    }
+}
+
+/** The files to choose from, under whichever control opened it, and the dialog that names a new one. */
+@Composable
+fun SaveToMenu(targets: SaveTargets, kind: String, open: Boolean, onDismiss: () -> Unit) {
+    var naming by rememberSaveable { mutableStateOf(false) }
+    val default = targets.defaultFor(kind)
+    DropdownMenu(expanded = open, onDismissRequest = onDismiss) {
+        val tick: @Composable () -> Unit = { Icon(Icons.Filled.Check, contentDescription = null) }
+        SelectableDropdownMenuItem(
+            selected = targets.selected == null,
+            onClick = { onDismiss(); targets.onSelect(null) },
+            text = { Text("Default" + (default?.let { " · $it" }.orEmpty())) },
+            shapes = MenuDefaults.itemShapes(),
+            selectedLeadingIcon = tick,
+        )
+        targets.files.forEach { file ->
+            SelectableDropdownMenuItem(
+                selected = targets.selected == file,
+                onClick = { onDismiss(); targets.onSelect(file) },
+                text = { Text(file) },
+                shapes = MenuDefaults.itemShapes(),
+                selectedLeadingIcon = tick,
             )
-            targets.files.forEach { file ->
-                DropdownMenuItem(text = { Text(file) }, onClick = { open = false; targets.onSelect(file) })
-            }
-            DropdownMenuItem(text = { Text(
-                stringResource(R.string.new_file),
-            ) }, onClick = { open = false; naming = true })
         }
+        HorizontalDivider()
+        DropdownMenuItem(text = { Text(
+            stringResource(R.string.new_file),
+        ) }, onClick = { onDismiss(); naming = true })
     }
     if (naming) {
         NewFileDialog(targets, onDismiss = { naming = false }) { path ->
@@ -125,8 +151,12 @@ private fun NewFileDialog(targets: SaveTargets, onDismiss: () -> Unit, onChosen:
             Button(
                 onClick = { (result as? NewLedgerFile.Result.Ok)?.let { onChosen(it.path) } },
                 enabled = result is NewLedgerFile.Result.Ok,
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.use_this_file)) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
 }

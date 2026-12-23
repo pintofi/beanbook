@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.ListItem
@@ -16,9 +17,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
-import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -74,29 +74,23 @@ fun ReportsPane(
             )
             LISTED.forEach { (path, label) ->
                 val isSelected = path == selected
-                val rule = BeancountTheme.ledger.rule
                 ListItem(
-                    headlineContent = { Text(label) },
+                    headlineContent = {
+                        val on = MaterialTheme.colorScheme.onSecondaryContainer
+                        Text(label, color = if (isSelected) on else Color.Unspecified)
+                    },
                     colors = if (isSelected) {
                         ListItemDefaults.colors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
                         )
                     } else {
                         ListItemDefaults.colors()
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        // Which report is open is said by a rule down the edge of the row,
-                        // the same mark the navigation bar uses, rather than by a tinted
-                        // pill: one vocabulary for "you are here" across the app.
-                        .drawBehind {
-                            if (isSelected) {
-                                drawRect(
-                                    color = rule,
-                                    size = Size(width = Measure.rule.toPx(), height = size.height),
-                                )
-                            }
-                        }
+                        // Which report is open is said by a pill, the same mark the rail beside it uses.
+                        .padding(horizontal = Measure.indent)
+                        .clip(CircleShape)
                         .clickable(role = Role.Button) { onSelect(path) }
                         .semantics {
                             // `selected` rather than folding "selected" into the label: a
@@ -106,7 +100,6 @@ fun ReportsPane(
                             contentDescription = "$label report"
                         },
                 )
-                LedgerHairline()
             }
         }
         VerticalDivider()

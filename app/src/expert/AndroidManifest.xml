@@ -3,4 +3,47 @@
 
     <!-- Expert only: asked for, never required, so installs and checks the person turns on are not cut short. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- Expert only: asked for at the moment the person turns on reading bank texts, never at install (docs/editions.md). -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
+    <!-- Lists the apps that have a launcher icon, for choosing whose notifications to read; no broad package access. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application>
+        <!--
+          Reads texts from the senders the person chose. Off until they turn the feature on; exported only so the
+          system can deliver, and held to the permission only the system has (docs/threat-model.md 3.8b).
+        -->
+        <receiver
+            android:name=".capture.SmsReceiver"
+            android:enabled="false"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+
+        <!--
+          Reads the notifications of the apps the person chose. Off until they turn the feature on and allow
+          Notification access in the phone's settings; bound only by the system (docs/threat-model.md 3.8b).
+        -->
+        <service
+            android:name=".capture.NotificationReader"
+            android:enabled="false"
+            android:exported="true"
+            android:label="Beanbook"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
 </manifest>

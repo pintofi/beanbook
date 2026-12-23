@@ -10,16 +10,16 @@ class MirrorHistoryTest {
     private fun entry(at: Long, path: String) = MirrorHistoryEntry(at, MirrorHistoryEntry.Kind.SENT, path)
 
     @Test
-    fun `only the newest ten are kept, newest first, and survive a restart`() {
+    fun `only the newest fifty are kept, newest first, and survive a restart`() {
         val dir = createTempDirectory("hist").toFile()
         val history = MirrorHistory(dir)
         history.use("hmw")
 
-        history.record((1L..14L).map { entry(it, "f$it.beancount") })
+        history.record((1L..60L).map { entry(it, "f$it.beancount") })
 
-        assertEquals(10, history.entries.value.size)
-        assertEquals("f14.beancount", history.entries.value.first().detail)
-        assertEquals("f5.beancount", history.entries.value.last().detail)
+        assertEquals(50, history.entries.value.size)
+        assertEquals("f60.beancount", history.entries.value.first().detail)
+        assertEquals("f11.beancount", history.entries.value.last().detail)
 
         val reopened = MirrorHistory(dir)
         reopened.use("hmw")

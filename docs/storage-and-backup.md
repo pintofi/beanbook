@@ -23,6 +23,8 @@ limitation we hide.
 ├── templates/<project-id>.templates  ← named entry templates and their reminders (prefill, not directives)
 ├── entry-files/<project-id>          ← which file each kind of entry is saved to
 ├── share-rules/<project-id>          ← rules that suggest an account for shared text
+├── message-layouts/<project-id>      ← layouts that read bank messages
+├── capture-inbox                     ← bank messages read and waiting to be added (parsed fields only)
 ├── roots/<project-id>                ← which file is the project's main file
 ├── held/                             ← writes held back for approval
 ├── document-trash/<project-id>/      ← deleted documents, kept 30 days
@@ -67,16 +69,19 @@ restore are all free. See [distribution.md](distribution.md) §4.4.
 ```
 <project>/
 ├── main.beancount
-├── files/          accounts, commodities, transactions, budgets, user files
+├── files/
+│   ├── accounts.beancount, commodities.beancount, transactions.beancount
+│   ├── documents.beancount    the document entries Beanbook adds
+│   ├── documents/             receipts, invoices, statements
+│   └── prices/                one file per commodity
 ├── scripts/        user scripts (expert)
-├── prices/         generated price files
-├── plugins/        external plugins (expert)
-└── documents/      receipts, invoices, statements
+└── plugins/        external plugins (expert)
 ```
 
 New projects are generated in this shape, from the answers the first-run setup collected: the
-main file holds the options and plugins and includes `files/commodities.beancount`,
-`files/accounts.beancount`, `files/transactions.beancount` and `prices/prices.beancount`. A new
+main file holds the options and plugins and includes `files/accounts.beancount`, `files/commodities.beancount`,
+`files/prices/*.beancount`, `files/transactions.beancount` and `files/documents.beancount`. It reads plugins in
+the order listed (`plugin_processing_mode "raw"`), so it names `pad` and `balance` last. A new
 project is built in a `.creating-<id>` staging folder inside `projects/`, read by Beancount, and
 renamed into place, so a ledger the app generated that Beancount will not read is never kept. A
 staging folder left by a killed process is removed at the next start. **Imported projects keep their own shape**;
@@ -115,6 +120,21 @@ rule is off, written durably, so an export and the mirror carry nothing of it. A
 100 characters; a line that is not a usable rule is skipped on reading. The file follows the project to the trash and
 back and is deleted with it. A backup carries it as the app data item "Rules for shared text", and it is brought
 back automatically when a backup is restored as a new project.
+
+**Bank message layouts.** A layout is the text of one kind of bank message with its changing parts marked, and how to
+read its numbers and dates. They are kept per project, outside it, in `<app files>/message-layouts/<id>`: one line of
+eight tab-separated fields per layout, written durably, at most 50. Like the rules, the file follows the project to the
+trash and back and is deleted with it. A backup carries it as the app data item "Bank message layouts" (backup format 5,
+so an older app says the backup was made by a newer version), and it is brought back automatically when a backup is
+restored as a new project.
+
+**The capture inbox.** A bank message that a layout reads (see `docs/adding-from-elsewhere.md`) waits in
+`<app files>/capture-inbox` until the person adds or dismisses it: one tab-separated line per message with an id, the
+ledger, the time it arrived, the layout's name, direction, currency and bank account, and what was read (amount, payee,
+date). The message, its sender and any other words from it are never written. At most 20 entries are kept, for 7 days;
+the same amount, currency and date arriving twice within 15 minutes is kept once. It is written durably, covers every
+ledger at once, and an entry for a ledger that is gone is dropped when the file is read. It is not in a backup, an
+export or the mirror: a backup restored on another phone brings the layouts but not what was waiting.
 
 Preserved on every write: user file layout, comments, whitespace outside the edited
 region, include structure, and relative paths.
@@ -171,8 +191,9 @@ hash changed before save (external mirror, another edit, a script), the save is 
 and the editor says it was not saved and keeps the typed text. No last-write-wins. A side-by-side diff is
 designed, not built.
 
-**Snapshot retention** powers undo: the last 50 writes per project, pruned by count only (`WriteJournal.kt`,
-`DEFAULT_UNDO_DEPTH`; nothing changes the 50), stored outside the project tree.
+**Snapshot retention:** the last 50 writes per project are kept, pruned by count only (`WriteJournal.kt`,
+`DEFAULT_UNDO_DEPTH`; nothing changes the 50), stored outside the project tree. The app offers Undo only for
+the latest write, right after it; there is no screen for going back further yet.
 
 ---
 
@@ -251,7 +272,7 @@ Conflict semantics: the rule is **never silently pick a winner**:
 | ❌ | ✅ | Offer to pull in, showing a diff |
 | ✅ | ✅ | **Conflict**: both versions preserved (`<file>.conflict-<timestamp>`), a conflict card appears, user chooses per file with a diff view. Nothing is overwritten until they choose. |
 
-A file deleted on one side is never deleted on the other without a decision, and each choice is
+A file deleted in the folder is never deleted on this device without a decision. A file deleted here, on purpose in Files or by a script, is deleted from the folder at the next pass unless the folder's copy changed since the last one, and Files keeps a copy in the trash for 30 days. Each choice is
 checked against the files as they are when it is made (if they changed again since the card was
 shown, nothing is done):
 

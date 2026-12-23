@@ -97,6 +97,9 @@ class ScriptRunnerState(
         run(script.file, script.name, timeoutSeconds, deleteAfterwards = false)
     }
 
+    /** Runs a script that lives in the ledger folder, where it stands, so an edit is what runs next time. */
+    fun runFile(file: File) = run(file, file.name, DEFAULT_TIMEOUT, deleteAfterwards = false)
+
     /** Forgets a saved script and deletes the copy. */
     fun forget(id: String) {
         scope.launch {

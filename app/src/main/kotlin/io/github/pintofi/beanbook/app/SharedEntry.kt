@@ -1,25 +1,27 @@
 package io.github.pintofi.beanbook.app
 
-import androidx.compose.ui.res.stringResource
-
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
-import androidx.core.content.IntentCompat
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import androidx.core.content.IntentCompat
 import io.github.pintofi.beanbook.app.reminders.ReminderEntry
 import io.github.pintofi.beanbook.core.data.ProjectSummary
 import io.github.pintofi.beanbook.core.domain.Amount
+import io.github.pintofi.beanbook.core.domain.CaptureInbox
+import io.github.pintofi.beanbook.core.domain.CapturedEntry
 import io.github.pintofi.beanbook.core.domain.PostingDraft
 import io.github.pintofi.beanbook.core.domain.SharedText
 import io.github.pintofi.beanbook.core.domain.TransactionDraft
@@ -117,6 +119,9 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
 
     /** The reminder the form was opened for, until its entry is saved or the form refuses it. */
     var reminder: ReminderEntry? = null
+
+    /** The layout that read the bank message the form was opened for, until the form takes or refuses it. */
+    var captured: String? = null
     private var pendingText: String? = null
 
     /** An add-entry request from the tile or the launcher shortcut, waiting for a project to be picked. */
@@ -173,6 +178,7 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
     /** The form now, or the project question first when there is more than one. */
     private fun deliver(draft: TransactionDraft, text: String?) {
         reminder = null
+        captured = null
         val app = context.applicationContext as BeancountApplication
         // Connected to a remote server, the entry goes there whatever local project is open: nothing to choose.
         val several = app.projectsState.projects.value.size > 1 && app.remoteState.status.value !is EngineStatus.Serving
@@ -191,6 +197,7 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
     /** The form took the shared entry ([used]) or refused it; refused files are not kept. */
     fun applied(used: Boolean) {
         entry = null
+        captured = null
         if (!used) reminder = null
         if (!used && filesPending) discardFiles()
         filesPending = false
@@ -215,6 +222,14 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
     fun takeReminder(due: ReminderEntry) {
         reminder = due
         entry = due.template.apply(due.date)
+        openForm()
+    }
+
+    /** A bank message that was read, opened from Home or its notice, in its own project. */
+    fun takeCaptured(item: CapturedEntry) {
+        reminder = null
+        captured = item.layoutName
+        entry = CaptureInbox.toDraft(item)
         openForm()
     }
 
@@ -285,13 +300,16 @@ internal fun SharedProjectChoice(
                     val label = if (project.id == activeId) "${project.title} (open now)" else project.title
                     val onClick = { onChoose(project.id) }
                     if (project.id == activeId) {
-                        Button(onClick = onClick) { Text(label) }
+                        Button(onClick = onClick, shapes = ButtonDefaults.shapes()) { Text(label) }
                     } else {
-                        OutlinedButton(onClick = onClick) { Text(label) }
+                        OutlinedButton(onClick = onClick, shapes = ButtonDefaults.shapes()) { Text(label) }
                     }
                 }
             }
         },
-        confirmButton = { OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+        confirmButton = { OutlinedButton(
+            onClick = onCancel,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
 }

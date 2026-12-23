@@ -23,6 +23,8 @@ What each figure is:
                   its own data and imports again for every run.
   reopen          the same ledger opened again: the saved snapshot is read, so this is what a person
                   waits for on every launch after the first.
+  nothing saved   a launch after the saved copy is deleted (needs a device that can be rooted): the ledger load,
+                  and the engine from process start to "engine started".
   save an entry   a tap on "Save entry" to the writer's "Committed" line (write, re-parse, check).
   open Reports    a tap on "Reports" until the report is on screen. This one is read from the screen
                   with uiautomator, whose dump takes one to two seconds, so it is an upper bound with
@@ -121,6 +123,9 @@ class Run:
         time.sleep(1.0)
         self.clear_log()
         self.sh(f"am start -n {MAIN}")
+        # The welcome page is taller than the screen.
+        d.wait_for("Beanbook", timeout=60)
+        d.scroll_to("I already keep a Beancount ledger")
         d.tap("I already keep a Beancount ledger", timeout=60)
         d.tap("Choose your main Beancount file")
         time.sleep(2.0)
@@ -132,6 +137,10 @@ class Run:
         d.tap("Go to Home", timeout=120)
         found = self.wait_log(r"LedgerState: ledger loaded .*load_ms=(\d+)")
         self.skip_notification_prompt()
+        time.sleep(1.0)
+        if d.locate("Skip tour"):
+            d.tap("Skip tour")
+        self.wait_log(r"EngineManager: engine started", 120)
         return int(found.group(1))
 
     def engine_ms(self):
@@ -150,6 +159,17 @@ class Run:
         self.wait_log(r"EngineManager: engine started", 60)
         time.sleep(1.0)
         return total, int(found.group(1)), self.engine_ms()
+
+    def unsaved_open(self):
+        """A launch with no saved copy, as after an update or an outside edit: the load and the engine start."""
+        self.sh(f"am force-stop {PKG}")
+        self.sh(f"rm -rf /data/data/{PKG}/cache/ledger-snapshots")
+        self.sh(f"find /data/data/{PKG}/files -name '*.picklecache' -delete")
+        self.start()
+        found = self.wait_log(r"LedgerState: ledger loaded .*load_ms=(\d+)", 120)
+        self.wait_log(r"EngineManager: engine started", 120)
+        time.sleep(1.0)
+        return int(found.group(1)), self.engine_ms()
 
     def save(self):
         d = self.dev
@@ -211,26 +231,40 @@ def main():
     for size in args.sizes:
         flat = corpus(size, work)
         run.dev.run("push", str(flat), "/sdcard/Download/")
-        results = {"ledger load": [], "cold start": [], "engine start": [], "reopen": [], "save an entry": [],
-                   "open Reports": []}
-        for _ in range(args.runs):
-            results["ledger load"].append(run.import_ledger(size))
-        run.settle()
-        for _ in range(args.runs):
-            total, load, engine = run.reopen()
-            results["cold start"].append(total)
-            results["reopen"].append(load)
-            results["engine start"].append(engine)
-        for _ in range(args.runs):
+        results = {"ledger load": [], "first engine ready": [], "cold start": [], "engine start": [], "reopen": [], "save an entry": [],
+                   "open Reports": [],
+                   "open, nothing saved": [], "engine ready, nothing saved": []}
+        try:
+            for _ in range(args.runs):
+                results["ledger load"].append(run.import_ledger(size))
+                results["first engine ready"].append(run.engine_ms())
+            run.settle()
+            for _ in range(args.runs):
+                total, load, engine = run.reopen()
+                results["cold start"].append(total)
+                results["reopen"].append(load)
+                results["engine start"].append(engine)
+            run.dev.run("root", check=False)
+            run.dev.run("wait-for-device")
+            for _ in range(args.runs):
+                load, engine = run.unsaved_open()
+                results["open, nothing saved"].append(load)
+                results["engine ready, nothing saved"].append(engine)
+            for _ in range(args.runs):
+                run.start()
+                run.wait_log(r"EngineManager: engine started", 60)
+                results["open Reports"].append(run.reports())
             run.start()
-            run.wait_log(r"EngineManager: engine started", 60)
-            results["open Reports"].append(run.reports())
-        run.start()
-        for _ in range(args.runs):
-            results["save an entry"].append(run.save())
-        for name, values in results.items():
-            median, fastest, slowest = summary([v for v in values if v is not None])
-            rows.append((size, name, median, fastest, slowest))
+            for _ in range(args.runs):
+                results["save an entry"].append(run.save())
+        finally:
+            # A step that fails must not throw away what was already measured.
+            for name, values in results.items():
+                if len(values) < 2:
+                    continue
+                median, fastest, slowest = summary([v for v in values if v is not None])
+                rows.append((size, name, median, fastest, slowest))
+            table(rows)
         print(f"{size}: done", file=sys.stderr)
     table(rows)
 

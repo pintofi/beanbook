@@ -1,0 +1,130 @@
+package io.github.pintofi.beanbook.app.ui
+
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.pintofi.beanbook.core.domain.MessageLayout
+import io.github.pintofi.beanbook.core.domain.MessageLayouts
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Making a layout from a message: the first guess, marking the payee, and keeping only a layout that reads it. */
+@RunWith(AndroidJUnit4::class)
+class LayoutBuilderUiTest {
+
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private val sample = "Rs.99.50 spent on card ending 4321 at AMAZON on 15-Dec-26. Avl bal Rs.1000.00"
+
+    private fun show(onSave: (MessageLayout) -> Unit) = compose.setContent {
+        LayoutBuilderDialog(sample, accounts = listOf("Assets:Bank"), currency = "USD", onDismiss = {}, onSave = onSave)
+    }
+
+    @Test fun savingWaitsForANameAndKeepsALayoutThatReadsTheMessage() {
+        var saved: MessageLayout? = null
+        show { saved = it }
+        compose.onNode(hasText("AMAZON") and hasClickAction()).performClick()
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Save").assertIsNotEnabled()
+        compose.onNodeWithText("Name of this layout").performTextInput("Card spend")
+        compose.onNodeWithText("Save").assertIsEnabled().performClick()
+        val layout = saved!!
+        assertEquals("Card spend", layout.name)
+        assertEquals(
+            "Rs.{amount} spent on card ending {ignore} at {payee} on {date}. Avl bal {ignore}",
+            layout.template,
+        )
+        assertEquals("AMAZON", MessageLayouts.read(layout, sample)?.payee)
+    }
+
+    @Test fun noAmountMeansNoNextStep() {
+        var saved: MessageLayout? = null
+        show { saved = it }
+        compose.onNode(hasText("99.50") and hasClickAction()).performClick()
+        compose.onNodeWithText("Next").assertIsNotEnabled()
+        compose.onNodeWithText("Tap the amount.").assertIsDisplayed()
+        assertNull(saved)
+    }
+
+    @Test fun markingAPieceShowsItInWhatTheLayoutReads() {
+        show {}
+        compose.onNodeWithText("Not marked").assertIsDisplayed()
+        compose.onNode(hasText("AMAZON") and hasClickAction()).performClick()
+        compose.onAllNodesWithText("AMAZON").assertCountEquals(2)
+        compose.onNode(hasText("AMAZON") and hasClickAction() and hasStateDescription("Payee")).assertIsDisplayed()
+    }
+
+    @Test fun aBlankInEditCannotBecomeFixedWords() {
+        val layout = MessageLayout("One", "Rs.{amount} paid to {payee}", currency = "USD")
+        compose.setContent {
+            LayoutBuilderDialog("", emptyList(), "USD", {}, {}, editing = layout)
+        }
+        compose.onNodeWithText("Fixed words").performClick()
+        compose.onAllNodes(hasText("…") and hasClickAction()).onFirst().performClick()
+        compose.onAllNodes(hasText("…") and hasClickAction() and hasStateDescription("Amount")).onFirst()
+            .assertIsDisplayed()
+    }
+
+    @Test fun anAccountThatIsNotAFullNameCannotBeSaved() {
+        show {}
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Name of this layout").performTextInput("Card spend")
+        compose.onNodeWithText("Bank account").performTextInput("Bank")
+        compose.onNodeWithText("Use a full account name, such as Assets:Bank.").assertIsDisplayed()
+        compose.onNodeWithText("Save").assertIsNotEnabled()
+    }
+
+    @Test fun typingTheAccountKeepsThePageStill() {
+        show {}
+        compose.onNodeWithText("Next").performClick()
+        val before = compose.onNodeWithText("Currency").getUnclippedBoundsInRoot()
+        compose.onNodeWithText("Bank account").performTextInput("Ass")
+        compose.waitForIdle()
+        assertEquals(before, compose.onNodeWithText("Currency").getUnclippedBoundsInRoot())
+    }
+
+    @Test fun editingChangesALayoutInPlaceAndKeepsItsSwitch() {
+        val one = MessageLayout("One", "Rs.{amount} paid to {payee}", currency = "USD", enabled = false)
+        val two = MessageLayout("Two", "Rs.{amount} sent", currency = "USD")
+        var layouts by mutableStateOf(listOf(one, two))
+        compose.setContent { MessageLayoutsSection(layouts, listOf("Assets:Bank")) { layouts = it } }
+        compose.onAllNodesWithText("Edit")[0].performClick()
+        compose.onNodeWithText("Edit layout").assertIsDisplayed()
+        compose.onNodeWithText("Next").performClick()
+        compose.onAllNodes(hasSetTextAction())[0].performTextReplacement("Renamed")
+        compose.onNodeWithText("Save").assertIsEnabled().performClick()
+        assertEquals(listOf(one.copy(name = "Renamed"), two), layouts)
+    }
+
+    @Test fun theListSwitchesAndDeletesLayouts() {
+        val one = MessageLayout("One", "Rs.{amount} paid", currency = "USD")
+        val two = MessageLayout("Two", "Rs.{amount} sent", currency = "USD")
+        var layouts by mutableStateOf(listOf(one, two))
+        compose.setContent { MessageLayoutsSection(layouts) { layouts = it } }
+        compose.onNodeWithText("Two").assertIsDisplayed()
+        compose.onNodeWithText("One").assertIsDisplayed()
+        compose.onAllNodesWithText("Delete")[0].performClick()
+        assertEquals(listOf(two), layouts)
+    }
+}

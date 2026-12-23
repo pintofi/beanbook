@@ -269,6 +269,11 @@ than pass quietly:
   access, because they exercise the on-demand package installer and there is no other way to
   test it. `BeangrowOnDeviceTest` fetches 37 MB the first time and reuses it afterwards.
 
+`./gradlew :benchmark:connectedBenchmarkAndroidTest` times a cold start and a scroll of the release-like
+build. It times whatever ledger that install holds, and on an emulator needs
+`-Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR`; emulator figures
+compare two builds on one machine and say nothing about a phone.
+
 `ScreenshotTest` draws the main screens (Home, Journal, Balances, Documents, More, Add entry) in
 light and dark at normal and double text size and compares them with the pictures in
 `app/src/androidTest/assets/screenshots`. It only runs on API 36, where the pictures are drawn, and
@@ -327,7 +332,7 @@ backups, screenshots, or diagnostics.
 
 ## Project layout
 
-Seven Gradle modules, with the dependency direction described in
+Eight Gradle modules, with the dependency direction described in
 [docs/architecture.md](docs/architecture.md) §6:
 
 | Module | Contents |
@@ -339,6 +344,7 @@ Seven Gradle modules, with the dependency direction described in
 | `engine-remote` | Hardened client for a self-hosted Fava |
 | `scanner` | OpenCV document detection and the page pipeline |
 | `app` | Compose shell, with the `play` and `expert` flavors |
+| `benchmark` | On-device start and scroll timings of the release-like build; in no APK |
 
 The engine runs in its own process. That is deliberate and load-bearing for the licence
 position as well as for stability; `docs/architecture.md` §5 and §7.1 explain why.
@@ -360,7 +366,8 @@ or change should appear.
 ./gradlew --write-verification-metadata sha256 -Pbeancount.wheelDir="$HOME/tools/wheels" \
   :app:assembleExpertRelease :app:assemblePlayRelease :app:assembleExpertDebugAndroidTest \
   :app:assemblePlayDebugAndroidTest :app:lintPlayDebug :app:lintExpertDebug \
-  :app:testPlayDebugUnitTest :core-domain:test :core-data:test :core-engine:test detekt
+  :app:testPlayDebugUnitTest :core-domain:test :core-data:test :core-engine:test detekt \
+  :app:assembleExpertBenchmark :benchmark:assembleBenchmark
 ```
 
 The checksums are recorded the first time an artifact is seen, so they catch a later change to
@@ -368,12 +375,16 @@ an artifact, not one that was already wrong when first downloaded. Signatures ar
 
 ### Releasing
 
-A release is a tag, but the text is written before it. For version `x.y.z`:
+A release is a tag, but the text is written before it. Before step 1, read the tour pages (`tour_*` in `strings.xml`,
+laid out in `TourSheet.kt`), `docs/`, `site/` and the README against what the release changed, and fix what is
+stale: a change a person can see updates the pages that describe it in the same pull request, and this is the
+last check. For version `x.y.z`:
 
 1. Raise `versionName` and `versionCode` in `app/build.gradle.kts` (the code by one). For `x.y.0`, also replace
-   `NEW_FEATURES` in `app/.../about/NewFeatures.kt` with this release's page: its strings and pictures (taken
-   from `tools/capture-screens.py`, on the sample ledger only), and delete the previous page's. The
-   unit test `NewFeaturesTest` fails without it.
+   `NEW_FEATURES` in `app/.../about/NewFeatures.kt` with this release's page: its strings go in `strings.xml`,
+   and each feature gets a specimen in `NewFeatureSpecimens.kt`, drawn with the app's own components and
+   invented values, never with real ledger data. Delete the previous page's strings and specimens. A release
+   with nothing to show sets an empty list. The unit test `NewFeaturesTest` fails without one or the other.
 2. Move the `[Unreleased]` entries of `CHANGELOG.md` under a new `## [x.y.z] - YYYY-MM-DD`
    heading, newest version first, and leave `[Unreleased]` empty at the top. The file follows
    [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/) and Semantic Versioning. Group

@@ -26,7 +26,7 @@ Expert.
 
 ## Changing or removing one
 
-Each plugin has a switch that turns it on or off for the open ledger, with its buttons underneath.
+Each plugin has a switch that turns it on or off for the open ledger. The rarer actions are in its menu.
 
 - **Remove** takes that plugin away and leaves the others as they are, after you confirm.
 - **Replace with a file** picks a newer file. The new one stays off until you turn it on, and your current
@@ -35,18 +35,18 @@ Each plugin has a switch that turns it on or off for the open ledger, with its b
 
 ## Updates
 
-**Check for updates** asks where each plugin came from whether there is a newer version, and shows when it
-last checked. Updating works the same way as replacing: your current copy is kept.
+- **Check for updates** asks where each plugin came from whether there is a newer version, and shows when it last
+  checked. Updating works the same way as replacing: your current copy is kept.
+- **Check for updates by itself** is off until you pick Daily, Weekly or Monthly. Android decides the exact time, so
+  the interval is a floor, and it runs only with a network and a battery that is not low. It asks the same hosts as
+  the button and posts one notice, without names, that opens this page when something is newer. If notifications are
+  off, a newer version shows only here. The setting stays on this phone and is not in a backup. The Play edition has
+  no such setting.
+- **Install plugin updates by themselves** and **Install package updates by themselves** are two more switches, both
+  off, and they appear only once a check interval is chosen. Each asks you to confirm, because new code then runs
+  without you seeing it first. Plugins and packages are decided separately: one can be on while the other is off.
 
-**Check for updates by itself** is off until you pick Daily, Weekly or Monthly. Android decides the exact time, so
-the interval is a floor, and only with a network and a battery that is not low. It asks the same hosts as the
-button, and posts one notice, without names, that opens this page when something is newer. If notifications are
-off, a newer version shows only here. The setting stays on this phone and is not in a backup. The Play edition
-has no such setting.
-
-**Install plugin updates by themselves** and **Install package updates by themselves** are two more switches, both
-off, and they appear only once a check interval is chosen. Each asks you to confirm, because new code then runs
-without you seeing it first. An update installs only when all of this holds:
+An update installs by itself only when all of this holds:
 
 - the phone is on an unmetered network, the battery and storage are not low, and Beanbook is not open;
 - no install, save, script or Share on Wi-Fi is running;
@@ -55,33 +55,42 @@ without you seeing it first. An update installs only when all of this holds:
 - it adds no package the installed version did not already need, and for packages every one in the set is a
   newer version of a package you fetched, never a new one.
 
-Anything else is only announced, and you install it from this page. Plugins from GitHub and Chaquopy's
-Android builds publish no digest, so they are never installed by themselves. Plugins added from a file are not
-updated by themselves either. An update that does not load is undone, one notice says so, and that version is
-not tried by itself again. The earlier version is kept, as for a tap. While it installs, the same "keep working" notice as for a tapped install is shown, so
-Android does not end the app half way. Android only lets a background job show it for some apps, such as those
-excluded from battery optimisation, so the setup's last step and the confirmation for either switch offer to
-ask for that. Where it refuses, the install carries on without it, and if Android ends the
-app anyway, the earlier version is put back at the next start. Plugins and packages are decided separately: one
-can be on while the other is off.
+Anything else is only announced, and you install it from this page. Plugins from GitHub and Chaquopy's Android builds
+publish no digest, so they are never installed by themselves. Plugins added from a file are not updated by themselves
+either.
+
+If an update does not load:
+
+- It is undone, one notice says so, and that version is not tried by itself again. The earlier version is kept, as
+  for a tap.
+- If Android ends the app part way through, the earlier version is put back at the next start.
+
+While an update installs, the same "keep working" notice as for a tapped install is shown, so Android does not end
+the app half way. Android only lets a background job show it for some apps, such as those excluded from battery
+optimisation, so the setup's last step and the confirmation for either switch offer to ask for that. Where it
+refuses, the install carries on without it.
 
 If Beanbook does not know where a plugin came from, use **Set where it comes from** to name its project on
-[PyPI](https://docs.pypi.org/) (or **Forget source** to clear it). A plugin added from a file has no source
-until you set one.
+[PyPI](https://docs.pypi.org/) (or **Forget source** to clear it). A plugin added from a file has no source until you
+set one.
 
 ## Extra Python packages (Expert edition)
 
-Some plugins need libraries the app does not carry, such as numpy or pandas. In **Extra Python packages**,
-type the name of the project, then **See what it needs**. Beanbook lists what would be downloaded and how
-much room it takes unpacked. **Download** fetches it, and **Not now** leaves things as they are. These
-packages are other people's code and run with the app's permissions, like a plugin.
+Some plugins need libraries the app does not carry, such as numpy or pandas. These packages are other people's code
+and run with the app's permissions, like a plugin.
 
-Fetched packages appear under **Fetched and available to plugins**. **Remove fetched packages** deletes
-them all; plugins that need them stop working until you fetch them again. **Check for package updates** works
-like the plugin check. **Update packages**, or **Update** on one package, keeps the version you had, and if the
-new ones do not load, the earlier ones come back by themselves. Under an updated package, **Go back to**
-the earlier version puts back that package alone. It is refused, and says why, if a package that is there
-needs the newer one.
+1. In **Extra Python packages**, type the name of the project.
+2. Tap **See what it needs**. Beanbook lists what would be downloaded and how much room it takes unpacked.
+3. Tap **Download** to fetch it, or **Not now** to leave things as they are.
+
+Fetched packages appear under **Fetched and available to plugins**, where you can:
+
+- **Remove fetched packages**: deletes them all; plugins that need them stop working until you fetch them again.
+- **Check for package updates**: works like the plugin check.
+- **Update packages**, or **Update** on one package: keeps the version you had, and if the new ones do not load, the
+  earlier ones come back by themselves.
+- **Go back to** the earlier version, under an updated package: puts back that package alone. It is refused, and says
+  why, if a package that is there needs the newer one.
 
 The Play edition installs no extra packages. A plugin that needs one names the missing module and stops.
 

@@ -29,6 +29,10 @@ your browser, on Ko-fi, and the app learns nothing about it.
   clears the cache.
 - **Backups**, written where you choose, encrypted with your passphrase if you ask for that.
 - **Settings**, including your theme.
+- **Bank messages a layout has read** (Expert edition, only if you turn on Read bank texts or Read app notifications):
+  the amount, payee and date, for up to 7 days and 20 entries, until you add or dismiss them. The text, its sender and
+  the notification are never kept, texts from senders you did not list are passed over, and notifications of apps you
+  did not choose are not opened. Beanbook explains this in the app before Android asks, and sends nothing from a message.
 - **One date**: when the app was first opened, so the single mention of donations comes after
   a week (Expert edition), and whether you have answered it.
 - **A password for your own server, if you set one.** Encrypted with a key held in the Android
@@ -105,6 +109,9 @@ no other time.
   still going after you leave the app, and to tell you when an entry you set a reminder for
   is due. A check every few hours reads only files on the phone. **Wake lock**, held with a timeout while that work
   finishes. **Network state**, to find the Wi-Fi address when you share Reports.
+- **Read texts** (`RECEIVE_SMS`) and **Notification access**, Expert edition only, and only when you turn on Read bank
+  texts or Read app notifications. Android asks at that moment, and Notification access is a switch on its own
+  Android page. Texts from senders you did not list and notifications from apps you did not choose are not read.
 - **Run at start-up**, added by the scheduler library so scheduled backups, reminders and update checks
   continue after a restart.
 - **Ignore battery optimisation**, Expert edition only, and only asked for: on the last setup step, and when you

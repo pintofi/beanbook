@@ -1,67 +1,71 @@
 package io.github.pintofi.beanbook.app
 
-import androidx.compose.ui.res.stringResource
-
-import androidx.compose.material3.OutlinedButton
-import kotlinx.coroutines.launch
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
-import io.github.pintofi.beanbook.core.engine.EngineStatus
+import io.github.pintofi.beanbook.app.ui.Notice
+import io.github.pintofi.beanbook.app.ui.NoticeTone
+import io.github.pintofi.beanbook.app.ui.RuledColumn
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
-import io.github.pintofi.beanbook.app.ui.RuledColumn
-import io.github.pintofi.beanbook.app.ui.NoticeTone
-import io.github.pintofi.beanbook.app.ui.Notice
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.runtime.remember
+import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
+import io.github.pintofi.beanbook.core.engine.EngineStatus
+import kotlinx.coroutines.launch
 // The smaller pieces the shell is built from: the rail and top bar, the banners, and the
 // states a surface falls back to. Split out of MainActivity.kt; see LedgerApp.kt.
 /**
@@ -127,7 +131,21 @@ internal fun LedgerTopBar(
     healthy: Boolean = health?.contains("no errors") == true,
     /** The guide page for what is on screen, or null where there is none. */
     help: io.github.pintofi.beanbook.app.about.HelpLink? = null,
+    /** Set on a page whose name is set large and folds into the bar as the page scrolls ([hasLargeTitle]). */
+    largeTitle: androidx.compose.material3.TopAppBarScrollBehavior? = null,
 ) {
+    if (largeTitle != null) {
+        val ledger = listOfNotNull(projectName, health).joinToString(" · ")
+        LargeTitleBar(sectionTitle, ledger, onBack, help, largeTitle) {
+            val switch = "Switch ledger. Currently open: $projectName"
+            IconButton(
+                onClick = onSwitchProject,
+                modifier = Modifier.semantics { contentDescription = switch },
+                shapes = IconButtonDefaults.shapes(),
+            ) { Icon(Icons.Filled.ExpandMore, contentDescription = null) }
+        }
+        return
+    }
     androidx.compose.material3.TopAppBar(
         // The band: a tint one step off the paper, so the chrome reads as a strip laid over
         // the page rather than as more page. The rule below starts here and continues
@@ -147,10 +165,11 @@ internal fun LedgerTopBar(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 modifier = if (switchable) {
                     Modifier
-                        .clip(io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.control)
+                        .clip(androidx.compose.foundation.shape.CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         .clickable(role = Role.Button, onClick = onSwitchProject)
                         .heightIn(min = 48.dp)
-                        .padding(horizontal = 8.dp)
+                        .padding(horizontal = 16.dp)
                         .semantics(mergeDescendants = true) {
                             contentDescription = "Switch ledger. Currently open: $projectName"
                         }
@@ -237,24 +256,62 @@ internal fun LedgerTopBar(
                         modifier = Modifier.semantics {
                             contentDescription = "Close the entry form"
                         },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(Icons.Filled.Close, contentDescription = null)
                     }
 
                     // An arrow, which is what a person expects in this corner. AutoMirrored,
                     // so it points the other way in a right-to-left layout.
-                    NavigationAffordance.BACK -> IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.semantics { contentDescription = "Back to More" },
-                    ) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
+                    NavigationAffordance.BACK -> BackToMore(onBack)
 
                     NavigationAffordance.NONE -> Unit
                 }
             }
         },
         actions = { help?.let { HelpAction(it) } },
+    )
+}
+
+@Composable
+private fun BackToMore(onBack: () -> Unit) {
+    IconButton(
+        onClick = onBack,
+        modifier = Modifier.semantics { contentDescription = "Back to More" },
+        shapes = IconButtonDefaults.shapes(),
+    ) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+    }
+}
+
+/** The bar of More itself, with the open [ledger] under the title, and of the More pages that are read. */
+@Composable
+private fun LargeTitleBar(
+    sectionTitle: String?,
+    ledger: String,
+    onBack: () -> Unit,
+    help: io.github.pintofi.beanbook.app.about.HelpLink?,
+    scrollBehavior: androidx.compose.material3.TopAppBarScrollBehavior,
+    /** Offered on More itself, where the bar is the only way to switch without opening Ledgers. */
+    switcher: @Composable () -> Unit,
+) {
+    val band = MaterialTheme.colorScheme.surfaceContainerLow
+    val oneLine: @Composable (String) -> Unit = {
+        Text(it, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
+    androidx.compose.material3.MediumFlexibleTopAppBar(
+        title = { oneLine(sectionTitle ?: io.github.pintofi.beanbook.app.Surface.MORE.label) },
+        subtitle = if (sectionTitle == null) ({ oneLine(ledger) }) else null,
+        navigationIcon = { if (sectionTitle != null) BackToMore(onBack) },
+        actions = {
+            if (sectionTitle == null) switcher()
+            help?.let { HelpAction(it) }
+        },
+        colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+            containerColor = band,
+            scrolledContainerColor = band,
+        ),
+        scrollBehavior = scrollBehavior,
     )
 }
 
@@ -272,6 +329,7 @@ private fun HelpAction(help: io.github.pintofi.beanbook.app.about.HelpLink) {
             }
         },
         modifier = Modifier.semantics { contentDescription = description },
+        shapes = IconButtonDefaults.shapes(),
     ) {
         Icon(Icons.Filled.HelpOutline, contentDescription = null)
     }
@@ -368,6 +426,8 @@ internal fun MoreMenu(
     onOpen: (MoreSection) -> Unit,
     /** Ends the engine and the app and opens it again. */
     onRestartApp: () -> Unit = {},
+    /** The section shown beside the menu; null where the menu is on its own. */
+    open: MoreSection? = null,
 ) {
     var confirmingRestart by remember { androidx.compose.runtime.mutableStateOf(false) }
     var touring by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -427,7 +487,8 @@ internal fun MoreMenu(
         // go looking for what the app can do, rather than over their ledger.
         io.github.pintofi.beanbook.app.about.EditionNotice()
         io.github.pintofi.beanbook.app.ui.FolioPage(modifier = Modifier.readableMeasureCentred()) {
-            groups.forEach { (heading, members) ->
+            groups.forEachIndexed { group, (heading, members) ->
+                val badge = io.github.pintofi.beanbook.app.ui.groupBadgeShape(group)
                 val rows = if (heading == "This app") members + leftOver else members
                 io.github.pintofi.beanbook.app.ui.FolioHeading(heading)
                 io.github.pintofi.beanbook.app.ui.FolioGroup {
@@ -437,6 +498,7 @@ internal fun MoreMenu(
                                 title = stringResource(R.string.help),
                                 detail = stringResource(R.string.help_detail),
                                 icon = Icons.Filled.HelpOutline,
+                                badgeShape = badge,
                                 onClick = {
                                     runCatching {
                                         context.startActivity(
@@ -457,6 +519,7 @@ internal fun MoreMenu(
                                 title = stringResource(R.string.tour_row),
                                 detail = stringResource(R.string.tour_row_detail),
                                 icon = Icons.Filled.HelpOutline,
+                                badgeShape = badge,
                                 onClick = { touring = true },
                             )
                         }
@@ -467,7 +530,9 @@ internal fun MoreMenu(
                                 title = entry.label,
                                 detail = descriptions[entry],
                                 icon = iconFor(entry),
-                                tone = if (entry == MoreSection.PROJECTS) {
+                                badgeShape = badge,
+                                modifier = Modifier.semantics { if (open != null) selected = entry == open },
+                                tone = if (entry == (open ?: MoreSection.PROJECTS)) {
                                     io.github.pintofi.beanbook.app.ui.FolioTone.ACCENT
                                 } else {
                                     io.github.pintofi.beanbook.app.ui.FolioTone.PLAIN
@@ -515,7 +580,7 @@ internal fun MoreMenu(
                 ) { Text(stringResource(R.string.restart)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { confirmingRestart = false }) {
+                OutlinedButton(onClick = { confirmingRestart = false }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -549,6 +614,7 @@ internal fun RecoveryBanner(message: String, onDismiss: () -> Unit) {
         OutlinedButton(
             onClick = onDismiss,
             modifier = Modifier.semantics { contentDescription = "Dismiss this notice" },
+            shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.dismiss)) }
     }
 }
@@ -562,29 +628,45 @@ internal fun LoadingOrError(
     // No edition line here: which edition this is belongs on More, not on a screen that
     // is only waiting for the ledger.
     Column(
-        modifier = modifier.padding(horizontal = Measure.gutter, vertical = Measure.chapter),
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Measure.gutter, vertical = Measure.chapter),
         verticalArrangement = Arrangement.spacedBy(Measure.section),
     ) {
         when (status) {
             is EngineStatus.Failed -> {
+                io.github.pintofi.beanbook.app.ui.ShapedGround(Modifier.align(Alignment.CenterHorizontally)) {
+                    io.github.pintofi.beanbook.app.ui.EmptyIllustration(
+                        io.github.pintofi.beanbook.app.ui.EmptyArt.SHEET,
+                    )
+                }
                 val (headline, detail) = engineFailure(status.message)
                 Notice(NoticeTone.PROBLEM) {
                     Text(headline, style = MaterialTheme.typography.titleSmall)
                     Text(detail, style = MaterialTheme.typography.bodyMedium)
                 }
-                androidx.compose.material3.Button(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
+                androidx.compose.material3.Button(
+                    onClick = onRetry,
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.try_again)) }
             }
             else -> {
-                // A rule filling, rather than a spinner: the mark the rest of the app uses to
-                // say "this is the ledger", drawn while there is not a ledger yet.
-                // Still when animations are off (LedgerProgressRule): the audit found this bar
-                // sliding regardless.
-                io.github.pintofi.beanbook.app.ui.LedgerProgressRule()
-                Text(
-                    "Reading your ledger…",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                // The page has nothing else on it, so the wait is the page's subject. A ledger
+                // already on screen keeps the flat rule (LedgerProgressRule).
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = Measure.chapter),
+                    verticalArrangement = Arrangement.spacedBy(Measure.gutter),
+                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+                ) {
+                    io.github.pintofi.beanbook.app.ui.PageLoadingIndicator()
+                    Text(
+                        // Starting is the engine coming up; after it, Beancount reads the files.
+                        stringResource(
+                            if (status is EngineStatus.Starting) R.string.engine_starting else R.string.engine_reading,
+                        ),
+                        style = MaterialTheme.typography.titleMediumEmphasized,
+                    )
+                }
             }
         }
     }

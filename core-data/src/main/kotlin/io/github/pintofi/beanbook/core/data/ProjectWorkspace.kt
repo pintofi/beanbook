@@ -19,6 +19,8 @@ import java.time.LocalDate
  * <root>/drafts/<id>/       unsaved editor buffers
  * <root>/templates/<id>     named entry templates
  * <root>/share-rules/<id>    rules that suggest an account for shared text
+ * <root>/message-layouts/<id> layouts that read amount, payee and date from a bank message
+ * <root>/capture-inbox     bank messages read and waiting, parsed fields only, never backed up
  * <root>/cache/<id>/        parse and widget caches, never backed up
  * ```
  */
@@ -44,6 +46,16 @@ class ProjectWorkspace(private val root: File) {
 
     /** The rules that suggest an account for shared text, per project: outside the project, like [templatesDir]. */
     val shareRulesDir: File get() = root.resolve("share-rules")
+    val messageLayoutsDir: File get() = root.resolve("message-layouts")
+
+    /** Bank messages that were read and wait to be added, for every project at once; never backed up. */
+    val captureInboxFile: File get() = root.resolve("capture-inbox")
+
+    /** The senders whose texts are read and whether that is on, for the whole app; never backed up. */
+    val smsSendersFile: File get() = root.resolve("sms-senders")
+
+    /** The apps whose notifications are read and whether that is on, for the whole app; never backed up. */
+    val notificationAppsFile: File get() = root.resolve("notification-apps")
 
     /** The entry being typed, per project, so a killed app does not lose it: private, and never exported. */
     val entryDraftsDir: File get() = root.resolve("entry-drafts")
@@ -56,7 +68,14 @@ class ProjectWorkspace(private val root: File) {
      */
     val documentTrashDir: File get() = root.resolve("document-trash")
 
+    /** Files deleted in Files, kept for a month; outside the project tree for the same reasons. */
+    val fileTrashDir: File get() = root.resolve("file-trash")
+
     fun projectDir(id: String): File = projectsDir.resolve(requireValidId(id))
+
+    /** The folder of the project that holds [file], or null when it is under none. */
+    fun projectHolding(file: File): File? =
+        generateSequence(file.parentFile) { it.parentFile }.firstOrNull { it.parentFile == projectsDir }
 
     /** The root ledger file Fava is pointed at. */
     /**
@@ -308,7 +327,8 @@ class ProjectWorkspace(private val root: File) {
         private const val MAX_ID_LENGTH = 64
         private const val BUILDING_PREFIX = ".creating-"
         private const val STALE_STAGING_MILLIS = 60L * 60 * 1000
-        private val SCAFFOLD = listOf("files", "documents", "prices", "scripts", "plugins")
+        /** The folders of a ledger made by the setup: documents and prices live inside `files/`. */
+        private val SCAFFOLD = listOf("files", "files/documents", "files/prices", "scripts", "plugins")
         private val RESERVED_IDS = setOf(".", "..")
 
         private val TRANSACTIONS_TEMPLATE = """

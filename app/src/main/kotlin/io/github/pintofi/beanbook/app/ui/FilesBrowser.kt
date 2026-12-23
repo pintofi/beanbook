@@ -3,8 +3,10 @@ package io.github.pintofi.beanbook.app.ui
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,13 +14,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,10 +32,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.data.FolderEntry
 
 /** Whether a file is in the mirror folder: sent already, waiting to be, or never sent by design. */
@@ -58,10 +65,17 @@ internal fun FolderBrowser(
     onShowFolder: (String) -> Unit,
     onOpen: (FolderEntry) -> Unit,
     modifier: Modifier = Modifier,
+    actions: FilesActions? = null,
+    onOpenTrash: () -> Unit = {},
+    onOpenSearch: () -> Unit = {},
     header: @Composable () -> Unit = {},
 ) {
     Column(modifier.fillMaxSize()) {
         header()
+        if (actions != null) {
+            FilesToolbar(actions, onOpenTrash, onOpenSearch)
+            FileProblemDialog(actions.problem, actions.onClearProblem)
+        }
         Breadcrumb(folder?.path.orEmpty(), onShowFolder)
         HorizontalDivider()
         if (folder != null && folder.rows.isEmpty()) {
@@ -71,10 +85,15 @@ internal fun FolderBrowser(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(folder?.rows.orEmpty(), key = { it.entry.relativePath }) { row ->
-                BrowserRow(row, onShowFolder, onOpen)
-                HorizontalDivider()
+        Box(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Measure.actionClearance)) {
+                items(folder?.rows.orEmpty(), key = { it.entry.relativePath }) { row ->
+                    BrowserRow(row, onShowFolder, onOpen, actions)
+                    HorizontalDivider()
+                }
+            }
+            if (actions != null) {
+                NewInFolderMenu(folder?.path.orEmpty(), actions, Modifier.align(Alignment.BottomEnd))
             }
         }
     }
@@ -101,24 +120,36 @@ private fun Breadcrumb(path: String, onShowFolder: (String) -> Unit) {
 @Composable
 private fun Step(name: String, current: Boolean, to: String, onShowFolder: (String) -> Unit) {
     val go = stringResource(R.string.files_go_to, name)
-    Text(
-        name,
-        style = MaterialTheme.typography.bodyMedium,
-        color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
-        modifier = if (current) {
-            Modifier.heightIn(min = 48.dp).padding(horizontal = 4.dp)
-        } else {
-            Modifier
-                .heightIn(min = 48.dp)
-                .clickable(role = Role.Button) { onShowFolder(to) }
-                .padding(horizontal = 4.dp)
-                .semantics { contentDescription = go }
-        },
-    )
+    val words: @Composable () -> Unit = {
+        Text(
+            name,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+        )
+    }
+    if (current) {
+        Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) { words() }
+    } else {
+        // Surface pads a clickable chip to the 48dp target and gives it no role of its own.
+        Surface(
+            onClick = { onShowFolder(to) },
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            modifier = Modifier.semantics {
+                role = Role.Button
+                contentDescription = go
+            },
+        ) { words() }
+    }
 }
 
 @Composable
-private fun BrowserRow(row: FolderRow, onShowFolder: (String) -> Unit, onOpen: (FolderEntry) -> Unit) {
+private fun BrowserRow(
+    row: FolderRow,
+    onShowFolder: (String) -> Unit,
+    onOpen: (FolderEntry) -> Unit,
+    actions: FilesActions?,
+) {
     val entry = row.entry
     val label = stringResource(
         if (entry.isFolder) R.string.files_open_folder else R.string.files_open_file,
@@ -148,6 +179,7 @@ private fun BrowserRow(row: FolderRow, onShowFolder: (String) -> Unit, onOpen: (
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (actions != null && !row.isMain) RowMenu(row, actions)
     }
 }
 
@@ -205,6 +237,31 @@ internal fun FileDetails(state: EditorState.Details, onClose: () -> Unit, modifi
             ),
             kind = NoticeKind.INFO,
         )
-        OutlinedButton(onClick = onClose) { Text(stringResource(R.string.files_back_to_list)) }
+        OutlinedButton(
+            onClick = onClose,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.files_back_to_list)) }
+    }
+}
+
+/** File types the document viewer shows: a PDF, or a picture Android can decode. */
+internal fun isViewable(name: String): Boolean =
+    name.substringAfterLast('.', "").lowercase() in setOf("pdf", "jpg", "jpeg", "png", "webp")
+
+/** The details of a file that is not edited as text, with the document viewer over it for a PDF or a picture. */
+@Composable
+internal fun FileDetailsOrViewer(
+    state: EditorState.Details,
+    onClose: () -> Unit,
+    actions: FilesActions?,
+    modifier: Modifier = Modifier,
+) {
+    FileDetails(state, onClose, modifier)
+    if (actions != null && state.reason != DetailsReason.GONE && isViewable(state.entry.name)) {
+        DocumentViewer(
+            file = actions.fileFor(state.entry.relativePath),
+            onShare = { actions.onShare(FolderRow(state.entry)) },
+            onDismiss = onClose,
+        )
     }
 }

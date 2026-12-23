@@ -18,6 +18,103 @@ amount if it holds exactly one amount with a currency it can tell: a currency co
 `€` or `£` sign. A bare `$` is not read, because it could be several currencies. Text that is empty, longer than
 10,000 characters or holds control characters is refused with a sentence.
 
+## Layouts for bank messages
+
+A layout teaches Beanbook one kind of bank message: which part is the amount, which is the payee, which is the date,
+and which parts change every time. Once a layout fits a message, the entry form opens already filled in.
+
+### Make a layout
+
+1. Share a bank message to Beanbook. If no layout fits it, the form shows **Make a layout**.
+2. Press **Make a layout**. Step 1 is **Mark the message**.
+3. Under **Pick a mark**, choose what you are marking: **Amount**, **Payee**, **Date**, **Changes each time** (a
+   reference or a masked account number) or **Fixed words**. Then, in the message below, tap the pieces that mark
+   covers. Beanbook guesses the amount and the date first, and moves on to the next mark by itself.
+4. Check **What the layout reads** under the message. Tap a marked piece again to turn it back into fixed words.
+5. Press **Next**. Step 2 is **Name and account**: give the layout a name, the bank account the money moved through
+   (a full account name such as `Assets:Bank`, or leave it empty), whether it is money out or in, and the currency.
+6. Press **Save**. A layout is kept only if it reads the message you made it from.
+
+### Use it
+
+Shared text that fits a layout arrives with the amount on the first posting, the opposite amount on the layout's bank
+account when it has one, and the payee and date read from the message. You still press Save on the entry.
+
+### Edit, switch off or delete
+
+Layouts are kept per ledger and listed in More → Entry files, each with a switch, **Edit** and **Delete**. Edit opens
+the same two steps with the marks already in place; it changes the marks, name, account, direction and currency, and
+leaves the number and date styles as they were.
+
+### Good to know
+
+- Words in a layout match whole words, so "on" does not match inside "AMAZON".
+- Layouts are in a backup when you tick **Bank message layouts**.
+
+### Texts from your bank (Expert edition)
+
+1. Open **More → Entry files**. Under **Bank texts**, type a sender and tap **Add**.
+2. Turn on **Read bank texts**. Beanbook explains what it reads, then Android asks to allow texts.
+3. If the switch stays off, the app says so and offers **App info**. A build installed from a file may need **Allow
+   restricted settings** from that page's top menu first, then SMS under Permissions. The switch turns on by itself
+   when you come back.
+
+What to type as the sender:
+
+- **It is the address the text arrives from, not a contact name.** Banks send from a name such as `HDFCBK`, or from a
+  short number such as `1234`. A person sends from a phone number. Whatever name your Messages app shows for a saved
+  contact is never what Beanbook sees, so type the number or name exactly as the message's details show it.
+- **A bank name matches with its prefix.** `HDFCBK` matches `VM-HDFCBK` and `AD-HDFCBK-S`, but `HDFC` does not.
+- **A number must match as it is written.** `1234` matches a sender of exactly `1234`; `+15551234567` does not
+  match `5551234567`. Capital letters do not matter.
+
+What happens to a text:
+
+- It is read only when its sender is on the list and no code is in it (an OTP, verification code, password or PIN is
+  never read).
+- When one of your layouts fits it, the amount, payee and date wait under **Ready to add** on Home. One notice says
+  so, without an amount or a name, and it shows nothing on the lock screen.
+- **Add** opens the form in that entry's ledger, filled in from the layout; you still press Save.
+- The text and its sender are never stored. What waits is kept for 7 days, at most 20 entries, and is not in a
+  backup.
+
+A text that no layout fits is ignored, so make a layout for each kind of message first. The Play edition does not
+read texts.
+
+### Notifications from your bank's app (Expert edition)
+
+Some banks send a notification instead of a text.
+
+1. Under **Bank app notifications**, in the same place, press **Choose apps** and tick the banking apps. Each row
+   shows the app's icon, and chosen apps come first.
+2. Turn on **Read app notifications**. Android sends you to its Notification access page.
+3. Allow Beanbook there. Without that, nothing is read.
+4. If Android calls the setting restricted, choose **Allow restricted settings** from the top menu of Beanbook's App
+   info first. The app has buttons for both pages.
+
+Then:
+
+- Only notifications from the apps you ticked are opened; the rest are never looked at.
+- They are read the same way as texts: one with a code in it is skipped, a layout must fit it, and the result waits
+  under Ready to add.
+- A bank that sends both a text and a notification for one payment is added once (same amount, currency, direction
+  and date within 15 minutes).
+- To stop, switch it off, or take Beanbook off the Notification access page.
+
+The Play edition does not read notifications.
+
+### What Beanbook reads, and what it keeps
+
+Both features are off until you turn them on, and Beanbook explains what it does before Android asks. For bank texts,
+Android passes every incoming text to Beanbook once it is allowed; Beanbook passes over any whose sender is not on
+your list, and skips any that looks like it holds a one-time code, password or PIN. For bank app notifications, Beanbook
+checks which app posted a notification before it opens it, and opens only those from apps you chose. When one of your
+layouts fits, only the amount, payee and date, with the layout's name, currency and account, are kept: on this phone,
+outside your ledgers and out of backups, for up to 7 days and 20 entries, until you add or dismiss them. The message,
+its sender and the notification are never stored or logged, and Beanbook sends nothing from them anywhere. To stop,
+turn the switch off in More → Entry files. You can also remove SMS under Permissions in App info, or turn Beanbook off
+under Notification access.
+
 ## Rules for shared text
 
 A rule is some words and an account: shared text that contains the words (any case) gets that

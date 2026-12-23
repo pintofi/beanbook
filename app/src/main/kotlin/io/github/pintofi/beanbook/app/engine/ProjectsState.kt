@@ -412,6 +412,7 @@ class ProjectsState(
             io.github.pintofi.beanbook.core.data.AppDataGroup.TEMPLATES,
             io.github.pintofi.beanbook.core.data.AppDataGroup.ENTRY_FILES,
             io.github.pintofi.beanbook.core.data.AppDataGroup.SHARE_RULES,
+            io.github.pintofi.beanbook.core.data.AppDataGroup.MESSAGE_LAYOUTS,
             io.github.pintofi.beanbook.core.data.AppDataGroup.COLOUR,
         )
 

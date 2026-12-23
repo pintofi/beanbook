@@ -42,9 +42,13 @@ class DocumentStore(private val workspace: ProjectWorkspace) {
         label: String? = null,
         /** Attached to an entry, so kept out of the account folders. */
         attached: Boolean = false,
+        /** The folder to file under, from the project's top; the ledger's own `option "documents"` when null. */
+        documentsRoot: String? = null,
     ): Stored {
-        var name = DocumentName.forContent(account, date, content, extension, label, attached)
-        val root = workspace.projectDir(projectId)
+        val projectDir = workspace.projectDir(projectId)
+        val filedUnder = documentsRoot ?: DocumentRoots.storeRoot(workspace.mainFile(projectId), projectDir)
+        var name = DocumentName.forContent(account, date, content, extension, label, attached, filedUnder)
+        val root = projectDir
 
         while (true) {
             val target = File(root, name.relativePath)
@@ -124,10 +128,11 @@ class DocumentStore(private val workspace: ProjectWorkspace) {
         held.parentFile?.mkdirs()
         if (!move(file, held)) return null
         // Tidy the account directory when it empties, so the tree does not fill with husks;
-        // never touch documents/ itself, which is part of the project's shape, and never a
-        // folder outside it: a document kept in another folder that `option "documents"` names
-        // is in a folder the person made and named, and an empty one is theirs to remove.
-        val documentsRoot = File(projectRoot, DocumentName.ROOT).canonicalFile
+        // never touch the documents folder itself, which is part of the project's shape, and
+        // never a folder outside it: an empty one the person made is theirs to remove.
+        val named = DocumentRoots.declared(workspace.mainFile(projectId), projectRoot)
+        val tidyRoots = (listOf(DocumentName.ROOT) + named).map { File(projectRoot, it).canonicalFile }
+        val documentsRoot = tidyRoots.firstOrNull { isInside(file, it) } ?: tidyRoots.first()
         var parent = file.parentFile
         while (parent != null && isEmptyFolderUnder(parent, documentsRoot)) {
             parent.delete()

@@ -65,7 +65,7 @@ class MirrorHistory(private val stateDir: File) {
     }
 
     companion object {
-        const val LIMIT = 10
+        const val LIMIT = 50
         private const val DUPLICATE_WINDOW = 3
         private val TRANSFERS = setOf(
             MirrorHistoryEntry.Kind.SENT,

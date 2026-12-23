@@ -178,6 +178,7 @@ class HomeInsightsTest {
 
         assertEquals(1, items.size)
         assertEquals("1 error in this ledger", items.single().headline)
+        assertEquals("It is marked on its entry in the Journal.", items.single().detail)
         assertEquals(AttentionItem.Destination.JOURNAL, items.single().destination)
     }
 
@@ -224,6 +225,20 @@ class HomeInsightsTest {
 
     @Test fun `a clean ledger needs no attention`() {
         assertTrue(HomeInsights.attention(ledger()).isEmpty())
+    }
+
+    @Test fun `this year follows the fiscal year end`() {
+        val d = { text: String -> LocalDate.parse(text) }
+        val march = java.time.MonthDay.of(3, 31)
+        assertEquals(d("2026-04-01")..today, SpendingPeriod.THIS_YEAR.range(today, march))
+        assertEquals(d("2025-04-01")..d("2026-03-31"), SpendingPeriod.THIS_YEAR.previousRange(today, march))
+        // on the first day of a fiscal year, and on its last
+        assertEquals(d("2026-04-01")..d("2026-04-01"), SpendingPeriod.THIS_YEAR.range(d("2026-04-01"), march))
+        assertEquals(d("2025-04-01")..d("2026-03-31"), SpendingPeriod.THIS_YEAR.range(d("2026-03-31"), march))
+        // a 29 February end is 28 February in a common year
+        val leap = java.time.MonthDay.of(2, 29)
+        assertEquals(d("2026-03-01")..today, SpendingPeriod.THIS_YEAR.range(today, leap))
+        assertEquals(d("2025-03-01")..d("2026-02-28"), SpendingPeriod.THIS_YEAR.previousRange(today, leap))
     }
 
     @Test fun `the periods before are the same length and immediately before`() {

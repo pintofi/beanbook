@@ -4,7 +4,7 @@
 
 ## Open an account
 
-1. Tap **Open an account**.
+1. Tap **Open an account**. The form stays folded once an account is open.
 2. Enter a name such as `Expenses:Food`, the date it opens, and optionally the currencies it allows. Leave currencies empty to accept any; otherwise Beancount refuses others in this account.
 3. Add a note if you want to keep something with the account, such as the bank or the last digits of its number.
 4. Save. Beanbook offers **Undo**.

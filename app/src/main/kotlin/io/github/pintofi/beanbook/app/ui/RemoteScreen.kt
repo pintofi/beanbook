@@ -1,17 +1,18 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.LinkOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -23,18 +24,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.ui.theme.Measure
+import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 import io.github.pintofi.beanbook.core.engine.EngineStatus
 import io.github.pintofi.beanbook.engine.remote.RemoteAddress
 import io.github.pintofi.beanbook.engine.remote.ServerCapabilities
-import io.github.pintofi.beanbook.app.ui.theme.Measure
-import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.LinkOff
 
 /**
  * What an `http://` address actually means, said plainly and before the fact.
@@ -131,25 +130,19 @@ fun RemoteScreen(
         when (status) {
             is EngineStatus.Starting ->
                 StatusLine("Connecting…", modifier = Modifier.padding(horizontal = Measure.indent))
-            is EngineStatus.Serving ->
-                Notice(NoticeTone.QUIET) {
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        StampMark(
-                            LedgerMark.CLEARED,
-                            decorative = true,
-                            modifier = Modifier.padding(end = Measure.snug),
-                        )
-                        Text(
-                            capabilities?.describe() ?: "Connected.",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                    }
+            is EngineStatus.Serving -> {
+                val connected: @Composable () -> Unit = {
                     Text(
-                        "Reports come from this server; the Reports tab shows it.",
+                        capabilities?.describe() ?: "Connected.",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text(
+                        stringResource(R.string.remote_reports_from_server),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                if (savedAddress != null) AddressHero(savedAddress) { connected() } else PageHero { connected() }
+            }
             is EngineStatus.Failed ->
                 Notice(NoticeTone.PROBLEM) {
                     Text(status.message, style = MaterialTheme.typography.bodyMedium)
@@ -180,8 +173,12 @@ fun RemoteScreen(
                             modifier = Modifier.semantics {
                                 contentDescription = "Retry the entry that did not get through"
                             },
+                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.try_again)) }
-                        OutlinedButton(onClick = onDiscardPending) { Text(stringResource(R.string.discard_it)) }
+                        OutlinedButton(
+                            onClick = onDiscardPending,
+                            shapes = ButtonDefaults.shapes(),
+                        ) { Text(stringResource(R.string.discard_it)) }
                     }
                 }
             }
@@ -246,6 +243,7 @@ fun RemoteScreen(
                 .fillMaxWidth()
                 .heightIn(min = 52.dp)
                 .semantics { contentDescription = "Connect to the server" },
+            shapes = ButtonDefaults.shapes(),
         ) { Text(if (status is EngineStatus.Serving) "Reconnect" else "Connect") }
 
         if (savedAddress != null) {

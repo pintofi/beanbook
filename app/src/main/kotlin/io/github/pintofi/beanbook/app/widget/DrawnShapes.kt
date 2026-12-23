@@ -7,10 +7,11 @@ import java.util.concurrent.ConcurrentHashMap
 
 /**
  * What about a widget's size and place changes the way it is drawn: whether the Units, At cost
- * and Market value row fits, and whether it is on the lock screen, where amounts are hidden.
+ * and Market value row fits, whether it is on the lock screen, where amounts are hidden, and
+ * whether it has room for the larger figure.
  * Every other change of size draws the same widget.
  */
-internal data class WidgetShape(val basisRow: Boolean, val keyguard: Boolean) {
+internal data class WidgetShape(val basisRow: Boolean, val keyguard: Boolean, val roomy: Boolean = false) {
     companion object {
         fun of(options: Bundle, landscape: Boolean): WidgetShape = WidgetShape(
             basisRow = WidgetRenderer.basisRowFits(
@@ -22,6 +23,13 @@ internal data class WidgetShape(val basisRow: Boolean, val keyguard: Boolean) {
                 AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY,
                 AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN,
             ) == AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD,
+            roomy = WidgetRenderer.isRoomy(
+                minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0),
+                maxWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0),
+                minHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0),
+                maxHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0),
+                landscape = landscape,
+            ),
         )
     }
 }

@@ -31,3 +31,4 @@ include(":engine-local")    // Chaquopy + Beancount/Fava, loopback server
 include(":engine-remote")   // hardened HTTPS client for a self-hosted Fava
 include(":scanner")         // OpenCV document detection, page pipeline
 include(":app")             // Compose shell, play/expert flavors
+include(":benchmark")      // on-device timings of the release-like build; ships in no APK

@@ -42,6 +42,7 @@ class AppDataSource(
     private val templates = TemplateStore(workspace)
     private val entryFiles = io.github.pintofi.beanbook.core.data.EntryFileDefaults(workspace)
     private val shareRules = io.github.pintofi.beanbook.core.data.ShareRuleStore(workspace)
+    private val layouts = io.github.pintofi.beanbook.core.data.MessageLayoutStore(workspace)
     private val scripts = SavedScripts(stateDir)
     private val catalogue = CatalogueInstaller(catalogueRoot)
 
@@ -103,6 +104,18 @@ class AppDataSource(
                     title = "Rules for shared text",
                     detail = if (set.rules.size == 1) "1 rule" else "${set.rules.size} rules",
                     bytes = shareRules.encode(set).toByteArray().size.toLong(),
+                    onByDefault = true,
+                ),
+            )
+        }
+        layouts.load(projectId).takeIf { it.isNotEmpty() }?.let { found ->
+            add(
+                AppDataItem(
+                    key = "message-layouts",
+                    group = AppDataGroup.MESSAGE_LAYOUTS,
+                    title = "Bank message layouts",
+                    detail = if (found.size == 1) "1 layout" else "${found.size} layouts",
+                    bytes = layouts.encode(found).toByteArray().size.toLong(),
                     onByDefault = true,
                 ),
             )
@@ -169,6 +182,12 @@ class AppDataSource(
         if ("share-rules" in chosen) {
             shareRules.load(projectId).takeIf { it.rules.isNotEmpty() }?.let {
                 add(AppDataPayload(AppDataGroup.SHARE_RULES, "share-rules.txt", shareRules.encode(it).toByteArray()))
+            }
+        }
+        if ("message-layouts" in chosen) {
+            layouts.load(projectId).takeIf { it.isNotEmpty() }?.let {
+                val bytes = layouts.encode(it).toByteArray()
+                add(AppDataPayload(AppDataGroup.MESSAGE_LAYOUTS, "message-layouts.txt", bytes))
             }
         }
         val kept = runCatching { catalogue.installed() }.getOrDefault(emptyMap())

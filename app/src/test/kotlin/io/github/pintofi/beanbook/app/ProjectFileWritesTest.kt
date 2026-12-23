@@ -27,8 +27,10 @@ class ProjectFileWritesTest {
     private val reviewed = mapOf(
         "app/BeancountApplication.kt" to 2, // app state under filesDir, not a project file
         "app/DocumentActions.kt" to 1, // the diagnostics report, in the cache folder
+        "app/FilesShare.kt" to 1, // a copy of one file in the cache folder, for the share sheet
         "app/MainActivity.kt" to 2, // debug-only test hooks, behind BuildConfig.DEBUG
         "app/ScreenWiring.kt" to 1, // the raw editor save reloads the main file; the write is EditorController's
+        "app/engine/EditorController.kt" to 5, // empty folders, and writer.delete calls
         "app/mirror/MirrorController.kt" to 11, // Mirror's own state; ledger files go through the writer
         "app/onboarding/NewLedgerSetup.kt" to 6, // the setup draft, outside the project tree
         "app/storage/SafBridge.kt" to 1, // copies out to a folder the person chose
@@ -39,9 +41,10 @@ class ProjectFileWritesTest {
         "core/data/MirrorPlan.kt" to 5, // planning; applied through the writer
         "core/data/EntryDraftStore.kt" to 3, // the entry being typed, outside the project tree
         "core/data/EntryFileDefaults.kt" to 3, // which file each kind of entry goes to, outside the project tree
-        "core/data/ProjectRegistry.kt" to 28, // trash, restore and rename of whole projects, and their app files
+        "core/data/ProjectRegistry.kt" to 30, // trash, restore and rename of whole projects, and their app files
         "core/data/ProjectWorkspace.kt" to 15, // creating a new ledger the person asked for
         "core/data/ProjectWriter.kt" to 4, // the write protocol itself
+        "core/data/MessageLayoutStore.kt" to 3, // the message layouts, outside the project tree
         "core/data/ShareRuleStore.kt" to 3, // the share rules, outside the project tree
         "core/data/RestorePlan.kt" to 9, // restore, which the person confirms after a preview
         "core/data/TemplateStore.kt" to 4, // templates, outside the project tree

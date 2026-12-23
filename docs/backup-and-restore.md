@@ -4,7 +4,7 @@ A backup is one `.bcaz` file holding a ledger, ready to restore on this phone or
 
 ## Make a backup
 
-1. Open **More, Backup**.
+1. Open **More, Backup**. The card at the top shows whether scheduled backups are on and how the last one went.
 2. Choose what goes in. Passwords are never included. Tick **Also include app data** to add your templates, share rules and similar settings.
 3. Tick **Encrypt with a passphrase** to protect the file. If you forget the passphrase nobody can open the backup, so write it down.
 4. Save the file where you want it.

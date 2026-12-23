@@ -22,13 +22,15 @@
 &nbsp;
 <a href="https://github.com/pintofi/beanbook/releases/latest"><img src="docs/assets/badges/get-it-on-github.png" height="64" alt="Download the APK from GitHub Releases"></a>
 
+<sub>On some phones Google Play Protect blocks the Expert edition during install. <a href="#installation"><b>Read Installation first</b></a>.</sub>
+
 <h3>Beancount's plain-text double-entry accounting, on your device</h3>
 
 Beancount and Fava running all on your device.<br>
 Take a glance at your net worth and account balances in your Beancount ledger, view Fava's reports,<br>
 and modify it with Beanbook's comprehensive entry form, all from the device in your hand.
 
-[**Website**](https://pintofi.github.io/beanbook/) &nbsp;·&nbsp; [**What it is**](#what-it-is) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Introduction**](#introduction-to-plain-text-accounting) &nbsp;·&nbsp; [**How a save is written**](#how-a-save-is-written) &nbsp;·&nbsp; [**Two editions**](#two-editions) &nbsp;·&nbsp; [**Privacy**](#privacy-and-network-use) &nbsp;·&nbsp; [**Getting started**](#getting-started) &nbsp;·&nbsp; [**Performance tests**](#performance-tests) &nbsp;·&nbsp; [**Use of AI**](#use-of-ai) &nbsp;·&nbsp; [**Roadmap**](#roadmap) &nbsp;·&nbsp; [**Documentation**](#documentation)
+[**Website**](https://pintofi.github.io/beanbook/) &nbsp;·&nbsp; [**Introduction**](#introduction) &nbsp;·&nbsp; [**Features**](#features) &nbsp;·&nbsp; [**Plain-text accounting**](#introduction-to-plain-text-accounting) &nbsp;·&nbsp; [**How a save is written**](#how-a-save-is-written) &nbsp;·&nbsp; [**Two editions**](#two-editions) &nbsp;·&nbsp; [**Installation**](#installation) &nbsp;·&nbsp; [**Privacy**](#privacy-and-network-use) &nbsp;·&nbsp; [**Getting started**](#getting-started) &nbsp;·&nbsp; [**Performance tests**](#performance-tests) &nbsp;·&nbsp; [**Use of AI**](#use-of-ai) &nbsp;·&nbsp; [**Roadmap**](#roadmap) &nbsp;·&nbsp; [**Documentation**](#documentation)
 
 </div>
 
@@ -37,7 +39,7 @@ and modify it with Beanbook's comprehensive entry form, all from the device in y
   <img src="docs/assets/rule-light.svg" width="100%" alt="">
 </picture>
 
-## What it is
+## Introduction
 
 Beanbook is an Android app for people who keep their accounts in
 [Beancount](https://github.com/beancount/beancount). Open your ledger, see where you stand, and add
@@ -291,7 +293,7 @@ flowchart TD
 ## Two editions
 
 Play and Expert read the same ledgers, are both entirely free, and share every feature except
-three points that Google Play policy decides. They also update differently:
+the points below. They also update differently:
 
 | | Play | Expert |
 |---|:---:|:---:|
@@ -300,6 +302,8 @@ three points that Google Play policy decides. They also update differently:
 | Android bridge in user Python | Withheld | Available |
 | Optional package downloads | None; a plugin can be added from a file | User-confirmed; the in-app list installs plugins instead |
 | App updates | Google Play | Signed package, confirmed by you |
+| Read bank texts (asked for when you turn it on) | Not offered | Off until you turn it on, from senders you list |
+| Read notifications of banking apps | Not offered | Off until you turn it on, from apps you choose |
 
 <table>
 <tr>
@@ -375,6 +379,36 @@ connection; it happens only when you type `http://` yourself.
   <img src="docs/assets/rule-light.svg" width="100%" alt="">
 </picture>
 
+## Installation
+
+Take the Expert edition from [F-Droid](https://f-droid.org/en/packages/io.github.pintofi.beanbook.expert/) or from
+the [latest GitHub release](https://github.com/pintofi/beanbook/releases/latest). The release has one APK per
+processor type; if you are not sure which, take the universal one. [Which file to take, and how to check
+it](docs/install-and-updates.md).
+
+<details>
+<summary><b>Android says "App blocked to protect your device"</b></summary>
+
+Expert can read bank texts and the notifications of banking apps, both off until you turn them on. An app that
+declares those permissions is one Google Play Protect treats with suspicion, and on some phones it refuses to
+install it from a file, with no *Install anyway* button. Nothing is wrong with the download. Pick one:
+
+- **Install from a computer.** Connect the phone with USB debugging on and run
+  `adb install beanbook-<version>-arm64-v8a.apk`.
+- **Pause Play Protect for the install.** In the Play Store, open your profile picture, then *Play Protect*, then the
+  gear icon, and turn off *Scan apps with Play Protect*. Install the APK, then turn scanning back on.
+
+On Android 13 and later, Android also keeps the text and notification permissions off for an app installed from a
+file until you allow them: open *Settings, Apps, Beanbook*, tap the three-dot menu and choose *Allow restricted
+settings*. Beanbook shows a button to App info when it hits this.
+</details>
+
+> [!TIP]
+> Get new versions with **[Obtainium](https://github.com/ImranR98/Obtainium)**, which installs and updates apps
+> straight from their GitHub releases. Choose *Add app*, paste `https://github.com/pintofi/beanbook`, and in the
+> app's options set *Filter APKs by regular expression* to `arm64-v8a` (or `universal`) so it takes one file from
+> each release. The first install can still run into the Play Protect block above.
+
 ## Requirements
 
 - Android 10 (API 29) or later.
@@ -419,15 +453,15 @@ that need an emulator run once a week instead, and their failures do not block a
 
 | Check | How much | What it protects | When |
 |---|---|---|---|
-| Kotlin unit tests | more than <!-- count:jvm-tests -->1,500<!-- /count --> test functions | Amounts, balancing, the save path, backups, import, the remote client | Every change |
-| Python engine tests | <!-- count:python-tests -->225<!-- /count --> test methods | What the on-device engine writes to a ledger, plugins, Share on Wi-Fi | Every change |
+| Kotlin unit tests | more than <!-- count:jvm-tests -->1,700<!-- /count --> test functions | Amounts, balancing, the save path, backups, import, the remote client | Every change |
+| Python engine tests | <!-- count:python-tests -->228<!-- /count --> test methods | What the on-device engine writes to a ledger, plugins, Share on Wi-Fi | Every change |
 | Balancing, against Beancount 3.2.3 | <!-- count:balance-cases -->900<!-- /count --> generated entries | An entry balances, and a blank posting gets its figure, as Beancount decides | Every change |
 | Display, against Beancount | <!-- count:display-cases -->600<!-- /count --> figures | Decimal places and thousands separators as Beancount prints them | Every change |
 | Prices, against Beancount | <!-- count:price-cases -->1,400<!-- /count --> conversions | Converted amounts to Beancount's digits, forwards and through the inverse | Every change |
 | Play edition boundary | Build gate | The Play build installs no native code, downloads no code and installs no packages | Every change |
 | detekt and Android lint | Static analysis | Every module; lint on both editions | Every change |
 | Same APK twice | Byte comparison | Two builds of one commit give an identical Expert APK | Every change |
-| On-device tests, API 29 and 36 | more than <!-- count:instrumentation-tests -->600<!-- /count --> test functions | Screens, the engine process, WebView settings, accessibility labels at 200% text, writes on a real file system | Weekly |
+| On-device tests, API 29 and 36 | more than <!-- count:instrumentation-tests -->700<!-- /count --> test functions | Screens, the engine process, WebView settings, accessibility labels at 200% text, writes on a real file system | Weekly |
 | Golden corpus | <!-- count:corpus-ledgers -->6<!-- /count --> ledgers | The device reads each ledger the way desktop Beancount does | Weekly |
 | Wheels built twice | Byte comparison | The cross-built beancount and watchfiles wheels F-Droid rebuilds | Weekly |
 
@@ -491,7 +525,7 @@ What is planned, as a checklist. Each item is an issue; [ROADMAP.md](ROADMAP.md)
 and the status of every item, and the [changelog](CHANGELOG.md) lists what each release changed.
 
 <details>
-<summary><b>Shipped: 1.0 to 1.0.8</b></summary>
+<summary><b>Shipped: 1.0 to 1.1.0</b></summary>
 
 - [x] **1.0**: local Beancount and Fava on the phone, entry forms, documents and scanning, backup,
 - [x] **1.0.1**: one APK per processor type, Trash for deleted projects, and fixes from the repository review
@@ -502,16 +536,11 @@ and the status of every item, and the [changelog](CHANGELOG.md) lists what each 
 - [x] **1.0.6 Trust and polish, continued**: one Filters sheet, a backup that can carry app data, plugins turned off on restore, and approval before a new ledger file or line
 - [x] **1.0.7 Trust and polish, continued**: an entry form you can finish from the keyboard, a What's new sheet, and Undo for account changes
 - [x] **1.0.8 Trust and polish, continued**: add an entry from shared text, a Quick Settings tile or a launcher shortcut, a Save to choice, and longer first-run pages
+- [x] **1.1.0 Capture**: bank-message layouts and the Ready to add inbox (texts and banking-app notifications in the Expert edition), templates with reminders, rules for shared messages, photos and PDFs, and Files as a ledger-folder explorer
 
 </details>
 
-- [ ] **1.1.0 Capture** (now): get an entry into the ledger faster, from anywhere on the phone
-  - [x] Add an entry from shared text, photos and PDFs ([#23](https://github.com/pintofi/beanbook/issues/23)): shared text shipped in 1.0.8, photos and PDFs are merged for the next release
-  - [x] A Quick Settings tile and launcher shortcut ([#24](https://github.com/pintofi/beanbook/issues/24)): shipped in 1.0.8
-  - [x] Templates and recurring reminders ([#25](https://github.com/pintofi/beanbook/issues/25)): rent and subscriptions are the same entry every month; merged for the next release
-  - [x] Rules that suggest the account for a shared message ([#283](https://github.com/pintofi/beanbook/issues/283)): "Zomato" lands in Expenses:Food without choosing it each time; merged for the next release
-  - [ ] Settle an entry ([#242](https://github.com/pintofi/beanbook/issues/242)): a refund, pay-back or reimbursement linked to the original, so the real spend shows
-- [ ] **1.2.0 Reconcile and import**: check the ledger against the bank
+- [ ] **1.2.0 Reconcile and import** (now): check the ledger against the bank
   - [ ] A reconcile screen ([#26](https://github.com/pintofi/beanbook/issues/26)): compare the ledger with a bank statement, line by line
   - [ ] Import bank statements on the phone ([#27](https://github.com/pintofi/beanbook/issues/27)): the Beancount importers are already bundled
   - [ ] Syncthing conflict files in Mirror ([#28](https://github.com/pintofi/beanbook/issues/28)): a common way to sync a ledger folder, and it leaves conflict copies

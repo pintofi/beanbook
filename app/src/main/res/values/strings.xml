@@ -36,6 +36,68 @@
     <string name="share_rule_text_problem">Use one line of up to %1$d characters.</string>
     <string name="share_rule_account_problem">Use an account name such as Expenses:Food.</string>
     <string name="share_rule_limit">There is room for %1$d rules.</string>
+    <string name="layout_make">Make a layout</string>
+    <string name="layout_make_describe">Make a layout from this shared message</string>
+    <string name="layout_role_amount">Amount</string>
+    <string name="layout_role_payee">Payee</string>
+    <string name="layout_role_date">Date</string>
+    <string name="layout_role_skip">Changes each time</string>
+    <string name="layout_role_text">Fixed words</string>
+    <string name="layout_name_label">Name of this layout</string>
+    <string name="layout_out">Money out</string>
+    <string name="layout_in">Money in</string>
+    <string name="layout_currency_label">Currency</string>
+    <string name="layout_account_label">Bank account</string>
+    <string name="layout_reads">Reads %1$s %2$s, date %3$s, payee %4$s.</string>
+    <string name="layout_cannot_read">This does not read the message yet. Mark an amount, name the layout and give a currency.</string>
+    <string name="layout_edit_title">Edit layout</string>
+    <string name="layout_edit">Edit</string>
+    <string name="layout_step_line">Step %1$d of 2: %2$s</string>
+    <string name="layout_step_mark">Mark the message</string>
+    <string name="layout_step_name">Name and account</string>
+    <string name="layout_marks_heading">Pick a mark</string>
+    <string name="layout_message_heading">Tap it in your message</string>
+    <string name="layout_result_heading">What the layout reads</string>
+    <string name="layout_not_marked">Not marked</string>
+    <string name="layout_read_each_time">Read from each message</string>
+    <string name="layout_mark_as">Mark as %1$s</string>
+    <string name="layout_message_describe">Your message, in pieces to tap</string>
+    <string name="layout_next">Next</string>
+    <string name="layout_back">Back</string>
+    <string name="layout_prompt_amount">Tap the amount.</string>
+    <string name="layout_prompt_payee">Tap who was paid.</string>
+    <string name="layout_prompt_date">Tap the date.</string>
+    <string name="layout_prompt_skip">Tap anything that changes each time, such as a reference.</string>
+    <string name="layout_prompt_text">Tap a marked part to turn it back into fixed words.</string>
+    <string name="layout_account_problem">Use a full account name, such as Assets:Bank.</string>
+    <string name="layout_edit_saved">Layout saved.</string>
+    <string name="layout_made">Layout saved. It reads the next message like this one.</string>
+    <string name="layouts_heading">Bank message layouts</string>
+    <string name="layouts_note">Shared text that fits a layout arrives with its amount, payee and date filled in.</string>
+    <string name="captured_into_project">From a bank message. This entry will be added to %1$s.</string>
+    <string name="captured_channel">Bank messages</string>
+    <string name="captured_channel_description">One notice when a bank message was read and an entry is ready for you to check and save.</string>
+    <string name="captured_notice_public">A bank message is ready to add</string>
+    <plurals name="captured_notice">
+        <item quantity="one">%d bank message is ready to add</item>
+        <item quantity="other">%d bank messages are ready to add</item>
+    </plurals>
+    <string name="captured_heading">Ready to add</string>
+    <plurals name="captured_count">
+        <item quantity="one">%d entry waits to be checked</item>
+        <item quantity="other">%d entries wait to be checked</item>
+    </plurals>
+    <string name="captured_show_all">Show all</string>
+    <string name="captured_show_all_description">Show all %1$d entries ready to add</string>
+    <string name="captured_page_note">Each waits for 7 days. Add opens the form in its ledger, and nothing is saved until you save.</string>
+    <string name="captured_close">Close</string>
+    <string name="captured_row_detail">%1$s %2$s · %3$s</string>
+    <string name="captured_in_project">In %1$s</string>
+    <string name="captured_add">Add</string>
+    <string name="captured_dismiss">Dismiss</string>
+    <string name="captured_add_description">Add the entry read from the bank message of %1$s</string>
+    <string name="captured_dismiss_description">Dismiss the bank message of %1$s without adding it</string>
+    <string name="share_layout_applied">Read with your layout “%1$s”.</string>
     <string name="share_rule_applied">%1$s came from your rule for text containing “%2$s”.</string>
     <string name="share_rule_missing">Your rule for text containing “%1$s” suggests %2$s, which this ledger does not have.</string>
     <string name="shared_into_project">Shared from another app. This entry will be added to %1$s.</string>
@@ -59,6 +121,11 @@
     <string name="arrive" translatable="false">arrive</string>
     <string name="attach_a_document">Attach a document</string>
     <string name="attach_a_file">Attach a file</string>
+    <string name="attach_file_from_phone">Attach a file from this phone</string>
+    <string name="document_more_ways">More ways to add a document</string>
+    <string name="document_more_actions">More actions for %1$s</string>
+    <string name="share_named">Share %1$s</string>
+    <string name="page_of_count">Page %1$d of %2$d</string>
     <string name="attention" translatable="false">attention</string>
     <string name="author">Author</string>
     <string name="auto_capture_hold" translatable="false">auto-capture hold</string>
@@ -98,6 +165,22 @@
     <string name="compare_with_the_period_before">Compare with the period before</string>
     <string name="connect">Connect</string>
     <string name="copy">Copy</string>
+    <string name="setup_locale">Language and number format</string>
+    <string name="setup_locale_hint">Fava\'s language, and how numbers read: 1,234.56 or 1.234,56. Write it like en, en_IE or de_DE.</string>
+    <string name="setup_locale_error">Write it like en or de_DE: lower-case letters, then an underscore and capitals.</string>
+    <string name="setup_fiscal_hint">The last day of your financial year. 12-31 is the calendar year.</string>
+    <string name="setup_fiscal_error">Write it as MM-DD, like 12-31 or 06-30.</string>
+    <string name="setup_precision">Precision</string>
+    <string name="setup_precision_all">All other currencies</string>
+    <string name="setup_places">Decimal places</string>
+    <string name="setup_tolerance">Tolerance</string>
+    <string name="setup_precision_hint">Places shown, and how far an entry may be off and still balance.</string>
+    <string name="setup_tolerance_error">Write a number such as 0.005.</string>
+    <string name="setup_asset_class">What kind of commodity</string>
+    <string name="setup_class_equity">Shares</string>
+    <string name="setup_class_bond">Bond</string>
+    <string name="setup_class_fund">Fund</string>
+    <string name="setup_class_other">Other</string>
     <string name="create_with_defaults">Create with defaults</string>
     <string name="create_with_defaults_instead">Create with defaults instead</string>
     <string name="currencies_it_allows">Currencies it allows</string>
@@ -180,6 +263,8 @@
     <string name="install">Install</string>
     <string name="install_from_a_file">Install from a file</string>
     <string name="keep_editing">Keep editing</string>
+    <string name="discard_typed_title">Discard what you changed?</string>
+    <string name="more_details">More details</string>
     <string name="keep_it">Keep it</string>
     <string name="keep_it_open">Keep it open</string>
     <string name="keep_them">Keep them</string>
@@ -189,6 +274,10 @@
     <string name="licence">Licence</string>
     <string name="main_currency">Main currency</string>
     <string name="making_your_ledger">Making your ledger</string>
+    <string name="engine_starting">Starting Beancount…</string>
+    <string name="engine_reading">Reading your ledger…</string>
+    <string name="set_up_a_ledger">Set up a ledger</string>
+    <string name="skip_to_setup">Skip to setup</string>
     <string name="marking_changes">Marking changes</string>
     <string name="files_choose">Choose a file to edit.</string>
     <string name="files_top">Ledger folder</string>
@@ -203,11 +292,68 @@
     <string name="files_badge_main">Main file</string>
     <string name="files_badge_read">Read by the ledger</string>
     <string name="files_badge_mirrored">Mirrored</string>
-    <string name="files_badge_not_yet">Not mirrored yet</string>
-    <string name="files_badge_never">Never mirrored</string>
-    <string name="files_not_text">Beanbook can\'t edit this file, because it is not plain text.</string>
+    <string name="files_badge_not_yet">Changed since last mirrored</string>
+    <string name="files_badge_never">Kept on this phone only</string>
+    <string name="files_not_text">Beanbook can\'t edit this file, because it is not UTF-8 text and saving would change it.</string>
     <string name="files_too_big">This file is too large to edit here.</string>
     <string name="files_gone">That file is no longer here.</string>
+    <string name="files_new_file">New file</string>
+    <string name="files_new_folder">New folder</string>
+    <string name="files_trash">Trash</string>
+    <string name="files_create">Create</string>
+    <string name="files_actions_for">Actions for %1$s</string>
+    <string name="files_delete_title">Delete %1$s?</string>
+    <string name="files_delete_body">It stays in the trash for 30 days. You can also undo this right after.</string>
+    <string name="files_delete_body_mirrored">It stays in the trash for 30 days, and is deleted from your mirror folder too.</string>
+    <string name="files_delete_folder_body">The empty folder is removed.</string>
+    <string name="files_problem_name_empty">Give it a name.</string>
+    <string name="files_problem_name_chars">Leave out / \\ : * ? \" &lt; &gt; | and control characters.</string>
+    <string name="files_problem_name_dots">A name cannot be a dot, two dots, or end with a dot or a space.</string>
+    <string name="files_problem_name_long">That name is too long.</string>
+    <string name="files_problem_name_reserved">Beanbook uses that name for its own files. Pick another.</string>
+    <string name="files_problem_name_exists">Something with that name is already here.</string>
+    <string name="files_problem_main">This is the ledger\'s main file. It cannot be deleted or moved.</string>
+    <string name="files_problem_ledger_file">The ledger reads this file. Remove its include line first, then move it.</string>
+    <string name="files_problem_open">Close the file first.</string>
+    <string name="files_problem_not_empty">Delete the files in the folder first.</string>
+    <string name="files_problem_something_there">A file with that name is already in that place.</string>
+    <string name="files_search">Search in files</string>
+    <string name="files_search_label">Search the ledger\'s files</string>
+    <string name="files_search_none">Nothing found.</string>
+    <string name="files_search_more">Showing the first matches. Search for more to narrow them down.</string>
+    <string name="files_sort">Sort files</string>
+    <string name="files_sort_name">Name</string>
+    <string name="files_sort_date">Date changed</string>
+    <string name="files_sort_size">Size</string>
+    <string name="files_sort_reverse">Reverse order</string>
+    <string name="files_sort_folders_first">Folders first</string>
+    <string name="files_run_script">Run as script</string>
+    <string name="files_run_title">Run %1$s?</string>
+    <string name="files_run_body">It runs once on this ledger and is not sandboxed: it can read and change anything the app can reach. Read it first if you did not write it.</string>
+    <string name="files_run_action">Run</string>
+    <string name="files_move_folder_title">Rename or move %1$s</string>
+    <string name="files_problem_folder_ledger">The ledger reads a file in this folder. Remove its include line first, then move the folder.</string>
+    <string name="files_move_or_rename">Rename or move</string>
+    <string name="files_problem_into_itself">A folder cannot be moved into itself.</string>
+    <string name="files_problem_folder_big">This folder is too big to move at once, or holds a link.</string>
+    <string name="files_include">Include in the main file</string>
+    <string name="files_problem_included">The main file already includes this file.</string>
+    <string name="files_problem_failed">That did not work. %1$s</string>
+    <string name="files_trash_note">Deleted files are kept for 30 days.</string>
+    <string name="files_trash_empty">Nothing was deleted in the last 30 days.</string>
+    <string name="files_trash_row">%1$s, deleted %2$s</string>
+    <string name="files_delete_forever">Delete for good</string>
+    <string name="files_empty_trash">Empty trash</string>
+    <string name="files_empty_trash_body">Everything in the trash is deleted for good.</string>
+    <string name="files_share">Share</string>
+    <string name="files_share_chooser">Share file</string>
+    <string name="files_share_failed">Beanbook could not share this file.</string>
+    <string name="files_rename">Rename</string>
+    <string name="files_rename_title">Rename %1$s</string>
+    <string name="files_move_or_copy">Move or copy</string>
+    <string name="files_move_or_copy_title">Move or copy %1$s</string>
+    <string name="files_move">Move</string>
+    <string name="files_copy">Copy</string>
     <string name="files_back_to_list">Back to the list</string>
     <string name="mirror_skipped_saving">Not mirrored yet: a save is still finishing. Try again in a moment.</string>
     <string name="mirror_other_ledger">The mirror is set up for another ledger. Open that ledger first.</string>
@@ -252,7 +398,6 @@
     <string name="passphrase_for_this_backup">Passphrase for this backup</string>
     <string name="password">Password</string>
     <string name="password_optional">Password (optional)</string>
-    <string name="payee">Payee</string>
     <string name="pending">Pending</string>
     <string name="press" translatable="false">press</string>
     <string name="read_only">Read only</string>
@@ -285,7 +430,30 @@
     <string name="scan_a_document">Scan a document</string>
     <string name="scan_document">Scan document</string>
     <string name="search_accounts">Search accounts</string>
+    <string name="clear_search">Clear the search</string>
+    <string name="turn_off_this_filter">Turn off this filter</string>
+    <string name="clear_filters_to_see_every_entry">Clear them to see every entry.</string>
+    <string name="search_entries_describe">Search entries by date, payee, description or account</string>
+    <string name="filter_by_payee">Filter by payee</string>
+    <string name="period_earlier_year">Earlier year</string>
+    <string name="period_later_year">Later year</string>
+    <string name="period_day">Day</string>
+    <string name="period_range">Range</string>
+    <string name="period_week">Week</string>
+    <string name="period_month">Month</string>
+    <string name="period_year">Year</string>
+    <string name="period_use">Use this period</string>
+    <string name="period_pick">Choose a period</string>
+    <string name="period_filter_reads">Filter: %1$s</string>
+    <string name="payee">Payee</string>
+    <string name="payee_filter_note">Lists only entries whose payee contains this. Figures are worked out again from those entries.</string>
     <string name="search_entries">Search entries</string>
+    <string name="close_search">Close search</string>
+    <string name="clone_describe">Clone this transaction into a new entry</string>
+    <string name="edit_describe">Edit this transaction</string>
+    <string name="delete_describe">Delete this transaction</string>
+    <string name="more_entry_actions">More actions for this entry</string>
+    <string name="no_entries_match">No entries match</string>
     <string name="search_plugins">Search plugins</string>
     <string name="search_templates">Search templates</string>
     <string name="see_the_entries">See the entries</string>
@@ -387,6 +555,11 @@
     <string name="intro_beyond_tracking">More than tracking</string>
     <string name="intro_beyond_tracking_detail">A tracker shows what you spent. Double-entry also shows where the money came from and where it went, so net worth and every balance come from the same entries.</string>
     <string name="intro_five_kinds">Five kinds of account</string>
+    <string name="intro_kind_assets">What you own: cash, bank accounts, investments.</string>
+    <string name="intro_kind_liabilities">What you owe: credit cards, loans.</string>
+    <string name="intro_kind_equity">Opening balances and the net of everything else.</string>
+    <string name="intro_kind_income">Where money comes from: salary, interest.</string>
+    <string name="intro_kind_expenses">Where money goes: food, rent, travel.</string>
     <string name="intro_five_kinds_detail">Every account starts with one of five names: Assets, Liabilities, Equity, Income and Expenses.</string>
     <string name="intro_read_double_entry">Read more about double-entry</string>
     <string name="intro_plain_text_title">Plain-text double-entry accounting</string>
@@ -403,7 +576,7 @@
     <string name="intro_first_ledger_title">Your first ledger</string>
     <string name="intro_first_ledger_lead">Setup creates the files for you, and you can add the first entry straight away.</string>
     <string name="intro_few_files">A ledger is a few text files</string>
-    <string name="intro_few_files_detail">A new ledger here is five files, starting with the main one. The app shows any errors Beancount finds when it loads them.</string>
+    <string name="intro_few_files_detail">A new ledger here is a main file and a few more, one for each kind of thing it holds. The app shows any errors Beancount finds when it loads them.</string>
     <string name="intro_everyday_screens">Home, Journal and Balances</string>
     <string name="intro_everyday_screens_detail">These are for everyday use. Reports is where Fava\'s full pages are.</string>
     <string name="intro_own_server">Your own server</string>
@@ -512,7 +685,6 @@
     <string name="plugins_no_bridge">Plugins here cannot use Android features. That does not protect your ledger.</string>
     <string name="scripts_intro">Runs a Python script once on the open ledger. Its output appears below.</string>
     <string name="scripts_warning">Not sandboxed: it can read and change your ledger and anything else the app can reach.</string>
-    <string name="scripts_cancel_note">Cancel stops it after its current step.</string>
     <string name="scripts_warning_android">Not sandboxed: it can read and change your ledger and anything else the app can reach, and it can call Android.</string>
     <plurals name="ledger_trash_body">
         <item quantity="one">Moves this ledger and its %1$d file, documents included, to the trash. Exported copies are not affected.</item>
@@ -620,16 +792,16 @@
     <string name="tour_h_add_to">Add to it</string>
     <string name="tour_h_app">This app</string>
     <string name="tour_h_end">That\'s the tour</string>
-    <string name="tour_home">Where you stand: net worth, spending and anything that needs you. Tap a card to open the page behind it.</string>
-    <string name="tour_journal">Every entry, newest first. Search or filter the list, and tap an entry to edit, clone or delete it.</string>
+    <string name="tour_home">Where you stand: net worth, spending and anything due or waiting for you. Tap a card to open the page behind it.</string>
+    <string name="tour_journal">Every entry, newest first. Filter the list by period, text or payee, and tap an entry to edit, clone or delete it.</string>
     <string name="tour_balances">Every account as a tree, with what it holds. Tap an account to see the entries that touch it.</string>
     <string name="tour_reports">Fava\'s full reports: balance sheet, income statement, charts and queries. The first visit can take a moment.</string>
     <string name="tour_add">The + button opens the entry form from any page. You see the exact text it will write before you save.</string>
     <string name="tour_ledgers">Switch ledgers, add one or import your Beancount files. A deleted ledger waits in the trash.</string>
     <string name="tour_accounts">Open an account before entries use it, and close one you no longer need.</string>
-    <string name="tour_entry_files">Choose the file each kind of entry is saved to. Your templates are here too.</string>
-    <string name="tour_files">Read and edit the ledger\'s text files yourself. A file saves only if Beancount can still read it.</string>
-    <string name="tour_documents">Scan or add receipts and statements, and link them to entries.</string>
+    <string name="tour_entry_files">Choose the file each kind of entry is saved to. Your templates, their reminders and your bank message layouts are here too.</string>
+    <string name="tour_files">Browse the whole ledger folder and edit any text file, with Beancount\'s checks as you type. Save asks first if an edit adds errors.</string>
+    <string name="tour_documents">Scan or add receipts and statements, tidy a photo into a straight page, and link them to entries.</string>
     <string name="tour_backup">Write the whole ledger to one file, and restore it here or on another phone. If you forget a backup\'s passphrase, nobody can open it.</string>
     <string name="tour_mirror">Keep a copy in a folder you choose, updated as you work. Use it to reach your files from a computer.</string>
     <string name="tour_remote">Show the reports from a Fava server you run yourself.</string>
@@ -730,9 +902,126 @@
     <plurals name="diagnostics_warnings"><item quantity="one">%1$d warning</item><item quantity="other">%1$d warnings</item></plurals>
     <plurals name="diagnostics_info"><item quantity="one">%1$d info</item><item quantity="other">%1$d info</item></plurals>
     <plurals name="diagnostics_debug"><item quantity="one">%1$d debug</item><item quantity="other">%1$d debug</item></plurals>
-    <string name="new_features_title">New in Beanbook %1$s</string>
+    <string name="new_features_title">New in %1$s</string>
+    <string name="new_features_lead">New in</string>
+    <string name="new_features_skip">Skip</string>
     <string name="new_features_skip_describe">Skip the new features. They are listed in What\'s new.</string>
-    <string name="new_features_open">Open it</string>
+    <string name="new_features_open_page">Open %1$s</string>
+    <string name="new_features_row_detail">A short look at what this version adds</string>
+    <string name="nf_try_it">Try it</string>
+    <string name="nf_good_to_know">Good to know</string>
+    <string name="nf_cover_lead">What this version adds to Beanbook. Tap one to go straight to it.</string>
+    <string name="nf_contents_state">Contents</string>
+    <string name="nf_layout_title">Bank messages become entries</string>
+    <string name="nf_layout_hook">Teach Beanbook a bank\'s message once, and the next one like it fills itself in.</string>
+    <string name="nf_layout_alt">A bank message with its amount, payee and date marked, and the entry it fills in for 450.00 INR.</string>
+    <string name="nf_layout_s1">Share a bank message to Beanbook, then tap Make a layout.</string>
+    <string name="nf_layout_s2">Pick a mark, tap the parts of the message it covers, then name the layout.</string>
+    <string name="nf_layout_s3">Share the next message like it, and the entry opens with all three filled in.</string>
+    <string name="nf_layout_note">Layouts are listed under Entry files in More, where you can edit them, and come back when you restore a backup.</string>
+    <string name="nf_texts_title">Read bank texts and notifications</string>
+    <string name="nf_texts_hook">In the Expert edition, Beanbook can read your bank\'s texts and banking app notifications for you.</string>
+    <string name="nf_texts_alt">Bank texts and app notifications switched on, two senders listed, and a notice that a bank message is ready to add.</string>
+    <string name="nf_texts_s1">From More, under Entry files, turn on Read bank texts and list your bank\'s sender names.</string>
+    <string name="nf_texts_s2">Turn on Read app notifications and choose your banking apps. Android asks you to allow access.</string>
+    <string name="nf_texts_s3">A message one of your layouts fits waits under Ready to add on Home.</string>
+    <string name="nf_texts_note">A message that looks like it holds a code is skipped, and none is kept. The notice never shows an amount.</string>
+    <string name="nf_files_title">A file explorer for your ledger</string>
+    <string name="nf_files_hook">Files now shows the whole ledger folder, and you can work on any file in it.</string>
+    <string name="nf_files_alt">The ledger folder as a list, a search for Teacup found on line 42, and a file moved to the trash.</string>
+    <string name="nf_files_s1">Open Files from More to browse every folder in the ledger.</string>
+    <string name="nf_files_s2">Search finds text in every file and opens the result at its line.</string>
+    <string name="nf_files_s3">Use a file\'s menu to rename, move, copy or share it. A folder moves with its contents.</string>
+    <string name="nf_files_note">A deleted file waits in the trash for 30 days. PDFs and pictures open in the document viewer.</string>
+    <string name="nf_editor_title">An editor that helps</string>
+    <string name="nf_editor_hook">The file editor marks what Beancount cannot read and suggests as you type.</string>
+    <string name="nf_editor_alt">A misspelt account with a red wavy underline, and the editor suggesting Expenses:Food.</string>
+    <string name="nf_editor_s1">A red wave marks a line Beancount cannot read, and the editor says why.</string>
+    <string name="nf_editor_s2">Start typing an account, payee or tag, and pick a suggestion.</string>
+    <string name="nf_editor_s3">Use the find bar to replace one match or all, or to jump to a line.</string>
+    <string name="nf_editor_note">If an edit adds errors, Save asks before it writes the file.</string>
+    <string name="nf_reminders_title">Entries that remind you</string>
+    <string name="nf_reminders_hook">A regular payment can come back on its day, already filled in.</string>
+    <string name="nf_reminders_alt">A rent reminder due today on Home, with Enter and Mark done, and its entry of 12,000.00 INR.</string>
+    <string name="nf_reminders_s1">In the entry form, use Save as template.</string>
+    <string name="nf_reminders_s2">From More, under Entry files, give the template a reminder: every few days, weeks, months or years.</string>
+    <string name="nf_reminders_s3">On the day it shows under Due on Home. Open it, check it, and save.</string>
+    <string name="nf_reminders_note">Nothing is saved by itself, and the lock screen never shows a name or an amount.</string>
+    <string name="nf_filters_title">Filter by period and payee</string>
+    <string name="nf_filters_hook">Narrow the journal to a period and a payee, and the figures follow.</string>
+    <string name="nf_filters_alt">A journal filtered to December and Teacup, its total going from 2,065.00 to 215.00 INR.</string>
+    <string name="nf_filters_s1">In Journal, open Filters and pick a day, a range, a week, a month or a year.</string>
+    <string name="nf_filters_s2">Type a payee to list only the entries whose payee contains it.</string>
+    <string name="nf_filters_note">Figures are worked out again from the entries a payee filter lists.</string>
+    <string name="nf_scan_title">Tidy a receipt photo</string>
+    <string name="nf_scan_hook">A crooked photo of a receipt becomes a straight, clean page.</string>
+    <string name="nf_scan_alt">A tilted receipt photo with corner marks, turned straight and drawn as a document.</string>
+    <string name="nf_scan_s1">Attach a photo to an entry or a document, then tap Tidy as a scan.</string>
+    <string name="nf_scan_s2">Check the corners sit on the edges of the page.</string>
+    <string name="nf_scan_s3">Choose how it is drawn, such as colour or document.</string>
+    <string name="nf_scan_note">Sharing a photo or PDF from another app opens a new entry with the file attached.</string>
+    <string name="nf_plugins_title">Plugins that update themselves</string>
+    <string name="nf_plugins_hook">In the Expert edition, plugins and packages can keep themselves up to date.</string>
+    <string name="nf_plugins_alt">A plugin package going from 1.2.0 to 1.3.0, with weekly checks and installing updates by itself switched on.</string>
+    <string name="nf_plugins_s1">In Plugins, choose how often to check for updates: daily, weekly or monthly.</string>
+    <string name="nf_plugins_s2">Turn on installing plugin updates, package updates or both, and confirm each.</string>
+    <string name="nf_plugins_s3">Updates install only on Wi-Fi with battery to spare, never while Beanbook is open.</string>
+    <string name="nf_plugins_note">New plugin code runs without you seeing it first, and plugins can read and change your whole ledger. An update that does not load is undone.</string>
+    <string name="nf_s_msg_spent" translatable="false">Spent</string>
+    <string name="nf_s_msg_amount" translatable="false">INR 450.00</string>
+    <string name="nf_s_msg_at" translatable="false">at</string>
+    <string name="nf_s_msg_payee" translatable="false">TEACUP CORNER</string>
+    <string name="nf_s_msg_on" translatable="false">on</string>
+    <string name="nf_s_msg_date" translatable="false">12-12-26</string>
+    <string name="nf_s_entry_head" translatable="false">2026-12-12 * \"Teacup Corner\"</string>
+    <string name="nf_s_entry_acct" translatable="false">"  Expenses:Meals   "</string>
+    <string name="nf_s_amount" translatable="false">450.00 INR</string>
+    <string name="nf_s_zero" translatable="false">0.00 INR</string>
+    <string name="nf_s_texts_on" translatable="false">Read bank texts</string>
+    <string name="nf_s_apps_on" translatable="false">Read app notifications</string>
+    <string name="nf_s_sender1" translatable="false">BEANBK</string>
+    <string name="nf_s_sender2" translatable="false">LEDGRB</string>
+    <string name="nf_s_search" translatable="false">Teacup</string>
+    <string name="nf_s_result" translatable="false">main.beancount, line 42</string>
+    <string name="nf_s_dir1" translatable="false">documents</string>
+    <string name="nf_s_dir2" translatable="false">scripts</string>
+    <string name="nf_s_file" translatable="false">main.beancount</string>
+    <string name="nf_s_read" translatable="false">Read by the ledger</string>
+    <string name="nf_s_notes" translatable="false">notes.txt</string>
+    <string name="nf_s_trash" translatable="false">Trash</string>
+    <string name="nf_s_ed_l1" translatable="false">2026-12-12 * \"Teacup Corner\"</string>
+    <string name="nf_s_ed_l2" translatable="false">"  Assets:Bank     -450.00 INR"</string>
+    <string name="nf_s_ed_pre" translatable="false">"  Expenses:"</string>
+    <string name="nf_s_ed_bad" translatable="false">Fod</string>
+    <string name="nf_s_ed_good" translatable="false">Food</string>
+    <string name="nf_s_ed_post" translatable="false">"     450.00 INR"</string>
+    <string name="nf_s_suggest" translatable="false">Expenses:Food</string>
+    <string name="nf_s_rent" translatable="false">Rent</string>
+    <string name="nf_s_every" translatable="false">Every month, on the 1st</string>
+    <string name="nf_s_rent_head" translatable="false">2026-12-01 * \"Rent\"</string>
+    <string name="nf_s_rent_acct" translatable="false">"  Expenses:Rent   "</string>
+    <string name="nf_s_rent_amount" translatable="false">12,000.00 INR</string>
+    <string name="nf_s_rent_zero" translatable="false">0.00 INR</string>
+    <string name="nf_s_period" translatable="false">December 2026</string>
+    <string name="nf_s_payeef" translatable="false">Teacup</string>
+    <string name="nf_s_row_a" translatable="false">Teacup Corner</string>
+    <string name="nf_s_amt_a" translatable="false">120.00</string>
+    <string name="nf_s_row_b" translatable="false">Grocer Lane</string>
+    <string name="nf_s_amt_b" translatable="false">1,850.00</string>
+    <string name="nf_s_row_c" translatable="false">Teacup Corner</string>
+    <string name="nf_s_amt_c" translatable="false">95.00</string>
+    <string name="nf_s_total_from" translatable="false">2,065.00 INR</string>
+    <string name="nf_s_total_to" translatable="false">215.00 INR</string>
+    <string name="nf_s_style_colour" translatable="false">Colour</string>
+    <string name="nf_s_style_document" translatable="false">Document</string>
+    <string name="nf_s_style_grey" translatable="false">Greyscale</string>
+    <string name="nf_s_pkg" translatable="false">ledger-tidy-tags</string>
+    <string name="nf_s_v_old" translatable="false">1.2.0</string>
+    <string name="nf_s_v_new" translatable="false">1.3.0</string>
+    <string name="nf_s_interval" translatable="false">Check for updates</string>
+    <string name="nf_s_weekly" translatable="false">Weekly</string>
+    <string name="nf_s_never" translatable="false">Never</string>
+    <string name="nf_s_auto" translatable="false">Install plugin updates</string>
     <string name="editor_error_at_line">Line %1$d: %2$s</string>
     <plurals name="editor_error_count"><item quantity="one">%1$d line in this file has an error.</item><item quantity="other">%1$d lines in this file have errors.</item></plurals>
     <string name="editor_save_with_errors_title">Save with errors?</string>
@@ -764,4 +1053,33 @@
     <string name="find_position">%1$d of %2$d</string>
     <string name="find_capped">%1$d or more</string>
     <string name="update_one_package">Update %1$s only</string>
+    <string name="journal_cancel_selection">Cancel selection</string>
+    <string name="journal_select_all">Select all entries shown</string>
+    <string name="journal_delete_selected">Delete the selected entries</string>
+    <string name="choose_save_file">Choose the file to save to</string>
+    <string name="period_this_month">This month</string>
+    <string name="period_last_month">Last month</string>
+    <string name="period_this_year">This year</string>
+    <string name="period_last_year">Last year</string>
+    <string name="saves_to_file">Saves to %1$s</string>
+    <string name="files_add">New file or folder</string>
+    <string name="ledger_open_now">Open now</string>
+    <string name="export_a_copy_describe">Export a copy of the open ledger to a folder</string>
+    <string name="copy_address">Copy address</string>
+    <string name="address_copied">Address copied</string>
+    <string name="backup_hero_on">Scheduled backups are on</string>
+    <string name="backup_hero_off">Scheduled backups are off</string>
+    <string name="backup_hero_failed">The last scheduled backup failed</string>
+    <string name="backup_hero_none">No scheduled backup has run yet.</string>
+    <string name="remote_reports_from_server">Reports come from this server. The Reports tab shows it.</string>
+    <string name="stop_script">Stop</string>
+    <string name="pick_an_entry">Pick an entry from the list to read it here.</string>
+    <string name="pick_a_page">Pick a page from the list to open it here.</string>
+    <string name="open_a_ledger">Open a ledger</string>
+    <plurals name="show_entries">
+        <item quantity="one">Show %1$d entry</item>
+        <item quantity="other">Show %1$d entries</item>
+    </plurals>
+    <string name="no_account_matches">No account matches.</string>
+    <string name="resize_panes">Resize the two panes</string>
 </resources>

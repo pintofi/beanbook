@@ -16,6 +16,7 @@ internal fun MainActivity.route(page: String?) {
         OpenPage.DUE -> requestedSurface = page.replaceFirst(OpenPage.DUE, Surface.HOME.name)
         // A replay only shows Plugins: the check is run again only by the tap itself (see openUpdates).
         OpenPage.UPDATES -> requestedSurface = page.replaceFirst(OpenPage.UPDATES, OpenPage.PLUGINS)
+        OpenPage.CAPTURED -> requestedSurface = page.replaceFirst(OpenPage.CAPTURED, Surface.HOME.name)
         else -> requestedSurface = page
     }
 }
@@ -29,6 +30,7 @@ internal fun MainActivity.routeFromOutside(page: String?) {
         OpenPage.ADD -> share.takeAdd()
         OpenPage.DUE -> openDue(page)
         OpenPage.UPDATES -> openUpdates(page)
+        OpenPage.CAPTURED -> openCaptured(page)
         else -> route(page)
     }
 }
@@ -45,6 +47,25 @@ internal fun MainActivity.openDue(page: String) {
         if (only != null) {
             app.remindersState.requested.value = ReminderEntry(only.projectId, only.template, only.dates.first())
         } else {
+            route(page)
+        }
+    }
+}
+
+/**
+ * A "bank message ready" notice was tapped. What waits is read now from the app's own file: with one entry the form
+ * opens for it, with several Home opens and shows the full list, and with none Home just shows. The tap carried no
+ * entry, so nothing here trusts it.
+ */
+internal fun MainActivity.openCaptured(page: String) {
+    val app = applicationContext as BeancountApplication
+    lifecycleScope.launch {
+        val waiting = app.captureInboxState.refresh()
+        val only = waiting.singleOrNull()
+        if (only != null) {
+            app.captureInboxState.requested.value = only
+        } else {
+            app.captureInboxState.listRequested.value = waiting.size > 1
             route(page)
         }
     }

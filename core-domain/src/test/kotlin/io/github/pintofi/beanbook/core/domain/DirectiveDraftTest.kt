@@ -257,4 +257,11 @@ class DirectiveDraftTest {
         assertTrue(text.contains(" Expenses:Käse"), text)
         assertTrue(text.contains("\"Größe:XL\""), text)
     }
+
+    @Test
+    fun `a currency column of zero writes one space before the amount`() {
+        val text = DirectiveDraft.Balance(date, "Assets:Cash", Amount.parse("120.00", "USD")).render(0)
+
+        assertEquals("$date balance Assets:Cash 120.00 USD\n", text)
+    }
 }

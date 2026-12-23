@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -209,11 +210,15 @@ internal fun TourSheet(onClose: () -> Unit) {
                 OutlinedButton(
                     onClick = onClose,
                     modifier = Modifier.semantics { contentDescription = skipDescription },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.tour_skip)) }
                 if (index > 0) {
-                    OutlinedButton(onClick = { index-- }) { Text(stringResource(R.string.tour_previous)) }
+                    OutlinedButton(
+                        onClick = { index-- },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(R.string.tour_previous)) }
                 }
-                Button(onClick = { if (last) onClose() else index++ }) {
+                Button(onClick = { if (last) onClose() else index++ }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(if (last) R.string.done else R.string.tour_next))
                 }
             }

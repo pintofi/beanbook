@@ -1,10 +1,11 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,38 +16,48 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
-import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.draw.rotate
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
+import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
+import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import io.github.pintofi.beanbook.app.ui.theme.Measure
+import io.github.pintofi.beanbook.app.ui.theme.MotionRole
+import io.github.pintofi.beanbook.app.ui.theme.motionSpec
 
 /**
  * Folios: the grouped rows every page a person *acts* on is built from.
@@ -181,21 +192,34 @@ fun FolioGroup(
     val scope = FolioScope().apply(content)
     val count = scope.items.size
     if (count == 0) return
-    val container = folioContainer()
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(Measure.seam),
     ) {
-        scope.items.forEachIndexed { index, row ->
-            Surface(
-                shape = BeanbookShape.Folio.at(index, count),
-                color = container,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                row()
-            }
-        }
+        scope.items.forEachIndexed { index, row -> FolioSlip(index, count, row) }
+    }
+}
+
+/** The press of the row a slip holds, so the slip can round under the finger. Null outside a folio. */
+private val LocalFolioPress = compositionLocalOf<MutableInteractionSource?> { null }
+
+/** The surface of row [index] of [count]; its inner corners round while the row on it is pressed. */
+@Composable
+fun FolioSlip(index: Int, count: Int, content: @Composable () -> Unit) {
+    val press = remember { MutableInteractionSource() }
+    val pressed by press.collectIsPressedAsState()
+    val inner by animateDpAsState(
+        if (pressed) BeanbookShape.Folio.seamPressed else BeanbookShape.Folio.seam,
+        motionSpec { MotionRole.press() },
+        label = "folio press",
+    )
+    Surface(
+        shape = BeanbookShape.Folio.at(index, count, inner.coerceAtLeast(0.dp)),
+        color = folioContainer(),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        CompositionLocalProvider(LocalFolioPress provides press, content = content)
     }
 }
 
@@ -216,18 +240,30 @@ fun folioContainer(): Color {
 /** How a folio row's icon is tinted: by what the row is for, never by colour alone. */
 enum class FolioTone { PLAIN, ACCENT, ATTENTION, PROBLEM }
 
-/** The tinted square an icon sits on at the start of a row. Decorative: the row is named. */
+/** The ground of a tone, and the ink that reads on it. */
 @Composable
-fun FolioBadge(icon: ImageVector, tone: FolioTone = FolioTone.PLAIN, modifier: Modifier = Modifier) {
+@ReadOnlyComposable
+internal fun FolioTone.colours(): Pair<Color, Color> {
     val scheme = MaterialTheme.colorScheme
-    val (ground, ink) = when (tone) {
+    return when (this) {
         FolioTone.PLAIN -> scheme.secondaryContainer to scheme.onSecondaryContainer
         FolioTone.ACCENT -> scheme.primaryContainer to scheme.onPrimaryContainer
         FolioTone.ATTENTION -> scheme.tertiaryContainer to scheme.onTertiaryContainer
         FolioTone.PROBLEM -> scheme.errorContainer to scheme.onErrorContainer
     }
+}
+
+/** The tinted square an icon sits on at the start of a row. Decorative: the row is named. */
+@Composable
+fun FolioBadge(
+    icon: ImageVector,
+    tone: FolioTone = FolioTone.PLAIN,
+    modifier: Modifier = Modifier,
+    shape: Shape = BeanbookShape.badge,
+) {
+    val (ground, ink) = tone.colours()
     Surface(
-        shape = BeanbookShape.badge,
+        shape = shape,
         color = ground,
         contentColor = ink,
         modifier = modifier.size(Measure.badge),
@@ -260,6 +296,7 @@ fun FolioRow(
     /** A chevron says "opens a page"; omit it for a row that acts in place. */
     opens: Boolean = false,
     titleColor: Color = Color.Unspecified,
+    badgeShape: Shape = BeanbookShape.badge,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Row(
@@ -267,7 +304,12 @@ fun FolioRow(
             .fillMaxWidth()
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                    Modifier.clickable(
+                        enabled = enabled,
+                        role = Role.Button,
+                        interactionSource = LocalFolioPress.current,
+                        onClick = onClick,
+                    )
                 } else {
                     Modifier
                 },
@@ -284,7 +326,7 @@ fun FolioRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            FolioBadge(icon, tone)
+            FolioBadge(icon, tone, shape = badgeShape)
             Spacer(Modifier.width(Measure.indent))
         }
         Column(
@@ -338,6 +380,7 @@ fun FolioCheckRow(
     detail: String? = null,
     enabled: Boolean = true,
     describe: String = title,
+    leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
     below: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
@@ -355,6 +398,7 @@ fun FolioCheckRow(
                         value = checked,
                         enabled = enabled,
                         role = Role.Checkbox,
+                        interactionSource = LocalFolioPress.current,
                         onValueChange = onCheckedChange,
                     )
                     .semantics(mergeDescendants = true) { contentDescription = describe }
@@ -368,6 +412,10 @@ fun FolioCheckRow(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SquircleCheckbox(checked = checked, onCheckedChange = null, enabled = enabled)
+                if (leading != null) {
+                    leading()
+                    Spacer(Modifier.width(Measure.gap))
+                }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     val dimmed = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
                     Text(
@@ -390,6 +438,35 @@ fun FolioCheckRow(
     }
 }
 
+/** A row that is one of a few choices. The whole row is the target; put the rows in a `selectableGroup`. */
+@Composable
+fun FolioRadioRow(title: String, detail: String, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                interactionSource = LocalFolioPress.current,
+                onClick = onSelect,
+            )
+            .heightIn(min = 64.dp)
+            .padding(horizontal = Measure.indent, vertical = Measure.gap),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Measure.gap),
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(
+                detail,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
 /** How far the square of a [SquircleCheckbox] sits inside its 48dp slot: (48 - 22) / 2. */
 private val CHECK_SLOT_INSET = 13.dp
 
@@ -409,7 +486,10 @@ fun FolioSwitchRow(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     describe: String = title,
+    /** False for a change that only asks first, so nothing ticks for a switch that stays as it was. */
+    tick: (Boolean) -> Boolean = { true },
 ) {
+    val haptics = rememberOutcomeHaptics()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -417,7 +497,11 @@ fun FolioSwitchRow(
                 value = checked,
                 enabled = enabled,
                 role = Role.Switch,
-                onValueChange = onCheckedChange,
+                interactionSource = LocalFolioPress.current,
+                onValueChange = {
+                    if (tick(it)) haptics.toggle(it)
+                    onCheckedChange(it)
+                },
             )
             .semantics(mergeDescendants = true) { contentDescription = describe }
             .heightIn(min = if (detail != null) 64.dp else Measure.rowMinHeight)
@@ -444,7 +528,17 @@ fun FolioSwitchRow(
         }
         Spacer(Modifier.width(Measure.gap))
         // Not focusable or clickable on its own: the row is the control.
-        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            enabled = enabled,
+            // The state in shape as well as colour.
+            thumbContent = if (checked) {
+                { Icon(Icons.Filled.Check, contentDescription = null, Modifier.size(SwitchDefaults.IconSize)) }
+            } else {
+                null
+            },
+        )
     }
 }
 

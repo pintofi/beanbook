@@ -38,8 +38,11 @@ class MirrorTriggerTest {
         app.mirrorSettings.setFolder(null)
     }
 
-    /** Each failed pass writes one line to the app's own log. */
-    private fun attempts() = Diagnostics.tail(5000).count { it.contains("mirror pass failed") }
+    /**
+     * Each pass writes one line to the app's own log, failed or not: the folder here does not exist, so every file
+     * is refused one by one and the pass itself ends without an error.
+     */
+    private fun attempts() = Diagnostics.tail(5000).count { it.contains("mirror pass") }
 
     private suspend fun awaitAnotherPass(before: Int, what: String) {
         withTimeout(30_000) { while (attempts() <= before) delay(100) }
@@ -52,6 +55,19 @@ class MirrorTriggerTest {
         app.writer.append(id, file, "2026-01-02 open Assets:Triggered")
 
         awaitAnotherPass(before, "a save")
+    }
+
+    @Test fun aScriptEndingWhileAPassRunsStillGetsItsOwnPass() = runBlocking {
+        // A pass is under way (as when the app has just come back from the file picker) and a script finishes.
+        app.mirror.running.set(true)
+        val before = attempts()
+
+        app.mirror.syncAfterCommit(id)
+        delay(1_500)
+        assertTrue("a commit during a pass is left to that pass", attempts() == before)
+
+        app.mirror.syncWhenIdle(id)
+        awaitAnotherPass(before, "a script ending during a pass")
     }
 
     @Test fun anUndoStartsAPass() = runBlocking {

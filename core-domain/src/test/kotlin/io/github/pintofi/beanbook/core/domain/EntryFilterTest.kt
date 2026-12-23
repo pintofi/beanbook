@@ -3,6 +3,7 @@ package io.github.pintofi.beanbook.core.domain
 import java.math.BigDecimal
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -41,6 +42,19 @@ class EntryFilterTest {
         count: Int = 3,
     ) = ViewAnswer.Ready(request, positions.toSet(), summary, accounts, emptyList(), count, hash, null, null)
 
+    @Test fun `a count is what would be listed, and is not guessed without Fava's answer`() {
+        val search = EntryFilter(query = "no such words")
+        assertEquals(ledger.journal.size, ledger.matchCount(EntryFilter()))
+        assertEquals(ledger.filteredBy(search).journal.size, ledger.matchCount(search))
+        assertNull(ledger.matchCount(EntryFilter(view = ViewRequest(time = "2020"))))
+
+        val opening = entry("", "Opening balance", amount = "5.00").copy(file = null, line = null)
+        val request = ViewRequest(time = "2026-08")
+        val period = EntryFilter(view = request)
+        val answer = ready(request, 0, summary = listOf(opening))
+        assertEquals(hashed.filteredBy(period, answer).journal.size, hashed.matchCount(period, answer))
+    }
+
     @Test fun `an inactive filter is the ledger itself`() {
         assertSame(ledger, ledger.filteredBy(EntryFilter()))
     }
@@ -50,6 +64,16 @@ class EntryFilterTest {
         assertEquals(listOf("Lunch", "Taxi"), shown.journal.map { it.narration })
         val total = shown.accounts.first { it.name == cash }
         assertEquals(listOf(Amount(BigDecimal("-40.00"), "PKR")), total.positions)
+    }
+
+    @Test fun `a payee keeps that payee's entries, ignoring case, and totals only those`() {
+        val shown = ledger.filteredBy(EntryFilter(payee = " SAMU "))
+        assertEquals(listOf("Lunch", "Taxi"), shown.journal.map { it.narration })
+        assertEquals(
+            listOf(Amount(BigDecimal("-40.00"), "PKR")),
+            shown.accounts.first { it.name == cash }.positions,
+        )
+        assertTrue(EntryFilter(payee = "x").isActive)
     }
 
     // The fixture lists newest first, so by Fava's count Taxi is 0, Groceries 1 and Lunch 2.

@@ -226,6 +226,31 @@ due", and no amount is ever put in a notice. Tapping it carries only a page name
 list like every other notice, and opens the form filled in. Nothing is written to a ledger until the person
 presses Save.
 
+### 3.8b Bank texts from chosen senders (Expert)
+
+The Expert edition can read incoming text messages, so the permission and the code are absent from the Play edition
+(`verifyPlayFlavorBoundaries` and the merged-manifest check fail the build if `RECEIVE_SMS` appears there). The
+permission is requested only when the person turns on Read bank texts, and the receiver is disabled in the manifest
+until then. It is exported only so the system can deliver, and is protected by `BROADCAST_SMS`, which only the system
+holds, so another app cannot send it a text. A text is looked at only when the sender is on the list (the whole
+address or a whole piece between dashes, never part of a word) and it carries no one-time code: the sender is checked
+first, and a message from any other sender is dropped before its body is read. It is read with the person's layouts by a pattern built from the layout, never from the text. What a layout reads is kept as parsed fields only, in the capture inbox; the text, the sender and the layout's
+words are never stored, logged or put in a notice. A text can still be forged from a listed sender name, so the
+result is a prefilled form that is saved only when the person presses Save; it cannot choose a file, or write to a
+ledger. The notice carries no amount, payee or ledger, shows nothing on the lock screen, and opens only a checked page
+name, like every other notice. The inbox keeps at most 20 entries for 7 days, is outside every ledger, and is not in a
+backup, export or mirror. Turning the switch off, or refusing the permission, disables the receiver again.
+
+Notifications of chosen apps follow the same rules through a `NotificationListenerService`, which is also Expert only,
+disabled in the manifest until the person turns it on, bound only by the system (`BIND_NOTIFICATION_LISTENER_SERVICE`),
+and useful only after the person allows Notification access in the phone's settings, a page Beanbook cannot grant to
+itself. Notification access lets a listener see every notification, so the code checks the posting app's package
+name against the person's list before it opens any text, and never opens Beanbook's own notices; text from other apps
+is not read, kept or logged. A notification with a code in it, an ongoing one and a group summary are skipped. The list
+of apps to choose from comes from the launcher-icon apps (a `<queries>` entry for the launcher intent, not
+`QUERY_ALL_PACKAGES`). A bank that sends a text and a notification for one payment is added once by the inbox's
+repeat check.
+
 ### 3.9 Our own bugs (T10)
 
 Treated as a first-class threat, because it is the most probable one: journaled atomic
@@ -278,7 +303,9 @@ no success is reported before a durable, re-parsed write.
   `ACCESS_NETWORK_STATE` (to find the Wi-Fi address when sharing), `RECEIVE_BOOT_COMPLETED`
   (added by the scheduler library for backups, reminders and update checks) and, in the Expert edition only,
   `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` (asked for on the last setup step and when installing updates by
-  themselves is turned on, so those installs are not cut short; refusing it changes nothing else). No storage permissions; SAF only. No
+  themselves is turned on, so those installs are not cut short; refusing it changes nothing else) and
+  `RECEIVE_SMS` (asked for only when Read bank texts is turned on) and, through the system's Notification access
+  page rather than a permission, notifications of chosen apps (section 3.8b). No storage permissions; SAF only. No
   location, contacts, or account access.
 
 **About `INTERNET`, stated plainly.** Android refuses socket creation without it,

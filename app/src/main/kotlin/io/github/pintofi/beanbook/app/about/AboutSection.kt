@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MailOutline
 import androidx.compose.ui.res.vectorResource
@@ -71,11 +72,28 @@ private const val CONTACT_EMAIL = "pintofinan@gmail.com"
  * About screen is a version number that stops being true.
  */
 @Composable
-fun AboutSection(onOpenLicences: () -> Unit, modifier: Modifier = Modifier) {
+internal fun AboutSection(
+    onOpenLicences: () -> Unit,
+    modifier: Modifier = Modifier,
+    page: Pair<String, List<Feature>>? = newFeaturesPage(),
+) {
     val context = LocalContext.current
     // The two introduction pages, shown in place of this page; Back or Done returns to it.
     var introduction by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     var whatsNew by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // A replay of the new features page: it never reads or writes the record of the version shown.
+    var newFeatures by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (newFeatures && page != null) {
+        NewFeaturesScreen(
+            version = page.first,
+            features = page.second,
+            onClose = { newFeatures = false },
+            onOpen = { target ->
+                newFeatures = false
+                openFeatureTarget(context, target)
+            },
+        )
+    }
     if (introduction) {
         io.github.pintofi.beanbook.app.ui.onboarding.IntroductionView(
             onClose = { introduction = false },
@@ -116,8 +134,8 @@ fun AboutSection(onOpenLicences: () -> Unit, modifier: Modifier = Modifier) {
             ) {
                 // The mark in the theme's own colours: it was fixed teal
                 // while the rest of the app wore the wallpaper's colour (device audit 2026-10-10).
-                io.github.pintofi.beanbook.app.ui.BeanbookMark(size = 72.dp)
-                Text(stringResource(R.string.beanbook), style = MaterialTheme.typography.headlineSmallEmphasized)
+                io.github.pintofi.beanbook.app.ui.BeanbookMark(size = 112.dp)
+                Text(stringResource(R.string.beanbook), style = MaterialTheme.typography.headlineLargeEmphasized)
                 Text(
                     "$version  ·  ${EditionFacts.NAME} edition",
                     style = MaterialTheme.typography.bodySmall,
@@ -143,6 +161,17 @@ fun AboutSection(onOpenLicences: () -> Unit, modifier: Modifier = Modifier) {
                         onClick = { whatsNew = true },
                         opens = true,
                     )
+                }
+                if (page != null) {
+                    item {
+                        io.github.pintofi.beanbook.app.ui.FolioRow(
+                            title = stringResource(R.string.new_features_title, page.first.substringBeforeLast('.')),
+                            detail = stringResource(R.string.new_features_row_detail),
+                            icon = Icons.Filled.Star,
+                            onClick = { newFeatures = true },
+                            opens = true,
+                        )
+                    }
                 }
                 item {
                     io.github.pintofi.beanbook.app.ui.FolioRow(

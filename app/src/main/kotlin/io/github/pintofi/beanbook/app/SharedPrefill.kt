@@ -1,7 +1,10 @@
 package io.github.pintofi.beanbook.app
 
 import android.content.Context
+import java.time.LocalDate
 import io.github.pintofi.beanbook.core.domain.LedgerVocabulary
+import io.github.pintofi.beanbook.core.domain.MessageLayout
+import io.github.pintofi.beanbook.core.domain.MessageLayouts
 import io.github.pintofi.beanbook.core.domain.ShareRule
 import io.github.pintofi.beanbook.core.domain.ShareRuleSet
 import io.github.pintofi.beanbook.core.domain.ShareRules
@@ -17,6 +20,11 @@ internal class SharedPrefill(
     val reminder: String? = null,
     /** What to say when the form cannot take the entry now; null for the share's own sentence. */
     val notUsed: String? = null,
+    /** The shared text no layout fits, and what keeps a layout made from it; null when there is nothing to make. */
+    val layoutSample: String? = null,
+    val onMakeLayout: ((MessageLayout) -> Unit)? = null,
+    /** True when the entry is a bank message a layout already read, opened from Home or its notice. */
+    val captured: Boolean = false,
 )
 
 /**
@@ -28,14 +36,21 @@ internal fun Context.withShareRule(
     rules: ShareRuleSet,
     ledger: LedgerSnapshot?,
     onMakeRule: ((ShareRule) -> Unit)?,
+    layouts: List<MessageLayout> = emptyList(),
 ): SharedPrefill {
-    val text = listOfNotNull(draft.payee, draft.narration).joinToString(" ")
+    // A layout that fits the shared text reads it; the text is the draft's description, already cleaned. Whatever
+    // it does not read stays blank for the person to fill in.
+    val read = draft.narration?.let { MessageLayouts.firstMatch(layouts, it) }
+    val laid = read?.let { (layout, match) -> MessageLayouts.toDraft(layout, match, LocalDate.now()) } ?: draft
+    val layoutNote = read?.let { getString(R.string.share_layout_applied, it.first.name) }
+    val text = listOfNotNull(laid.payee, laid.narration).joinToString(" ")
     val rule = ShareRules.match(rules, text)
-    if (rule == null || ledger == null) return SharedPrefill(draft, null, onMakeRule)
+    if (rule == null || ledger == null) return SharedPrefill(laid, layoutNote, onMakeRule)
     if (rule.account !in LedgerVocabulary.from(ledger).accounts) {
-        return SharedPrefill(draft, getString(R.string.share_rule_missing, rule.text, rule.account), onMakeRule)
+        val missing = getString(R.string.share_rule_missing, rule.text, rule.account)
+        return SharedPrefill(laid, listOfNotNull(layoutNote, missing).joinToString(" "), onMakeRule)
     }
-    val filled = ShareRules.apply(draft, rule)
-    val note = if (filled == draft) null else getString(R.string.share_rule_applied, rule.account, rule.text)
-    return SharedPrefill(filled, note, onMakeRule)
+    val filled = ShareRules.apply(laid, rule)
+    val applied = if (filled == laid) null else getString(R.string.share_rule_applied, rule.account, rule.text)
+    return SharedPrefill(filled, listOfNotNull(layoutNote, applied).joinToString(" ").ifEmpty { null }, onMakeRule)
 }

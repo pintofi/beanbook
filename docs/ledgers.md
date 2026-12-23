@@ -6,8 +6,8 @@ A ledger is a folder of Beancount files, with its documents, that Beanbook keeps
 
 1. Open **More, Ledgers**.
 2. Tap **Add a ledger** to make a new one, or import a Beancount file you already have. See [Getting started](getting-started.md).
-3. Switch ledgers from the name at the top of any screen.
-4. Use the pencil beside a ledger to rename it. Delete moves it to the trash. **Export a copy** writes the open ledger to a folder you choose.
+3. Switch ledgers from the name at the top of the screen, or here.
+4. The open ledger is the card at the top, marked **Open now**. The three dots beside a ledger hold **Rename** and **Delete**, which moves it to the trash. For the open ledger there is also **Export a copy**, which writes it to a folder you choose.
 
 ## The trash
 

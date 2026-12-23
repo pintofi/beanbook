@@ -23,7 +23,7 @@
         android:scaleType="fitXY"
         android:importantForAccessibility="no"
         android:src="@drawable/widget_paper"
-        android:tint="@color/widget_surface"
+        android:tint="@color/widget_hero"
         tools:ignore="UseAppTint" />
 
     <LinearLayout
@@ -35,6 +35,8 @@
             android:id="@+id/widget_rule"
             android:layout_width="2dp"
             android:layout_height="match_parent"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="20dp"
             android:scaleType="fitXY"
             android:importantForAccessibility="no"
             android:src="@drawable/widget_rule"
@@ -65,17 +67,40 @@
                     android:ellipsize="end"
                     android:textSize="12sp"
                     android:text="@string/net_worth"
-                    android:textColor="@color/widget_label" />
+                    android:textColor="@color/widget_on_hero" />
 
-                <TextView
-                    android:id="@+id/widget_add"
+                <!-- The shaped ground is drawn smaller than the target, which stays 44 by 40. -->
+                <FrameLayout
                     android:layout_width="44dp"
                     android:layout_height="40dp"
-                    android:gravity="center"
-                    android:text="+"
-                    android:textSize="22sp"
-                    android:contentDescription="@string/add_an_entry"
-                    android:textColor="@color/widget_rule" />
+                    android:layout_marginEnd="4dp"
+                    android:layout_marginRight="4dp">
+
+                    <ImageView
+                        android:id="@+id/widget_add_ground"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_gravity="center"
+                        android:scaleType="fitXY"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/widget_add_ground"
+                        android:tint="@color/widget_rule"
+                        tools:ignore="UseAppTint" />
+
+                    <TextView
+                        android:id="@+id/widget_add"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:text="+"
+                        android:textSize="22sp"
+                        android:autoSizeTextType="uniform"
+                        android:autoSizeMinTextSize="12sp"
+                        android:autoSizeMaxTextSize="22sp"
+                        android:contentDescription="@string/add_an_entry"
+                        android:textColor="@color/widget_on_rule" />
+                </FrameLayout>
             </LinearLayout>
 
             <TextView
@@ -95,7 +120,7 @@
                 android:autoSizeStepGranularity="1sp"
                 android:fontFamily="monospace"
                 android:text="6,563.40 EUR"
-                android:textColor="@color/widget_value" />
+                android:textColor="@color/widget_on_hero" />
 
             <!-- The same row the live widget carries, Market value chosen. -->
             <LinearLayout
@@ -127,7 +152,7 @@
                         android:gravity="center"
                         android:textSize="12sp"
                         android:text="@string/units"
-                        android:textColor="@color/widget_footnote" />
+                        android:textColor="@color/widget_on_hero" />
                 </FrameLayout>
                 <FrameLayout
                     android:layout_width="0dp"
@@ -151,7 +176,7 @@
                         android:gravity="center"
                         android:textSize="12sp"
                         android:text="@string/at_cost"
-                        android:textColor="@color/widget_footnote" />
+                        android:textColor="@color/widget_on_hero" />
                 </FrameLayout>
                 <FrameLayout
                     android:layout_width="0dp"
@@ -166,7 +191,7 @@
                         android:scaleType="fitXY"
                         android:importantForAccessibility="no"
                         android:src="@drawable/widget_segment_end"
-                        android:tint="@color/widget_segment_on"
+                        android:tint="@color/widget_rule"
                         tools:ignore="UseAppTint" />
 
                     <TextView
@@ -175,7 +200,7 @@
                         android:gravity="center"
                         android:textSize="12sp"
                         android:text="@string/market_value"
-                        android:textColor="@color/widget_value" />
+                        android:textColor="@color/widget_on_rule" />
                 </FrameLayout>
             </LinearLayout>
 
@@ -189,7 +214,7 @@
                 android:ellipsize="end"
                 android:textSize="11sp"
                 android:text="Household · 20 Sep 09:41"
-                android:textColor="@color/widget_footnote" />
+                android:textColor="@color/widget_on_hero" />
 
         </LinearLayout>
     </LinearLayout>

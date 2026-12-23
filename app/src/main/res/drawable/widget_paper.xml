@@ -5,6 +5,6 @@
   it at the widget's own size with crisp corners rather than stretching a picture of one.
 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <corners android:radius="16dp" />
+    <corners android:radius="28dp" />
     <solid android:color="#FFFFFFFF" />
 </shape>

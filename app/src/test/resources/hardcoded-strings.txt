@@ -1,6 +1,6 @@
 AccountActions.kt 5
 AccountsLedger.kt 1
-AppChrome.kt 9
+AppChrome.kt 8
 DocumentActions.kt 15
 EntryFileChoice.kt 3
 KeepWithErrorsHost.kt 1
@@ -10,7 +10,7 @@ UndoBar.kt 1
 about/AboutSection.kt 13
 about/EditionNotices.kt 5
 about/WhatsNewSheet.kt 6
-backup/AppDataSource.kt 2
+backup/AppDataSource.kt 3
 importing/ImportDialogs.kt 2
 sharing/Sharing.kt 1
 ui/AccountsScreen.kt 16
@@ -21,8 +21,8 @@ ui/CropCanvas.kt 1
 ui/CropPage.kt 4
 ui/DiagnosticsScreen.kt 4
 ui/DirectiveEntryScreen.kt 3
-ui/DocumentViewer.kt 8
-ui/DocumentsScreen.kt 16
+ui/DocumentViewer.kt 6
+ui/DocumentsScreen.kt 15
 ui/EntryDetailScreen.kt 8
 ui/EntryDraftNotice.kt 1
 ui/EntryEditDialog.kt 2
@@ -38,11 +38,11 @@ ui/LicencesScreen.kt 4
 ui/MirrorScreen.kt 6
 ui/PageReviewParts.kt 9
 ui/PageReviewScreen.kt 6
-ui/PluginsScreen.kt 46
-ui/ProjectScreens.kt 17
+ui/PluginsScreen.kt 40
+ui/ProjectScreens.kt 14
 ui/QuickAddScreen.kt 28
 ui/RawEditorScreen.kt 4
-ui/RemoteScreen.kt 11
+ui/RemoteScreen.kt 10
 ui/ReportsPane.kt 1
 ui/SaveToPicker.kt 3
 ui/ScannerScreen.kt 8
@@ -54,7 +54,7 @@ ui/onboarding/Introduction.kt 3
 ui/onboarding/OnboardingFlow.kt 3
 ui/onboarding/RemoteCard.kt 1
 ui/onboarding/SetupScaffold.kt 2
-ui/onboarding/Steps.kt 14
+ui/onboarding/Steps.kt 12
 ui/onboarding/WelcomeExample.kt 4
 web/FavaWebView.kt 2
 web/WebViewSupport.kt 2

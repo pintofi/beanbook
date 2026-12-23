@@ -7,14 +7,67 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Wide screens show More beside the open page, Balances has its own search, and menus, breadcrumbs and Appearance are tidier. ([#711])
+- New entry starts with a large amount field, with rarer extras under More details; reminders, share rules and account details open as sheets. ([#711])
+- The Journal's search row tucks away as you scroll, and an empty search offers a button to undo it. ([#711])
+- Wide screens get a labelled side rail and show a Journal entry beside the list; Back previews where Android supports it. ([#711])
+- Documents and the scanner: Attach a file is in the Scan button's menu, each document has its own menu, and the scanner has one toolbar. ([#710])
+- More and its pages show the open ledger, backup, mirror and sharing state first, with rarer actions in menus. ([#710])
+- First run, the import preview, loading, undo and the Home screen widgets have a new look. ([#710])
+- In Files, New file and New folder are behind one add button at the bottom. ([#709])
+- The Save button says which file it writes to, and Select all in the Journal leaves generated entries alone. ([#708])
+- Filters have one-tap periods and a Done button that stays in view; Appearance previews at the top; widgets take the system's corners. ([#707])
+- Home's "Needs attention" box is tinted, and its error line reads correctly for one error. ([#705])
+- Save entry is a split button; its arrow picks the file to save to. ([#706])
+- Picking Journal entries shows a floating bar with Select all and Delete. ([#703])
+- The ledger switcher is a tonal pill, and the scanner's marks follow your colour. ([#704])
+- In Balances, a line under each account shows its share of the account above it. ([#700])
+- The New entry button shrinks to its icon while you scroll instead of hiding, and switches show a check when on. ([#701])
+- An entry's page has a larger title and a floating bar with Clone and Edit, with Delete in its menu. ([#699])
+- The startup screen is the app's paper with its mark, on Android 12 and later. ([#700])
+- Choice rows and switches give a light tick on Android 14 and later. ([#697])
+- Quiet actions such as Tag, Install and Create with defaults are tonal buttons. ([#698])
+- Home's search is an icon that opens a full-screen search. ([#699])
+- Filter and choice chips take Material's newer shape and are more compact. ([#696])
+- Buttons change shape while you press them, and are a little narrower. ([#695])
+- The Journal groups entries under month headings that stay in view as you scroll. ([#693])
+- The bottom bar and side rail mark the current page with a pill behind its icon. ([#694])
+- The Journal keeps its place when you close an entry, and a pending row on Home opens that entry. ([#692])
+- Home opens on a coloured card holding net worth and its Units, At cost and Market value choice, with income and expenses as two tiles under it. ([#690])
+- Large ledgers open a little faster, and typing in the Journal search no longer stutters on them. ([#691])
+- A new look for type, shape and colour: larger headings and headline figures, rounder buttons, fields and groups, and clearer field borders. ([#689])
+
+### Fixed
+
+- Saving now checks the ledger with your installed plugins, so a plugin's accounts no longer block a save and its rules apply at once, whichever ledger you save to. ([#712], [#713])
+- Switches now give the tick; it had gone to checkboxes. ([#699])
+- The buttons after setting up a ledger no longer move when its summary appears. ([#697])
+- At large text sizes, the search box on Home and Journal keeps its width and Filters moves below it. ([#684])
+
+## [1.1.0] - 2026-12-19
+
 ### Added
 
-- A mirror conflict now keeps one copy of the folder's file instead of a new one on every pass, and choosing another mirror folder starts fresh. ([#626])
+- Making a layout from a shared bank message: pick a mark (amount, payee, date, changes each time), tap the parts of the message it covers, name it, and the next message like it arrives with its amount, payee and date filled in. A layout reads a one-digit day and a changing part such as a masked account or a time, can be edited, and is listed in More → Entry files. ([#659], [#671], [#673], [#675])
+- Expert edition: Beanbook can read bank texts from senders you list (a name or a number) and notifications from banking apps you choose. A message a layout fits waits under Ready to add on Home, as a count with Show all when several wait, and the notice shows no amount. ([#662], [#663], [#671], [#677], [#681])
+- Expert edition: before Android asks for text or notification access, Beanbook explains what it reads, what it keeps and how to stop, and a text from a sender you did not list is dropped before it is read. ([#672])
+- After an update to a new feature release, a full-screen page shows what is new, and About has a "New in 1.1" row to see it again. ([#665], [#666])
+- Bank message layouts are included in backups and come back on restore. ([#660])
+- Filters has a period picker (day, range, week, month or year) and a payee filter, and the search box sits beside Filters again. ([#653])
+- A folder in Files can be renamed or moved with its contents. ([#651])
+- A Python file in Files can be run as a script from its menu. ([#648])
+- Home's "This year" follows the ledger's fiscal year end. ([#647])
+- A PDF or picture in Files opens in the document viewer. ([#646])
+- Files can be sorted by name, date or size, with folders first or mixed in. ([#645])
+- Files can search every text file in the ledger folder and open a result at its line. ([#644])
+- Files can add an include line for a Beancount file the ledger does not read. ([#643])
+- Opening a ledger removes the leftovers Beanbook or Beancount made in its folder. ([#635])
+- Files renames, moves, copies and shares a file. ([#634])
+- Files makes new files and folders and deletes them; a deleted file stays in a 30-day trash. ([#633])
 - Files is now a file explorer for the whole ledger folder, with folders, labels for what the ledger reads and what is mirrored, and editing for any text file. ([#627])
-- The mirror now follows every save, Undo and script run without waiting for the app to be opened again, and says why when it does not run. ([#625])
-- The package update check no longer fails when one fetched package is gone upstream, and skips withdrawn releases. ([#619])
 - Plugins: an updated package keeps its earlier version, and Go back under it puts that one back alone. ([#618])
-- Tapping the plugin updates notice after the app was closed checks again, so the updates are listed. ([#617])
 - The editor's find bar can replace one match or all, match whole words or a regular expression, and jump to a line. ([#608])
 - The file editor underlines lines Beancount cannot read with a red wave and says why, and Save asks first when an edit adds errors. ([#606])
 - Diagnostics: hold a line to select several, then copy or share them; a notice appears after a crash. ([#603])
@@ -26,7 +79,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Expert edition: Plugins can check for newer plugins and packages on its own, daily, weekly or monthly, and post a notice. ([#593])
 - Diagnostics shows each line with its time, a marked level and tag, and can search, filter by level, copy one line and show Android's own record. ([#594])
 - A Help button at the top of most screens opens the guide page for that screen. ([#585])
-- The app says ledger everywhere it used to say project, including More, Ledgers. ([#571])
 - A Help row in More opens the user guide on GitHub. ([#570])
 - A template with a reminder posts one notice on the day, which opens the entry; the hours it may come between can be changed. The lock screen never shows a name or amount. ([#564])
 - Templates can be managed from More → Entry files, with their reminders, rename and delete. ([#563])
@@ -38,12 +90,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Expert edition: Google Play Protect can block installing the APK from a file, because the app can read texts and notifications; the install guide gives the steps. ([#674])
+- The mirror now follows every save, Undo and script run without waiting for the app to be opened again, and says why when it does not run. ([#625])
+- The introduction explains each of the five kinds of account in one line. ([#630])
+- The app says ledger everywhere it used to say project, including More, Ledgers. ([#571])
+- Setting up a new ledger always asks the language and financial year end, and sets decimal places and tolerance for each currency. ([#639])
+- A new ledger keeps accounts, commodities, documents and prices under `files/`, with fuller options and plugins in its main file. ([#638])
 - The welcome page lists what Beanbook does for a Beancount ledger, and the introduction for newcomers is three pages: double-entry accounting, plain-text accounting, and your first ledger. ([#610])
 - Typing in a long file in the editor is faster, and the draft is saved a moment after you stop typing. ([#601])
 - Importing a ledger asks for your main file, and the folder question lists the `include` lines it needs to read. ([#552])
 
 ### Fixed
 
+- The mirror now sends what a script wrote even when a pass was already running, and Files marks a file Mirrored only when it matches the folder. ([#632])
+- Files no longer opens a ledger file that is not UTF-8 for editing, and a file with CRLF line endings keeps them. ([#631])
+- A mirror conflict now keeps one copy of the folder's file instead of a new one on every pass, and choosing another mirror folder starts fresh. ([#626])
+- The package update check no longer fails when one fetched package is gone upstream, and skips withdrawn releases. ([#619])
+- Tapping the plugin updates notice after the app was closed checks again, so the updates are listed. ([#617])
+- After an update, the one-time support notice waits for the next launch instead of appearing right after What's new. ([#664])
+- A file that fails during a mirror pass no longer stops the others, and Files updates when the pass ends. ([#642])
+- A `currency-column` of 0 in the ledger now means amounts are written with one space, not lined up. ([#636])
+- New documents are filed in the folder the ledger names with `option "documents"`, not always in `documents/`. ([#637])
 - The diagnostic log now removes `access_token`, `client_secret` and similar values, a bare Bearer token and signed-URL parts. ([#603])
 - Updating fava-portfolio-returns no longer fails on a missing SciPy, for this release and for later ones that keep the same file. ([#600])
 - A plugin update that is stopped before it has loaded is undone, and two installs can no longer run at once. ([#592])
@@ -346,7 +413,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A refused save names the errors it would add; accounts the ledger has not opened are refused.
 - Widgets keep each project's figures.
 
-[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.0.8...HEAD
+[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/pintofi/beanbook/compare/v1.0.8...v1.1.0
 [1.0.8]: https://github.com/pintofi/beanbook/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/pintofi/beanbook/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/pintofi/beanbook/compare/v1.0.5...v1.0.6
@@ -577,3 +645,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#625]: https://github.com/pintofi/beanbook/issues/625
 [#626]: https://github.com/pintofi/beanbook/issues/626
 [#627]: https://github.com/pintofi/beanbook/issues/627
+[#630]: https://github.com/pintofi/beanbook/issues/630
+[#631]: https://github.com/pintofi/beanbook/issues/631
+[#632]: https://github.com/pintofi/beanbook/issues/632
+[#633]: https://github.com/pintofi/beanbook/issues/633
+[#634]: https://github.com/pintofi/beanbook/issues/634
+[#635]: https://github.com/pintofi/beanbook/issues/635
+[#636]: https://github.com/pintofi/beanbook/issues/636
+[#637]: https://github.com/pintofi/beanbook/issues/637
+[#638]: https://github.com/pintofi/beanbook/issues/638
+[#639]: https://github.com/pintofi/beanbook/issues/639
+[#642]: https://github.com/pintofi/beanbook/issues/642
+[#643]: https://github.com/pintofi/beanbook/issues/643
+[#644]: https://github.com/pintofi/beanbook/issues/644
+[#645]: https://github.com/pintofi/beanbook/issues/645
+[#646]: https://github.com/pintofi/beanbook/issues/646
+[#647]: https://github.com/pintofi/beanbook/issues/647
+[#648]: https://github.com/pintofi/beanbook/issues/648
+[#651]: https://github.com/pintofi/beanbook/issues/651
+[#653]: https://github.com/pintofi/beanbook/issues/653
+[#659]: https://github.com/pintofi/beanbook/issues/659
+[#660]: https://github.com/pintofi/beanbook/issues/660
+[#662]: https://github.com/pintofi/beanbook/issues/662
+[#663]: https://github.com/pintofi/beanbook/issues/663
+[#664]: https://github.com/pintofi/beanbook/issues/664
+[#665]: https://github.com/pintofi/beanbook/issues/665
+[#666]: https://github.com/pintofi/beanbook/issues/666
+[#671]: https://github.com/pintofi/beanbook/issues/671
+[#672]: https://github.com/pintofi/beanbook/issues/672
+[#673]: https://github.com/pintofi/beanbook/issues/673
+[#674]: https://github.com/pintofi/beanbook/issues/674
+[#675]: https://github.com/pintofi/beanbook/issues/675
+[#677]: https://github.com/pintofi/beanbook/issues/677
+[#681]: https://github.com/pintofi/beanbook/issues/681
+[#684]: https://github.com/pintofi/beanbook/issues/684
+[#689]: https://github.com/pintofi/beanbook/issues/689
+[#690]: https://github.com/pintofi/beanbook/issues/690
+[#691]: https://github.com/pintofi/beanbook/issues/691
+[#692]: https://github.com/pintofi/beanbook/issues/692
+[#693]: https://github.com/pintofi/beanbook/issues/693
+[#694]: https://github.com/pintofi/beanbook/issues/694
+[#695]: https://github.com/pintofi/beanbook/issues/695
+[#696]: https://github.com/pintofi/beanbook/issues/696
+[#697]: https://github.com/pintofi/beanbook/issues/697
+[#698]: https://github.com/pintofi/beanbook/issues/698
+[#699]: https://github.com/pintofi/beanbook/issues/699
+[#700]: https://github.com/pintofi/beanbook/issues/700
+[#701]: https://github.com/pintofi/beanbook/issues/701
+[#703]: https://github.com/pintofi/beanbook/issues/703
+[#704]: https://github.com/pintofi/beanbook/issues/704
+[#705]: https://github.com/pintofi/beanbook/issues/705
+[#706]: https://github.com/pintofi/beanbook/issues/706
+[#707]: https://github.com/pintofi/beanbook/issues/707
+[#708]: https://github.com/pintofi/beanbook/issues/708
+[#709]: https://github.com/pintofi/beanbook/issues/709
+[#710]: https://github.com/pintofi/beanbook/issues/710
+[#711]: https://github.com/pintofi/beanbook/issues/711
+[#712]: https://github.com/pintofi/beanbook/issues/712
+[#713]: https://github.com/pintofi/beanbook/issues/713
