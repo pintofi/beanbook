@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- In Balances, a line under each account shows its share of the account above it. ([#700])
 - An entry's page has a larger title and a floating bar with Clone and Edit, with Delete in its menu. ([#699])
+- The startup screen is the app's paper with its mark, on Android 12 and later. ([#700])
 - Choice rows and switches give a light tick on Android 14 and later. ([#697])
 - Quiet actions such as Tag, Install and Create with defaults are tonal buttons. ([#698])
 - Home's search is an icon that opens a full-screen search. ([#699])
@@ -672,3 +674,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#697]: https://github.com/pintofi/beanbook/issues/697
 [#698]: https://github.com/pintofi/beanbook/issues/698
 [#699]: https://github.com/pintofi/beanbook/issues/699
+[#700]: https://github.com/pintofi/beanbook/issues/700
