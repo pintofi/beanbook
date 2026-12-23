@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launcher mark in ink on the startup paper: the brackets stand, the two rules are drawn in. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="288dp"
+            android:height="288dp"
+            android:viewportWidth="512"
+            android:viewportHeight="512">
+            <path
+                android:pathData="M211,150 H148 Q126,150 126,172 V340 Q126,362 148,362 H211"
+                android:strokeColor="@color/widget_rule"
+                android:strokeWidth="27"
+                android:strokeLineCap="round" />
+            <path
+                android:pathData="M301,150 H364 Q386,150 386,172 V340 Q386,362 364,362 H301"
+                android:strokeColor="@color/widget_rule"
+                android:strokeWidth="27"
+                android:strokeLineCap="round" />
+            <path android:name="first"
+                android:pathData="M213,235 H299"
+                android:strokeColor="@color/widget_rule"
+                android:strokeWidth="22"
+                android:strokeLineCap="round"
+                android:trimPathEnd="0" />
+            <path android:name="second"
+                android:pathData="M213,285 H299"
+                android:strokeColor="@color/widget_rule"
+                android:strokeWidth="22"
+                android:strokeLineCap="round"
+                android:trimPathEnd="0" />
+        </vector>
+    </aapt:attr>
+    <target android:name="first">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="300"
+                android:startOffset="0"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:valueFrom="0"
+                android:valueTo="1" />
+        </aapt:attr>
+    </target>
+    <target android:name="second">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="300"
+                android:startOffset="100"
+                android:interpolator="@android:interpolator/fast_out_slow_in"
+                android:propertyName="trimPathEnd"
+                android:valueFrom="0"
+                android:valueTo="1" />
+        </aapt:attr>
+    </target>
+</animated-vector>
