@@ -292,7 +292,12 @@ fun EntryDetailScreen(
             HorizontalFloatingToolbar(
                 expanded = true,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Measure.gap),
-            ) { actions() }
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(Measure.snug),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) { actions() }
+            }
         }
     }
 
