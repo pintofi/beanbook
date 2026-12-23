@@ -209,6 +209,13 @@ android {
         debug {
             applicationIdSuffix = ".debug"
         }
+        // The release build as it ships, signed with the debug key so :benchmark can install and time it.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            applicationIdSuffix = ".benchmark"
+            matchingFallbacks += "release"
+        }
     }
 
     compileOptions {
