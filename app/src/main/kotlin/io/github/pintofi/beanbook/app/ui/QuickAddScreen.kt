@@ -35,6 +35,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -1033,7 +1034,7 @@ private fun SmallAction(
     onClick: () -> Unit,
     icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Filled.Add,
 ) {
-    OutlinedButton(
+    FilledTonalButton(
         onClick = onClick,
         contentPadding = androidx.compose.material3.ButtonDefaults.ButtonWithIconContentPadding,
         modifier = Modifier.semantics { contentDescription = describe },

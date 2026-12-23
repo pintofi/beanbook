@@ -5,8 +5,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * The app has two kinds of button: a filled one for a page's main action and an outlined one
- * for everything else, both Material's own (`Button` and `OutlinedButton`).
+ * The app has two ordinary kinds of button: a filled one for a page's main action and an outlined one
+ * for everything else, both Material's own (`Button` and `OutlinedButton`). A tonal one is for a quiet
+ * action that repeats, or the second way of doing a page's main action, and each file using it is listed.
  *
  * There used to be a third, a wrapper called `SecondaryButton` that forced a taller, tighter
  * outlined button than Material draws, so a row of buttons mixed two heights. A tonal or text
@@ -21,6 +22,9 @@ class ButtonStylesTest {
     private val allowed = mapOf(
         "ui/LedgerFilterControls.kt" to "the Filters button: tonal while a filter is on, outlined while none is",
         "UndoBar.kt" to "the action inside a snackbar, which Material draws as a text button",
+        "ui/QuickAddScreen.kt" to "the quiet repeated Tag, Link and Detail actions on New entry",
+        "ui/onboarding/OnboardingFlow.kt" to "Create with defaults, beside the filled Set it up",
+        "ui/PluginsScreen.kt" to "Install and Update, repeated down a list",
     )
 
     private val others = listOf("FilledTonalButton(", "ElevatedButton(", "TextButton(", "SecondaryButton")

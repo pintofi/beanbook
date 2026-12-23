@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Choice rows and switches give a light tick on Android 14 and later. ([#697])
+- Quiet actions such as Tag, Install and Create with defaults are tonal buttons. ([#698])
 - Filter and choice chips take Material's newer shape and are more compact. ([#696])
 - Buttons change shape while you press them, and are a little narrower. ([#695])
 - The Journal groups entries under month headings that stay in view as you scroll. ([#693])
@@ -666,3 +667,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#695]: https://github.com/pintofi/beanbook/issues/695
 [#696]: https://github.com/pintofi/beanbook/issues/696
 [#697]: https://github.com/pintofi/beanbook/issues/697
+[#698]: https://github.com/pintofi/beanbook/issues/698
