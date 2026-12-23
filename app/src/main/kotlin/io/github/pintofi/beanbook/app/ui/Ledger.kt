@@ -1,10 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
 
-import androidx.compose.ui.res.stringResource
-
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -30,16 +26,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
@@ -91,9 +91,12 @@ fun RuledColumn(
             // exactly as tall as whatever it is ruling, without measuring the column twice,
             // and the same composable works around a lazy list where intrinsics do not.
             .drawBehind {
+                // On the side the content is padded from, which is the right in a right-to-left layout.
+                val width = ruleWidth.toPx()
                 drawRect(
                     color = colour,
-                    size = Size(width = ruleWidth.toPx(), height = size.height * extent),
+                    topLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f, 0f),
+                    size = Size(width = width, height = size.height * extent),
                 )
             }
             .padding(start = ruleWidth + gap),

@@ -29,5 +29,6 @@
         android:maxLines="4"
         android:textSize="13sp"
         android:fontFamily="monospace"
+        android:textDirection="ltr"
         android:textColor="@color/widget_value" />
 </LinearLayout>

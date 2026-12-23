@@ -7,6 +7,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
@@ -170,6 +171,7 @@ object LedgerType {
         fontWeight = FontWeight.Medium,
         letterSpacing = (-0.02).em,
         textAlign = TextAlign.Start,
+        textDirection = TextDirection.Ltr,
     )
 
     /** A figure that heads a group: a section total, a card's own number. */
@@ -181,6 +183,7 @@ object LedgerType {
         fontWeight = FontWeight.Medium,
         letterSpacing = (-0.02).em,
         textAlign = TextAlign.End,
+        textDirection = TextDirection.Ltr,
     )
 
     /** A figure in a list, beside its account. The most common one in the app. */
@@ -190,6 +193,7 @@ object LedgerType {
         lineHeight = 22.sp,
         letterSpacing = (-0.01).em,
         textAlign = TextAlign.End,
+        textDirection = TextDirection.Ltr,
     )
 
     /** Secondary figures: a date in a column, a lot, a file position. */
@@ -199,6 +203,7 @@ object LedgerType {
         lineHeight = 18.sp,
         letterSpacing = 0.sp,
         textAlign = TextAlign.Start,
+        textDirection = TextDirection.Ltr,
     )
 
     val display: TextStyle @Composable @ReadOnlyComposable get() = scaled(displayBase)
@@ -212,6 +217,7 @@ object LedgerType {
         fontSize = 13.sp,
         lineHeight = 20.sp,
         textAlign = TextAlign.Start,
+        textDirection = TextDirection.Ltr,
     )
 
     /** [base], a size larger when the reader asked for larger figures. */
@@ -235,6 +241,8 @@ fun TextStyle.asAmount(): TextStyle = merge(AmountTextStyle.copy(fontFamily = fo
  * calls for: a headline figure on Home and a posting in the journal are then the same face at
  * two sizes rather than two hand-rolled treatments. [LedgerType] is the preferred entry point
  * now; this remains because it is what every existing amount composable merges.
+ *
+ * Always left to right: in a right-to-left layout "-92.00 USD" was drawn as "USD 92.00-".
  */
 val AmountTextStyle: TextStyle = TextStyle(
     fontFamily = FontFamily.Monospace,
@@ -242,4 +250,5 @@ val AmountTextStyle: TextStyle = TextStyle(
     // Amounts are right-aligned for the same reason they are monospaced: the decimal point is
     // the thing the eye follows down the column.
     textAlign = TextAlign.End,
+    textDirection = TextDirection.Ltr,
 )
