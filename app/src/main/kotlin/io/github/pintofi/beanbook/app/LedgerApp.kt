@@ -425,6 +425,7 @@ internal fun LedgerApp(
     // The add button steps aside while the page is read downwards. Reset
     // on every move, so a destination always opens with its button in view.
     val actionScroll = remember { ActionScroll() }
+    var actionHeld by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(selected, adding, moreSection, ledger) { actionScroll.reset() }
     val reading = openEntry != null && selected == Surface.JOURNAL
     val addable = showsAddAction(selected, adding, hasLedger = ledger != null, reading = reading)
@@ -539,7 +540,8 @@ internal fun LedgerApp(
             io.github.pintofi.beanbook.app.ui.LedgerAction(
                 visible = addable &&
                     (layout == PaneLayout.COMPACT || !railHoldsAdd()) &&
-                    !keyboard,
+                    !keyboard &&
+                    !actionHeld,
             ) {
                 AddEntryButton(onClick = { adding = true }, collapsed = actionScroll.readingOn)
             }
@@ -593,6 +595,7 @@ internal fun LedgerApp(
             // Save wrote the file, because the save is itself a change on disk.
             androidx.compose.runtime.CompositionLocalProvider(
                 io.github.pintofi.beanbook.app.web.LocalReportsPage provides reportsPage,
+                io.github.pintofi.beanbook.app.ui.LocalHoldAction provides { actionHeld = it },
             ) {
             // Each page keeps where it was while it is on the stack: back from a More
             // section lands on More scrolled where it was left, and a destination keeps its

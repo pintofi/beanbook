@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -319,35 +321,18 @@ fun JournalScreen(
         JournalErrors.unattached(snapshot.journal, snapshot.errors)
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
-    if (selecting) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Measure.gutter, vertical = Measure.snug),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(
-                onClick = { picked = emptySet() },
-                modifier = Modifier.semantics { contentDescription = "Cancel selection" },
-                shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Filled.Close, contentDescription = null) }
-            Text(
-                "${picked.size} selected",
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f)
-                    .semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
-            )
-            OutlinedButton(
-                onClick = { confirmingDelete = true },
-                modifier = Modifier.semantics { contentDescription = "Delete the selected entries" },
-                shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(R.string.delete)) }
-        }
-    } else {
+    // A search or filter change drops the selection: nothing out of sight stays picked.
+    LaunchedEffect(query, filter) { picked = emptySet() }
+    val holdAction = LocalHoldAction.current
+    DisposableEffect(selecting) {
+        holdAction(selecting)
+        onDispose { holdAction(false) }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize()) {
     EntryFilterBar(snapshot)
     BasisChoice(describe = { "Show amounts ${it.label}" })
-    }
 
     if (confirmingDelete) {
         val chosen = snapshot.journal.filter { keyOf(it) in picked }
@@ -532,6 +517,16 @@ fun JournalScreen(
                 )
             }
         }
+    }
+    }
+    if (selecting) {
+        SelectionToolbar(
+            count = picked.size,
+            onCancel = { picked = emptySet() },
+            onSelectAll = { picked = found.filter { it.file != null }.mapTo(mutableSetOf(), ::keyOf) },
+            onDelete = { confirmingDelete = true },
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Measure.gap),
+        )
     }
     }
 }

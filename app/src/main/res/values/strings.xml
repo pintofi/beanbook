@@ -1040,4 +1040,7 @@
     <string name="find_position">%1$d of %2$d</string>
     <string name="find_capped">%1$d or more</string>
     <string name="update_one_package">Update %1$s only</string>
+    <string name="journal_cancel_selection">Cancel selection</string>
+    <string name="journal_select_all">Select all entries shown</string>
+    <string name="journal_delete_selected">Delete the selected entries</string>
 </resources>
