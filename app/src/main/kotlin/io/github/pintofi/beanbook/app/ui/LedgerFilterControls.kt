@@ -104,6 +104,8 @@ internal fun EntryFilterBar(
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = inset, vertical = Measure.snug),
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
+            // The search icon is shorter than Filters; the text box is lined up by the padding below.
+            itemVerticalAlignment = if (search == null) Alignment.Top else Alignment.CenterVertically,
         ) {
             if (search != null) {
                 search()
