@@ -136,7 +136,8 @@ interface IEngineService {
      */
     void cancelScript(String handle);
 
-    String validate(String mainFile);
+    /** Loads the ledger as the screens do, with the plugins in [pluginDirs] under the edition's bridge rule. */
+    String validate(String mainFile, String pluginDirs, boolean allowBridge);
 
     /**
      * Computes edited file content without writing to the project, and puts it at

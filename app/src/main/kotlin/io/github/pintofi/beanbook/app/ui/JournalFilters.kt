@@ -1,9 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -18,8 +14,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 
 /** What the Journal is narrowed to. One at a time: errors, pending, or entries with some other flag. */
@@ -96,5 +94,6 @@ private fun JournalFilterChip(
         modifier = Modifier.semantics {
             contentDescription = if (on) describeOn else describeOff
         },
+        shapes = FilterChipDefaults.shapes(),
     )
 }

@@ -2,7 +2,9 @@ package io.github.pintofi.beanbook.app.ui
 
 import android.os.Build
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -21,7 +23,11 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.pintofi.beanbook.app.LedgerTopBar
 import io.github.pintofi.beanbook.app.MoreMenu
+import io.github.pintofi.beanbook.app.onboarding.NewLedgerSetup
+import io.github.pintofi.beanbook.app.ui.onboarding.OnboardingFlow
+import io.github.pintofi.beanbook.app.ui.onboarding.SetupActions
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.ThemeChoice
 import io.github.pintofi.beanbook.core.domain.AccountBalance
@@ -33,6 +39,9 @@ import io.github.pintofi.beanbook.core.domain.JournalEntry
 import io.github.pintofi.beanbook.core.domain.JournalPosting
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import io.github.pintofi.beanbook.core.domain.LedgerVocabulary
+import io.github.pintofi.beanbook.core.domain.PostingDraft
+import io.github.pintofi.beanbook.core.domain.TransactionDraft
+import io.github.pintofi.beanbook.core.domain.ViewRequest
 import java.math.BigDecimal
 import java.time.LocalDate
 import org.junit.Assume
@@ -59,6 +68,9 @@ class ScreenshotTest {
         Variant("light-200", ThemeChoice.LIGHT, 2f),
         Variant("dark-200", ThemeChoice.DARK, 2f),
     )
+
+    // True black differs from dark only in its grounds, so a few screens at one text size are enough.
+    private val black = listOf(Variant("black", ThemeChoice.BLACK, 1f))
 
     private fun usd(text: String) = Amount(BigDecimal(text), "USD")
 
@@ -130,9 +142,113 @@ class ScreenshotTest {
         QuickAddScreen(vocabulary = vocabulary, onSave = {}, today = LocalDate.of(2026, 10, 25))
     }
 
+    @Test fun addEntryWithFileChoice() = shoot("add-entry-save") {
+        QuickAddScreen(
+            vocabulary = vocabulary,
+            onSave = {},
+            today = LocalDate.of(2026, 10, 25),
+            saveTargets = SaveTargets(
+                files = listOf("main.beancount"),
+                selected = null,
+                defaultFor = { "main.beancount" },
+                mainFile = "main.beancount",
+                onSelect = {},
+            ),
+        )
+    }
+
+    @Test fun entryDetail() = shoot("entry-detail") {
+        EntryDetailScreen(entry = ledger.journal.first(), onClone = {}, onClose = {}, onEdit = {}, onDelete = {})
+    }
+
+    @Test fun appearance() = shoot("appearance") {
+        AppearanceScreen(
+            choice = ThemeChoice.SYSTEM,
+            dynamicColour = false,
+            dynamicColourSupported = true,
+            onChoice = {},
+            onDynamicColour = {},
+            hideWidgetAmounts = false,
+            onHideWidgetAmounts = {},
+        )
+    }
+
+    @Test fun chrome() = shoot("chrome") {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            LedgerTopBar(
+                projectName = "Household",
+                health = "3 transactions · no errors",
+                sectionTitle = null,
+                onBack = {},
+                onSwitchProject = {},
+            )
+            SelectionToolbar(count = 2, onCancel = {}, onSelectAll = {}, onDelete = {})
+        }
+    }
+
     @Test fun documentsAdd() = shoot("documents-add") { documents(DocumentsMode.ADD) }
 
     @Test fun documentsOrganize() = shoot("documents-organize") { documents(DocumentsMode.ORGANIZE) }
+
+    @Test fun homeBlack() = shoot("home", black) {
+        HomeScreen(
+            ledger = ledger, hideAmounts = false, today = LocalDate.of(2026, 10, 25),
+            layout = io.github.pintofi.beanbook.app.ui.HomePreferences.Layout(),
+        )
+    }
+
+    @Test fun journalBlack() = shoot("journal", black) { JournalScreen(snapshot = ledger) }
+
+    @Test fun filters() = shoot("filters") {
+        FiltersSheet(
+            view = ViewRequest(time = "year"),
+            onView = {},
+            account = "Expenses:Food",
+            onAccount = {},
+            payee = "",
+            onPayee = {},
+            payeeSuggestions = vocabulary.payees,
+            tagSuggestions = vocabulary.tags,
+            accountSuggestions = vocabulary.accounts,
+            onDismiss = {},
+            asSheet = false,
+        )
+    }
+
+    @Test fun addEntryFilled() = shoot("add-entry-filled") {
+        QuickAddScreen(
+            vocabulary = vocabulary,
+            onSave = {},
+            today = LocalDate.of(2026, 10, 25),
+            prefill = TransactionDraft(
+                date = "2026-10-24",
+                payee = "Grocer",
+                narration = "Weekly shop",
+                postings = listOf(
+                    PostingDraft("Expenses:Food:Groceries", usd("92.00")),
+                    PostingDraft("Assets:Bank:Checking"),
+                ),
+            ),
+        )
+    }
+
+    @Test fun welcome() {
+        // Made once, so every variant draws the same setup.
+        val setup = NewLedgerSetup(java.io.File.createTempFile("setup", ".json").also { it.delete() })
+        shoot("welcome") { welcomePage(setup) }
+    }
+
+    @Composable
+    private fun welcomePage(setup: NewLedgerSetup) {
+        OnboardingFlow(
+            setup = setup,
+            actions = SetupActions(
+                onCreate = {}, onCreateWithDefaults = {}, onOpenFolder = {}, onOpenArchive = {},
+                onPickMirrorFolder = {}, onAskNotifications = {}, onThemeChoice = {}, onFinish = { _, _ -> },
+            ),
+            themeChoice = ThemeChoice.SYSTEM,
+        )
+    }
 
     @Composable
     private fun documents(mode: DocumentsMode) {
@@ -168,11 +284,11 @@ class ScreenshotTest {
     }
 
     /** Draws [content] once per variant and compares each with its kept picture. */
-    private fun shoot(screen: String, content: @Composable () -> Unit) {
+    private fun shoot(screen: String, drawn: List<Variant> = variants, content: @Composable () -> Unit) {
         // One Android version draws them all: another one draws text and some controls a little
         // differently, and a picture that is right on one is wrong on the other.
         Assume.assumeTrue("the pictures are drawn on Android 16 (API 36)", Build.VERSION.SDK_INT == PICTURE_API)
-        var variant by mutableStateOf(variants.first())
+        var variant by mutableStateOf(drawn.first())
         compose.setContent {
             // A fixed density as well as a fixed width, so the picture is the same size on any
             // emulator; only the text scale and the theme are what each variant changes.
@@ -184,7 +300,7 @@ class ScreenshotTest {
                 }
             }
         }
-        variants.forEach { next ->
+        drawn.forEach { next ->
             variant = next
             compose.waitForIdle()
             Screenshots.check("$screen-${next.name}", compose.onNodeWithTag("shot").captureToImage())

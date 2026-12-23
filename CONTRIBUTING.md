@@ -91,7 +91,7 @@ It was checked with no wheels and no build Python present. Anything that builds 
 - **JDK 21.** The Kotlin toolchain is pinned to 21; the app compiles against Java 17 bytecode.
 - **Android SDK** with `compileSdk` 37.1. That platform package is named `platforms;android-37.1`
   rather than `android-37`, which trips people up.
-- **Gradle 9.9.3**, via the wrapper in this repository. Use `./gradlew`.
+- **Gradle 9.9.4**, via the wrapper in this repository. Use `./gradlew`.
 - **A host CPython 3.13.** Chaquopy runs pip with it at build time. It is a build tool, not the
   interpreter that ships in the APK.
 - **The two cross-built wheels**, `beancount` and `watchfiles`. Neither publishes an Android
@@ -269,6 +269,11 @@ than pass quietly:
   access, because they exercise the on-demand package installer and there is no other way to
   test it. `BeangrowOnDeviceTest` fetches 37 MB the first time and reuses it afterwards.
 
+`./gradlew :benchmark:connectedBenchmarkAndroidTest` times a cold start and a scroll of the release-like
+build. It times whatever ledger that install holds, and on an emulator needs
+`-Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR`; emulator figures
+compare two builds on one machine and say nothing about a phone.
+
 `ScreenshotTest` draws the main screens (Home, Journal, Balances, Documents, More, Add entry) in
 light and dark at normal and double text size and compares them with the pictures in
 `app/src/androidTest/assets/screenshots`. It only runs on API 36, where the pictures are drawn, and
@@ -327,7 +332,7 @@ backups, screenshots, or diagnostics.
 
 ## Project layout
 
-Seven Gradle modules, with the dependency direction described in
+Eight Gradle modules, with the dependency direction described in
 [docs/architecture.md](docs/architecture.md) §6:
 
 | Module | Contents |
@@ -339,6 +344,7 @@ Seven Gradle modules, with the dependency direction described in
 | `engine-remote` | Hardened client for a self-hosted Fava |
 | `scanner` | OpenCV document detection and the page pipeline |
 | `app` | Compose shell, with the `play` and `expert` flavors |
+| `benchmark` | On-device start and scroll timings of the release-like build; in no APK |
 
 The engine runs in its own process. That is deliberate and load-bearing for the licence
 position as well as for stability; `docs/architecture.md` §5 and §7.1 explain why.
@@ -360,7 +366,8 @@ or change should appear.
 ./gradlew --write-verification-metadata sha256 -Pbeancount.wheelDir="$HOME/tools/wheels" \
   :app:assembleExpertRelease :app:assemblePlayRelease :app:assembleExpertDebugAndroidTest \
   :app:assemblePlayDebugAndroidTest :app:lintPlayDebug :app:lintExpertDebug \
-  :app:testPlayDebugUnitTest :core-domain:test :core-data:test :core-engine:test detekt
+  :app:testPlayDebugUnitTest :core-domain:test :core-data:test :core-engine:test detekt \
+  :app:assembleExpertBenchmark :benchmark:assembleBenchmark
 ```
 
 The checksums are recorded the first time an artifact is seen, so they catch a later change to

@@ -1,6 +1,6 @@
 # Appearance
 
-**More, Appearance** sets how Beanbook looks.
+**More, Appearance** sets how Beanbook looks. A preview at the top shows your choices.
 
 - **Theme**: follow the system, Light, Dark or AMOLED (true black).
 - **Dynamic colour**: take accent colours from your wallpaper. Needs Android 12 or newer; otherwise choose an accent.

@@ -1,17 +1,19 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -19,9 +21,12 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.outlined.DriveFolderUpload
 import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -29,19 +34,23 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.unit.sp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.onboarding.Creation
 import io.github.pintofi.beanbook.app.onboarding.NewLedgerSetup
 import io.github.pintofi.beanbook.app.onboarding.SetupDraft
@@ -55,10 +64,11 @@ import io.github.pintofi.beanbook.app.ui.FolioRow
 import io.github.pintofi.beanbook.app.ui.ProjectTrash
 import io.github.pintofi.beanbook.app.ui.StatusLine
 import io.github.pintofi.beanbook.app.ui.TrashSection
-import io.github.pintofi.beanbook.app.ui.WelcomeHeader
 import io.github.pintofi.beanbook.app.ui.WhatThisIs
 import io.github.pintofi.beanbook.app.ui.theme.Measure
+import io.github.pintofi.beanbook.app.ui.theme.MotionRole
 import io.github.pintofi.beanbook.app.ui.theme.ThemeChoice
+import io.github.pintofi.beanbook.app.ui.theme.motionSpec
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 
 /** What the setup needs from the app around it, so the pages stay plain. */
@@ -100,27 +110,35 @@ fun OnboardingFlow(
     val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(draft.step) { if (notificationsAllowed(context)) setup.notificationsGranted.value = true }
     val update = setup::update
+    // Held here, above the steps, so the rules fill on from the step before instead of starting full.
+    val filled by animateFloatAsState(
+        targetValue = when (draft.step) {
+            SetupStep.WELCOME, SetupStep.WAYS_IN -> 0f
+            SetupStep.BASICS -> 1f
+            SetupStep.ACCOUNTS -> 2f
+            SetupStep.GET_SET, SetupStep.FINISH -> 3f
+        },
+        animationSpec = motionSpec { MotionRole.local() },
+        label = "steps",
+    )
     when (draft.step) {
         SetupStep.WELCOME -> {
-            // Which page of the welcome is showing: 0 the welcome, then the three introduction pages. Kept across
-            // rotation and a killed process by saved state and never written to the setup draft, so reading a
+            // Whether the introduction is open over the welcome. Kept across rotation and a killed process by
+            // saved state (the pager keeps its own page) and never written to the setup draft, so reading a
             // page is not taken for a setup in progress.
-            var intro by rememberSaveable { mutableIntStateOf(0) }
+            var introducing by rememberSaveable { mutableStateOf(false) }
             val toWays = { setup.go(SetupStep.WAYS_IN) }
-            when (intro) {
-                0 -> WelcomePage(
+            if (introducing) {
+                IntroductionPages(
+                    stringResource(R.string.set_up_a_ledger), onDone = toWays, onLeave = { introducing = false },
+                    modifier = modifier, skipLabel = stringResource(R.string.skip_to_setup), onSkip = toWays,
+                )
+            } else {
+                WelcomePage(
                     resumable = setup.resumable,
-                    onContinue = { if (setup.resumable) toWays() else intro = 1 },
+                    onContinue = { if (setup.resumable) toWays() else introducing = true },
                     onAlreadyKeepOne = toWays,
                     modifier = modifier,
-                )
-                1, 2 -> IntroductionPage(
-                    IntroPage.entries[intro - 1], "Next", onPrimary = { intro += 1 }, onBack = { intro -= 1 },
-                    modifier = modifier, skipLabel = "Skip to setup", onSkip = toWays,
-                )
-                else -> IntroductionPage(
-                    IntroPage.FIRST_LEDGER, "Set up a ledger", onPrimary = toWays, onBack = { intro = 2 },
-                    modifier = modifier, skipLabel = "Skip to setup", onSkip = toWays,
                 )
             }
         }
@@ -145,6 +163,7 @@ fun OnboardingFlow(
             onPrimary = { setup.go(SetupStep.ACCOUNTS) },
             primaryEnabled = draft.basicsReady(),
             modifier = modifier,
+            filled = { filled },
         ) { BasicsStep(draft, update) }
         SetupStep.ACCOUNTS -> SetupPage(
             step = 2, title = stringResource(R.string.accounts),
@@ -153,6 +172,7 @@ fun OnboardingFlow(
             onPrimary = { setup.go(SetupStep.GET_SET) },
             primaryEnabled = draft.accountsReady(),
             modifier = modifier,
+            filled = { filled },
         ) { AccountsStep(draft, update) }
         SetupStep.GET_SET -> SetupPage(
             step = 3, title = stringResource(R.string.get_set),
@@ -161,6 +181,7 @@ fun OnboardingFlow(
             onPrimary = { setup.go(SetupStep.FINISH); actions.onCreate() },
             primaryEnabled = draft.unreadableOpening.isEmpty(),
             modifier = modifier,
+            filled = { filled },
         ) { GetSetStep(draft, update, themeChoice, actions, notificationsGranted) }
         SetupStep.FINISH -> FinishPage(
             creation = creation,
@@ -240,7 +261,25 @@ private fun WelcomePage(
                 .padding(horizontal = 24.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            WelcomeHeader(mark = { ArrivingMark() })
+            ArrivingMark()
+            // The name fits its line at any text size rather than breaking inside the word.
+            Text(
+                stringResource(R.string.beanbook),
+                style = MaterialTheme.typography.displayMediumEmphasized,
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = 20.sp,
+                    maxFontSize = MaterialTheme.typography.displayMediumEmphasized.fontSize,
+                    stepSize = 1.sp,
+                ),
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                stringResource(R.string.welcome_tagline),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            WelcomeExample()
             WhatThisIs()
             if (!resumable) {
                 WelcomeRow(
@@ -291,6 +330,7 @@ private fun WaysInPage(
             IconButton(
                 onClick = onBack,
                 modifier = Modifier.semantics { contentDescription = backLabel },
+                shapes = IconButtonDefaults.shapes(),
             ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
             Text(stringResource(R.string.add_a_ledger), style = MaterialTheme.typography.titleLarge)
         }
@@ -337,17 +377,31 @@ private fun WaysInPage(
                                 "Three short steps: currency and dates, accounts, and a few preferences. " +
                                     "You can change all of it later by editing the files.",
                             )
-                            Button(
-                                onClick = onSetUp,
-                                enabled = askedAnswered,
+                            // Both start the same setup; the plain one skips the questions. Side by side where
+                            // both labels fit at the current text size, one above the other where they do not.
+                            val least = with(LocalDensity.current) { 136.sp.toDp() }
+                            FlowRow(
                                 modifier = Modifier.fillMaxWidth(),
-                            ) { Text(stringResource(R.string.set_it_up)) }
-                            // Both start the same setup; the plain one skips the questions.
-                            OutlinedButton(
-                                onClick = actions.onCreateWithDefaults,
-                                enabled = askedAnswered,
-                                modifier = Modifier.fillMaxWidth(),
-                            ) { Text(stringResource(R.string.create_with_defaults)) }
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                val size = Modifier
+                                    .weight(1f)
+                                    .widthIn(min = least)
+                                    .heightIn(min = ButtonDefaults.MediumContainerHeight)
+                                Button(
+                                    onClick = onSetUp,
+                                    enabled = askedAnswered,
+                                    modifier = size,
+                                    shapes = ButtonDefaults.shapes(),
+                                ) { Text(stringResource(R.string.set_it_up)) }
+                                FilledTonalButton(
+                                    onClick = actions.onCreateWithDefaults,
+                                    enabled = askedAnswered,
+                                    modifier = size,
+                                    shapes = ButtonDefaults.shapes(),
+                                ) { Text(stringResource(R.string.create_with_defaults), textAlign = TextAlign.Center) }
+                            }
                         }
                     }
                 }

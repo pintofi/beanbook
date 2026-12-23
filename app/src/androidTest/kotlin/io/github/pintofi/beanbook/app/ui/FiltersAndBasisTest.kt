@@ -5,6 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import io.github.pintofi.beanbook.core.domain.ViewRequest
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -118,7 +121,7 @@ class FiltersAndBasisTest {
         }
         compose.onNodeWithContentDescription(filtersButton).performClick()
         compose.onNodeWithContentDescription("Filter by payee").performScrollTo().performTextInput("Corner")
-        compose.onNodeWithText("Done").performScrollTo().performClick()
+        compose.onNodeWithText("Done").performClick()
         compose.waitForIdle()
         compose.onNodeWithText("Payee: Corner").assertIsDisplayed()
         assert(shared.filter.payee == "Corner") { "the payee reached the filter as \"${shared.filter.payee}\"" }
@@ -138,6 +141,24 @@ class FiltersAndBasisTest {
         compose.setContent { MaterialTheme { HomeScreen(ledger = ledger, hideAmounts = false) } }
         compose.onNodeWithContentDescription(filtersButton).performClick()
         compose.onNodeWithText("Period").assertIsDisplayed()
+    }
+
+    @Test fun theSearchRowGivesWayToAScrolledListButNotToASearchInUse() {
+        val long = ledger.copy(journal = List(40) { ledger.journal.single().copy(line = it + 1) })
+        val shared = LedgerFilterState()
+        compose.setContent {
+            CompositionLocalProvider(LocalLedgerFilter provides shared) { MaterialTheme { JournalScreen(long) } }
+        }
+        val search = compose.onNodeWithContentDescription("Search entries by", substring = true)
+        compose.onNode(hasScrollToIndexAction()).performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        search.assertDoesNotExist()
+
+        compose.runOnIdle { shared.setQuery("Buy") }
+        search.assertIsDisplayed()
+        compose.onNode(hasScrollToIndexAction()).performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        search.assertIsDisplayed()
     }
 
     @Test fun aPeriodIsSaidAndCanBeCleared() {

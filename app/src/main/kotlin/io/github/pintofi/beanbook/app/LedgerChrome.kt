@@ -2,12 +2,9 @@ package io.github.pintofi.beanbook.app
 
 import androidx.compose.ui.res.stringResource
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -29,7 +26,13 @@ import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.WideNavigationRail
+import androidx.compose.material3.WideNavigationRailDefaults
+import androidx.compose.material3.WideNavigationRailItem
+import androidx.compose.material3.WideNavigationRailValue
+import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,67 +40,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.pintofi.beanbook.app.ui.LedgerHairline
-import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
-import io.github.pintofi.beanbook.app.ui.theme.MotionRole
-import io.github.pintofi.beanbook.app.ui.theme.rememberAnimationsEnabled
+import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 
 // The app's chrome around the destinations: the bar, the rail, and the add button
 //. Split out of LedgerApp.kt and AppChrome.kt so the shell
 // stays a list of decisions rather than a wall of components.
-
-/**
- * A destination's icon, with the rule that marks the one you are on.
- *
- * The rule grows from the centre rather than fading in: it is the same gesture as the column
- * rule drawing down a surface, at the size of a tab, so moving between destinations reads as
- * the same app doing the same thing. Material's filled pill is replaced rather than recoloured
- * -- a lozenge under a column of figures is the loudest thing on the screen, and this design
- * marks things with rules.
- */
-@Composable
-internal fun DestinationMark(icon: ImageVector, selected: Boolean) {
-    val colour = BeancountTheme.ledger.rule
-    val animate = rememberAnimationsEnabled()
-    val extent by animateFloatAsState(
-        targetValue = if (selected) 1f else 0f,
-        // The expressive control spring: the mark is the bar's selection indicator, a control
-        // and not a figure, so it may land with the scheme's small overshoot.
-        animationSpec = if (animate) MotionRole.control() else snap(),
-        label = stringResource(R.string.destination),
-    )
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(
-            modifier = Modifier
-                .width(20.dp)
-                .height(2.dp)
-                .clearAndSetSemantics { },
-        ) {
-            if (extent > 0f) {
-                drawRect(
-                    color = colour,
-                    topLeft = Offset(x = size.width * (1f - extent) / 2f, y = 0f),
-                    size = Size(size.width * extent, size.height),
-                )
-            }
-        }
-        Spacer(Modifier.height(4.dp))
-        Icon(icon, contentDescription = null)
-    }
-}
 
 /**
  * A destination's label, which never clips.
@@ -134,20 +92,20 @@ private const val LABEL_SCALE_CAP = 1.5f
 /** How far it may then shrink to fit a narrow item. */
 private const val LABEL_MIN_FRACTION = 0.7f
 
-/** The bar's and the rail's colours: ink for the chosen destination, no pill behind it. */
+/** The bar's and the rail's colours: a pill behind the chosen destination's icon. */
 @Composable
 private fun destinationColours(): NavigationItemColors = ShortNavigationBarItemDefaults.colors(
-    selectedIconColor = MaterialTheme.colorScheme.onSurface,
+    selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
     selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
-    selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSurface,
-    selectedIndicatorColor = Color.Transparent,
+    // Beside the icon, the words sit inside the pill.
+    selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSecondaryContainer,
+    selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
 )
 
 /**
- * The destination bar on a phone: Material 3 Expressive's short bar, on the band, with the
- * app's rule as the selection mark.
+ * The destination bar on a phone: Material 3 Expressive's short bar, on the band.
  *
  * The footer rule: a hairline above it, no shadow. Nothing is selected while the entry
  * form is open: the form is not a destination.
@@ -162,7 +120,7 @@ internal fun LedgerBottomBar(selected: Surface, adding: Boolean, onSelect: (Surf
                 ShortNavigationBarItem(
                     selected = chosen,
                     onClick = { onSelect(surface) },
-                    icon = { DestinationMark(surface.icon, chosen) },
+                    icon = { Icon(surface.icon, contentDescription = null) },
                     label = { DestinationLabel(surface.label) },
                     colors = destinationColours(),
                     // No contentDescription: the label supplies one, and setting both made
@@ -177,6 +135,8 @@ internal fun LedgerBottomBar(selected: Surface, adding: Boolean, onSelect: (Surf
  * The navigation rail, for windows too wide for a bottom bar, with the add button in its header
  *: in landscape the floating button sat in the far corner, a hand's width
  * from the content it adds to; on the rail it is beside the destinations, where a hand already is.
+ *
+ * The wide rail has no scrolling of its own, so a short window keeps the narrow one, which scrolls.
  */
 @Composable
 internal fun LedgerNavigationRail(
@@ -186,6 +146,11 @@ internal fun LedgerNavigationRail(
     onAdd: () -> Unit,
     onSelect: (Surface) -> Unit,
 ) {
+    val window = LocalConfiguration.current
+    if (window.screenHeightDp >= WIDE_RAIL_MIN_HEIGHT_DP) {
+        WideRail(selected, adding, showAdd, window.screenWidthDp >= EXPANDED_RAIL_MIN_WIDTH_DP, onAdd, onSelect)
+        return
+    }
     NavigationRail(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         header = {
@@ -216,12 +181,12 @@ internal fun LedgerNavigationRail(
             NavigationRailItem(
                 selected = chosen,
                 onClick = { onSelect(surface) },
-                icon = { DestinationMark(surface.icon, chosen) },
+                icon = { Icon(surface.icon, contentDescription = null) },
                 label = { DestinationLabel(surface.label) },
                 colors = NavigationRailItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.onSurface,
+                    selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                    indicatorColor = Color.Transparent,
+                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 ),
@@ -231,6 +196,54 @@ internal fun LedgerNavigationRail(
         }
     }
 }
+
+/** The Expressive rail: icons over words, or, on an expanded window, a wider one with the words beside. */
+@Composable
+private fun WideRail(
+    selected: Surface,
+    adding: Boolean,
+    showAdd: Boolean,
+    expanded: Boolean,
+    onAdd: () -> Unit,
+    onSelect: (Surface) -> Unit,
+) {
+    val value = if (expanded) WideNavigationRailValue.Expanded else WideNavigationRailValue.Collapsed
+    val state = rememberWideNavigationRailState(initialValue = value)
+    val motion = LocalMotionEnabled.current
+    // The remembered state outlives a resize or a turn, so it is brought to the window's width.
+    LaunchedEffect(value, motion) {
+        when {
+            !motion -> state.snapTo(value)
+            expanded -> state.expand()
+            else -> state.collapse()
+        }
+    }
+    WideNavigationRail(
+        state = state,
+        colors = WideNavigationRailDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        header = {
+            if (showAdd) {
+                Box(Modifier.padding(start = 20.dp)) { AddEntryButton(onClick = onAdd, collapsed = !expanded) }
+            }
+        },
+    ) {
+        Surface.entries.forEach { surface ->
+            WideNavigationRailItem(
+                selected = !adding && selected == surface,
+                onClick = { onSelect(surface) },
+                icon = { Icon(surface.icon, contentDescription = null) },
+                label = {
+                    if (expanded) Text(surface.label, maxLines = 1) else DestinationLabel(surface.label)
+                },
+                railExpanded = expanded,
+                colors = destinationColours(),
+            )
+        }
+    }
+}
+
+private const val WIDE_RAIL_MIN_HEIGHT_DP = 600
+private const val EXPANDED_RAIL_MIN_WIDTH_DP = 840
 
 /**
  * Whether the rail has room for the add button above its five destinations. Below about
@@ -242,6 +255,20 @@ internal fun LedgerNavigationRail(
 internal fun railHoldsAdd(): Boolean =
     androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= SHORT_RAIL_DP
 
+/**
+ * Whether the page's name is set large: More, and the pages under it that are only read. Not in a short
+ * window or at large text, where the title would take the room of the page.
+ */
+@Composable
+internal fun hasLargeTitle(selected: Surface, adding: Boolean, section: MoreSection?): Boolean {
+    val page = selected == Surface.MORE && !adding && section in LARGE_TITLES
+    return railHoldsAdd() && LocalDensity.current.fontScale <= LARGE_TITLE_TEXT_CAP && page
+}
+
+/** Null is More itself. */
+private val LARGE_TITLES = setOf(null, MoreSection.LICENCES, MoreSection.ABOUT)
+private const val LARGE_TITLE_TEXT_CAP = 1.3f
+
 /** The window height below which the add button leaves the rail. */
 private const val SHORT_RAIL_DP = 480
 
@@ -249,9 +276,9 @@ private const val SHORT_RAIL_DP = 480
  * Whether the page under the add button is being scrolled down.
  *
  * Read from the scroll every surface already dispatches, at the shell, so no screen has to
- * report it: a finger moving the page up -- reading further down -- sends the button aside,
- * and the smallest move back brings it. The button covered the last figures on a page while
- * the page moved under it (device audit 2026-10-10); now it is out of the way exactly then.
+ * report it: a finger moving the page up -- reading further down -- shrinks the button to its icon,
+ * and the smallest move back spreads it again. The wide button covered the last figures on a page
+ * while the page moved under it (device audit 2026-10-10); as an icon it covers little of them.
  */
 @Stable
 internal class ActionScroll : NestedScrollConnection {
@@ -282,11 +309,11 @@ internal class ActionScroll : NestedScrollConnection {
 
 /**
  * The add button: "New entry", with its icon, extended where there is room for the words and
- * a plain round button where there is not (200% text).
+ * a plain round button where there is not (200% text) or while the page is read downwards.
  */
 @Composable
-internal fun AddEntryButton(onClick: () -> Unit) {
-    val roomForWords = LocalDensity.current.fontScale <= 1.3f
+internal fun AddEntryButton(onClick: () -> Unit, collapsed: Boolean = false) {
+    val roomForWords = LocalDensity.current.fontScale <= 1.3f && !collapsed
     ExtendedFloatingActionButton(
         onClick = onClick,
         expanded = roomForWords,

@@ -56,10 +56,10 @@ class FilesToolbarTest {
         onClearProblem = {},
     )
 
-    private fun show(path: String = "files") {
+    private fun show() {
         compose.setContent {
             MaterialTheme {
-                FilesToolbar(path, actions(), onOpenTrash = { trash++ }, onOpenSearch = { searched++ })
+                FilesToolbar(actions(), onOpenTrash = { trash++ }, onOpenSearch = { searched++ })
             }
         }
     }
@@ -73,11 +73,13 @@ class FilesToolbarTest {
     }
 
     @Test fun aNewFileAndANewFolderAreMadeInTheFolderShown() {
-        show("files")
-        compose.onNodeWithContentDescription("New file").performClick()
+        compose.setContent { MaterialTheme { NewInFolderMenu("files", actions()) } }
+        compose.onNodeWithContentDescription("New file or folder").performClick()
+        compose.onNodeWithText("New file").performClick()
         compose.onNodeWithText("Name").performTextInput("a.txt")
         compose.onNodeWithText("Create").performClick()
-        compose.onNodeWithContentDescription("New folder").performClick()
+        compose.onNodeWithContentDescription("New file or folder").performClick()
+        compose.onNodeWithText("New folder").performClick()
         compose.onNodeWithText("Name").performTextInput("sub")
         compose.onNodeWithText("Create").performClick()
         assertEquals(listOf("file:files/a.txt", "folder:files/sub"), made)

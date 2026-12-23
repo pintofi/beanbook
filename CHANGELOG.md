@@ -7,8 +7,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Wide screens show More beside the open page, Balances has its own search, and menus, breadcrumbs and Appearance are tidier. ([#711])
+- New entry starts with a large amount field, with rarer extras under More details; reminders, share rules and account details open as sheets. ([#711])
+- The Journal's search row tucks away as you scroll, and an empty search offers a button to undo it. ([#711])
+- Wide screens get a labelled side rail and show a Journal entry beside the list; Back previews where Android supports it. ([#711])
+- Documents and the scanner: Attach a file is in the Scan button's menu, each document has its own menu, and the scanner has one toolbar. ([#710])
+- More and its pages show the open ledger, backup, mirror and sharing state first, with rarer actions in menus. ([#710])
+- First run, the import preview, loading, undo and the Home screen widgets have a new look. ([#710])
+- In Files, New file and New folder are behind one add button at the bottom. ([#709])
+- The Save button says which file it writes to, and Select all in the Journal leaves generated entries alone. ([#708])
+- Filters have one-tap periods and a Done button that stays in view; Appearance previews at the top; widgets take the system's corners. ([#707])
+- Home's "Needs attention" box is tinted, and its error line reads correctly for one error. ([#705])
+- Save entry is a split button; its arrow picks the file to save to. ([#706])
+- Picking Journal entries shows a floating bar with Select all and Delete. ([#703])
+- The ledger switcher is a tonal pill, and the scanner's marks follow your colour. ([#704])
+- In Balances, a line under each account shows its share of the account above it. ([#700])
+- The New entry button shrinks to its icon while you scroll instead of hiding, and switches show a check when on. ([#701])
+- An entry's page has a larger title and a floating bar with Clone and Edit, with Delete in its menu. ([#699])
+- The startup screen is the app's paper with its mark, on Android 12 and later. ([#700])
+- Choice rows and switches give a light tick on Android 14 and later. ([#697])
+- Quiet actions such as Tag, Install and Create with defaults are tonal buttons. ([#698])
+- Home's search is an icon that opens a full-screen search. ([#699])
+- Filter and choice chips take Material's newer shape and are more compact. ([#696])
+- Buttons change shape while you press them, and are a little narrower. ([#695])
+- The Journal groups entries under month headings that stay in view as you scroll. ([#693])
+- The bottom bar and side rail mark the current page with a pill behind its icon. ([#694])
+- The Journal keeps its place when you close an entry, and a pending row on Home opens that entry. ([#692])
+- Home opens on a coloured card holding net worth and its Units, At cost and Market value choice, with income and expenses as two tiles under it. ([#690])
+- Large ledgers open a little faster, and typing in the Journal search no longer stutters on them. ([#691])
+- A new look for type, shape and colour: larger headings and headline figures, rounder buttons, fields and groups, and clearer field borders. ([#689])
+
 ### Fixed
 
+- Mirroring no longer carries a trashed ledger's folder over to a new ledger, or overwrites an edit made while a sync was bringing a file in. ([#714])
+- Saving now checks the ledger with your installed plugins, so a plugin's accounts no longer block a save and its rules apply at once, whichever ledger you save to. ([#712], [#713])
+- Switches now give the tick; it had gone to checkboxes. ([#699])
+- The buttons after setting up a ledger no longer move when its summary appears. ([#697])
 - At large text sizes, the search box on Home and Journal keeps its width and Filters moves below it. ([#684])
 
 ## [1.1.0] - 2026-12-19
@@ -644,3 +680,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#677]: https://github.com/pintofi/beanbook/issues/677
 [#681]: https://github.com/pintofi/beanbook/issues/681
 [#684]: https://github.com/pintofi/beanbook/issues/684
+[#689]: https://github.com/pintofi/beanbook/issues/689
+[#690]: https://github.com/pintofi/beanbook/issues/690
+[#691]: https://github.com/pintofi/beanbook/issues/691
+[#692]: https://github.com/pintofi/beanbook/issues/692
+[#693]: https://github.com/pintofi/beanbook/issues/693
+[#694]: https://github.com/pintofi/beanbook/issues/694
+[#695]: https://github.com/pintofi/beanbook/issues/695
+[#696]: https://github.com/pintofi/beanbook/issues/696
+[#697]: https://github.com/pintofi/beanbook/issues/697
+[#698]: https://github.com/pintofi/beanbook/issues/698
+[#699]: https://github.com/pintofi/beanbook/issues/699
+[#700]: https://github.com/pintofi/beanbook/issues/700
+[#701]: https://github.com/pintofi/beanbook/issues/701
+[#703]: https://github.com/pintofi/beanbook/issues/703
+[#704]: https://github.com/pintofi/beanbook/issues/704
+[#705]: https://github.com/pintofi/beanbook/issues/705
+[#706]: https://github.com/pintofi/beanbook/issues/706
+[#707]: https://github.com/pintofi/beanbook/issues/707
+[#708]: https://github.com/pintofi/beanbook/issues/708
+[#709]: https://github.com/pintofi/beanbook/issues/709
+[#710]: https://github.com/pintofi/beanbook/issues/710
+[#711]: https://github.com/pintofi/beanbook/issues/711
+[#712]: https://github.com/pintofi/beanbook/issues/712
+[#713]: https://github.com/pintofi/beanbook/issues/713
+[#714]: https://github.com/pintofi/beanbook/issues/714

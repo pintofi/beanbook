@@ -20,11 +20,11 @@ import androidx.compose.ui.unit.sp
  * money is that the decimal points line up. So the scale below is the prose voice, and
  * [LedgerType] is the figure voice, and nothing in the app is left to fall between them.
  *
- * This is not Material's default scale with a new palette. The differences are all in service
- * of density: the display sizes are smaller and tighter than Material's (a ledger never wants
- * 57sp of anything), the body sizes are a step larger than the defaults because they are read
- * for minutes at a time, and labels are sentence case at a readable size rather than the
- * tracked-out capitals that every dashboard uses for its eyebrows.
+ * This is not Material's default scale with a new palette. The differences are all in service of
+ * density: headings follow Material 3 Expressive so a screen's subject leads it (57sp only for one
+ * hero on a wide screen), the body sizes are a step larger than the defaults because they are read for
+ * minutes at a time, and labels are sentence case at a readable size rather than the tracked-out
+ * capitals that every dashboard uses for its eyebrows.
  *
  * No font files are bundled. The device's own sans and monospace are used, so there is no
  * licence to audit, nothing added to the APK, and no runtime fetch -- and the app inherits the
@@ -34,31 +34,31 @@ private val ProseTypography = Typography(
     // Reserved for the one figure that is the subject of a screen. Tight tracking, because at
     // this size the default spacing reads as a gap rather than a word.
     displayLarge = TextStyle(
-        fontSize = 40.sp,
-        lineHeight = 44.sp,
+        fontSize = 57.sp,
+        lineHeight = 64.sp,
         fontWeight = FontWeight.Normal,
         letterSpacing = (-0.02).em,
     ),
     displayMedium = TextStyle(
-        fontSize = 32.sp,
-        lineHeight = 38.sp,
+        fontSize = 45.sp,
+        lineHeight = 52.sp,
         fontWeight = FontWeight.Normal,
         letterSpacing = (-0.02).em,
     ),
     displaySmall = TextStyle(
-        fontSize = 26.sp,
-        lineHeight = 32.sp,
+        fontSize = 36.sp,
+        lineHeight = 44.sp,
         fontWeight = FontWeight.Normal,
         letterSpacing = (-0.015).em,
     ),
 
-    headlineLarge = TextStyle(fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium),
-    headlineMedium = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium),
-    headlineSmall = TextStyle(fontSize = 19.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
+    headlineLarge = TextStyle(fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.Medium),
+    headlineMedium = TextStyle(fontSize = 28.sp, lineHeight = 36.sp, fontWeight = FontWeight.Medium),
+    headlineSmall = TextStyle(fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Medium),
 
     // The workhorse: screen and section titles. Medium rather than Bold -- a ledger does not
     // shout, and the rules already separate one section from the next.
-    titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium),
+    titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium),
     titleMedium = TextStyle(
         fontSize = 16.sp,
         lineHeight = 22.sp,
@@ -98,8 +98,7 @@ private val ProseTypography = Typography(
  * derived from it.
  *
  * Derived, not taken from Material: the same size, line height and tracking, one weight
- * heavier. Material's own emphasized defaults are its larger display sizes, and a component
- * reaching for one would set 57sp of something in a ledger that never wants it. Used
+ * heavier. Used
  * sparingly -- a heading the app speaks in, the chosen item of a set -- and never on a figure:
  * the figure voice is [LedgerType], and its weight is part of how a column lines up.
  */
@@ -150,7 +149,7 @@ private fun TextStyle.emphasized(): TextStyle = copy(
 /**
  * The figure voice: everything that is read down a column rather than along a line.
  *
- * One family, four sizes, one alignment rule. Amounts are right-aligned and monospaced for the
+ * Four sizes, one alignment rule. Amounts in a column are right-aligned and monospaced for the
  * same reason: the eye follows the decimal point down the page, and a proportional face makes
  * "111.00" visibly narrower than "999.00" so the points stop lining up exactly where lining up
  * is the point.
@@ -160,21 +159,25 @@ private fun TextStyle.emphasized(): TextStyle = copy(
  */
 object LedgerType {
 
+    private const val EQUAL_WIDTH_DIGITS = "tnum"
+
     /** The figure a screen is about: one per surface, never two. */
     private val displayBase = TextStyle(
-        fontFamily = FontFamily.Monospace,
-        fontSize = 34.sp,
-        lineHeight = 38.sp,
+        fontFamily = FontFamily.Default,
+        fontFeatureSettings = EQUAL_WIDTH_DIGITS,
+        fontSize = 45.sp,
+        lineHeight = 52.sp,
         fontWeight = FontWeight.Medium,
-        letterSpacing = (-0.03).em,
+        letterSpacing = (-0.02).em,
         textAlign = TextAlign.Start,
     )
 
     /** A figure that heads a group: a section total, a card's own number. */
     private val figureBase = TextStyle(
-        fontFamily = FontFamily.Monospace,
-        fontSize = 20.sp,
-        lineHeight = 26.sp,
+        fontFamily = FontFamily.Default,
+        fontFeatureSettings = EQUAL_WIDTH_DIGITS,
+        fontSize = 24.sp,
+        lineHeight = 30.sp,
         fontWeight = FontWeight.Medium,
         letterSpacing = (-0.02).em,
         textAlign = TextAlign.End,
@@ -183,8 +186,8 @@ object LedgerType {
     /** A figure in a list, beside its account. The most common one in the app. */
     private val rowBase = TextStyle(
         fontFamily = FontFamily.Monospace,
-        fontSize = 15.sp,
-        lineHeight = 20.sp,
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
         letterSpacing = (-0.01).em,
         textAlign = TextAlign.End,
     )
@@ -221,6 +224,9 @@ object LedgerType {
             base
         }
 }
+
+/** This style set as money: in [AmountTextStyle]'s face unless it names its own. */
+fun TextStyle.asAmount(): TextStyle = merge(AmountTextStyle.copy(fontFamily = fontFamily ?: AmountTextStyle.fontFamily))
 
 /**
  * Tabular figures for anything the user compares vertically.

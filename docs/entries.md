@@ -6,19 +6,20 @@ An entry is one line item in your ledger: a purchase, a transfer, a balance chec
 
 1. Tap **+** in the Journal or Home, or use the [shortcut, tile or Share sheet](adding-from-elsewhere.md).
 2. Pick **Transaction**, or **Other directives** for the rest (below).
-3. Fill in the **Date**, an optional flag, **Payee** and **Description**. Payees, accounts and descriptions are suggested from your own ledger.
-4. Give each posting an account and an amount. Leave the amount off one posting and Beancount fills in what balances it; the form says what it will put there.
-5. Read **Will be written as**. It is the exact text and the file it goes to.
-6. Tap **Save entry**. The entry is reported as saved only after it has been written and read back.
+3. Type the amount in the large field at the top. It belongs to the first posting.
+4. Fill in the **Date**, an optional flag, **Payee** and **Description**. Payees, accounts and descriptions are suggested from your own ledger.
+5. Give each posting an account and an amount. Leave the amount off one posting and Beancount fills in what balances it; the form says what it will put there.
+6. Read **Will be written as**. It is the exact text.
+7. Tap **Save entry**. The line above it names the file. The entry is reported as saved only after it has been written and read back.
 
 ## The form
 
 - **Flags**: **Cleared** (`*`), **Pending** (`!`) or **Other**.
 - **Tag**, **Link** and **Detail** add `#tags`, `^links` and key-value details to the entry. A posting has its own **Detail**.
-- **Commodity details** adds a cost or price, for holdings and conversions.
+- **More details** shows the rarer extras: **Attach file**, **Scan document**, **Commodity details** (a cost or price, for holdings and conversions) and details on a posting.
 - **Add posting** adds another account line. The form shows what is left unbalanced and never balances an entry silently.
-- **Attach file** and **Scan document** file a receipt with the entry. See [Documents and scanning](documents-and-scanning.md).
-- **Save to** chooses the file. See below.
+- Attached files and scanned pages are filed with the entry. See [Documents and scanning](documents-and-scanning.md).
+- The arrow beside **Save entry** chooses the file. See below.
 - **Templates** fills the form from a saved template. **Save as template** keeps the form's accounts, payee, description and amounts (not the date) for next time. A template can also [remind you](templates-and-reminders.md) when it is due.
 
 ## Other directives
@@ -27,7 +28,7 @@ The **Other directives** tab writes `commodity`, `price`, `balance`, `pad`, `eve
 
 ## Where entries are saved
 
-Entries go to the file chosen under **Save to**, by default `transactions.beancount`. If that file is not yet read by your ledger, Beanbook asks before adding an `include` line to your main file. Set the defaults in **More, Entry files**.
+Entries go to the file chosen from the arrow beside **Save entry**, by default `transactions.beancount`. If that file is not yet read by your ledger, Beanbook asks before adding an `include` line to your main file. Set the defaults in **More, Entry files**.
 
 ## Change or remove an entry
 

@@ -26,7 +26,7 @@ Expert.
 
 ## Changing or removing one
 
-Each plugin has a switch that turns it on or off for the open ledger, with its buttons underneath.
+Each plugin has a switch that turns it on or off for the open ledger. The rarer actions are in its menu.
 
 - **Remove** takes that plugin away and leaves the others as they are, after you confirm.
 - **Replace with a file** picks a newer file. The new one stays off until you turn it on, and your current

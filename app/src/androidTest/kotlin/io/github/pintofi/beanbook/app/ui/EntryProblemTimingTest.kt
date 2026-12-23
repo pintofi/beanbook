@@ -108,6 +108,18 @@ class EntryProblemTimingTest {
         compose.onNodeWithContentDescription("Account for posting 2").assertIsFocused()
     }
 
+    @Test fun withTheAmountTypedFirstTheFirstAccountLeadsToTheSecond() {
+        show()
+        compose.onAllNodesWithText("Amount")[0].performTextInput("12")
+        val account1 = compose.onNodeWithContentDescription("Account for posting 1")
+        account1.performClick()
+        account1.performTextInput("Expenses:Fo")
+        compose.onNodeWithContentDescription("Use Expenses:Food").performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithContentDescription("Account for posting 2").assertIsFocused()
+    }
+
     @Test fun anEntryThatDoesNotBalanceIsSaidOnce() {
         show()
         compose.onNodeWithContentDescription("Account for posting 1").performTextInput("Expenses:Food")

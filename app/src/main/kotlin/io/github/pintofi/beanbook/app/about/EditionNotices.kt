@@ -1,14 +1,11 @@
 package io.github.pintofi.beanbook.app.about
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -17,8 +14,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.Notice
 import io.github.pintofi.beanbook.app.ui.NoticeTone
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -52,6 +51,7 @@ internal fun EditionNotice(
             modifier = Modifier.semantics {
                 contentDescription = "Read how the ${edition.name} edition differs, opens in your browser"
             },
+            shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.how_the_editions_differ)) }
     }
 }
@@ -88,10 +88,12 @@ internal fun SupportNotice(
                 modifier = Modifier.semantics {
                     contentDescription = "Support Beanbook on Ko-fi, opens in your browser"
                 },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.support_on_ko_fi)) }
             OutlinedButton(
                 onClick = onAnswered,
                 modifier = Modifier.semantics { contentDescription = "Close this and do not show it again" },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.no_thanks)) }
         }
     }

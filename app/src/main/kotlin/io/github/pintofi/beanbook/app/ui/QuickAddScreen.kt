@@ -1,99 +1,107 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.automirrored.filled.Rule
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CurrencyExchange
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import io.github.pintofi.beanbook.core.domain.BeancountText
+import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
+import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
+import io.github.pintofi.beanbook.app.ui.theme.LedgerType
+import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.AccountSuggestions
 import io.github.pintofi.beanbook.core.domain.Amount
-import io.github.pintofi.beanbook.core.domain.ShareRule
-import io.github.pintofi.beanbook.core.domain.ShareRules
+import io.github.pintofi.beanbook.core.domain.BeancountText
+import io.github.pintofi.beanbook.core.domain.CommodityDetails
 import io.github.pintofi.beanbook.core.domain.DraftProblem
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
 import io.github.pintofi.beanbook.core.domain.FlagChoice
-import io.github.pintofi.beanbook.app.ui.theme.LedgerType
-import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.LedgerVocabulary
 import io.github.pintofi.beanbook.core.domain.PostingDraft
+import io.github.pintofi.beanbook.core.domain.ShareRule
+import io.github.pintofi.beanbook.core.domain.ShareRules
 import io.github.pintofi.beanbook.core.domain.TransactionDraft
 import java.time.LocalDate
-import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
-import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
-import io.github.pintofi.beanbook.core.domain.CommodityDetails
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.heightIn
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 /**
  * Transaction entry: fast for the common case, complete for the rest.
@@ -113,7 +121,8 @@ import androidx.compose.foundation.layout.heightIn
  *   it is read.
  * - **One idea per line, and cognitive load.** The account takes the whole row, because an
  *   account name is the longest thing typed; the amount and commodity share the line beneath.
- *   A posting reads top to bottom as the file does: where, then how much.
+ *   The first posting's amount is the exception: it is the large field at the top of the form,
+ *   the one thing every entry is opened to type. Its commodity stays with its account below.
  * - **Fitts's law.** The one primary action, Save, is the full width of the form. Removing a
  *   posting or a detail is a real 48dp button with a visible icon, not a glyph in a text button.
  *
@@ -461,6 +470,8 @@ fun QuickAddScreen(
         var ruleMade by rememberSaveable { mutableStateOf(false) }
         var layoutOpen by rememberSaveable { mutableStateOf(false) }
         var layoutMade by rememberSaveable { mutableStateOf(false) }
+        // Shows the buttons for the rarer extras. One way: a field with something in it is never behind it.
+        var moreDetails by rememberSaveable { mutableStateOf(false) }
         if (sharedNote != null) {
             MessageBox(
                 if (sharedNote.reminder != null) {
@@ -494,6 +505,28 @@ fun QuickAddScreen(
             TemplatePicker(templates, onApply = ::applyTemplate, onDelete = onDeleteTemplate, onSave = onSaveTemplate)
             FormGap()
         }
+
+        // ---- How much -------------------------------------------------------------------
+        // The first posting's own amount, not a copy of it: the draft, its problems and the kept entry read
+        // the row as before. Keyed on the row, since a template or Use last replaces the rows.
+        rows.firstOrNull()?.let { first ->
+            key(first) {
+                AmountField(
+                    value = first.amount,
+                    onValueChange = { first.amount = it },
+                    modifier = Modifier.fillMaxWidth().whenLeft { first.amountLeft = true }
+                        .focusRequester(first.amountFocus)
+                        .focusProperties {
+                            next = rows.getOrNull(1)?.accountFocus?.takeIf { first.account.isNotBlank() }
+                                ?: payeeFocus
+                        },
+                    imeAction = ImeAction.Next,
+                    textStyle = MaterialTheme.typography.headlineMedium,
+                    suffix = first.commodity.ifBlank { commodity }.trim().takeIf { first.amount.isNotBlank() },
+                )
+            }
+        }
+        FormGap()
 
         // ---- When and who -------------------------------------------------------------
         FormGroup {
@@ -597,6 +630,11 @@ fun QuickAddScreen(
                         }
                     },
                     label = { Text("Use last: ${last.postings.firstOrNull()?.account?.substringAfterLast(':')}") },
+                    colors = AssistChipDefaults.assistChipColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
+                    border = null,
                     modifier = Modifier.semantics {
                         contentDescription = "Reuse the last entry for ${payee.trim()}"
                     },
@@ -644,6 +682,14 @@ fun QuickAddScreen(
                     },
                     onClick = { metaRows.add(MetadataRow()) },
                 )
+                if (!moreDetails) {
+                    SmallAction(
+                        text = stringResource(R.string.more_details),
+                        icon = Icons.Filled.ExpandMore,
+                        describe = stringResource(R.string.more_details),
+                        onClick = { moreDetails = true },
+                    )
+                }
                 if (sharedNote?.onMakeRule != null && !ruleMade) {
                     SmallAction(
                         text = stringResource(R.string.share_rule_make),
@@ -660,7 +706,7 @@ fun QuickAddScreen(
                         onClick = { layoutOpen = true },
                     )
                 }
-                if (capture != null) {
+                if (capture != null && (moreDetails || attachedFiles.isNotEmpty())) {
                     SmallAction(
                         text = if (attachedFiles.isEmpty()) "Attach file" else "Another file",
                         icon = Icons.Filled.AttachFile,
@@ -668,7 +714,7 @@ fun QuickAddScreen(
                         onClick = { pickFile.launch(arrayOf("application/pdf", "image/*")) },
                     )
                 }
-                if (capture != null && capture.pages.isEmpty) {
+                if (capture != null && capture.pages.isEmpty && moreDetails) {
                     SmallAction(
                         text = stringResource(R.string.scan_document),
                         icon = Icons.Filled.PhotoCamera,
@@ -766,6 +812,7 @@ fun QuickAddScreen(
                     defaultCommodity = commodity.trim(),
                     removable = rows.size > 2,
                     nextAccount = rows.getOrNull(index + 1)?.accountFocus,
+                    moreDetails = moreDetails,
                     onRemove = { rows.removeAt(index) },
                 )
             }
@@ -878,6 +925,7 @@ fun QuickAddScreen(
                 onClick = { namingTemplate = true },
                 enabled = rows.any { it.account.isNotBlank() },
                 modifier = Modifier.semantics { contentDescription = "Save this entry as a template" },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.save_as_template)) }
 
             // The text editor is still there for an entry being edited: for a layout of one's
@@ -886,6 +934,7 @@ fun QuickAddScreen(
                 OutlinedButton(
                     onClick = session.onEditAsText,
                     modifier = Modifier.semantics { contentDescription = "Edit this entry as text instead" },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.edit_as_text_instead)) }
             }
         }
@@ -915,8 +964,7 @@ fun QuickAddScreen(
         // What the write did, arriving beside the button that did it.
         message = saveState,
     ) {
-        Button(
-            onClick = onClick@{
+        val save: () -> Unit = onClick@{
                 // Pressed with something wrong: say all of it, and write nothing.
                 if (problems.isNotEmpty() || unreadableAmounts.isNotEmpty()) {
                     form.saveAttempted = true
@@ -940,10 +988,9 @@ fun QuickAddScreen(
                 } else {
                     onSave(draft)
                 }
-            },
-            enabled = saving == null && draft != submitted,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-        ) {
+            }
+        val canSave = saving == null && draft != submitted
+        val label: @Composable () -> Unit = {
             val inFlight = saving
             if (inFlight != null) {
                 // Only the words. The working banner above the button already shows the save as it
@@ -954,8 +1001,69 @@ fun QuickAddScreen(
                 Text(if (hasDocuments) "$what with $documentsWord" else what)
             }
         }
+        val targets = saveTargets.takeIf { editing == null }
+        // Said beside Save, where it is pressed: the arrow can change it with the picker out of sight.
+        targets?.let { SaveTargetLine(it) }
+        SaveButton(save, canSave, targets, saving != null, label)
     }
     }
+}
+
+@Composable
+private fun SaveTargetLine(targets: SaveTargets) {
+    val file = targets.selected ?: targets.defaultFor(TRANSACTION_KIND) ?: return
+    Text(
+        stringResource(R.string.saves_to_file, file),
+        modifier = Modifier.padding(bottom = Measure.snug),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = androidx.compose.ui.text.style.TextOverflow.MiddleEllipsis,
+    )
+}
+
+/** Save, split where there is a choice of file: the second half picks where the entry is written. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SaveButton(
+    save: () -> Unit,
+    enabled: Boolean,
+    targets: SaveTargets?,
+    busy: Boolean,
+    label: @Composable () -> Unit,
+) {
+    if (targets == null) {
+        Button(
+            onClick = save,
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            shapes = ButtonDefaults.shapes(),
+        ) { label() }
+        return
+    }
+    var choosing by remember { mutableStateOf(false) }
+    val choose = stringResource(R.string.choose_save_file)
+    SplitButtonLayout(
+        modifier = Modifier.fillMaxWidth(),
+        leadingButton = {
+            SplitButtonDefaults.LeadingButton(
+                onClick = save,
+                enabled = enabled,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) { label() }
+        },
+        trailingButton = {
+            Box {
+                SplitButtonDefaults.TrailingButton(
+                    checked = choosing,
+                    onCheckedChange = { choosing = it },
+                    enabled = !busy,
+                    modifier = Modifier.heightIn(min = 52.dp).semantics { contentDescription = choose },
+                ) { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) }
+                SaveToMenu(targets, TRANSACTION_KIND, choosing, onDismiss = { choosing = false })
+            }
+        },
+    )
 }
 
 /**
@@ -1018,7 +1126,7 @@ private fun FormGap() {
 }
 
 /**
- * An action on the form: Material's own outlined button with an icon that says what it adds or does (a plus
+ * An action on the form: Material's own tonal button with an icon that says what it adds or does (a plus
  * only where it adds a row, as Add posting does), so it reads as something to press without competing with
  * Save, which is filled. It is the same button as on every other page, in the standard size and with the
  * standard icon padding; several sit on one line,
@@ -1031,10 +1139,11 @@ private fun SmallAction(
     onClick: () -> Unit,
     icon: androidx.compose.ui.graphics.vector.ImageVector = Icons.Filled.Add,
 ) {
-    OutlinedButton(
+    FilledTonalButton(
         onClick = onClick,
         contentPadding = androidx.compose.material3.ButtonDefaults.ButtonWithIconContentPadding,
         modifier = Modifier.semantics { contentDescription = describe },
+        shapes = ButtonDefaults.shapes(),
     ) {
         Icon(
             icon,
@@ -1117,8 +1226,16 @@ private fun PostingEditor(
     removable: Boolean,
     /** The next posting's account box, which the keyboard's Next key leads to from this amount; null on the last. */
     nextAccount: FocusRequester?,
+    /** Whether the buttons that add commodity details and a detail are shown. */
+    moreDetails: Boolean,
     onRemove: () -> Unit,
 ) {
+    // The first posting's amount is the large field above the form, so it has none here.
+    val ownAmount = index > 0
+    // Where Next goes from the account: to the amount still to be typed, else to the next posting.
+    val afterAccount = {
+        if (!ownAmount && row.amount.isNotBlank() && nextAccount != null) nextAccount else row.amountFocus
+    }
     Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
         Row(verticalAlignment = Alignment.Top) {
             SuggestingField(
@@ -1129,9 +1246,9 @@ private fun PostingEditor(
                 describe = "Account for posting ${index + 1}",
                 matcher = AccountSuggestions::matching,
                 modifier = Modifier.weight(1f).whenLeft { row.accountLeft = true }
-                    .focusRequester(row.accountFocus).focusProperties { next = row.amountFocus },
+                    .focusRequester(row.accountFocus).focusProperties { next = afterAccount() },
                 imeAction = ImeAction.Next,
-                onPicked = { row.amountFocus.requestFocus() },
+                onPicked = { afterAccount().requestFocus() },
             )
             if (removable) {
                 androidx.compose.foundation.layout.Spacer(Modifier.width(Measure.tight))
@@ -1142,17 +1259,19 @@ private fun PostingEditor(
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
             verticalAlignment = Alignment.Top,
         ) {
-            AmountField(
-                value = row.amount,
-                onValueChange = { row.amount = it },
-                placeholder = if (index == 0) null else "optional",
-                // Even halves: at 3:2 the commodity box was too narrow for "Commodity · PKR",
-                // and the default it falls back to was cut off its own label.
-                modifier = Modifier.weight(1f).whenLeft { row.amountLeft = true }
-                    .focusRequester(row.amountFocus)
-                    .focusProperties { if (nextAccount != null) next = nextAccount },
-                imeAction = if (nextAccount != null) ImeAction.Next else ImeAction.Done,
-            )
+            if (ownAmount) {
+                AmountField(
+                    value = row.amount,
+                    onValueChange = { row.amount = it },
+                    placeholder = "optional",
+                    // Even halves: at 3:2 the commodity box was too narrow for "Commodity · PKR",
+                    // and the default it falls back to was cut off its own label.
+                    modifier = Modifier.weight(1f).whenLeft { row.amountLeft = true }
+                        .focusRequester(row.amountFocus)
+                        .focusProperties { if (nextAccount != null) next = nextAccount },
+                    imeAction = if (nextAccount != null) ImeAction.Next else ImeAction.Done,
+                )
+            }
             SuggestingField(
                 value = row.commodity,
                 onValueChange = { row.commodity = it },
@@ -1202,7 +1321,7 @@ private fun PostingEditor(
         androidx.compose.foundation.layout.FlowRow(
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
         ) {
-            if (!row.showDetails) {
+            if (!row.showDetails && moreDetails) {
                 SmallAction(
                     text = stringResource(R.string.commodity_details),
                     icon = Icons.Filled.CurrencyExchange,
@@ -1210,16 +1329,18 @@ private fun PostingEditor(
                     onClick = { row.showDetails = true },
                 )
             }
-            SmallAction(
-                text = if (row.metadata.isEmpty()) "Detail" else "Another detail",
-                icon = Icons.AutoMirrored.Filled.Notes,
-                describe = if (row.metadata.isEmpty()) {
-                    "Add a detail to posting ${index + 1}"
-                } else {
-                    "Add another detail to posting ${index + 1}"
-                },
-                onClick = { row.metadata.add(MetadataRow()) },
-            )
+            if (moreDetails || row.metadata.isNotEmpty()) {
+                SmallAction(
+                    text = if (row.metadata.isEmpty()) "Detail" else "Another detail",
+                    icon = Icons.AutoMirrored.Filled.Notes,
+                    describe = if (row.metadata.isEmpty()) {
+                        "Add a detail to posting ${index + 1}"
+                    } else {
+                        "Add another detail to posting ${index + 1}"
+                    },
+                    onClick = { row.metadata.add(MetadataRow()) },
+                )
+            }
         }
     }
 }
@@ -1384,7 +1505,10 @@ private fun TemplateDialog(
                 enabled = problems.isEmpty(),
             ) { Text(stringResource(R.string.save_template)) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -1503,6 +1627,7 @@ private fun AttachDocumentSection(
             modifier = Modifier.semantics {
                 contentDescription = "Scan a document for this transaction"
             },
+            shapes = ButtonDefaults.shapes(),
         ) {
             Icon(
                 Icons.Filled.PhotoCamera,
@@ -1537,6 +1662,7 @@ private fun AttachDocumentSection(
                     OutlinedButton(
                         onClick = { capture.onTidyFile(index) { openLastPage = true } },
                         modifier = Modifier.padding(end = 4.dp).semantics { contentDescription = tidy },
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.tidy_as_a_scan)) }
                 }
                 RemoveButton("Remove the attached file $name") { capture.onRemoveFile(index) }

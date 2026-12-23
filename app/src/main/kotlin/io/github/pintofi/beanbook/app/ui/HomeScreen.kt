@@ -1,41 +1,41 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.background
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
-import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,30 +46,33 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.ChangeMarks
-import io.github.pintofi.beanbook.app.ui.theme.LocalComfort
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
+import io.github.pintofi.beanbook.app.ui.theme.LocalComfort
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasure
 import io.github.pintofi.beanbook.core.domain.AttentionItem
 import io.github.pintofi.beanbook.core.domain.CategorySpend
 import io.github.pintofi.beanbook.core.domain.HomeInsights
-import io.github.pintofi.beanbook.core.domain.Valuation
 import io.github.pintofi.beanbook.core.domain.JournalEntry
 import io.github.pintofi.beanbook.core.domain.LedgerFormat
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import io.github.pintofi.beanbook.core.domain.LedgerSummary
 import io.github.pintofi.beanbook.core.domain.SpendingPeriod
+import io.github.pintofi.beanbook.core.domain.Valuation
 import java.time.LocalDate
 
 /**
@@ -113,7 +116,8 @@ fun HomeScreen(
     stamped: Boolean = false,
     /** Opens Balances, where a headline's left-out commodities are listed in full. */
     onOpenBalances: () -> Unit = {},
-    /** The period the figures cover, as Fava's time filter expresses it, and how to change it. */
+    /** Opens the list of ledgers, offered when none is open. */
+    onOpenLedgers: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val store = remember(context) { HomePreferences(context) }
@@ -164,15 +168,21 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(Measure.section),
         ) {
             header()
-            // The same search, filters and period as the Journal and Balances. Home shows what they
-            // match too, so a figure here is never from a different slice of the books than the one
-            // the other two screens are looking at.
-            EntryFilterBar(ledger, inset = 0.dp)
+            // The same filters and period as the Journal and Balances, so a figure here is never from a
+            // different slice of the books. Words typed in the Journal show as a chip, which removes them.
+            EntryFilterBar(ledger, inset = 0.dp, search = ledger?.let { { HomeSearch(it, hideAmounts, onOpenEntry) } })
             if (ledger == null) {
                 EmptyState(
                     title = stringResource(R.string.no_ledger_open),
                     detail = "Open a ledger to see where it stands.",
                     art = EmptyArt.SHEET,
+                    action = onOpenLedgers?.let { open ->
+                        {
+                            FilledTonalButton(onClick = open, shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(R.string.open_a_ledger))
+                            }
+                        }
+                    },
                 )
                 return@Column
             }
@@ -203,6 +213,7 @@ fun HomeScreen(
             OutlinedButton(
                 onClick = { customising = true },
                 modifier = Modifier.semantics { contentDescription = "Choose what Home shows" },
+                shapes = ButtonDefaults.shapes(),
             ) {
                 Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
                 Text(stringResource(R.string.customise_home))
@@ -238,56 +249,68 @@ private fun FiguresCard(
 ) {
     val summary = remember(ledger, valuation) { LedgerSummary.of(ledger, valuation) }
     val totals = remember(ledger, valuation) { LedgerSummary.totals(ledger, valuation) }
-    // The one signature composition in the app: the headline figure set large in the
-    // figure face, hung off the column rule, with the two supporting figures under it in a
-    // ruled pair. No card, no container -- this is the page itself, which is why it reads as
-    // a ledger rather than as a dashboard tile.
-    RuledColumn {
+    // The cover of the book: the one filled surface on Home, holding the figure the page is about, still
+    // double-ruled. Everything under it is paper again.
+    Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
         // Capped at three commodities and "+N more": in Units a ledger
-        // of twenty holdings stacked twenty 34sp lines here, taller than the screen.
+        // of twenty holdings stacked twenty headline lines here, taller than the screen.
         val headline = remember(totals, ledger.operatingCurrencies) {
             io.github.pintofi.beanbook.core.domain.HeadlineFigures.of(totals.netWorth, ledger.operatingCurrencies)
         }
         val introduce = HomeIntro.claim()
-        if (headline.shown.size <= 1 && headline.more == 0) {
-            KeyFigure(
-                label = stringResource(R.string.net_worth),
-                value = shown(summary.netWorth, hideAmounts),
-                emphasis = true,
-                introduce = introduce,
-            )
-        } else {
-            Column(verticalArrangement = Arrangement.spacedBy(Measure.tight)) {
-                HeadlineFigure(
-                    figures = headline,
-                    format = ledger.format,
-                    hideAmounts = hideAmounts,
-                    onMore = onOpenBalances,
-                    modifier = Modifier.semantics(mergeDescendants = false) {
-                        contentDescription = "Net worth: " + headline.shown.joinToString(", ") {
-                            if (hideAmounts) "hidden" else ledger.format.format(it)
-                        }
-                    },
-                )
-                Text(
-                    "Net worth",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+        val onCover = MaterialTheme.colorScheme.onPrimaryContainer
+        Surface(
+            color = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = onCover,
+            shape = MaterialTheme.shapes.extraLargeIncreased,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                // Narrow sides, so the three bases still sit in one row on a small phone.
+                modifier = Modifier.padding(horizontal = Measure.snug, vertical = Measure.gutter),
+                verticalArrangement = Arrangement.spacedBy(Measure.gap),
+            ) {
+                val inset = Modifier.padding(horizontal = Measure.snug)
+                if (headline.shown.size <= 1 && headline.more == 0) {
+                    KeyFigure(
+                        modifier = inset,
+                        label = stringResource(R.string.net_worth),
+                        value = shown(summary.netWorth, hideAmounts),
+                        emphasis = true,
+                        introduce = introduce,
+                        colour = onCover,
+                        labelColour = onCover,
+                        ruleColour = onCover,
+                    )
+                } else {
+                    Column(inset, verticalArrangement = Arrangement.spacedBy(Measure.tight)) {
+                        HeadlineFigure(
+                            figures = headline,
+                            format = ledger.format,
+                            hideAmounts = hideAmounts,
+                            color = onCover,
+                            onMore = onOpenBalances,
+                            modifier = Modifier.semantics(mergeDescendants = false) {
+                                contentDescription = "Net worth: " + headline.shown.joinToString(", ") {
+                                    if (hideAmounts) "hidden" else ledger.format.format(it)
+                                }
+                            },
+                        )
+                        Text(stringResource(R.string.net_worth), style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+                // The same three bases as Fava's top-right switch, and the same one Balances uses:
+                // a figure on this page and its account on that one are always on the same basis.
+                ConnectedChoiceRow(
+                    options = Valuation.entries,
+                    selected = valuation,
+                    onSelect = onValuation,
+                    label = { it.label },
+                    describe = { "Show figures ${it.label}" },
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
-        Spacer(Modifier.height(Measure.snug))
-        // The same three bases as Fava's top-right switch, and the same one Balances uses:
-        // a figure on this page and its account on that one are always on the same basis.
-        ConnectedChoiceRow(
-            options = Valuation.entries,
-            selected = valuation,
-            onSelect = onValuation,
-            label = { it.label },
-            describe = { "Show figures ${it.label}" },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(Measure.gap))
         // Labelled with this ledger's own names for the two trees, because the
         // figures beneath them are the totals of exactly those trees. One description per
         // tile, so a screen reader says "Income, 3000.00 USD" rather than reading a number
@@ -310,37 +333,17 @@ private fun FiguresCard(
                 modifier = tile,
             )
         }
-        // One tinted band holding both, split by a hairline of paper, so the two read as a pair
-        // of equal tiles even when one figure takes two lines -- without asking the figures for
-        // intrinsic sizes, which a rolling figure cannot give.
-        val paper = MaterialTheme.colorScheme.background
-        val band = MaterialTheme.colorScheme.surfaceContainerLow
+        // Two tonal tiles under the cover, a pair even when one figure takes two lines.
+        val tile = Modifier.clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerLow)
         if (stacked) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(band),
-            ) {
-                income(Modifier.fillMaxWidth())
-                LedgerHairline(Modifier.padding(horizontal = Measure.indent))
-                expenses(Modifier.fillMaxWidth())
+            Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
+                income(tile.fillMaxWidth())
+                expenses(tile.fillMaxWidth())
             }
         } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(band)
-                    .drawBehind {
-                        val seam = Measure.hairline.toPx()
-                        drawRect(
-                            color = paper,
-                            topLeft = androidx.compose.ui.geometry.Offset(size.width / 2f - seam / 2f, 0f),
-                            size = androidx.compose.ui.geometry.Size(seam, size.height),
-                        )
-                    },
-            ) {
-                income(Modifier.weight(1f))
-                expenses(Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(Measure.snug)) {
+                income(tile.weight(1f))
+                expenses(tile.weight(1f))
             }
         }
     }
@@ -376,7 +379,7 @@ private fun SupportingFigure(label: String, value: String, modifier: Modifier = 
         modifier = modifier
             .semantics(mergeDescendants = true) { contentDescription = "$label: $value" }
             .heightIn(min = Measure.rowMinHeight)
-            .padding(horizontal = Measure.indent, vertical = Measure.gap),
+            .padding(horizontal = Measure.gap, vertical = Measure.gap),
         verticalArrangement = Arrangement.spacedBy(Measure.tight),
     ) {
         if ('\n' in value) {
@@ -489,6 +492,7 @@ private fun SpendingCard(
             modifier = Modifier
                 .padding(top = Measure.tight)
                 .semantics { contentDescription = "Open the Journal" },
+            shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.see_the_entries)) }
     }
 }
@@ -616,13 +620,12 @@ private fun AttentionCard(
         return@LedgerContent
     }
 
-    // Calm ground, marked items: the attention marks and the heading carry
-    // the alarm, so one ordinary error no longer turns a third of Home red.
-    Notice(NoticeTone.QUIET) {
+    // A light terracotta tint, not red: one ordinary error should not turn a third of Home into an alarm.
+    Notice(NoticeTone.ATTENTION) {
         Text(
             "Needs attention",
             style = MaterialTheme.typography.titleSmallEmphasized,
-            color = MaterialTheme.colorScheme.error,
+            color = MaterialTheme.colorScheme.tertiary,
         )
         shown.forEach { item ->
             val go = when (item.destination) {
@@ -772,6 +775,7 @@ private fun CustomiseHomeSheet(
                                         onClick = { cards = cards.swap(at, at - 1) },
                                         enabled = at > 0,
                                         modifier = Modifier.semantics { contentDescription = "Move ${card.label} up" },
+                                        shapes = IconButtonDefaults.shapes(),
                                     ) { Icon(Icons.Filled.ArrowUpward, contentDescription = null) }
                                     IconButton(
                                         onClick = { cards = cards.swap(at, at + 1) },
@@ -779,6 +783,7 @@ private fun CustomiseHomeSheet(
                                         modifier = Modifier.semantics {
                                             contentDescription = "Move ${card.label} down"
                                         },
+                                        shapes = IconButtonDefaults.shapes(),
                                     ) { Icon(Icons.Filled.ArrowDownward, contentDescription = null) }
                                 }
                             } else {
@@ -824,12 +829,13 @@ private fun CustomiseHomeSheet(
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.weight(1f),
                             )
-                            IconButton(
+                            FilledTonalIconButton(
                                 onClick = {
                                     categories = (categories - 1).coerceAtLeast(HomePreferences.MIN_CATEGORIES)
                                 },
                                 enabled = categories > HomePreferences.MIN_CATEGORIES,
                                 modifier = Modifier.semantics { contentDescription = "Show fewer categories" },
+                                shapes = IconButtonDefaults.shapes(),
                             ) { Icon(Icons.Filled.Remove, contentDescription = null) }
                             Text(
                                 "$categories",
@@ -838,12 +844,13 @@ private fun CustomiseHomeSheet(
                                     contentDescription = "$categories categories shown"
                                 },
                             )
-                            IconButton(
+                            FilledTonalIconButton(
                                 onClick = {
                                     categories = (categories + 1).coerceAtMost(HomePreferences.MAX_CATEGORIES)
                                 },
                                 enabled = categories < HomePreferences.MAX_CATEGORIES,
                                 modifier = Modifier.semantics { contentDescription = "Show more categories" },
+                                shapes = IconButtonDefaults.shapes(),
                             ) { Icon(Icons.Filled.Add, contentDescription = null) }
                         }
                     }
@@ -863,7 +870,10 @@ private fun CustomiseHomeSheet(
                     .padding(top = Measure.gap),
                 horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
             ) {
-                OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                OutlinedButton(
+                    onClick = onDismiss,
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.cancel)) }
                 androidx.compose.material3.Button(
                     onClick = {
                         onApply(
@@ -933,13 +943,14 @@ private fun markOf(entry: JournalEntry): LedgerMark = markForFlag(entry.flag)
  * the description is what a person is scanning for.
  */
 @Composable
-private fun EntryRow(
+internal fun EntryRow(
     entry: JournalEntry,
     hideAmounts: Boolean,
     onOpen: (JournalEntry) -> Unit,
     mark: LedgerMark = markOf(entry),
     /** How the open ledger asks its figures to be written. */
     format: LedgerFormat = LedgerFormat.PLAIN,
+    modifier: Modifier = Modifier,
 ) {
     val amount = entry.postings.firstOrNull()?.amount
     val shown = when {
@@ -951,7 +962,7 @@ private fun EntryRow(
         else -> format.format(amount)
     }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(role = Role.Button) { onOpen(entry) }
             .semantics { contentDescription = "${entry.date}, ${entry.description}" }

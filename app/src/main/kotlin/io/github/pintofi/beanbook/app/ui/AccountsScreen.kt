@@ -1,12 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,7 +13,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -27,12 +22,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.onboarding.Hint
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
@@ -88,24 +86,40 @@ fun AccountsScreen(
     // killed process, and is not a preference. One text with a line per group, because a set does not save.
     var collapsedGroups by rememberSaveable(projectKey) { mutableStateOf("") }
     var opening by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    // Null until the person opens or closes the form: with no account yet, opening one is what the page is for.
+    var formChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    val formShown = formChoice ?: accounts.all { it.isClosed }
+    // Keeps what was typed while the form is folded away.
+    val formState = rememberSaveableStateHolder()
     val collapsed = collapsedGroups.split('\n').filter { it.isNotEmpty() }.toSet()
     val (closed, open) = accounts.filter { it.matchesQuery(query) }.partition { it.isClosed }
     Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         FolioPage(modifier = Modifier.readableMeasureCentred()) {
             // While an account is being opened the answer is beside the button that asked, where it cannot be
             // scrolled out of sight; success is said by the Undo bar.
-            if (!opening) {
+            if (!opening || !formShown) {
                 message?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
             }
 
             // Opening an account comes first, then the search, then the accounts by kind.
             if (onSave != null) {
-                FolioHeading("Open an account")
-                FolioGroup {
-                    item {
-                        FolioBody {
-                            OpenAccountForm(names, accounts.map { it.name }, today, onSave, message, opening) {
-                                opening = it
+                FolioToggleHeading(
+                    text = "Open an account",
+                    count = "",
+                    expanded = formShown,
+                    onToggle = { formChoice = !formShown },
+                )
+                LedgerReveal(visible = formShown, label = "open an account") {
+                    formState.SaveableStateProvider("form") {
+                        FolioGroup {
+                            item {
+                                FolioBody {
+                                    OpenAccountForm(names, accounts.map { it.name }, today, onSave, message, opening) {
+                                        opening = it
+                                        // Opening the first account must not fold the form before it has answered.
+                                        formChoice = true
+                                    }
+                                }
                             }
                         }
                     }
@@ -211,32 +225,12 @@ fun AccountsScreen(
             val currencies = editCurrencies.split(',', ' ')
                 .map { it.trim().uppercase() }.filter { it.isNotEmpty() }.distinct()
             val badCurrency = currencies.firstOrNull { !BeancountText.CURRENCY.matches(it) }
-            AlertDialog(
-                onDismissRequest = { editing = null },
-                title = { Text("Details of ${account.name}") },
-                text = {
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
-                    ) {
-                        OutlinedTextField(
-                            value = editCurrencies,
-                            onValueChange = { editCurrencies = it },
-                            label = { Text(stringResource(R.string.currencies_it_allows)) },
-                            supportingText = { Text(
-                                stringResource(R.string.separate_with_commas_leave_empty_to_allo),
-                            ) },
-                            singleLine = true,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .semantics { contentDescription = "Currencies the account allows" },
-                        )
-                        badCurrency?.let { Hint("\"$it\" is not a currency name. Use capital letters, like USD.") }
-                        DetailsFields(editDetails) { editDetails = it }
-                        badKey?.let { Hint("\"$it\" is not a valid name. Use lower-case letters, digits, - and _.") }
-                    }
-                },
-                confirmButton = {
+            FormSheet(
+                title = "Details of ${account.name}",
+                dirty = editDetails != DetailRows.encode(account.metadata.toList()) ||
+                    editCurrencies != account.allowed.joinToString(", "),
+                onDismiss = { editing = null },
+                confirm = {
                     Button(
                         onClick = {
                             // Only a changed list is sent, so a line the person did not touch is not rewritten.
@@ -244,12 +238,26 @@ fun AccountsScreen(
                             editing = null
                         },
                         enabled = badKey == null && badCurrency == null,
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.save_details)) }
                 },
-                dismissButton = { OutlinedButton(onClick = { editing = null }) { Text(
-                    stringResource(R.string.cancel),
-                ) } },
-            )
+            ) {
+                OutlinedTextField(
+                    value = editCurrencies,
+                    onValueChange = { editCurrencies = it },
+                    label = { Text(stringResource(R.string.currencies_it_allows)) },
+                    supportingText = { Text(
+                        stringResource(R.string.separate_with_commas_leave_empty_to_allo),
+                    ) },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .semantics { contentDescription = "Currencies the account allows" },
+                )
+                badCurrency?.let { Hint("\"$it\" is not a currency name. Use capital letters, like USD.") }
+                DetailsFields(editDetails) { editDetails = it }
+                badKey?.let { Hint("\"$it\" is not a valid name. Use lower-case letters, digits, - and _.") }
+            }
         }
     }
     closing?.let { name ->
@@ -279,7 +287,7 @@ fun AccountsScreen(
                     enabled = closeProblems.isEmpty(),
                 ) { Text(stringResource(R.string.close_it)) }
             },
-            dismissButton = { OutlinedButton(onClick = { closing = null }) { Text(
+            dismissButton = { OutlinedButton(onClick = { closing = null }, shapes = ButtonDefaults.shapes()) { Text(
                 stringResource(R.string.keep_it_open),
             ) } },
         )
@@ -336,6 +344,7 @@ private fun AccountRow(
             OutlinedButton(
                 onClick = onClose,
                 modifier = Modifier.semantics { contentDescription = "Close the account ${account.name}" },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.close)) }
         }
     }
@@ -369,8 +378,16 @@ private fun OpenAccountForm(
             onOpening(false)
         }
     }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        names.roots.forEach { FilterChip(selected = root == it, onClick = { root = it }, label = { Text(it) }) }
+    // Three to a row, so the names stay whole on a phone; no tick, which would take their room.
+    names.roots.chunked(3).forEach { few ->
+        ConnectedChoiceRow(
+            options = few,
+            selected = root,
+            onSelect = { root = it },
+            label = { it },
+            showCheck = false,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
     OutlinedTextField(
         value = typed,
@@ -419,6 +436,7 @@ private fun OpenAccountForm(
         },
         enabled = typed.isNotBlank() && problems.isEmpty() && invalid.isEmpty(),
         modifier = Modifier.fillMaxWidth(),
+        shapes = ButtonDefaults.shapes(),
     ) { Text(stringResource(R.string.open_account)) }
     if (opening) message?.let { StatusLine(it) }
 }
@@ -474,10 +492,14 @@ private fun DetailsFields(details: String, onChange: (String) -> Unit) {
                 modifier = Modifier
                     .align(Alignment.End)
                     .semantics { contentDescription = "Remove detail ${index + 1}" },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.remove)) }
         }
     }
-    OutlinedButton(onClick = { onChange(DetailRows.encode(rows + ("" to ""))) }) { Text(
+    OutlinedButton(
+        onClick = { onChange(DetailRows.encode(rows + ("" to ""))) },
+        shapes = ButtonDefaults.shapes(),
+    ) { Text(
         stringResource(R.string.add_a_detail),
     ) }
     val repeated = rows.map { it.first.trim() }.filter { it.isNotEmpty() }

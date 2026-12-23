@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app
 
+import io.github.pintofi.beanbook.core.domain.JournalEntry
+
 /**
  * What is open on top of the current destination.
  *
@@ -17,9 +19,15 @@ internal sealed interface Overlay {
     /** The add-entry form, opened from the floating button or a widget. */
     data object AddEntry : Overlay
 
+    /** One Journal entry, read on its own page. Which one is held by the caller, as [entryId]. */
+    data object Entry : Overlay
+
     /** A section of the More hub. */
     data class Section(val section: MoreSection) : Overlay
 }
+
+/** Names an entry well enough to find it again after the screen is rebuilt. */
+internal fun entryId(entry: JournalEntry): String = "${entry.file}:${entry.line}:${entry.date}"
 
 /**
  * Where the user is: a destination, and whatever is open over it.

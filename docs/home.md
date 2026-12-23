@@ -6,11 +6,12 @@ Home is the first page you see. It answers questions the Journal cannot: where y
 
 1. Open **Home** from the bottom bar.
 2. Read the cards from the top. Tapping a card opens the page behind it: Balances, the Journal, Documents, the mirror or Plugins.
-3. At the bottom, tap **Customise Home** to turn cards on or off and choose their order.
+3. Tap the magnifier to search your entries on a full screen.
+4. At the bottom, tap **Customise Home** to turn cards on or off and choose their order.
 
 ## The cards
 
-- **Headline figures**: net worth, income and expenses.
+- **Headline figures**: net worth on a coloured card, with the **Units**, **At cost** and **Market value** switch, and income and expenses under it.
 - **Where the money went**: spending by category, against the period before. You choose the period and how many categories to list.
 - **Needs attention**: ledger errors, documents that are not linked, and the mirror, in one place.
 - **Uncleared and pending**: every entry marked with `!`.

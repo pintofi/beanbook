@@ -303,6 +303,12 @@ time alone is unreliable across providers. Mirroring is skipped while a write tr
 is open. Mirror state (per-file hash of the last known-synced version) lives in the cache
 directory, never in the project tree.
 
+The folder, the switch, the last-pass time and the recent activity follow the project to the trash and back and
+are deleted with it. The sync record does not: a restored project compares both sides afresh. A pull is refused
+if the file here changed after the pass compared it, and a pass stops when the project's folder is gone.
+When the app starts, mirror settings left under
+an id with no project are moved to the trashed ledger they belong to, or dropped if there is none.
+
 ---
 
 ## 7. Backup archives

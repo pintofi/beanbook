@@ -1,25 +1,19 @@
 package io.github.pintofi.beanbook.app
 
-import androidx.compose.ui.res.stringResource
-
-import io.github.pintofi.beanbook.app.ui.AppDataUi
 import android.net.Uri
-import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.AccountBalance
@@ -27,54 +21,64 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Tab
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.github.pintofi.beanbook.core.domain.JournalEntry
-import io.github.pintofi.beanbook.app.ui.EditableFile
-import io.github.pintofi.beanbook.core.data.MirrorAction
+import io.github.pintofi.beanbook.app.about.helpLink
+import io.github.pintofi.beanbook.app.ui.AppDataUi
 import io.github.pintofi.beanbook.app.ui.DocumentCaptureHandle
 import io.github.pintofi.beanbook.app.ui.EditAccountDetails
+import io.github.pintofi.beanbook.app.ui.EditableFile
 import io.github.pintofi.beanbook.app.ui.ScannerScreen
 import io.github.pintofi.beanbook.app.ui.ScheduleEncryption
+import io.github.pintofi.beanbook.app.web.AllowlistWebViewClient
+import io.github.pintofi.beanbook.core.data.MirrorAction
+import io.github.pintofi.beanbook.core.data.ProjectSummary
 import io.github.pintofi.beanbook.core.data.RestoreStaged
 import io.github.pintofi.beanbook.core.domain.CapturedPages
 import io.github.pintofi.beanbook.core.domain.DirectiveDraft
 import io.github.pintofi.beanbook.core.domain.DocumentRow
+import io.github.pintofi.beanbook.core.domain.EntryTemplate
+import io.github.pintofi.beanbook.core.domain.JournalEntry
+import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
+import io.github.pintofi.beanbook.core.domain.TransactionDraft
+import io.github.pintofi.beanbook.core.engine.EngineStatus
 import java.io.File as JavaFile
 import java.time.LocalDate
-import io.github.pintofi.beanbook.core.domain.EntryTemplate
-import io.github.pintofi.beanbook.core.data.ProjectSummary
-import io.github.pintofi.beanbook.core.domain.TransactionDraft
-import io.github.pintofi.beanbook.app.web.AllowlistWebViewClient
-import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
-import io.github.pintofi.beanbook.app.about.helpLink
-import io.github.pintofi.beanbook.core.engine.EngineStatus
-import androidx.compose.foundation.background
 // The app shell: the destinations, and the scaffold that holds them.
 //
 // Split out of MainActivity.kt, which had grown to 2088 lines holding an activity and every
 // composable in the app. Nothing moved here changed except visibility: a top-level `private`
 // is file-scoped in Kotlin, so what these files share had to become `internal`.
+/** How More's menu and the page beside it share a wide window. */
+private const val MENU_PANE = 0.4f
+private const val SECTION_PANE = 0.6f
+
 /** The sections of the More hub. Projects first: it is the one people look for. */
 internal enum class MoreSection(val label: String) {
     PROJECTS("Ledgers"),
@@ -125,8 +129,9 @@ class RemoteReports(
  * over; not while the form is already open, where a button that opens it is noise; and not
  * before there is a ledger to add to.
  */
-internal fun showsAddAction(selected: Surface, adding: Boolean, hasLedger: Boolean): Boolean =
+internal fun showsAddAction(selected: Surface, adding: Boolean, hasLedger: Boolean, reading: Boolean = false): Boolean =
     !adding &&
+        !reading &&
         hasLedger &&
         selected in setOf(Surface.HOME, Surface.JOURNAL, Surface.BALANCES)
 
@@ -351,6 +356,8 @@ internal fun LedgerApp(
         val named = request?.substringAfter(':', "")
         mutableStateOf(listOfNotNull(MoreSection.entries.firstOrNull { it.name == named }))
     }
+    // The Journal entry being read, by [entryId]. Saved, so turning the phone keeps the page open.
+    var openEntry by rememberSaveable(openOn) { mutableStateOf<String?>(null) }
     val moreSection = moreStack.lastOrNull()
     // Opening the section already open would stack it twice; `null` closes the top one.
     fun openSection(section: MoreSection?) {
@@ -365,6 +372,7 @@ internal fun LedgerApp(
     fun goTo(surface: Surface) {
         adding = false
         moreStack = emptyList()
+        openEntry = null
         selected = surface
     }
 
@@ -377,17 +385,26 @@ internal fun LedgerApp(
     // Disabled once the stack has nothing left, so the system takes Back and the app closes
     // from Home. That is what the platform expects of a top-level destination, and what
     // predictive back animates against.
+    //
+    // One handler whether or not the form holds something: swapping two would register the new one
+    // last, ahead of the handlers inside the page. Only the preview under the finger is switched off,
+    // for a changed form and for Fava's WebView.
     val stack = Backstack(
         tab = selected,
         overlays = buildList {
             moreStack.forEach { add(Overlay.Section(it)) }
+            if (openEntry != null && selected == Surface.JOURNAL) add(Overlay.Entry)
             if (adding) add(Overlay.AddEntry)
         },
     )
-    BackHandler(enabled = stack.back() != null) {
+    val backProgress = ledgerBack(
+        enabled = stack.back() != null,
+        preview = !(adding && addDirty) && selected != Surface.REPORTS,
+    ) {
         leavingAdd {
             stack.back()?.let { previous ->
                 adding = previous.isAdding
+                if (Overlay.Entry !in previous.overlays) openEntry = null
                 moreStack = previous.overlays.filterIsInstance<Overlay.Section>().map { it.section }
                 selected = previous.tab
             }
@@ -418,8 +435,12 @@ internal fun LedgerApp(
     // The add button steps aside while the page is read downwards. Reset
     // on every move, so a destination always opens with its button in view.
     val actionScroll = remember { ActionScroll() }
+    var actionHeld by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(selected, adding, moreSection, ledger) { actionScroll.reset() }
-    val addable = showsAddAction(selected, adding, hasLedger = ledger != null)
+    // Beside the list, an open entry leaves the rail's add button where it is.
+    val addBesideEntry = layout == PaneLayout.EXPANDED && railHoldsAdd()
+    val reading = openEntry != null && selected == Surface.JOURNAL && !addBesideEntry
+    val addable = showsAddAction(selected, adding, hasLedger = ledger != null, reading = reading)
     // What the form's save bar says: only what happened since this form opened. The
     // message is shared with deletes and document filing, and a refused delete from the
     // Journal used to greet the next new entry in red on its sticky bar.
@@ -482,6 +503,14 @@ internal fun LedgerApp(
         }
         if (!onHome || (errorCount ?: 0) > 0) stampShowing = false
     }
+    val largeTitle = if (hasLargeTitle(selected, adding, moreSection)) {
+        // Keyed by page, so a page opens with its title at full size.
+        androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+            androidx.compose.runtime.key(moreSection) { androidx.compose.material3.rememberTopAppBarState() },
+        )
+    } else {
+        null
+    }
     Scaffold(
         // The keyboard is handled once, here, for every screen inside. Each form used
         // to apply `imePadding()` itself while the Scaffold went on reserving space for a
@@ -512,6 +541,7 @@ internal fun LedgerApp(
                 adding = adding,
                 editing = adding && editSession != null,
                 help = helpLink(selected, moreSection.takeIf { selected == Surface.MORE }, adding),
+                largeTitle = largeTitle,
                 onBack = { if (adding) leavingAdd { adding = false } else openSection(null) },
                 onSwitchProject = {
                     goTo(Surface.MORE)
@@ -524,17 +554,17 @@ internal fun LedgerApp(
             // whenever the form opens, and a control that vanishes between frames reads as a
             // glitch rather than as the thing that became the page in front of you.
             // On the rail layout it lives in the rail's header instead;
-            // here it also steps aside while the page is read downwards, and while the
-            // keyboard is up, where it sat between the list and the keys covering rows.
+            // here it also steps aside while the keyboard is up, where it sat between the list and the
+            // keys covering rows.
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
             val keyboard = WindowInsets.isImeVisible
             io.github.pintofi.beanbook.app.ui.LedgerAction(
                 visible = addable &&
                     (layout == PaneLayout.COMPACT || !railHoldsAdd()) &&
-                    !actionScroll.readingOn &&
-                    !keyboard,
+                    !keyboard &&
+                    !actionHeld,
             ) {
-                AddEntryButton(onClick = { adding = true })
+                AddEntryButton(onClick = { adding = true }, collapsed = actionScroll.readingOn)
             }
         },
         bottomBar = {
@@ -560,7 +590,8 @@ internal fun LedgerApp(
         Column(
             modifier = Modifier
                 .padding(padding)
-                .nestedScroll(actionScroll),
+                .nestedScroll(actionScroll)
+                .then(largeTitle?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
         ) {
             // The banner makes room for itself rather than appearing in place, so the page
             // under it is pushed down by something arriving instead of being covered by
@@ -586,6 +617,7 @@ internal fun LedgerApp(
             // Save wrote the file, because the save is itself a change on disk.
             androidx.compose.runtime.CompositionLocalProvider(
                 io.github.pintofi.beanbook.app.web.LocalReportsPage provides reportsPage,
+                io.github.pintofi.beanbook.app.ui.LocalHoldAction provides { actionHeld = it },
             ) {
             // Each page keeps where it was while it is on the stack: back from a More
             // section lands on More scrolled where it was left, and a destination keeps its
@@ -598,9 +630,27 @@ internal fun LedgerApp(
                 (stackBefore - moreStack.toSet()).forEach { pages.removeState(pageKey(Surface.MORE, it)) }
                 stackBefore = moreStack
             }
+            // Wide windows keep More's menu beside the page it opened. Outside the page's own transition, so
+            // a page keeps its place and what is typed in it when the window crosses the width. Files has two
+            // panes of its own and takes the whole width.
+            val menuBeside = layout == PaneLayout.EXPANDED && selected == Surface.MORE && !adding &&
+                moreSection != MoreSection.FILES
+            Row {
+            if (menuBeside) {
+                Box(Modifier.weight(MENU_PANE).background(MaterialTheme.colorScheme.background)) {
+                    MoreMenu(
+                        // Picking from the menu replaces the page beside it; Back returns to the menu alone.
+                        onOpen = { moreStack = listOf(it) },
+                        onRestartApp = onRestartApp,
+                        open = moreSection,
+                    )
+                }
+                androidx.compose.material3.VerticalDivider()
+            }
             io.github.pintofi.beanbook.app.ui.LedgerContent(
                 targetState = Triple(selected, adding, moreSection),
                 label = stringResource(R.string.destination),
+                modifier = Modifier.weight(SECTION_PANE).backPreview(backProgress),
                 move = { from, to -> surfaceMove(from, to) },
             ) { (shownSurface, shownAdding, shownSection) ->
             // Painted on the app's own paper. Without a background the page being left shows
@@ -609,6 +659,12 @@ internal fun LedgerApp(
             androidx.compose.foundation.layout.Box(
                 Modifier.background(MaterialTheme.colorScheme.background),
             ) {
+            // Beside the menu, More itself is only the invitation to pick from it.
+            val pickASection = layout == PaneLayout.EXPANDED && shownSurface == Surface.MORE && !shownAdding &&
+                shownSection == null
+            if (pickASection) {
+                PickFromMenu()
+            } else {
             KeptPage(pages, key = if (shownAdding) null else pageKey(shownSurface, shownSection)) {
             SurfaceContent(
                 stamped = stampShowing,
@@ -616,7 +672,12 @@ internal fun LedgerApp(
                 adding = shownAdding,
                 moreSection = shownSection,
                 onMoreSection = { openSection(it) },
-                onSelectSurface = { leavingAdd { goTo(it) } },
+                navigation = PageNavigation(
+                    onSelectSurface = { leavingAdd { goTo(it) } },
+                    openEntry = openEntry,
+                    onOpenEntry = { openEntry = it },
+                    onAdd = { adding = true },
+                ),
                 twoPane = layout == PaneLayout.EXPANDED,
                 documentCapture = documentCapture,
                 documents = documents,
@@ -702,6 +763,8 @@ internal fun LedgerApp(
             }
             }
             }
+            }
+            }
         }
     }
     }
@@ -757,8 +820,23 @@ internal fun LedgerApp(
                 ) { Text(stringResource(R.string.discard)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { confirmingLeave = null }) { Text(stringResource(R.string.keep_editing)) }
+                OutlinedButton(
+                    onClick = { confirmingLeave = null },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.keep_editing)) }
             },
+        )
+    }
+}
+
+/** What stands beside More's menu before a page is picked. */
+@Composable
+private fun PickFromMenu() {
+    Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        Text(
+            stringResource(R.string.pick_a_page),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

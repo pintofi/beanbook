@@ -1,9 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -40,6 +36,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -50,12 +47,13 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
+import io.github.pintofi.beanbook.app.R
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sign
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 
 /**
  * The arithmetic of the scanner's zoom dial.
@@ -115,7 +113,7 @@ internal fun ZoomControl(
 ) {
     // A camera that cannot zoom has nothing to offer here.
     if (max < min * MIN_USEFUL_RANGE) return
-    val accent = Color(0xFF80D5D4)
+    val accent = scannerInk()
     val current by rememberUpdatedState(ratio)
     val report by rememberUpdatedState(onRatio)
     var pressed by remember { mutableStateOf(false) }

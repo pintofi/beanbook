@@ -16,7 +16,7 @@ kotlin = "2.5.0"
 composeBom = "2026.12.00"
 # Material 3 is pinned above the BOM (which carries 1.4.0) for the Expressive components --
 # MaterialExpressiveTheme, MotionScheme, ButtonGroup, LoadingIndicator, MaterialShapes --
-# none of which 1.4.0 contains (docs/material-expressive.md). Apache-2.0 AndroidX like the
+# none of which 1.4.0 contains. Apache-2.0 AndroidX like the
 # rest of Compose. 1.5.0-beta01 asks for Compose foundation/ui 1.12.0, which is exactly what
 # the BOM above already resolves, so nothing else moves; it adds one transitive AndroidX
 # module, androidx.graphics:graphics-shapes 1.0.1 (Apache-2.0), for the shape morphs.
@@ -66,6 +66,7 @@ espresso = "3.7.0"
 # Apache-2.0, so it raises no GPL-2.0-only question for the same reason espresso and
 # compose-ui-test do not: it is never linked into a shipped APK.
 uiautomator = "2.4.1"
+benchmark = "1.5.0"
 
 
 # OpenCV, for document edge detection and perspective correction.
@@ -119,6 +120,7 @@ androidx-test-junit = { module = "androidx.test.ext:junit", version.ref = "andro
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidxTestRunner" }
 espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "espresso" }
 uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "uiautomator" }
+benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "benchmark" }
 # Test-only, and Apache-2.0: never linked into a shipped APK, so it raises no
 # GPL-2.0-only question (docs/architecture.md 7.1).
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
@@ -127,6 +129,7 @@ compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+android-test = { id = "com.android.test", version.ref = "agp" }
 # NOTE: org.jetbrains.kotlin.android must NOT be applied — AGP 9 has built-in Kotlin
 # support and fails the build if it is present. This is for JVM-only modules.
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

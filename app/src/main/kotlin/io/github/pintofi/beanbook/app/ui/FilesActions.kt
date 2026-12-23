@@ -3,42 +3,48 @@ package io.github.pintofi.beanbook.app.ui
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SwapVert
-import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingActionButtonMenu
+import androidx.compose.material3.FloatingActionButtonMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,8 +54,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
@@ -57,11 +70,11 @@ import io.github.pintofi.beanbook.app.engine.FileProblem
 import io.github.pintofi.beanbook.app.engine.FileProblemNotice
 import io.github.pintofi.beanbook.core.data.FileSort
 import io.github.pintofi.beanbook.core.data.FileTrash
+import io.github.pintofi.beanbook.core.data.FolderEntry
+import io.github.pintofi.beanbook.core.data.SearchResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import io.github.pintofi.beanbook.core.data.FolderEntry
-import io.github.pintofi.beanbook.core.data.SearchResult
 
 /** What the folder browser can do to the files it lists, and what it knows about the trash. */
 class FilesActions(
@@ -91,15 +104,13 @@ class FilesActions(
 
 private enum class NameFor { FILE, FOLDER }
 
-/** New file, New folder and Trash, acting on the folder shown. */
+/** Sort, search and Trash for the folder shown. */
 @Composable
 internal fun FilesToolbar(
-    path: String,
     actions: FilesActions,
     onOpenTrash: () -> Unit,
     onOpenSearch: () -> Unit,
 ) {
-    var naming by rememberSaveable { mutableStateOf<NameFor?>(null) }
     var sorting by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
@@ -110,11 +121,50 @@ internal fun FilesToolbar(
             SortMenu(sorting, actions.sort, actions.onSort) { sorting = false }
         }
         ToolbarIcon(Icons.Outlined.Search, R.string.files_search, onOpenSearch)
-        ToolbarIcon(Icons.Outlined.NoteAdd, R.string.files_new_file) { naming = NameFor.FILE }
-        ToolbarIcon(Icons.Outlined.CreateNewFolder, R.string.files_new_folder) { naming = NameFor.FOLDER }
         ToolbarIcon(Icons.Outlined.DeleteOutline, R.string.files_trash, onOpenTrash)
     }
     HorizontalDivider()
+}
+
+/** The add button of the folder shown: it opens into New file and New folder. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun NewInFolderMenu(path: String, actions: FilesActions, modifier: Modifier = Modifier) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var naming by rememberSaveable { mutableStateOf<NameFor?>(null) }
+    androidx.activity.compose.BackHandler(enabled = open) { open = false }
+    val add = stringResource(R.string.files_add)
+    FloatingActionButtonMenu(
+        expanded = open,
+        modifier = modifier,
+        button = {
+            ToggleFloatingActionButton(
+                checked = open,
+                onCheckedChange = { open = it },
+                modifier = Modifier.semantics { contentDescription = add },
+            ) {
+                Icon(
+                    if (open) Icons.Filled.Close else Icons.Filled.Add,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.run { if (open) onPrimary else onPrimaryContainer },
+                )
+            }
+        },
+    ) {
+        listOf(
+            Triple(NameFor.FILE, R.string.files_new_file, Icons.Outlined.NoteAdd),
+            Triple(NameFor.FOLDER, R.string.files_new_folder, Icons.Outlined.CreateNewFolder),
+        ).forEach { (kind, label, icon) ->
+            FloatingActionButtonMenuItem(
+                onClick = {
+                    open = false
+                    naming = kind
+                },
+                icon = { Icon(icon, contentDescription = null) },
+                text = { Text(stringResource(label)) },
+            )
+        }
+    }
     naming?.let { kind ->
         NameDialog(
             title = stringResource(if (kind == NameFor.FILE) R.string.files_new_file else R.string.files_new_folder),
@@ -128,7 +178,10 @@ internal fun FilesToolbar(
 
 @Composable
 private fun ToolbarIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, onClick: () -> Unit) {
-    IconButton(onClick = onClick) { Icon(icon, contentDescription = stringResource(label)) }
+    IconButton(
+        onClick = onClick,
+        shapes = IconButtonDefaults.shapes(),
+    ) { Icon(icon, contentDescription = stringResource(label)) }
 }
 
 @Composable
@@ -158,85 +211,46 @@ private fun NameDialog(
                     onDismiss()
                     onDone(name)
                 },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(action) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
 /** The three-dot menu on a row: Delete, asked about first. */
 @Composable
 internal fun RowMenu(row: FolderRow, actions: FilesActions) {
-    var open by rememberSaveable { mutableStateOf(false) }
     var confirming by rememberSaveable { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
     var transferring by rememberSaveable { mutableStateOf(false) }
     var running by rememberSaveable { mutableStateOf(false) }
     val entry = row.entry
-    Row {
-        IconButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.files_actions_for, entry.name))
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            if (!entry.isFolder) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.files_share)) },
-                    onClick = {
-                        open = false
-                        actions.onShare(row)
-                    },
-                )
-                if (row.canInclude()) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.files_include)) },
-                        onClick = {
-                            open = false
-                            actions.onInclude(row)
-                        },
-                    )
-                }
-                if (entry.name.endsWith(".py", ignoreCase = true)) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.files_run_script)) },
-                        onClick = {
-                            open = false
-                            running = true
-                        },
-                    )
-                }
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.files_rename)) },
-                    onClick = {
-                        open = false
-                        renaming = true
-                    },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.files_move_or_copy)) },
-                    onClick = {
-                        open = false
-                        transferring = true
-                    },
-                )
-            }
+    val share = stringResource(R.string.files_share)
+    val include = stringResource(R.string.files_include)
+    val runScript = stringResource(R.string.files_run_script)
+    val rename = stringResource(R.string.files_rename)
+    val moveOrCopy = stringResource(R.string.files_move_or_copy)
+    val moveOrRename = stringResource(R.string.files_move_or_rename)
+    val delete = stringResource(R.string.delete)
+    OverflowMenu(
+        stringResource(R.string.files_actions_for, entry.name),
+        buildList {
             if (entry.isFolder) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.files_move_or_rename)) },
-                    onClick = {
-                        open = false
-                        transferring = true
-                    },
-                )
+                add(MenuAction(moveOrRename) { transferring = true })
+            } else {
+                add(MenuAction(share) { actions.onShare(row) })
+                if (row.canInclude()) add(MenuAction(include) { actions.onInclude(row) })
+                if (entry.name.endsWith(".py", ignoreCase = true)) add(MenuAction(runScript) { running = true })
+                add(MenuAction(rename) { renaming = true })
+                add(MenuAction(moveOrCopy) { transferring = true })
             }
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.delete)) },
-                onClick = {
-                    open = false
-                    confirming = true
-                },
-            )
-        }
-    }
+            add(MenuAction(delete, removes = true) { confirming = true })
+        },
+    )
     if (renaming) {
         NameDialog(
             title = stringResource(R.string.files_rename_title, entry.name),
@@ -258,9 +272,16 @@ internal fun RowMenu(row: FolderRow, actions: FilesActions) {
                 Button(onClick = {
                     running = false
                     actions.onRun(row)
-                }) { Text(stringResource(R.string.files_run_action)) }
+                },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(stringResource(R.string.files_run_action))
+                }
             },
-            dismissButton = { OutlinedButton(onClick = { running = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { OutlinedButton(
+                onClick = { running = false },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.cancel)) } },
         )
     }
     if (confirming) {
@@ -332,6 +353,7 @@ private fun TransferDialog(row: FolderRow, actions: FilesActions, onDismiss: () 
                             onDismiss()
                             actions.onTransfer(row, to, name, true)
                         },
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.files_copy)) }
                 }
                 Button(
@@ -343,10 +365,14 @@ private fun TransferDialog(row: FolderRow, actions: FilesActions, onDismiss: () 
                             actions.onTransfer(row, to, name, false)
                         }
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.files_move)) }
             }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -394,7 +420,10 @@ internal fun TrashList(actions: FilesActions, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodyMedium,
             )
         } else {
-            OutlinedButton(onClick = { emptying = true }, modifier = Modifier.padding(horizontal = 16.dp)) {
+            OutlinedButton(
+                onClick = { emptying = true }, modifier = Modifier.padding(horizontal = 16.dp),
+                shapes = ButtonDefaults.shapes(),
+            ) {
                 Text(stringResource(R.string.files_empty_trash))
             }
         }
@@ -415,8 +444,11 @@ internal fun TrashList(actions: FilesActions, modifier: Modifier = Modifier) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Button(onClick = { actions.onRestore(item) }) { Text(stringResource(R.string.restore)) }
-                        OutlinedButton(onClick = { actions.onDeleteForever(item) }) {
+                        Button(
+                            onClick = { actions.onRestore(item) },
+                            shapes = ButtonDefaults.shapes(),
+                        ) { Text(stringResource(R.string.restore)) }
+                        OutlinedButton(onClick = { actions.onDeleteForever(item) }, shapes = ButtonDefaults.shapes()) {
                             Text(stringResource(R.string.files_delete_forever))
                         }
                     }
@@ -504,29 +536,39 @@ internal fun SearchResults(actions: FilesActions, modifier: Modifier = Modifier)
 /** Name, date or size as a choice of one; reverse and folders first as boxes. */
 @Composable
 private fun SortMenu(open: Boolean, sort: FileSort, onSort: (FileSort) -> Unit, onDismiss: () -> Unit) {
-    DropdownMenu(expanded = open, onDismissRequest = onDismiss) {
-        listOf(
-            FileSort.Key.NAME to R.string.files_sort_name,
-            FileSort.Key.DATE to R.string.files_sort_date,
-            FileSort.Key.SIZE to R.string.files_sort_size,
-        ).forEach { (key, label) ->
-            SortItem(stringResource(label), sort.key == key, radio = true) { onSort(sort.copy(key = key)) }
+    val keys = listOf(
+        FileSort.Key.NAME to R.string.files_sort_name,
+        FileSort.Key.DATE to R.string.files_sort_date,
+        FileSort.Key.SIZE to R.string.files_sort_size,
+    )
+    DropdownMenuPopup(expanded = open, onDismissRequest = onDismiss) {
+        DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 2)) {
+            keys.forEachIndexed { at, (key, label) ->
+                SortItem(stringResource(label), sort.key == key, radio = true, menuItemShape(at, keys.size)) {
+                    onSort(sort.copy(key = key))
+                }
+            }
         }
-        HorizontalDivider()
-        SortItem(stringResource(R.string.files_sort_reverse), sort.reverse, radio = false) {
-            onSort(sort.copy(reverse = !sort.reverse))
-        }
-        SortItem(stringResource(R.string.files_sort_folders_first), sort.foldersFirst, radio = false) {
-            onSort(sort.copy(foldersFirst = !sort.foldersFirst))
+        Spacer(Modifier.height(MenuDefaults.GroupSpacing))
+        DropdownMenuGroup(shapes = MenuDefaults.groupShape(1, 2)) {
+            val reverse = stringResource(R.string.files_sort_reverse)
+            SortItem(reverse, sort.reverse, radio = false, menuItemShape(0, 2)) {
+                onSort(sort.copy(reverse = !sort.reverse))
+            }
+            val folders = stringResource(R.string.files_sort_folders_first)
+            SortItem(folders, sort.foldersFirst, radio = false, menuItemShape(1, 2)) {
+                onSort(sort.copy(foldersFirst = !sort.foldersFirst))
+            }
         }
     }
 }
 
 @Composable
-private fun SortItem(text: String, on: Boolean, radio: Boolean, onClick: () -> Unit) {
+private fun SortItem(text: String, on: Boolean, radio: Boolean, shape: Shape, onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text(text) },
         onClick = onClick,
+        text = { Text(text) },
+        shape = shape,
         // The box or dot has no click of its own, so the row says what it is and whether it is on.
         modifier = Modifier.semantics(mergeDescendants = true) {
             if (radio) {

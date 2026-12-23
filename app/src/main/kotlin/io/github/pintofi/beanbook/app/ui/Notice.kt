@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -107,6 +108,9 @@ fun ErrorDialog(message: String?, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.error_dialog_title)) },
         text = { MessageBox(message, kind = NoticeKind.ERROR) },
-        confirmButton = { Button(onClick = onDismiss) { Text(stringResource(R.string.close)) } },
+        confirmButton = { Button(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.close)) } },
     )
 }

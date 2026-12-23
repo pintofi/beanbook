@@ -6,7 +6,7 @@
 
 1. Open **More, Scripts** and choose a script file.
 2. Tap **Run**. Whatever the script prints appears below.
-3. Tap **Cancel** to stop it. A script stuck inside one call finishes that call first.
+3. Tap **Stop** to stop it. A script stuck inside one call finishes that call first.
 
 The script is given the ledger's path in `ledger_path` and runs in the folder of your main file, so a relative path names a file beside your ledger. Beanbook keeps a copy of each script you run under **Your scripts**, so you do not have to find the file again. Removing it deletes that copy, not the file you picked.
 

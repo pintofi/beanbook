@@ -1,67 +1,73 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material3.HorizontalFloatingToolbar
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.SelectAll
+import androidx.compose.material.icons.filled.Deselect
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.ui.theme.Measure
+import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 import io.github.pintofi.beanbook.core.data.LogLevel
 import io.github.pintofi.beanbook.core.data.LogLine
 import io.github.pintofi.beanbook.core.data.idsBetween
 import io.github.pintofi.beanbook.core.data.joinSelected
 import io.github.pintofi.beanbook.core.data.parseLogLines
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import io.github.pintofi.beanbook.app.ui.theme.Measure
-import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 
 /**
  * What the app has been doing, for somebody trying to say what went wrong.
@@ -132,7 +138,8 @@ fun DiagnosticsScreen(
             start = Measure.gutter,
             end = Measure.gutter,
             top = Measure.snug,
-            bottom = Measure.section,
+            // Room for the selection toolbar to float below the last line.
+            bottom = if (selecting) Measure.actionClearance else Measure.section,
         ),
     ) {
         item(key = "head") {
@@ -150,15 +157,22 @@ fun DiagnosticsScreen(
                     val shareCd = stringResource(R.string.share_report_cd)
                     val copyCd = stringResource(R.string.copy_report_cd)
                     val clearCd = stringResource(R.string.clear_log_cd)
-                    Button(onClick = onShare, modifier = Modifier.semantics { contentDescription = shareCd }) {
+                    Button(
+                        onClick = onShare, modifier = Modifier.semantics { contentDescription = shareCd },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
                         Text(stringResource(R.string.share_report))
                     }
-                    OutlinedButton(onClick = onCopy, modifier = Modifier.semantics { contentDescription = copyCd }) {
+                    OutlinedButton(
+                        onClick = onCopy, modifier = Modifier.semantics { contentDescription = copyCd },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
                         Text(stringResource(R.string.copy_all))
                     }
                     OutlinedButton(
                         onClick = { confirmingClear = true },
                         modifier = Modifier.semantics { contentDescription = clearCd },
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.clear)) }
                 }
                 if (!system) {
@@ -170,21 +184,15 @@ fun DiagnosticsScreen(
                     }
                 }
                 message?.let { StatusLine(it) }
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    listOf(false, true).forEachIndexed { i, isSystem ->
-                        SegmentedButton(
-                            selected = system == isSystem,
-                            onClick = { system = isSystem; expanded = emptySet() },
-                            shape = SegmentedButtonDefaults.itemShape(i, 2),
-                        ) {
-                            Text(
-                                stringResource(
-                                    if (isSystem) R.string.diagnostics_system else R.string.diagnostics_app,
-                                ),
-                            )
-                        }
-                    }
-                }
+                val appLog = stringResource(R.string.diagnostics_app)
+                val systemLog = stringResource(R.string.diagnostics_system)
+                ConnectedChoiceRow(
+                    options = listOf(false, true),
+                    selected = system,
+                    onSelect = { system = it; expanded = emptySet() },
+                    label = { if (it) systemLog else appLog },
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -197,6 +205,7 @@ fun DiagnosticsScreen(
                             IconButton(
                                 onClick = { query = "" },
                                 modifier = Modifier.semantics { contentDescription = clearSearch },
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(Icons.Filled.Close, null)
                             }
@@ -243,18 +252,6 @@ fun DiagnosticsScreen(
                 }
             }
         }
-        if (selecting) {
-            stickyHeader(key = "selection") {
-                SelectionBar(
-                    count = selected.size,
-                    allSelected = shown.isNotEmpty() && shown.all { it.id in selected },
-                    onSelectAll = { selected = shown.map { it.id }.toSet() },
-                    onDeselect = { selected = emptySet(); anchor = null },
-                    onCopy = { onCopyLines(joinSelected(lines, selected)) },
-                    onShare = { onShareText(joinSelected(lines, selected)) },
-                )
-            }
-        }
         // Each entry keeps its own row, with a hairline between (device audit 2026-10-10: lines that scrolled
         // sideways were cut at the edge and nothing said they went further).
         items(shown, key = { it.id }, contentType = { it.level }) { line ->
@@ -285,7 +282,17 @@ fun DiagnosticsScreen(
             LedgerHairline()
         }
     }
-    if (listState.firstVisibleItemIndex > 1) {
+    if (selecting) {
+        SelectionBar(
+            count = selected.size,
+            allSelected = shown.isNotEmpty() && shown.all { it.id in selected },
+            onSelectAll = { selected = shown.map { it.id }.toSet() },
+            onDeselect = { selected = emptySet(); anchor = null },
+            onCopy = { onCopyLines(joinSelected(lines, selected)) },
+            onShare = { onShareText(joinSelected(lines, selected)) },
+            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Measure.gap),
+        )
+    } else if (listState.firstVisibleItemIndex > 1) {
         val cd = stringResource(R.string.diagnostics_newest_cd)
         SmallFloatingActionButton(
             onClick = { scope.launch { listState.animateScrollToItem(0) } },
@@ -318,7 +325,10 @@ fun DiagnosticsScreen(
                 ) { Text(stringResource(R.string.clear_it)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { confirmingClear = false }) { Text(stringResource(R.string.keep_it)) }
+                OutlinedButton(
+                    onClick = { confirmingClear = false },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.keep_it)) }
             },
         )
     }
@@ -354,6 +364,7 @@ private fun LevelChips(lines: List<LogLine>, hidden: List<String>, onChange: (Li
                     null
                 },
                 modifier = Modifier.semantics { contentDescription = cd },
+                shapes = FilterChipDefaults.shapes(),
             )
         }
     }
@@ -365,8 +376,8 @@ private fun describeSize(bytes: Long): String =
     if (bytes < 1024) stringResource(R.string.diagnostics_size_bytes, bytes.toInt())
     else stringResource(R.string.diagnostics_size_kb, (bytes / 1024).toInt())
 
-/** Pinned above the rows while some are selected: how many, and what can be done with them. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+/** What can be done with the picked lines, floating over the foot of the log. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SelectionBar(
     count: Int,
@@ -375,36 +386,47 @@ private fun SelectionBar(
     onDeselect: () -> Unit,
     onCopy: () -> Unit,
     onShare: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    androidx.compose.material3.Surface(
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.fillMaxWidth().padding(vertical = Measure.snug),
+    val selectedCount = pluralStringResource(R.plurals.diagnostics_selected, count, count)
+    // At large text only the number fits between the buttons; it is still announced in words.
+    val roomForWords = LocalDensity.current.fontScale <= TOOLBAR_WORDS_FONT_SCALE
+    HorizontalFloatingToolbar(
+        expanded = true,
+        colors = FloatingToolbarDefaults.vibrantFloatingToolbarColors(),
+        modifier = modifier,
     ) {
-        androidx.compose.foundation.layout.FlowRow(
-            modifier = Modifier.padding(horizontal = Measure.tight, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                pluralStringResource(R.plurals.diagnostics_selected, count, count),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.semantics { heading() },
-            )
-            OutlinedButton(onClick = if (allSelected) onDeselect else onSelectAll) {
-                Text(
-                    stringResource(
-                        if (allSelected) R.string.diagnostics_deselect else R.string.diagnostics_select_all,
-                    ),
-                )
-            }
-            Button(onClick = onCopy) { Text(stringResource(R.string.diagnostics_copy_selected)) }
-            Button(onClick = onShare) { Text(stringResource(R.string.diagnostics_share_selected)) }
-            OutlinedButton(onClick = onDeselect) { Text(stringResource(R.string.diagnostics_selection_done)) }
+        ToolbarAction(R.string.diagnostics_selection_done, Icons.Filled.Close, onDeselect)
+        Text(
+            if (roomForWords) selectedCount else count.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = 8.dp)
+                .semantics {
+                    contentDescription = selectedCount
+                    liveRegion = LiveRegionMode.Polite
+                },
+        )
+        if (allSelected) {
+            ToolbarAction(R.string.diagnostics_deselect, Icons.Filled.Deselect, onDeselect)
+        } else {
+            ToolbarAction(R.string.diagnostics_select_all, Icons.Filled.SelectAll, onSelectAll)
         }
+        ToolbarAction(R.string.diagnostics_copy_selected, Icons.Filled.ContentCopy, onCopy)
+        ToolbarAction(R.string.diagnostics_share_selected, Icons.Filled.Share, onShare)
     }
 }
+
+@Composable
+private fun ToolbarAction(label: Int, icon: ImageVector, onClick: () -> Unit) {
+    val describe = stringResource(label)
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.semantics { contentDescription = describe },
+        shapes = IconButtonDefaults.shapes(),
+    ) { Icon(icon, contentDescription = null) }
+}
+
+private const val TOOLBAR_WORDS_FONT_SCALE = 1.3f
 
 /** What the log holds right now: the lines to show, and what they cost on the device. */
 data class DiagnosticsRecord(val lines: List<String>, val sizeBytes: Long)

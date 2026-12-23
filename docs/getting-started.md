@@ -35,7 +35,7 @@ A launcher shortcut, a Quick Settings tile and Android's Share sheet each open a
 2. If that file links to others, Android asks you to allow the folder that holds it, for this import only. If you
    would rather not, the file comes in on its own and the links it could not follow are listed.
 3. Beanbook follows what the file links to (its `include` lines, `document` links and `option "documents"` folder,
-   and the like) and shows you the list of files it would bring, as they are, with their names and folders.
+   and the like) and shows you, in a sheet, the files it would bring, as they are, with their names and folders.
 4. Tap **Import**, or **Cancel**. Nothing is copied until you tap Import, and nothing else in your folder is read,
    listed or changed. Your main file keeps its own name and place.
 

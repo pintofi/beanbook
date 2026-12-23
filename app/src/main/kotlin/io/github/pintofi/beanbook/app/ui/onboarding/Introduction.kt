@@ -1,12 +1,9 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,59 +16,83 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.Highlight
 import io.github.pintofi.beanbook.app.ui.LedgerHairline
 import io.github.pintofi.beanbook.app.ui.RuledColumn
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
+import io.github.pintofi.beanbook.app.ui.theme.rememberAnimationsEnabled
+import kotlin.math.abs
+import kotlinx.coroutines.launch
 
 /** The three pages on double-entry and plain-text accounting, before (or apart from) setting a ledger up. */
 internal enum class IntroPage { DOUBLE_ENTRY, PLAIN_TEXT, FIRST_LEDGER }
 
 /**
- * One page of the introduction. It sits between the welcome page and the ways to add a ledger, and can be
- * reopened from About.
+ * The pages of the introduction, turned by a finger or by Next and Back. They sit between the welcome page and
+ * the ways to add a ledger, and can be reopened from About.
  *
  * Plain on purpose, like the welcome page: a heading, a few facts hung off the ledger's rule, and one small
  * drawing. Each fact is something the app really does, and none of it is needed to use the app. [onSkip] is
- * shown when the page is part of setup, so a person who already keeps a Beancount ledger is one tap from
- * the ways to add one and never has to read it.
+ * offered when the pages are part of setup, so a person who already keeps a Beancount ledger is one tap from
+ * the ways to add one and never has to read it. Only the page's own content slides; the buttons stay put.
  */
 @Composable
-internal fun IntroductionPage(
-    page: IntroPage,
-    primaryLabel: String,
-    onPrimary: () -> Unit,
-    onBack: () -> Unit,
+internal fun IntroductionPages(
+    lastLabel: String,
+    onDone: () -> Unit,
+    onLeave: () -> Unit,
     modifier: Modifier = Modifier,
     skipLabel: String? = null,
     onSkip: () -> Unit = {},
 ) {
+    val pages = IntroPage.entries
+    val pager = rememberPagerState { pages.size }
+    val scope = rememberCoroutineScope()
+    val animate = rememberAnimationsEnabled()
+    val page = pager.currentPage
+    val go: (Int) -> Unit = { target ->
+        scope.launch { if (animate) pager.animateScrollToPage(target) else pager.scrollToPage(target) }
+    }
+    val onBack: () -> Unit = { if (page > 0) go(page - 1) else onLeave() }
+    val onPrimary: () -> Unit = { if (page < pages.lastIndex) go(page + 1) else onDone() }
+    val primaryLabel = if (page < pages.lastIndex) stringResource(R.string.tour_next) else lastLabel
+    val progress = stringResource(R.string.tour_progress, page + 1, pages.size)
     BackHandler(onBack = onBack)
     Scaffold(
         modifier = modifier,
@@ -86,50 +107,87 @@ internal fun IntroductionPage(
             )
         },
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .readableMeasureCentred()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            Row(
+                modifier = Modifier
+                    .readableMeasureCentred()
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 IconButton(
                     onClick = onBack,
                     modifier = Modifier.semantics { contentDescription = "Back" },
+                    shapes = IconButtonDefaults.shapes(),
                 ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
+                PageMarks(pages.size, { pager.currentPage + pager.currentPageOffsetFraction })
                 Spacer(Modifier.weight(1f))
                 if (skipLabel != null) {
                     OutlinedButton(
                         onClick = onSkip,
                         modifier = Modifier.semantics { contentDescription = skipLabel },
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(skipLabel) }
                 }
             }
-            when (page) {
-                IntroPage.DOUBLE_ENTRY -> DoubleEntryContent()
-                IntroPage.PLAIN_TEXT -> PlainTextContent()
-                IntroPage.FIRST_LEDGER -> FirstLedgerContent()
+            HorizontalPager(
+                state = pager,
+                modifier = Modifier.weight(1f).semantics { stateDescription = progress },
+            ) { index ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .readableMeasureCentred()
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    when (pages[index]) {
+                        IntroPage.DOUBLE_ENTRY -> DoubleEntryContent()
+                        IntroPage.PLAIN_TEXT -> PlainTextContent()
+                        IntroPage.FIRST_LEDGER -> FirstLedgerContent()
+                    }
+                    Spacer(Modifier.padding(bottom = 56.dp))
+                }
             }
-            Spacer(Modifier.padding(bottom = 56.dp))
         }
     }
 }
 
+/**
+ * One mark a page, the mark of the page being read stretched. The stretch passes from mark to mark with the
+ * finger: [position] is read only while drawing. The pager says the page in words.
+ */
+@Composable
+private fun PageMarks(count: Int, position: () -> Float) {
+    val here = MaterialTheme.colorScheme.primary
+    val rest = MaterialTheme.colorScheme.outlineVariant
+    val width = MARK_LONG + (MARK + MARK_GAP) * (count - 1)
+    Canvas(Modifier.size(width = width, height = MARK)) {
+        val now = position()
+        var x = 0f
+        repeat(count) { index ->
+            val near = (1f - abs(now - index)).coerceIn(0f, 1f)
+            val long = MARK.toPx() + (MARK_LONG - MARK).toPx() * near
+            drawRoundRect(
+                color = lerp(rest, here, near),
+                topLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - x - long else x, 0f),
+                size = Size(long, size.height),
+                cornerRadius = CornerRadius(size.height / 2),
+            )
+            x += long + MARK_GAP.toPx()
+        }
+    }
+}
+
+private val MARK = 8.dp
+private val MARK_LONG = 28.dp
+private val MARK_GAP = 6.dp
+
 /** The pages on their own, for About: Next to the end, Done on the last, Back one page or out. */
 @Composable
 internal fun IntroductionView(onClose: () -> Unit, modifier: Modifier = Modifier) {
-    var page by rememberSaveable { mutableIntStateOf(0) }
-    val pages = IntroPage.entries
-    IntroductionPage(
-        pages[page],
-        if (page == pages.lastIndex) "Done" else "Next",
-        onPrimary = { if (page == pages.lastIndex) onClose() else page++ },
-        onBack = { if (page == 0) onClose() else page-- },
-        modifier = modifier,
-    )
+    IntroductionPages(stringResource(R.string.done), onDone = onClose, onLeave = onClose, modifier = modifier)
 }
 
 @Composable
@@ -273,6 +331,7 @@ private fun ReadMore(label: String, url: String) {
     OutlinedButton(
         onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } },
         modifier = Modifier.semantics { contentDescription = label },
+        shapes = ButtonDefaults.shapes(),
     ) { Text(label) }
 }
 

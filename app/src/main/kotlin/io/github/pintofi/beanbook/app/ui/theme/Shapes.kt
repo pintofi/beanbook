@@ -5,6 +5,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Shapes
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
@@ -25,11 +26,11 @@ internal val BeancountShapes = Shapes(
     // Text fields, menus and snackbars take this slot. It was 4dp, so every field in the app
     // was squarer than the buttons and segments beside it; at the control radius a form reads
     // as one set of controls.
-    extraSmall = RoundedCornerShape(10.dp),
+    extraSmall = RoundedCornerShape(16.dp),
     // Fields and controls. Enough radius to read as touchable, not enough to read as a pill.
-    small = RoundedCornerShape(10.dp),
+    small = RoundedCornerShape(16.dp),
     // Notices and cards: the page interrupting itself.
-    medium = RoundedCornerShape(14.dp),
+    medium = RoundedCornerShape(20.dp),
     // Menus and the larger containers inside a dialog.
     large = RoundedCornerShape(20.dp),
     // Dialogs and sheets. Material takes both from this slot, so the two share a radius
@@ -59,10 +60,10 @@ object BeanbookShape {
      * needs a corner-based shape to derive the ends of a row from, and a control that is a
      * pill at the ends and square in the middle is the default this design is replacing.
      */
-    val control: RoundedCornerShape = RoundedCornerShape(10.dp)
+    val control: RoundedCornerShape = RoundedCornerShape(16.dp)
 
     /** A notice: the app saying something about the ledger. */
-    val notice: Shape = RoundedCornerShape(14.dp)
+    val notice: Shape = RoundedCornerShape(20.dp)
 
     /** A dialog. The same radius Material gives an `AlertDialog` from the theme. */
     val dialog: Shape = RoundedCornerShape(28.dp)
@@ -89,7 +90,7 @@ object BeanbookShape {
     val tile: Shape = RoundedCornerShape(8.dp)
 
     /** The same corner size the controls use, for building a partial shape. */
-    val controlCorner: CornerSize = CornerSize(10.dp)
+    val controlCorner: CornerSize = CornerSize(24.dp)
 
     /**
      * The tinted square an icon sits on at the start of a folio row: rounder than a stamp,
@@ -107,31 +108,20 @@ object BeanbookShape {
      * on a ledger page stays square.
      */
     object Folio {
-        private val outer = CornerSize(20.dp)
-        private val seam = CornerSize(4.dp)
+        private val outer = CornerSize(24.dp)
 
         /** A group of one row. */
         val single: RoundedCornerShape = RoundedCornerShape(outer)
-        val top: RoundedCornerShape = RoundedCornerShape(
-            topStart = outer,
-            topEnd = outer,
-            bottomStart = seam,
-            bottomEnd = seam,
-        )
-        val middle: RoundedCornerShape = RoundedCornerShape(seam)
-        val bottom: RoundedCornerShape = RoundedCornerShape(
-            topStart = seam,
-            topEnd = seam,
-            bottomStart = outer,
-            bottomEnd = outer,
-        )
 
-        /** The shape for the row at [index] of [count]. */
-        fun at(index: Int, count: Int): RoundedCornerShape = when {
-            count <= 1 -> single
-            index == 0 -> top
-            index == count - 1 -> bottom
-            else -> middle
+        /** The corners where two rows meet, at rest and while the row is pressed. */
+        val seam: Dp = 4.dp
+        val seamPressed: Dp = 16.dp
+
+        /** The shape for the row at [index] of [count], with [inner] corners where it meets another row. */
+        fun at(index: Int, count: Int, inner: Dp = seam): RoundedCornerShape {
+            val top = if (index == 0) outer else CornerSize(inner)
+            val bottom = if (index >= count - 1) outer else CornerSize(inner)
+            return RoundedCornerShape(topStart = top, topEnd = top, bottomEnd = bottom, bottomStart = bottom)
         }
     }
 
@@ -184,6 +174,6 @@ object BeanbookShape {
         )
 
         /** A chosen segment: a control in its own right. */
-        val chosen: RoundedCornerShape = control
+        val chosen: RoundedCornerShape = RoundedCornerShape(controlCorner)
     }
 }

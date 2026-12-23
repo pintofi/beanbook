@@ -3,16 +3,17 @@ package io.github.pintofi.beanbook.app.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.core.domain.AccountBalance
@@ -21,6 +22,7 @@ import io.github.pintofi.beanbook.core.domain.JournalEntry
 import io.github.pintofi.beanbook.core.domain.JournalPosting
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import java.math.BigDecimal
+import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -174,6 +176,20 @@ class InputFieldsTest {
 
         compose.onAllNodesWithText("Corner Coffee · Corner Coffee visit").assertCountEqualsZero()
         compose.onNodeWithText("City Garage · City Garage visit").assertIsDisplayed()
+    }
+
+    @Test fun homeSearchFindsAnEntryBehindItsIcon() {
+        var opened: JournalEntry? = null
+        compose.setContent { MaterialTheme { HomeSearch(snapshot, hideAmounts = false) { opened = it } } }
+
+        compose.onNodeWithContentDescription("Search entries by date, payee, description or account").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("garage")
+        compose.waitForIdle()
+
+        compose.onAllNodesWithText("Corner Coffee · Corner Coffee visit").assertCountEqualsZero()
+        compose.onNodeWithText("City Garage · City Garage visit").performClick()
+        compose.waitForIdle()
+        assertEquals("City Garage", opened?.payee)
     }
 
     @Test fun balancesHasEveryFilterInTheSheet() {

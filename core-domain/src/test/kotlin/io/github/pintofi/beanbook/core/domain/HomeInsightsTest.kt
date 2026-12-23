@@ -178,6 +178,7 @@ class HomeInsightsTest {
 
         assertEquals(1, items.size)
         assertEquals("1 error in this ledger", items.single().headline)
+        assertEquals("It is marked on its entry in the Journal.", items.single().detail)
         assertEquals(AttentionItem.Destination.JOURNAL, items.single().destination)
     }
 

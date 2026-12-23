@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +30,7 @@ fun AutoInstallSwitch(
     onChange: (Boolean) -> Unit,
 ) {
     var asking by remember { mutableStateOf(false) }
+    val haptics = rememberOutcomeHaptics()
     val context = androidx.compose.ui.platform.LocalContext.current
     val askBattery = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
@@ -42,6 +44,8 @@ fun AutoInstallSwitch(
                 checked = checked,
                 onCheckedChange = { if (it) asking = true else onChange(false) },
                 describe = "$title. $detail",
+                // Turning it on only asks; the tick is for Turn on.
+                tick = { !it },
             )
         }
     }
@@ -59,14 +63,19 @@ fun AutoInstallSwitch(
                 Button(
                     onClick = {
                         asking = false
+                        haptics.toggle(true)
                         onChange(true)
                         // Only after Turn on, and only where Android may still ask; a refusal changes nothing.
                         if (needsBattery) runCatching { askBattery.launch(BatteryExemption.request(context)) }
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.turn_on)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) }
+                OutlinedButton(
+                    onClick = { asking = false },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.cancel)) }
             },
         )
     }

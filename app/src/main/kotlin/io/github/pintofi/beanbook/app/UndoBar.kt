@@ -2,6 +2,16 @@ package io.github.pintofi.beanbook.app
 
 import androidx.compose.ui.res.stringResource
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -12,6 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalAccessibilityManager
@@ -21,9 +32,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.pintofi.beanbook.app.ui.LedgerReveal
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
+import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import io.github.pintofi.beanbook.app.ui.theme.Measure
+import io.github.pintofi.beanbook.app.ui.theme.MotionRole
 import io.github.pintofi.beanbook.app.undo.UndoController
 import kotlinx.coroutines.delay
 
@@ -37,7 +49,7 @@ import kotlinx.coroutines.delay
  * with an action -- longer while a screen reader is on -- and the offer stays good until then.
  *
  * The outcome of an undo is said once, politely, and then cleared. Both appear and leave through
- * [LedgerReveal], so with animations off they are simply there and then gone.
+ * [RisingBar], so with animations off they are simply there and then gone.
  */
 @Composable
 internal fun UndoBar(modifier: Modifier = Modifier) {
@@ -87,9 +99,9 @@ private fun UndoBar(undo: UndoController, onUndone: () -> Unit, modifier: Modifi
         modifier = modifier.padding(horizontal = Measure.gutter, vertical = Measure.snug),
         verticalArrangement = Arrangement.spacedBy(Measure.snug),
     ) {
-        LedgerReveal(visible = offer != null, label = stringResource(R.string.undooffer)) {
+        RisingBar(visible = offer != null, label = stringResource(R.string.undooffer)) {
             // Held while it leaves, so the words do not vanish a frame before the bar.
-            val shown = remember(offer) { offer } ?: return@LedgerReveal
+            val shown = lastOf(offer) ?: return@RisingBar
             val words = shown.what.replaceFirstChar { it.uppercase() } + "."
             Snackbar(
                 shape = BeanbookShape.notice,
@@ -108,8 +120,8 @@ private fun UndoBar(undo: UndoController, onUndone: () -> Unit, modifier: Modifi
                 Text(words, style = MaterialTheme.typography.bodyMedium)
             }
         }
-        LedgerReveal(visible = message != null && offer == null, label = stringResource(R.string.undomessage)) {
-            val shown = remember(message) { message }.orEmpty()
+        RisingBar(visible = message != null && offer == null, label = stringResource(R.string.undomessage)) {
+            val shown = lastOf(message).orEmpty()
             Snackbar(
                 shape = BeanbookShape.notice,
                 containerColor = MaterialTheme.colorScheme.inverseSurface,
@@ -120,6 +132,48 @@ private fun UndoBar(undo: UndoController, onUndone: () -> Unit, modifier: Modifi
             }
         }
     }
+}
+
+/** [value], or the last one there was once it is gone, for something still on its way out. */
+@Composable
+private fun <T : Any> lastOf(value: T?): T? {
+    val last = remember { mutableStateOf(value) }
+    if (value != null) last.value = value
+    return last.value
+}
+
+/**
+ * The bar coming up from the edge it sits on, on the control spring, and going back down.
+ *
+ * Its room opens beside the slide, on the calm spring, so the add button above is lifted by it rather than
+ * jumping. With animations off it is simply there and then gone.
+ */
+@Composable
+private fun RisingBar(
+    visible: Boolean,
+    label: String,
+    content: @Composable AnimatedVisibilityScope.() -> Unit,
+) {
+    val animate = LocalMotionEnabled.current
+    AnimatedVisibility(
+        visible = visible,
+        label = label,
+        enter = if (animate) {
+            slideInVertically(MotionRole.control()) { it } +
+                expandVertically(MotionRole.local(), clip = false) +
+                fadeIn(MotionRole.fade())
+        } else {
+            EnterTransition.None
+        },
+        exit = if (animate) {
+            slideOutVertically(MotionRole.local()) { it } +
+                shrinkVertically(MotionRole.local(), clip = false) +
+                fadeOut(MotionRole.fade())
+        } else {
+            ExitTransition.None
+        },
+        content = content,
+    )
 }
 
 /** How long the offer stays before the recommended adjustment: Material's long duration. */

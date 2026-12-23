@@ -1,9 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -12,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -19,13 +16,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -46,12 +42,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.documents.PageReviewActions
 import io.github.pintofi.beanbook.core.domain.CapturedPages
 import io.github.pintofi.beanbook.core.domain.PageEdit
@@ -99,7 +97,6 @@ fun PageReviewScreen(
     ) { latest.size }
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    var menu by remember { mutableStateOf(false) }
     var choosingSize by rememberSaveable { mutableStateOf(false) }
     var undo by remember { mutableStateOf<UndoOffer?>(null) }
     var cropping by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -199,6 +196,7 @@ fun PageReviewScreen(
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier.semantics { contentDescription = backLabel },
+                        shapes = IconButtonDefaults.shapes(),
                     ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
                 },
                 actions = {
@@ -206,32 +204,23 @@ fun PageReviewScreen(
                         onClick = { edit(PageEdit.Remove(shown), "Page ${shown + 1} removed.") },
                         enabled = !pages.isEmpty,
                         modifier = Modifier.semantics { contentDescription = "Remove page ${shown + 1}" },
+                        shapes = IconButtonDefaults.shapes(),
                     ) { Icon(Icons.Filled.Delete, contentDescription = null) }
                     // Moving a page is in words, in a menu, as well as by dragging on the strip: the
                     // arrows that used to sit under the page read as "next page".
-                    androidx.compose.foundation.layout.Box {
-                        IconButton(
-                            onClick = { menu = true },
-                            enabled = !pages.isEmpty,
-                            modifier = Modifier.semantics { contentDescription = "More actions for these pages" },
-                        ) { Icon(Icons.Filled.MoreVert, contentDescription = null) }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(
-                                text = { Text("Move page ${shown + 1} earlier") },
-                                enabled = shown > 0,
-                                onClick = { menu = false; edit(PageEdit.Move(shown, shown - 1)) },
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Move page ${shown + 1} later") },
-                                enabled = shown < pages.size - 1,
-                                onClick = { menu = false; edit(PageEdit.Move(shown, shown + 1)) },
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Page size: ${pages.pageSize.label()}") },
-                                onClick = { menu = false; choosingSize = true },
-                            )
-                        }
-                    }
+                    OverflowMenu(
+                        "More actions for these pages",
+                        listOf(
+                            MenuAction("Move page ${shown + 1} earlier", enabled = shown > 0) {
+                                edit(PageEdit.Move(shown, shown - 1))
+                            },
+                            MenuAction("Move page ${shown + 1} later", enabled = shown < pages.size - 1) {
+                                edit(PageEdit.Move(shown, shown + 1))
+                            },
+                            MenuAction("Page size: ${pages.pageSize.label()}") { choosingSize = true },
+                        ),
+                        enabled = !pages.isEmpty,
+                    )
                 },
             )
         },
@@ -288,11 +277,17 @@ private fun EmptyReview(onDone: () -> Unit, onAddPage: (() -> Unit)?) {
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         onAddPage?.let {
-            OutlinedButton(onClick = it, modifier = Modifier.padding(top = 16.dp)) { Text(
+            OutlinedButton(
+                onClick = it, modifier = Modifier.padding(top = 16.dp),
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(
                 stringResource(R.string.add_page),
             ) }
         }
-        Button(onClick = onDone, enabled = false, modifier = Modifier.padding(top = 16.dp)) {
+        Button(
+            onClick = onDone, enabled = false, modifier = Modifier.padding(top = 16.dp),
+            shapes = ButtonDefaults.shapes(),
+        ) {
             Text(stringResource(R.string.finish_with_0_pages))
         }
     }
@@ -339,9 +334,23 @@ private fun ReviewBody(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
-            onAddPage?.let { OutlinedButton(onClick = it) { Text(stringResource(R.string.add_page)) } }
-            Button(onClick = onDone) {
-                Text(if (pages.size == 1) "Finish with 1 page" else "Finish with ${pages.size} pages")
+            onAddPage?.let { OutlinedButton(
+                onClick = it,
+                modifier = Modifier.align(Alignment.CenterVertically),
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.add_page)) } }
+            // The page's main action, so it is Material's medium size; a minimum, so large text still fits.
+            val medium = ButtonDefaults.MediumContainerHeight
+            Button(
+                onClick = onDone,
+                modifier = Modifier.heightIn(min = medium),
+                shapes = ButtonDefaults.shapesFor(medium),
+                contentPadding = ButtonDefaults.contentPaddingFor(medium),
+            ) {
+                Text(
+                    if (pages.size == 1) "Finish with 1 page" else "Finish with ${pages.size} pages",
+                    style = ButtonDefaults.textStyleFor(medium),
+                )
             }
         }
     }

@@ -8,11 +8,15 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,10 +30,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.ui.BeanbookMark
 import io.github.pintofi.beanbook.app.ui.InBalanceStamp
+import io.github.pintofi.beanbook.app.ui.LedgerHairline
 import io.github.pintofi.beanbook.app.ui.RollingFigure
+import io.github.pintofi.beanbook.app.ui.RuledColumn
 import io.github.pintofi.beanbook.app.ui.theme.rememberAnimationsEnabled
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -70,29 +77,45 @@ internal fun WelcomeExample(modifier: Modifier = Modifier) {
         }
     }
     val mono = LedgerType.source.copy(color = MaterialTheme.colorScheme.onSurface)
-    Column(
+    Surface(
+        shape = MaterialTheme.shapes.extraLargeIncreased,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         modifier = modifier
             .fillMaxWidth()
             .semantics(mergeDescendants = true) {
                 contentDescription = "An example entry. A coffee for 4.50 leaves Cash and is filed under Food. " +
                     "The two sides add up to zero, so the books are in balance."
             },
-        verticalArrangement = Arrangement.spacedBy(Measure.tight),
     ) {
-        Text(
-            stringResource(R.string.a_ledger_is_a_list_of_entries_like_this),
-            style = MaterialTheme.typography.labelLarge,
-        )
-        // The same box the entry form shows under "Will be written as": the lines in the source face on the
-        // raised surface, so the example looks like the file it stands for.
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .padding(Measure.indent),
+            modifier = Modifier.padding(horizontal = Measure.indent, vertical = Measure.gutter),
+            verticalArrangement = Arrangement.spacedBy(Measure.gap),
         ) {
+            Text(
+                stringResource(R.string.a_ledger_is_a_list_of_entries_like_this),
+                style = MaterialTheme.typography.titleMediumEmphasized,
+            )
+            ExampleSheet(shown, animate, mono)
+        }
+    }
+}
+
+/** The paper inside the frame: the entry as the file has it, then the stamp. */
+@Composable
+private fun ExampleSheet(shown: Boolean, animate: Boolean, mono: TextStyle) {
+    // Square and ruled, like every page of the ledger; only the frame around it is round.
+    RuledColumn(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .padding(end = Measure.gap),
+    ) {
+        // The lines are in the source face, as the entry form shows them under "Will be written as".
+        Column(modifier = Modifier.padding(vertical = Measure.gap)) {
             Text("2026-10-21 * \"Coffee\"", style = mono)
-            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            // An amount moves under its account at large text, instead of being squeezed out.
+            FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Text("  Expenses:Food", style = mono)
                 RollingFigure(
                     text = if (shown) "4.50 USD" else "0.00 USD",
@@ -100,22 +123,29 @@ internal fun WelcomeExample(modifier: Modifier = Modifier) {
                     rollInFrom = if (animate) "0.00 USD" else null,
                 )
             }
-            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            FlowRow(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                 Text("  Assets:Cash", style = mono)
                 Text(stringResource(R.string.s_4_50_usd), style = mono)
             }
         }
+        LedgerHairline()
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Measure.gap),
-            modifier = Modifier.padding(top = Measure.snug),
+            modifier = Modifier.padding(vertical = Measure.gap),
         ) {
-            if (shown) InBalanceStamp(modifier = Modifier.clearAndSetSemantics { })
             Text(
                 "What leaves one account arrives in another, so every entry adds up to zero.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
             )
+            // Its room is kept from the start, so nothing moves when it lands.
+            Box(Modifier.size(STAMP)) {
+                if (shown) InBalanceStamp(modifier = Modifier.clearAndSetSemantics { }, size = STAMP)
+            }
         }
     }
 }
+
+private val STAMP = 72.dp

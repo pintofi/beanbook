@@ -2,13 +2,15 @@ package io.github.pintofi.beanbook.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,10 +55,13 @@ internal fun ShareRulesSection(
                     )
                     FolioBody {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { editing = index }) {
+                            OutlinedButton(onClick = { editing = index }, shapes = ButtonDefaults.shapes()) {
                                 Text(stringResource(R.string.share_rule_edit))
                             }
-                            OutlinedButton(onClick = { onChange(set.without(index)) }) {
+                            OutlinedButton(
+                                onClick = { onChange(set.without(index)) },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
                                 Text(stringResource(R.string.share_rule_delete))
                             }
                         }
@@ -108,47 +113,46 @@ internal fun RuleDialog(
     var account by rememberSaveable { mutableStateOf(start?.account.orEmpty()) }
     val cleanText = ShareRules.cleanText(text)
     val cleanAccount = ShareRules.cleanAccount(account)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (isNew) R.string.share_rule_add else R.string.share_rule_edit)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = text,
-                    onValueChange = { text = it },
-                    label = { Text(stringResource(R.string.share_rule_text_label)) },
-                    isError = text.isNotEmpty() && cleanText == null,
-                    supportingText = {
-                        if (text.isNotEmpty() && cleanText == null) {
-                            Text(stringResource(R.string.share_rule_text_problem, ShareRules.MAX_TEXT))
-                        }
-                    },
-                    singleLine = true,
-                )
-                SuggestingField(
-                    value = account,
-                    onValueChange = { account = it.filterNot(Char::isWhitespace) },
-                    label = stringResource(R.string.share_rule_account_label),
-                    suggestions = accounts,
-                    matcher = AccountSuggestions::matching,
-                )
-                if (account.isNotEmpty() && cleanAccount == null) {
-                    Text(
-                        stringResource(R.string.share_rule_account_problem),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-        },
-        confirmButton = {
+    FormSheet(
+        title = stringResource(if (isNew) R.string.share_rule_add else R.string.share_rule_edit),
+        dirty = text != start?.text.orEmpty() || account != start?.account.orEmpty(),
+        onDismiss = onDismiss,
+        cancel = stringResource(R.string.share_rule_cancel),
+        confirm = {
             Button(
                 enabled = cleanText != null && cleanAccount != null,
                 onClick = { onSave(ShareRule(cleanText!!, cleanAccount!!, start?.enabled ?: true)) },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.share_rule_save)) }
         },
-        dismissButton = {
-            OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.share_rule_cancel)) }
-        },
-    )
+    ) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = { text = it },
+            label = { Text(stringResource(R.string.share_rule_text_label)) },
+            isError = text.isNotEmpty() && cleanText == null,
+            supportingText = {
+                if (text.isNotEmpty() && cleanText == null) {
+                    Text(stringResource(R.string.share_rule_text_problem, ShareRules.MAX_TEXT))
+                }
+            },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        SuggestingField(
+            value = account,
+            onValueChange = { account = it.filterNot(Char::isWhitespace) },
+            label = stringResource(R.string.share_rule_account_label),
+            suggestions = accounts,
+            matcher = AccountSuggestions::matching,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (account.isNotEmpty() && cleanAccount == null) {
+            Text(
+                stringResource(R.string.share_rule_account_problem),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
 }

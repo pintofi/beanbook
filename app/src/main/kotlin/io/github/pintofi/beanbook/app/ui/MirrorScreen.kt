@@ -1,44 +1,43 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import io.github.pintofi.beanbook.app.mirror.MirrorHistoryEntry
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.mirror.MirrorHistoryEntry
 import io.github.pintofi.beanbook.app.mirror.MirrorStatus
-import io.github.pintofi.beanbook.core.data.MirrorAction
-import io.github.pintofi.beanbook.app.ui.theme.Measure
-import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
+import io.github.pintofi.beanbook.app.ui.theme.LedgerType
+import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Sync
+import io.github.pintofi.beanbook.core.data.MirrorAction
 
 /**
  * What the Mirror page and Home's conflict count need, handed down as one thing: the state, and what each button
@@ -137,6 +136,7 @@ fun MirrorScreen(
                     .fillMaxWidth()
                     .heightIn(min = 52.dp)
                     .semantics { contentDescription = "Mirror now" },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.mirror_now)) }
 
             message?.let {
@@ -226,12 +226,14 @@ private fun ConflictRow(
                 modifier = Modifier.semantics {
                     contentDescription = "Keep this device's version of ${conflict.path}"
                 },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(keepMineLabel(conflict.kind)) }
             OutlinedButton(
                 onClick = { onKeepTheirs(conflict.path) },
                 modifier = Modifier.semantics {
                     contentDescription = "Keep the folder's version of ${conflict.path}"
                 },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(keepTheirsLabel(conflict.kind)) }
         }
     }
@@ -283,15 +285,16 @@ private fun MirrorStatusCard(status: MirrorStatus) {
         is MirrorStatus.Failed -> "${status.reason}. Your ledger is unchanged."
     }
     val tone = when (status) {
-        is MirrorStatus.NeedsDecision, is MirrorStatus.Failed -> NoticeTone.PROBLEM
-        else -> NoticeTone.QUIET
+        is MirrorStatus.NeedsDecision -> FolioTone.ATTENTION
+        is MirrorStatus.Failed -> FolioTone.PROBLEM
+        else -> FolioTone.ACCENT
     }
 
-    Notice(
-        tone,
+    PageHero(
         modifier = Modifier.semantics {
             contentDescription = "Mirroring status: $headline. $detail"
         },
+        tone = tone,
     ) {
         // A pass changes what this says several times in a few seconds -- comparing, copying
         // 3 of 40, done -- and text that is replaced between frames reads as flicker. The
@@ -300,12 +303,7 @@ private fun MirrorStatusCard(status: MirrorStatus) {
             targetState = headline to detail,
             label = stringResource(R.string.mirrorstatus),
             move = { _, _ -> io.github.pintofi.beanbook.app.ui.Move.none },
-        ) { (shownHeadline, shownDetail) ->
-            Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
-                Text(shownHeadline, style = MaterialTheme.typography.titleSmall)
-                Text(shownDetail, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
+        ) { (shownHeadline, shownDetail) -> HeroWords(shownHeadline, shownDetail) }
         // A rule filling, in the app's own measure: a pass that is counting files fills it
         // by count, and one that is still comparing draws it without a figure to fill to.
         when (status) {
@@ -313,10 +311,11 @@ private fun MirrorStatusCard(status: MirrorStatus) {
                 progress = {
                     if (status.total <= 0) 0f else status.done.toFloat() / status.total
                 },
+                colour = LocalContentColor.current,
             )
 
             // Still, with animations off (LedgerProgressRule).
-            MirrorStatus.Comparing -> LedgerProgressRule()
+            MirrorStatus.Comparing -> LedgerProgressRule(colour = LocalContentColor.current)
 
             else -> Unit
         }
