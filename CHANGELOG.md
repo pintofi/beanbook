@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Saving on a large ledger is faster: the save check, the reload and Reports share one parse. ([#722])
 - The download is about 1 MB smaller: files the app never opens are left out. ([#715])
 - Wide screens show More beside the open page, Balances has its own search, and menus, breadcrumbs and Appearance are tidier. ([#711])
 - New entry starts with a large amount field, with rarer extras under More details; reminders, share rules and account details open as sheets. ([#711])
@@ -42,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A Mirror sync no longer overwrites or removes a file changed in your folder while it runs. ([#723])
 - On a right-to-left device, amounts and section rules are drawn in the right place. ([#721])
 - A plugin installed from a file is no longer left out as changed after its first use. ([#718])
 - Mirroring no longer carries a trashed ledger's folder over to a new ledger, or overwrites an edit made while a sync was bringing a file in. ([#714])
@@ -711,3 +713,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#715]: https://github.com/pintofi/beanbook/issues/715
 [#718]: https://github.com/pintofi/beanbook/issues/718
 [#721]: https://github.com/pintofi/beanbook/issues/721
+[#722]: https://github.com/pintofi/beanbook/issues/722
+[#723]: https://github.com/pintofi/beanbook/issues/723
