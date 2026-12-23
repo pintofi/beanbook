@@ -341,10 +341,7 @@ fun FolioCheckRow(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
     below: (@Composable ColumnScope.() -> Unit)? = null,
-    /** False for a change that only asks first, so nothing ticks for a switch that stays as it was. */
-    tick: (Boolean) -> Boolean = { true },
 ) {
-    val haptics = rememberOutcomeHaptics()
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -359,10 +356,7 @@ fun FolioCheckRow(
                         value = checked,
                         enabled = enabled,
                         role = Role.Checkbox,
-                        onValueChange = {
-                    if (tick(it)) haptics.toggle(it)
-                    onCheckedChange(it)
-                },
+                        onValueChange = onCheckedChange,
                     )
                     .semantics(mergeDescendants = true) { contentDescription = describe }
                     .heightIn(min = if (detail != null) 64.dp else Measure.rowMinHeight)
@@ -420,7 +414,10 @@ fun FolioSwitchRow(
     icon: ImageVector? = null,
     enabled: Boolean = true,
     describe: String = title,
+    /** False for a change that only asks first, so nothing ticks for a switch that stays as it was. */
+    tick: (Boolean) -> Boolean = { true },
 ) {
+    val haptics = rememberOutcomeHaptics()
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -428,7 +425,10 @@ fun FolioSwitchRow(
                 value = checked,
                 enabled = enabled,
                 role = Role.Switch,
-                onValueChange = onCheckedChange,
+                onValueChange = {
+                    if (tick(it)) haptics.toggle(it)
+                    onCheckedChange(it)
+                },
             )
             .semantics(mergeDescendants = true) { contentDescription = describe }
             .heightIn(min = if (detail != null) 64.dp else Measure.rowMinHeight)
