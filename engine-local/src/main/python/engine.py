@@ -133,7 +133,7 @@ def _start(ledger_path: str, token: str, poll_watcher: bool, plugin_dirs: str) -
     # the serving path had no reason to until now.
     importlib.invalidate_caches()
 
-    # Fava's loads read Beancount's pickle cache too; name it for these plugins.
+    # Fava 1.30.15 loads uncached; naming the cache still keeps any other load off another plugin set's.
     import plugins
 
     plugins.use_loader_cache(list(filter(None, plugin_dirs.split(","))))
@@ -144,6 +144,10 @@ def _start(ledger_path: str, token: str, poll_watcher: bool, plugin_dirs: str) -
     import source_saves
 
     source_saves.install()
+
+    import ledger
+
+    ledger.share_with_fava()
 
     from fava.application import create_app
 
@@ -230,6 +234,11 @@ def stop() -> str:
     extension_state.ready = False
     extension_state.starting = False
     extension_state.errors = {}
+
+    # A restarted engine parses again.
+    import ledger
+
+    ledger.drop_entry_cache()
 
     # Sharing serves the same Fava application, so it cannot outlive it.
     import sharing
