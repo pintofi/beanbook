@@ -213,38 +213,38 @@
         "overview": "The first screen: where the open ledger stands this month, and anything that needs attention.",
         "notes": [
           {
-            "x": 38.4,
+            "x": 42.5,
             "y": 8.6,
             "label": "Switch ledgers",
             "text": "The ledger you are in, its number of transactions and whether Beancount found errors. Tap to open another."
           },
           {
-            "x": 61.3,
+            "x": 44.1,
             "y": 20.6,
             "label": "Filters",
             "text": "Narrow what Home, the Journal and Balances add up by period, text, tags, amount or account."
           },
           {
-            "x": 64.9,
-            "y": 31.6,
+            "x": 73.8,
+            "y": 35.2,
             "label": "Totals from your entries",
             "text": "Net worth, income and expenses, worked out by Beancount and double-ruled like a closed column."
           },
           {
-            "x": 94.9,
-            "y": 43.2,
+            "x": 93.0,
+            "y": 48.3,
             "label": "Units, At cost or Market value",
             "text": "The same switch Fava has: the figures on Home, Balances and the widgets follow it."
           },
           {
             "x": 81.3,
-            "y": 62.3,
+            "y": 70.2,
             "label": "Where the money went",
             "text": "This month's spending by category, compared with the month before."
           },
           {
             "x": 97.6,
-            "y": 81.0,
+            "y": 81.8,
             "label": "Add an entry",
             "text": "Opens the entry form from any main screen."
           }
@@ -255,32 +255,32 @@
         "overview": "Every transaction in the ledger, newest first, with the accounts and amounts it moves.",
         "notes": [
           {
-            "x": 61.3,
-            "y": 19.0,
+            "x": 92.0,
+            "y": 20.1,
             "label": "Filters",
             "text": "Find transactions by period, text, tags, amount or account."
           },
           {
             "x": 94.9,
-            "y": 27.8,
+            "y": 29.1,
             "label": "Units, At cost or Market value",
             "text": "Show the amounts as held, at what they cost, or at market value."
           },
           {
             "x": 44.4,
-            "y": 36.6,
+            "y": 37.9,
             "label": "Errors, Pending, Other flags",
             "text": "Choose one to narrow the list to entries with errors, pending entries, or entries with another flag."
           },
           {
             "x": 63.1,
-            "y": 77.3,
+            "y": 83.4,
             "label": "Open an entry",
             "text": "Tap to see a transaction and clone, edit or delete it. Hold to select several."
           },
           {
             "x": 58.2,
-            "y": 80.2,
+            "y": 86.4,
             "label": "Linked receipts",
             "text": "A transaction with a document says so, and its page opens the file."
           }
@@ -291,32 +291,32 @@
         "overview": "A transaction opened from the Journal: everything about it, and what you can do with it.",
         "notes": [
           {
-            "x": 68.5,
-            "y": 20.8,
+            "x": 96.9,
+            "y": 21.5,
             "label": "The entry itself",
             "text": "Its flag, payee and description, and the date it happened."
           },
           {
             "x": 97.6,
-            "y": 33.9,
+            "y": 35.4,
             "label": "Postings",
             "text": "Each account the entry touches and the amount, as written in the file."
           },
           {
-            "x": 70.9,
-            "y": 51.1,
+            "x": 74.8,
+            "y": 52.6,
             "label": "Its receipt",
             "text": "A document filed against this entry. View it or share it from here."
           },
           {
             "x": 57.9,
-            "y": 62.0,
+            "y": 63.5,
             "label": "Where it lives",
             "text": "The file and line the entry is on, so you can find it in your own text."
           },
           {
-            "x": 42.6,
-            "y": 69.6,
+            "x": 51.9,
+            "y": 81.8,
             "label": "Clone, edit or delete",
             "text": "Clone starts a new entry from this one. Edit changes the file. Delete is in the menu, and can be undone."
           }
@@ -333,26 +333,26 @@
             "text": "Switch to other Beancount entries: balance checks, prices, notes, documents."
           },
           {
-            "x": 30.8,
-            "y": 36.2,
+            "x": 29.9,
+            "y": 49.6,
             "label": "Flag",
             "text": "Cleared, pending or another flag, as Beancount writes it."
           },
           {
             "x": 42.1,
-            "y": 53.9,
+            "y": 67.3,
             "label": "Reuse the last entry",
             "text": "Fills in the accounts used the last time for this payee."
           },
           {
-            "x": 48.6,
-            "y": 71.6,
+            "x": 22.9,
+            "y": 24.2,
             "label": "Amount first",
             "text": "The figure for the first posting, typed before anything else."
           },
           {
             "x": 97.6,
-            "y": 62.8,
+            "y": 72.3,
             "label": "Payee and description",
             "text": "Suggestions come from what your ledger already uses, so names stay the same from one entry to the next."
           }
@@ -370,25 +370,25 @@
           },
           {
             "x": 37.4,
-            "y": 27.4,
+            "y": 25.0,
             "label": "Postings",
             "text": "Each posting is an account and an amount. The form says what does not balance before you save."
           },
           {
             "x": 97.6,
-            "y": 46.4,
+            "y": 43.9,
             "label": "Will be written as",
             "text": "The exact lines, in the source face. What you see is what lands in the file."
           },
           {
-            "x": 41.4,
-            "y": 58.1,
+            "x": 39.4,
+            "y": 55.7,
             "label": "Save as a template",
             "text": "Keep this entry's shape, without its date, to start from next time."
           },
           {
-            "x": 61.3,
-            "y": 81.8,
+            "x": 55.5,
+            "y": 82.6,
             "label": "Save entry",
             "text": "Adds the entry to the end of the file. Nothing is written until you press it."
           }
@@ -399,7 +399,7 @@
         "overview": "Every account's balance, with the subtotals Beancount works out.",
         "notes": [
           {
-            "x": 61.3,
+            "x": 68.1,
             "y": 19.0,
             "label": "Filters",
             "text": "Narrow the accounts by period, text, tags, amount or account."
@@ -412,13 +412,13 @@
           },
           {
             "x": 97.6,
-            "y": 36.0,
+            "y": 36.2,
             "label": "Totals per branch",
             "text": "Each branch of the account tree adds up its children, double-ruled."
           },
           {
             "x": 29.4,
-            "y": 43.8,
+            "y": 44.4,
             "label": "Open or close a branch",
             "text": "Tap a branch to see the accounts beneath it, or fold them away."
           }
@@ -459,7 +459,7 @@
         "overview": "Receipts and statements in the ledger, each filed under an account or linked from an entry.",
         "notes": [
           {
-            "x": 82.0,
+            "x": 82.7,
             "y": 19.0,
             "label": "Add and organize",
             "text": "Scan or attach on Add; Organize lists every document in the ledger."
@@ -471,8 +471,8 @@
             "text": "Each document with the account it is filed under, or the entry it is attached to."
           },
           {
-            "x": 44.4,
-            "y": 39.8,
+            "x": 37.0,
+            "y": 39.9,
             "label": "Actions on the file",
             "text": "Share it, move it to another account, unlink it, or delete the file."
           }

@@ -323,12 +323,16 @@ def more_from(dev, label):
     showed whole, so every row appears in a picture and none is cut off at an edge.
     """
     more_top(dev)
+    last, still = None, 0
     for _ in range(80):
         box = dev.rect(label)
-        if box and box[1] <= 350:
+        # The end of the list is the other stop: a short page cannot bring the row all the way up.
+        still = still + 1 if box and box == last else 0
+        if box and (box[1] <= 420 or still >= 2):
             time.sleep(0.8)
             return
-        dev.shell("input swipe 540 1300 540 1200 400")
+        last = box
+        dev.shell("input swipe 540 1300 540 1100 500")
         time.sleep(0.6)
     raise Stop(f'More could not be scrolled so that "{label}" is at the top')
 
@@ -351,7 +355,7 @@ def more_last(dev):
 
 
 def plugins(dev):
-    dev.tap("More")
+    more_top(dev)  # More keeps its scroll position, and Plugins may be above it
     dev.scroll_to("Plugins", prefix=True)
     dev.tap("Plugins", prefix=True)
     time.sleep(1.5)

@@ -273,6 +273,10 @@ than pass quietly:
 build. It times whatever ledger that install holds, and on an emulator needs
 `-Pandroid.testInstrumentationRunnerArguments.androidx.benchmark.suppressErrors=EMULATOR`; emulator figures
 compare two builds on one machine and say nothing about a phone.
+If dependency verification refuses that task, run the built test APK directly: `:app:assembleExpertBenchmark
+:benchmark:assembleBenchmark`, `adb install` both, then
+`adb shell am instrument -w -e androidx.benchmark.suppressErrors EMULATOR
+io.github.pintofi.beanbook.benchmark/androidx.test.runner.AndroidJUnitRunner`.
 
 `ScreenshotTest` draws the main screens (Home, Journal, Balances, Documents, More, Add entry) in
 light and dark at normal and double text size and compares them with the pictures in
