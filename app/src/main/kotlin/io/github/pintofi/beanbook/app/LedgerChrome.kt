@@ -197,9 +197,9 @@ private const val SHORT_RAIL_DP = 480
  * Whether the page under the add button is being scrolled down.
  *
  * Read from the scroll every surface already dispatches, at the shell, so no screen has to
- * report it: a finger moving the page up -- reading further down -- sends the button aside,
- * and the smallest move back brings it. The button covered the last figures on a page while
- * the page moved under it (device audit 2026-10-10); now it is out of the way exactly then.
+ * report it: a finger moving the page up -- reading further down -- shrinks the button to its icon,
+ * and the smallest move back spreads it again. The wide button covered the last figures on a page
+ * while the page moved under it (device audit 2026-10-10); as an icon it covers little of them.
  */
 @Stable
 internal class ActionScroll : NestedScrollConnection {
@@ -230,11 +230,11 @@ internal class ActionScroll : NestedScrollConnection {
 
 /**
  * The add button: "New entry", with its icon, extended where there is room for the words and
- * a plain round button where there is not (200% text).
+ * a plain round button where there is not (200% text) or while the page is read downwards.
  */
 @Composable
-internal fun AddEntryButton(onClick: () -> Unit) {
-    val roomForWords = LocalDensity.current.fontScale <= 1.3f
+internal fun AddEntryButton(onClick: () -> Unit, collapsed: Boolean = false) {
+    val roomForWords = LocalDensity.current.fontScale <= 1.3f && !collapsed
     ExtendedFloatingActionButton(
         onClick = onClick,
         expanded = roomForWords,
