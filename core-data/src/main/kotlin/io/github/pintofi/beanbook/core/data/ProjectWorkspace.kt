@@ -73,6 +73,10 @@ class ProjectWorkspace(private val root: File) {
 
     fun projectDir(id: String): File = projectsDir.resolve(requireValidId(id))
 
+    /** The folder of the project that holds [file], or null when it is under none. */
+    fun projectHolding(file: File): File? =
+        generateSequence(file.parentFile) { it.parentFile }.firstOrNull { it.parentFile == projectsDir }
+
     /** The root ledger file Fava is pointed at. */
     /**
      * The main ledger file of project [id]: the file the engine is pointed at and every write goes through.

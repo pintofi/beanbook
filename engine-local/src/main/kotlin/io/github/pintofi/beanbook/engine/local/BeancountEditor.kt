@@ -21,13 +21,13 @@ class BeancountValidator(
     private val context: Context,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val connection: EngineConnection = EngineConnection(context),
-    /** The enabled plugins' folders and the edition's bridge rule, asked at each check: what the screens load with. */
-    private val loadWith: () -> Pair<String, Boolean> = { "" to false },
+    /** The plugin folders for this ledger and the edition's bridge rule: what its screens load with. */
+    private val loadWith: (mainFile: String) -> Pair<String, Boolean> = { "" to false },
 ) : LedgerValidator {
 
     override suspend fun validate(mainFile: String): Result<List<String>> =
         withContext(io) {
-            val (pluginDirs, allowBridge) = loadWith()
+            val (pluginDirs, allowBridge) = loadWith(mainFile)
             connection.withEngine { it.validate(mainFile, pluginDirs, allowBridge) }
                 // The engine being unreachable says nothing about the ledger. Typed so the
                 // writer can tell it apart from Beancount refusing the file, and report the
