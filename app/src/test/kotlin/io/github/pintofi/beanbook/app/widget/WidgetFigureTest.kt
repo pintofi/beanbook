@@ -37,10 +37,10 @@ class WidgetFigureTest {
     }
 
     @Test fun `a figure takes the larger line only when all of it fits there`() {
-        assertTrue(WidgetRenderer.fitsLargeLine("812,345.67 PKR", fontScale = 1f))
-        assertFalse(WidgetRenderer.fitsLargeLine("812,345.67 PKR", fontScale = 2f))
-        assertFalse(WidgetRenderer.fitsLargeLine("1,250,812,345.67 PKR", fontScale = 1f))
-        assertFalse(WidgetRenderer.fitsLargeLine("1.00 PKR\n2.00 USD", fontScale = 1f))
+        assertTrue(WidgetRenderer.fitsLargeLine("812,345.67 USD", fontScale = 1f))
+        assertFalse(WidgetRenderer.fitsLargeLine("812,345.67 USD", fontScale = 2f))
+        assertFalse(WidgetRenderer.fitsLargeLine("1,250,812,345.67 USD", fontScale = 1f))
+        assertFalse(WidgetRenderer.fitsLargeLine("1.00 USD\n2.00 USD", fontScale = 1f))
     }
 }
 
