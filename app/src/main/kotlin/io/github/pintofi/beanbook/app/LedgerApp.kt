@@ -1,25 +1,20 @@
 package io.github.pintofi.beanbook.app
 
-import androidx.compose.ui.res.stringResource
-
-import io.github.pintofi.beanbook.app.ui.AppDataUi
 import android.net.Uri
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.exclude
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.AccountBalance
@@ -27,50 +22,55 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.MoreHoriz
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.Tab
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.github.pintofi.beanbook.core.domain.JournalEntry
-import io.github.pintofi.beanbook.app.ui.EditableFile
-import io.github.pintofi.beanbook.core.data.MirrorAction
+import io.github.pintofi.beanbook.app.about.helpLink
+import io.github.pintofi.beanbook.app.ui.AppDataUi
 import io.github.pintofi.beanbook.app.ui.DocumentCaptureHandle
 import io.github.pintofi.beanbook.app.ui.EditAccountDetails
+import io.github.pintofi.beanbook.app.ui.EditableFile
 import io.github.pintofi.beanbook.app.ui.ScannerScreen
 import io.github.pintofi.beanbook.app.ui.ScheduleEncryption
+import io.github.pintofi.beanbook.app.web.AllowlistWebViewClient
+import io.github.pintofi.beanbook.core.data.MirrorAction
+import io.github.pintofi.beanbook.core.data.ProjectSummary
 import io.github.pintofi.beanbook.core.data.RestoreStaged
 import io.github.pintofi.beanbook.core.domain.CapturedPages
 import io.github.pintofi.beanbook.core.domain.DirectiveDraft
 import io.github.pintofi.beanbook.core.domain.DocumentRow
+import io.github.pintofi.beanbook.core.domain.EntryTemplate
+import io.github.pintofi.beanbook.core.domain.JournalEntry
+import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
+import io.github.pintofi.beanbook.core.domain.TransactionDraft
+import io.github.pintofi.beanbook.core.engine.EngineStatus
 import java.io.File as JavaFile
 import java.time.LocalDate
-import io.github.pintofi.beanbook.core.domain.EntryTemplate
-import io.github.pintofi.beanbook.core.data.ProjectSummary
-import io.github.pintofi.beanbook.core.domain.TransactionDraft
-import io.github.pintofi.beanbook.app.web.AllowlistWebViewClient
-import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
-import io.github.pintofi.beanbook.app.about.helpLink
-import io.github.pintofi.beanbook.core.engine.EngineStatus
-import androidx.compose.foundation.background
 // The app shell: the destinations, and the scaffold that holds them.
 //
 // Split out of MainActivity.kt, which had grown to 2088 lines holding an activity and every
@@ -769,7 +769,10 @@ internal fun LedgerApp(
                 ) { Text(stringResource(R.string.discard)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { confirmingLeave = null }) { Text(stringResource(R.string.keep_editing)) }
+                OutlinedButton(
+                    onClick = { confirmingLeave = null },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.keep_editing)) }
             },
         )
     }

@@ -1,21 +1,21 @@
 package io.github.pintofi.beanbook.app
 
-import androidx.compose.ui.res.stringResource
-
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.Intent
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.ui.unit.dp
-import java.io.File
 import android.net.Uri
-import io.github.pintofi.beanbook.core.domain.DirectiveDraft
-import java.time.LocalDate
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import io.github.pintofi.beanbook.app.documents.reviewActions
+import io.github.pintofi.beanbook.core.domain.DirectiveDraft
+import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.lifecycle.lifecycleScope
 
 /**
  * What the app does with a document: file one, unlink one, hand one to another app.
@@ -1171,6 +1171,7 @@ internal fun MainActivity.LedgerEditDialog() {
         dismissButton = {
             OutlinedButton(
                 onClick = { pendingLedgerEdit = null },
+                shapes = ButtonDefaults.shapes(),
             ) { androidx.compose.material3.Text(stringResource(R.string.cancel)) }
         },
     )

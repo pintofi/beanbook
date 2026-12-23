@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -53,10 +54,13 @@ internal fun ShareRulesSection(
                     )
                     FolioBody {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { editing = index }) {
+                            OutlinedButton(onClick = { editing = index }, shapes = ButtonDefaults.shapes()) {
                                 Text(stringResource(R.string.share_rule_edit))
                             }
-                            OutlinedButton(onClick = { onChange(set.without(index)) }) {
+                            OutlinedButton(
+                                onClick = { onChange(set.without(index)) },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
                                 Text(stringResource(R.string.share_rule_delete))
                             }
                         }
@@ -145,10 +149,14 @@ internal fun RuleDialog(
             Button(
                 enabled = cleanText != null && cleanAccount != null,
                 onClick = { onSave(ShareRule(cleanText!!, cleanAccount!!, start?.enabled ?: true)) },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.share_rule_save)) }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.share_rule_cancel)) }
+            OutlinedButton(
+                onClick = onDismiss,
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.share_rule_cancel)) }
         },
     )
 }

@@ -1,15 +1,13 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import io.github.pintofi.beanbook.app.R
 
 /**
  * A removal that names what goes before it goes.
@@ -39,6 +37,9 @@ internal fun ConfirmRemoval(
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
             ) { Text(action) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.keep_it)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.keep_it)) } },
     )
 }

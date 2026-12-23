@@ -1,41 +1,40 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.plugins.SavedScript
 import io.github.pintofi.beanbook.app.plugins.ScriptOutcome
+import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
-import androidx.compose.material.icons.outlined.Terminal
-import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 
 /**
  * Run a script against the open ledger.
@@ -103,6 +102,7 @@ fun ScriptRunnerScreen(
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .semantics { contentDescription = "Cancel the running script" },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.cancel)) }
         } else {
             Button(
@@ -111,6 +111,7 @@ fun ScriptRunnerScreen(
                     .fillMaxWidth()
                     .heightIn(min = 52.dp)
                     .semantics { contentDescription = "Choose a script file and run it" },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.choose_a_script)) }
         }
 
@@ -189,12 +190,14 @@ private fun SavedScriptCard(
                 modifier = Modifier.semantics {
                     contentDescription = "Run the saved script ${script.name}"
                 },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.run)) }
             OutlinedButton(
                 onClick = { confirming = true },
                 modifier = Modifier.semantics {
                     contentDescription = "Remove the saved script ${script.name}"
                 },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.remove)) }
         }
     }

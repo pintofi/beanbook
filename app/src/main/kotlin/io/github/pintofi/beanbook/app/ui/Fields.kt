@@ -1,23 +1,26 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -26,29 +29,26 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.coerceIn
 import androidx.compose.ui.composed
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.coerceIn
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 /**
  * A date, typed or picked.
@@ -83,6 +83,7 @@ fun DateField(
             IconButton(
                 onClick = { picking = true },
                 modifier = Modifier.semantics { contentDescription = "Pick $label from a calendar" },
+                shapes = IconButtonDefaults.shapes(),
             ) { Icon(Icons.Filled.DateRange, contentDescription = null) }
         },
         shape = io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.control,
@@ -112,7 +113,10 @@ fun DateField(
                     },
                 ) { Text(stringResource(R.string.use_this_date)) }
             },
-            dismissButton = { OutlinedButton(onClick = { picking = false }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { OutlinedButton(
+                onClick = { picking = false },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.cancel)) } },
         ) {
             // No pencil: the field the picker belongs to is already a text box, and the toggle
             // between calendar and text input resized the whole dialog on every press.
@@ -453,6 +457,7 @@ fun AmountField(
                 modifier = Modifier.semantics {
                     contentDescription = "Switch the $label between positive and negative"
                 },
+                shapes = IconButtonDefaults.shapes(),
             ) { Text("\u00B1", style = MaterialTheme.typography.titleMedium) }
         },
         modifier = modifier,

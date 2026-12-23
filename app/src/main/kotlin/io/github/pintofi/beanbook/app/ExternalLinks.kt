@@ -1,13 +1,13 @@
 package io.github.pintofi.beanbook.app
 
-import androidx.compose.ui.res.stringResource
-
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 
 /**
@@ -55,7 +55,10 @@ internal fun MainActivity.ExternalLinkDialog() {
             ) { Text(stringResource(R.string.open)) }
         },
         dismissButton = {
-            OutlinedButton(onClick = { pendingExternalLink = null }) { Text(stringResource(R.string.cancel)) }
+            OutlinedButton(
+                onClick = { pendingExternalLink = null },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.cancel)) }
         },
     )
 }

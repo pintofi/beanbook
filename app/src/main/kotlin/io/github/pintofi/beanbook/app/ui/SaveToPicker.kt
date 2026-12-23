@@ -1,21 +1,18 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,7 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.core.domain.NewLedgerFile
 
@@ -68,7 +67,10 @@ fun SaveToPicker(targets: SaveTargets, kind: String, modifier: Modifier = Modifi
     }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge)
-        OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+        OutlinedButton(
+            onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shapes = ButtonDefaults.shapes(),
+        ) {
             Text(shown, style = LedgerType.source, maxLines = 2)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
@@ -125,8 +127,12 @@ private fun NewFileDialog(targets: SaveTargets, onDismiss: () -> Unit, onChosen:
             Button(
                 onClick = { (result as? NewLedgerFile.Result.Ok)?.let { onChosen(it.path) } },
                 enabled = result is NewLedgerFile.Result.Ok,
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.use_this_file)) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
 }

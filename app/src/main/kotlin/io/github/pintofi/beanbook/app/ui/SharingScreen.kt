@@ -1,20 +1,24 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,25 +28,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pintofi.beanbook.app.BeancountApplication
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.sharing.ShareAccess
 import io.github.pintofi.beanbook.app.sharing.SharingStatus
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.RadioButton
-import androidx.compose.ui.semantics.Role
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Key
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -164,9 +163,13 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                             },
                             enabled = !saving && username.isNotBlank() && password.length >= MIN_PASSWORD,
                             modifier = Modifier.fillMaxWidth(),
+                            shapes = ButtonDefaults.shapes(),
                         ) { Text(if (saving) "Saving…" else "Save sign-in") }
                         if (savedName != null) {
-                            OutlinedButton(onClick = { editing = false; password = "" }) { Text(
+                            OutlinedButton(
+                                onClick = { editing = false; password = "" },
+                                shapes = ButtonDefaults.shapes(),
+                            ) { Text(
                                 stringResource(R.string.cancel),
                             ) }
                         }
@@ -183,6 +186,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                                 editing = true
                             },
                             modifier = Modifier.semantics { contentDescription = "Change the username and password" },
+                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.change)) }
                     }
                 }
@@ -215,6 +219,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
             is SharingStatus.On -> OutlinedButton(
                 onClick = { sharing.stop() },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.stop_sharing)) }
             SharingStatus.Starting ->
                 StatusLine("Starting to share…", modifier = Modifier.padding(horizontal = Measure.indent))
@@ -224,12 +229,14 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                     onClick = { start() },
                     enabled = !editing,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.try_again)) }
             }
             SharingStatus.Off -> Button(
                 onClick = { start() },
                 enabled = !editing,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(top = 4.dp),
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.start_sharing)) }
         }
     }
@@ -242,11 +249,17 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                 Text(stringResource(R.string.sharing_edit_warning))
             },
             confirmButton = {
-                Button(onClick = { confirmEdit = false; sharing.start(ShareAccess.CAN_EDIT) }) {
+                Button(
+                    onClick = { confirmEdit = false; sharing.start(ShareAccess.CAN_EDIT) },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(R.string.allow_editing))
                 }
             },
-            dismissButton = { OutlinedButton(onClick = { confirmEdit = false }) { Text(
+            dismissButton = { OutlinedButton(
+                onClick = { confirmEdit = false },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(
                 stringResource(R.string.cancel),
             ) } },
         )

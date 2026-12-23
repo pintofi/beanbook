@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,10 +52,10 @@ import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioRow
 import io.github.pintofi.beanbook.app.ui.RollingFigure
-import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
-import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
-import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.folioContainer
+import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
+import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
+import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.Motion
 import io.github.pintofi.beanbook.app.ui.theme.MotionRole
@@ -355,8 +356,12 @@ private fun RemindersHero(c: () -> Float) {
                         scaleX = s
                         scaleY = s
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.due_enter)) }
-                OutlinedButton(onClick = {}) { Text(stringResource(R.string.due_mark_done)) }
+                OutlinedButton(
+                    onClick = {},
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.due_mark_done)) }
             }
         }
         Column(Modifier.rise(c, 1700).totalRule(rule) { c.phase(2120, 640) }) {

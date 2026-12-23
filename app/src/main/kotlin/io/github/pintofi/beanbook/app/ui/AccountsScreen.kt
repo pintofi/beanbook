@@ -1,9 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -18,6 +14,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -30,9 +27,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.onboarding.Hint
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
@@ -244,9 +243,10 @@ fun AccountsScreen(
                             editing = null
                         },
                         enabled = badKey == null && badCurrency == null,
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.save_details)) }
                 },
-                dismissButton = { OutlinedButton(onClick = { editing = null }) { Text(
+                dismissButton = { OutlinedButton(onClick = { editing = null }, shapes = ButtonDefaults.shapes()) { Text(
                     stringResource(R.string.cancel),
                 ) } },
             )
@@ -279,7 +279,7 @@ fun AccountsScreen(
                     enabled = closeProblems.isEmpty(),
                 ) { Text(stringResource(R.string.close_it)) }
             },
-            dismissButton = { OutlinedButton(onClick = { closing = null }) { Text(
+            dismissButton = { OutlinedButton(onClick = { closing = null }, shapes = ButtonDefaults.shapes()) { Text(
                 stringResource(R.string.keep_it_open),
             ) } },
         )
@@ -336,6 +336,7 @@ private fun AccountRow(
             OutlinedButton(
                 onClick = onClose,
                 modifier = Modifier.semantics { contentDescription = "Close the account ${account.name}" },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.close)) }
         }
     }
@@ -419,6 +420,7 @@ private fun OpenAccountForm(
         },
         enabled = typed.isNotBlank() && problems.isEmpty() && invalid.isEmpty(),
         modifier = Modifier.fillMaxWidth(),
+        shapes = ButtonDefaults.shapes(),
     ) { Text(stringResource(R.string.open_account)) }
     if (opening) message?.let { StatusLine(it) }
 }
@@ -474,10 +476,14 @@ private fun DetailsFields(details: String, onChange: (String) -> Unit) {
                 modifier = Modifier
                     .align(Alignment.End)
                     .semantics { contentDescription = "Remove detail ${index + 1}" },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.remove)) }
         }
     }
-    OutlinedButton(onClick = { onChange(DetailRows.encode(rows + ("" to ""))) }) { Text(
+    OutlinedButton(
+        onClick = { onChange(DetailRows.encode(rows + ("" to ""))) },
+        shapes = ButtonDefaults.shapes(),
+    ) { Text(
         stringResource(R.string.add_a_detail),
     ) }
     val repeated = rows.map { it.first.trim() }.filter { it.isNotEmpty() }

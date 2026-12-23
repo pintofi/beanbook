@@ -18,6 +18,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -31,20 +32,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import io.github.pintofi.beanbook.app.BeancountApplication
-import io.github.pintofi.beanbook.app.reminders.ReminderNotice
-import io.github.pintofi.beanbook.app.reminders.ReminderWorker
-import io.github.pintofi.beanbook.core.domain.ReminderWindow
-import java.time.LocalTime
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.reminders.ReminderNotice
+import io.github.pintofi.beanbook.app.reminders.ReminderWorker
+import io.github.pintofi.beanbook.core.domain.ReminderWindow
 import io.github.pintofi.beanbook.core.domain.Reminders
 import io.github.pintofi.beanbook.core.domain.Repeat
 import io.github.pintofi.beanbook.core.domain.RepeatUnit
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -174,19 +175,26 @@ internal fun RepeatDialog(
                         val open = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                         runCatching { context.startActivity(open) }
-                    }) { Text(stringResource(R.string.reminder_notification_settings)) }
+                    },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(R.string.reminder_notification_settings))
+                    }
                 }
                 if (app != null) {
                     val window = app.reminderSettings.window
                     val from = hourText(window.start)
                     val until = hourText(window.end)
                     FolioNote(stringResource(R.string.reminder_hours_note, from, until))
-                    OutlinedButton(onClick = { changingHours = true }) {
+                    OutlinedButton(onClick = { changingHours = true }, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.reminder_hours_change))
                     }
                 }
                 if (existing != null) {
-                    OutlinedButton(onClick = { onSave(null) }) { Text(stringResource(R.string.reminder_stop)) }
+                    OutlinedButton(
+                        onClick = { onSave(null) },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(R.string.reminder_stop)) }
                 }
             }
         },
@@ -194,11 +202,15 @@ internal fun RepeatDialog(
             Button(
                 onClick = { if (needsAsk) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else repeat?.let(onSave) },
                 enabled = repeat != null,
+                shapes = ButtonDefaults.shapes(),
             ) {
                 Text(stringResource(R.string.reminder_remind_me))
             }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
     if (changingHours && app != null) {
         ReminderHoursDialog(
@@ -263,10 +275,13 @@ internal fun ReminderHoursDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { chosen?.let(onSave) }, enabled = chosen != null) {
+            Button(onClick = { chosen?.let(onSave) }, enabled = chosen != null, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.reminder_hours_save))
             }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
 }

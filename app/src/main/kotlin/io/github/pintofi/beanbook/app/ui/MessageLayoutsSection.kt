@@ -3,6 +3,7 @@ package io.github.pintofi.beanbook.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -10,8 +11,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.core.domain.MessageLayout
 
@@ -57,10 +58,13 @@ internal fun MessageLayoutsSection(
                     )
                     FolioBody {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { editing = index }) {
+                            OutlinedButton(onClick = { editing = index }, shapes = ButtonDefaults.shapes()) {
                                 Text(stringResource(R.string.layout_edit))
                             }
-                            OutlinedButton(onClick = { onChange(layouts.filterIndexed { i, _ -> i != index }) }) {
+                            OutlinedButton(
+                                onClick = { onChange(layouts.filterIndexed { i, _ -> i != index }) },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
                                 Text(stringResource(R.string.share_rule_delete))
                             }
                         }

@@ -1,70 +1,71 @@
 package io.github.pintofi.beanbook.app.ui
 
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.DriveFolderUpload
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.FolderZip
+import androidx.compose.material.icons.outlined.Output
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material3.Icon
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
-import io.github.pintofi.beanbook.app.R
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.github.pintofi.beanbook.core.data.ProjectSummary
-import io.github.pintofi.beanbook.core.data.TrashedProject
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
 import io.github.pintofi.beanbook.core.data.ProjectRename
-import androidx.compose.material.icons.outlined.DriveFolderUpload
-import androidx.compose.material.icons.outlined.FolderZip
-import androidx.compose.material.icons.outlined.Output
+import io.github.pintofi.beanbook.core.data.ProjectSummary
+import io.github.pintofi.beanbook.core.data.TrashedProject
 
 /** The trash as the project list needs it: what is in it, and what can be done to it. */
 class ProjectTrash(
@@ -138,6 +139,7 @@ fun ProjectPickerScreen(
                                 modifier = Modifier.semantics {
                                     contentDescription = "Rename ${project.title}"
                                 },
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
                                     Icons.Outlined.Edit,
@@ -150,6 +152,7 @@ fun ProjectPickerScreen(
                                 modifier = Modifier.semantics {
                                     contentDescription = "Delete ${project.title}"
                                 },
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(
                                     Icons.Outlined.Delete,
@@ -178,6 +181,7 @@ fun ProjectPickerScreen(
                             onClick = { onCreateNew(newTitle); newTitle = "" },
                             enabled = newTitle.isNotBlank(),
                             modifier = Modifier.semantics { contentDescription = "Set up a new ledger" },
+                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.set_it_up)) }
                     }
                 }
@@ -263,7 +267,10 @@ fun ProjectPickerScreen(
                 ) { Text(stringResource(R.string.move_to_trash)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.keep_it)) }
+                OutlinedButton(
+                    onClick = { pendingDelete = null },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.keep_it)) }
             },
         )
     }
@@ -297,9 +304,15 @@ private fun RenameDialog(project: ProjectSummary, onRename: (String) -> Unit, on
             }
         },
         confirmButton = {
-            Button(onClick = { onRename(title) }, enabled = problem == null) { Text(stringResource(R.string.rename)) }
+            Button(
+                onClick = { onRename(title) }, enabled = problem == null,
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.rename)) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -426,6 +439,7 @@ internal fun TrashSection(trash: ProjectTrash) {
                             modifier = Modifier.semantics {
                                 contentDescription = "Delete ${item.title} for good"
                             },
+                            shapes = IconButtonDefaults.shapes(),
                         ) {
                             Icon(
                                 Icons.Outlined.Delete,
@@ -476,7 +490,10 @@ internal fun TrashSection(trash: ProjectTrash) {
                     ),
                 ) { Text(stringResource(R.string.delete_for_good)) }
             },
-            dismissButton = { OutlinedButton(onClick = { pendingForever = null }) { Text(
+            dismissButton = { OutlinedButton(
+                onClick = { pendingForever = null },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(
                 stringResource(R.string.keep_it),
             ) } },
         )
@@ -507,7 +524,10 @@ internal fun TrashSection(trash: ProjectTrash) {
                     ),
                 ) { Text(stringResource(R.string.empty_the_trash)) }
             },
-            dismissButton = { OutlinedButton(onClick = { confirmEmpty = false }) { Text(
+            dismissButton = { OutlinedButton(
+                onClick = { confirmEmpty = false },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(
                 stringResource(R.string.keep_them),
             ) } },
         )

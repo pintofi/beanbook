@@ -20,10 +20,11 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -148,7 +149,10 @@ internal fun LogRow(
         if (expanded) {
             line.time?.let { Text(it, style = LedgerType.small, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             SelectionContainer { Text(line.message, style = LedgerType.small) }
-            OutlinedButton(onClick = { onCopyLine(line.raw) }) { Text(stringResource(R.string.copy_line)) }
+            OutlinedButton(
+                onClick = { onCopyLine(line.raw) },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.copy_line)) }
         } else {
             Text(line.message, style = LedgerType.small, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }

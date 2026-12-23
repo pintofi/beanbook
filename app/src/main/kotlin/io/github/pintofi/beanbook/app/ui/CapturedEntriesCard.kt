@@ -11,14 +11,11 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Surface
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import io.github.pintofi.beanbook.app.ui.theme.Measure
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,16 +25,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.capture.CaptureNotice
+import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.CapturedEntry
 import java.time.Instant
 import java.time.ZoneId
@@ -122,12 +123,16 @@ private fun CapturedEntryRow(
         val add = stringResource(R.string.captured_add_description, name)
         val dismiss = stringResource(R.string.captured_dismiss_description, name)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { onAdd(item) }, modifier = Modifier.semantics { contentDescription = add }) {
+            Button(
+                onClick = { onAdd(item) }, modifier = Modifier.semantics { contentDescription = add },
+                shapes = ButtonDefaults.shapes(),
+            ) {
                 Text(stringResource(R.string.captured_add))
             }
             OutlinedButton(
                 onClick = { onDismiss(item) },
                 modifier = Modifier.semantics { contentDescription = dismiss },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.captured_dismiss)) }
         }
     }
@@ -160,7 +165,10 @@ internal fun CapturedEntriesCard(
             )
             Text("${newest.title()}: ${newest.detail()}", style = MaterialTheme.typography.bodyMedium)
             val showAll = stringResource(R.string.captured_show_all_description, items.size)
-            Button(onClick = onShowAll, modifier = Modifier.semantics { contentDescription = showAll }) {
+            Button(
+                onClick = onShowAll, modifier = Modifier.semantics { contentDescription = showAll },
+                shapes = ButtonDefaults.shapes(),
+            ) {
                 Text(stringResource(R.string.captured_show_all))
             }
         }
@@ -212,7 +220,10 @@ internal fun CapturedEntriesPage(
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.End,
-                ) { OutlinedButton(onClick = onClose) { Text(stringResource(R.string.captured_close)) } }
+                ) { OutlinedButton(
+                    onClick = onClose,
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.captured_close)) } }
             }
         }
     }

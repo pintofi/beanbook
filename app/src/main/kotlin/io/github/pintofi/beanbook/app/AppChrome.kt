@@ -1,67 +1,68 @@
 package io.github.pintofi.beanbook.app
 
-import androidx.compose.ui.res.stringResource
-
-import androidx.compose.material3.OutlinedButton
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.RestartAlt
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Dns
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Extension
+import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
-import io.github.pintofi.beanbook.core.engine.EngineStatus
+import io.github.pintofi.beanbook.app.ui.Notice
+import io.github.pintofi.beanbook.app.ui.NoticeTone
+import io.github.pintofi.beanbook.app.ui.RuledColumn
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
-import io.github.pintofi.beanbook.app.ui.RuledColumn
-import io.github.pintofi.beanbook.app.ui.NoticeTone
-import io.github.pintofi.beanbook.app.ui.Notice
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.runtime.remember
+import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
+import io.github.pintofi.beanbook.core.engine.EngineStatus
+import kotlinx.coroutines.launch
 // The smaller pieces the shell is built from: the rail and top bar, the banners, and the
 // states a surface falls back to. Split out of MainActivity.kt; see LedgerApp.kt.
 /**
@@ -237,6 +238,7 @@ internal fun LedgerTopBar(
                         modifier = Modifier.semantics {
                             contentDescription = "Close the entry form"
                         },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(Icons.Filled.Close, contentDescription = null)
                     }
@@ -246,6 +248,7 @@ internal fun LedgerTopBar(
                     NavigationAffordance.BACK -> IconButton(
                         onClick = onBack,
                         modifier = Modifier.semantics { contentDescription = "Back to More" },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
@@ -272,6 +275,7 @@ private fun HelpAction(help: io.github.pintofi.beanbook.app.about.HelpLink) {
             }
         },
         modifier = Modifier.semantics { contentDescription = description },
+        shapes = IconButtonDefaults.shapes(),
     ) {
         Icon(Icons.Filled.HelpOutline, contentDescription = null)
     }
@@ -515,7 +519,7 @@ internal fun MoreMenu(
                 ) { Text(stringResource(R.string.restart)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { confirmingRestart = false }) {
+                OutlinedButton(onClick = { confirmingRestart = false }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -549,6 +553,7 @@ internal fun RecoveryBanner(message: String, onDismiss: () -> Unit) {
         OutlinedButton(
             onClick = onDismiss,
             modifier = Modifier.semantics { contentDescription = "Dismiss this notice" },
+            shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.dismiss)) }
     }
 }

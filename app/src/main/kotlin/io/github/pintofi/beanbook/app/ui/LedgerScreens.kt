@@ -20,8 +20,10 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Circle
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -328,6 +330,7 @@ fun JournalScreen(
             IconButton(
                 onClick = { picked = emptySet() },
                 modifier = Modifier.semantics { contentDescription = "Cancel selection" },
+                shapes = IconButtonDefaults.shapes(),
             ) { Icon(Icons.Filled.Close, contentDescription = null) }
             Text(
                 "${picked.size} selected",
@@ -338,6 +341,7 @@ fun JournalScreen(
             OutlinedButton(
                 onClick = { confirmingDelete = true },
                 modifier = Modifier.semantics { contentDescription = "Delete the selected entries" },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.delete)) }
         }
     } else {
@@ -395,7 +399,10 @@ fun JournalScreen(
                 ) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.cancel)) }
+                OutlinedButton(
+                    onClick = { confirmingDelete = false },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.cancel)) }
             },
         )
     }

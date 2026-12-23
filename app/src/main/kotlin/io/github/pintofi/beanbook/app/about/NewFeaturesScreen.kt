@@ -36,6 +36,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -90,8 +91,8 @@ import io.github.pintofi.beanbook.app.route
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioRow
 import io.github.pintofi.beanbook.app.ui.RollingFigure
-import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
+import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.Motion
@@ -243,8 +244,11 @@ internal fun NewFeaturesScreen(
                     horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(Measure.snug),
                 ) {
-                    if (page > 0) OutlinedButton(onClick = goBack) { Text(stringResource(R.string.tour_previous)) }
-                    Button(onClick = { if (last) onClose() else go(page + 1) }) {
+                    if (page > 0) OutlinedButton(
+                        onClick = goBack,
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(R.string.tour_previous)) }
+                    Button(onClick = { if (last) onClose() else go(page + 1) }, shapes = ButtonDefaults.shapes()) {
                         AnimatedContent(last, label = "next") { done ->
                             Text(stringResource(if (done) R.string.done else R.string.tour_next))
                         }
@@ -284,6 +288,7 @@ private fun TopBar(title: String, page: Int, count: Int, progress: () -> Float, 
         OutlinedButton(
             onClick = onSkip,
             modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = skipDescription },
+            shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.new_features_skip)) }
     }
 }
@@ -471,7 +476,7 @@ private fun Words(feature: Feature, clock: () -> Float, onOpen: (String) -> Unit
         feature.note?.let { Note(stringResource(it)) }
         feature.open?.let { target ->
             openLabel(target)?.let { place ->
-                OutlinedButton(onClick = { onOpen(target) }) {
+                OutlinedButton(onClick = { onOpen(target) }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.new_features_open_page, place))
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowForward,

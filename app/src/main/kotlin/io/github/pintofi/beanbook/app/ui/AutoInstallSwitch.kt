@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -63,10 +64,14 @@ fun AutoInstallSwitch(
                         // Only after Turn on, and only where Android may still ask; a refusal changes nothing.
                         if (needsBattery) runCatching { askBattery.launch(BatteryExemption.request(context)) }
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.turn_on)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) }
+                OutlinedButton(
+                    onClick = { asking = false },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.cancel)) }
             },
         )
     }

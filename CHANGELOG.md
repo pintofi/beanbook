@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Buttons change shape while you press them, and are a little narrower. ([#695])
 - The Journal groups entries under month headings that stay in view as you scroll. ([#693])
 - The bottom bar and side rail mark the current page with a pill behind its icon. ([#694])
 - The Journal keeps its place when you close an entry, and a pending row on Home opens that entry. ([#692])
@@ -659,3 +660,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#692]: https://github.com/pintofi/beanbook/issues/692
 [#693]: https://github.com/pintofi/beanbook/issues/693
 [#694]: https://github.com/pintofi/beanbook/issues/694
+[#695]: https://github.com/pintofi/beanbook/issues/695

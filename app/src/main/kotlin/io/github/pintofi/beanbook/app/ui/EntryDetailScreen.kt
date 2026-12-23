@@ -1,9 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,19 +8,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.JournalEntry
@@ -175,6 +174,7 @@ fun EntryDetailScreen(
                                 modifier = Modifier.semantics {
                                     contentDescription = "View ${path.substringAfterLast('/')}"
                                 },
+                                shapes = ButtonDefaults.shapes(),
                             ) { Text(stringResource(R.string.view)) }
                         }
                         if (onOpenDocument != null) {
@@ -183,6 +183,7 @@ fun EntryDetailScreen(
                                 modifier = Modifier.semantics {
                                     contentDescription = "Share ${path.substringAfterLast('/')}"
                                 },
+                                shapes = ButtonDefaults.shapes(),
                             ) { Text(stringResource(R.string.share)) }
                         }
                     }
@@ -214,6 +215,7 @@ fun EntryDetailScreen(
                 modifier = Modifier.semantics {
                     contentDescription = "Clone this transaction into a new entry"
                 },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.clone)) }
             // An entry with no file (the opening balances Fava makes up for a period) is nowhere to edit or delete.
             if (onEdit != null && entry.file != null && !confirmingDelete) {
@@ -222,6 +224,7 @@ fun EntryDetailScreen(
                     modifier = Modifier.semantics {
                         contentDescription = "Edit this transaction"
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.edit)) }
             }
             if (onDelete != null && entry.file != null && !confirmingDelete) {
@@ -230,9 +233,10 @@ fun EntryDetailScreen(
                     modifier = Modifier.semantics {
                         contentDescription = "Delete this transaction"
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.delete)) }
             }
-            OutlinedButton(onClick = onClose) { Text(stringResource(R.string.close)) }
+            OutlinedButton(onClick = onClose, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.close)) }
         }
 
         // Invariant 7: a destructive action names its scope and is confirmable. It says
@@ -262,8 +266,12 @@ fun EntryDetailScreen(
                         modifier = Modifier.semantics {
                             contentDescription = "Delete this transaction"
                         },
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.delete_it)) }
-                    OutlinedButton(onClick = { confirmingDelete = false }) { Text(stringResource(R.string.keep_it)) }
+                    OutlinedButton(
+                        onClick = { confirmingDelete = false },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(R.string.keep_it)) }
                 }
             }
         }

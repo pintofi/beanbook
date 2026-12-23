@@ -5,16 +5,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -23,8 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.launch
-import io.github.pintofi.beanbook.core.domain.CropEditor
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,9 +33,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.core.domain.CropEditor
 import io.github.pintofi.beanbook.core.domain.CropPoint
 import io.github.pintofi.beanbook.core.domain.CropQuad
 import java.io.File
+import kotlinx.coroutines.launch
 
 /**
  * Drag the corners, or the middles of the sides, of a page to straighten it, over the whole screen.
@@ -209,6 +211,7 @@ private fun CropBar(
         IconButton(
             onClick = onDismiss,
             modifier = Modifier.semantics { contentDescription = "Leave the crop unchanged" },
+            shapes = IconButtonDefaults.shapes(),
         ) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null, tint = Color.White)
         }
@@ -223,6 +226,7 @@ private fun CropBar(
                 onClick = onDone,
                 enabled = doneEnabled,
                 modifier = Modifier.semantics { contentDescription = doneLabel },
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     Icons.Filled.Check,
@@ -242,6 +246,7 @@ private fun CropAction(text: String, description: String, enabled: Boolean = tru
         modifier = Modifier.semantics { contentDescription = description },
         colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
         border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = if (enabled) 1f else 0.38f)),
+        shapes = ButtonDefaults.shapes(),
     ) { Text(text, color = Color.White.copy(alpha = if (enabled) 1f else 0.38f)) }
 }
 

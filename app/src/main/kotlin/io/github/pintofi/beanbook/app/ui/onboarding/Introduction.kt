@@ -1,9 +1,5 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -25,9 +21,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -39,11 +37,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.Highlight
 import io.github.pintofi.beanbook.app.ui.LedgerHairline
 import io.github.pintofi.beanbook.app.ui.RuledColumn
@@ -99,12 +99,14 @@ internal fun IntroductionPage(
                 IconButton(
                     onClick = onBack,
                     modifier = Modifier.semantics { contentDescription = "Back" },
+                    shapes = IconButtonDefaults.shapes(),
                 ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
                 Spacer(Modifier.weight(1f))
                 if (skipLabel != null) {
                     OutlinedButton(
                         onClick = onSkip,
                         modifier = Modifier.semantics { contentDescription = skipLabel },
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(skipLabel) }
                 }
             }
@@ -273,6 +275,7 @@ private fun ReadMore(label: String, url: String) {
     OutlinedButton(
         onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } },
         modifier = Modifier.semantics { contentDescription = label },
+        shapes = ButtonDefaults.shapes(),
     ) { Text(label) }
 }
 

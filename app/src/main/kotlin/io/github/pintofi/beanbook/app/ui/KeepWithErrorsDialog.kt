@@ -1,24 +1,23 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.undo.HeldOffer
 
 /**
@@ -63,11 +62,12 @@ fun KeepWithErrorsDialog(offer: HeldOffer, onKeep: () -> Unit, onDiscard: () -> 
         },
         confirmButton = {
             if (offer.problem != null) {
-                Button(onClick = onClose) { Text(stringResource(R.string.close)) }
+                Button(onClick = onClose, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.close)) }
             } else {
                 Button(
                     onClick = onDiscard,
                     modifier = Modifier.semantics { contentDescription = "Don't save the change" },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.don_t_save)) }
             }
         },
@@ -77,6 +77,7 @@ fun KeepWithErrorsDialog(offer: HeldOffer, onKeep: () -> Unit, onDiscard: () -> 
                     onClick = onKeep,
                     enabled = !offer.working,
                     modifier = Modifier.semantics { contentDescription = "Save the change anyway, with the errors" },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(if (offer.working) "Saving…" else "Save anyway") }
             }
         },
