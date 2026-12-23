@@ -422,9 +422,9 @@ class AccessibilityTest {
             )
         }
 
-        // The screen has two tabs and each must be checked in its own right: the page
+        // The screen has two halves and each must be checked in its own right: the page
         // controls live in Add, the per-document ones in Organize, and asserting them all
-        // against whichever tab happens to open would quietly stop checking one of them.
+        // against whichever half happens to open would quietly stop checking one of them.
         // The page controls moved into the editor, which is reached from the thumbnail: the
         // form row of four text buttons per page is gone. What must stay reachable
         // from here is the way in, named for the page it opens.
@@ -441,25 +441,30 @@ class AccessibilityTest {
         // which looked like a passing check of a tab that had never been opened.
         compose.onNodeWithText("Organize").performScrollTo().performClick()
         val doc = "documents/Assets/Cash/2026-08-24.abcdef123456.pdf"
+        compose.onNodeWithContentDescription("Show details of $doc").performScrollTo().assertExists()
+        // Everything but View is in the row's own menu, each item still naming its file.
+        compose.onNodeWithContentDescription("More actions for $doc").performScrollTo().performClick()
         listOf(
-            "Show details of $doc",
             "Share $doc",
             "File $doc under a different account",
             "Unlink $doc from its entry",
             "Delete the file $doc",
-        ).forEach { label ->
-            compose.onNodeWithContentDescription(label).performScrollTo().assertExists()
-        }
+        ).forEach { label -> compose.onNodeWithContentDescription(label).assertExists() }
+        // Choosing one closes the menu, so the page can be checked on its own below.
+        compose.onNodeWithContentDescription("Share $doc").performClick()
+        compose.onNodeWithContentDescription("Share $doc").assertDoesNotExist()
         // The unfiled document offers filing, and does not offer to unlink a link it has
         // not got. Asserting the absence matters as much as the presence: an Unlink there
         // could only ever produce an error.
         // Deleted documents are listed in Organize, each named for what it restores or deletes.
         compose.onNodeWithContentDescription("Restore documents/Expenses/old.pdf").performScrollTo().assertExists()
         compose.onNodeWithContentDescription("Delete old.pdf for good").performScrollTo().assertExists()
-        compose.onNodeWithContentDescription("File documents/stray.pdf under an account")
-            .performScrollTo().assertExists()
+        compose.onNodeWithContentDescription("More actions for documents/stray.pdf").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("File documents/stray.pdf under an account").assertExists()
         compose.onNodeWithContentDescription("Unlink documents/stray.pdf from its entry")
             .assertDoesNotExist()
+        compose.onNodeWithContentDescription("Share documents/stray.pdf").performClick()
+        compose.onNodeWithContentDescription("Share documents/stray.pdf").assertDoesNotExist()
         assertAccessible()
     }
 
@@ -672,18 +677,15 @@ class AccessibilityTest {
             )
         }
 
-        // Order matters here, and not for a reason the screen is at fault for. This is a
-        // LazyColumn: scrolling to the export button at the bottom disposes the project row
-        // at the top, and looking for it afterwards finds nothing at all — the failure reads
-        // exactly like a missing label. Anything above is checked before anything below.
         // A prefix: the row also says when it is the open project.
         compose.onNodeWithContentDescription(
             "Open Household, ${project.describe()}",
             substring = true,
         ).performScrollTo().assertExists()
-        compose.onNodeWithContentDescription(
-            "Export a copy of the open ledger to a folder",
-        ).performScrollTo().assertExists()
+        // The rest is in the ledger's menu, each item naming what it acts on.
+        compose.onNodeWithContentDescription("Actions for Household").performScrollTo().performClick()
+        listOf("Rename Household", "Export a copy of the open ledger to a folder", "Delete Household")
+            .forEach { compose.onNodeWithContentDescription(it).assertExists() }
     }
 
     @Test fun accountsScreenIsLabelledAndFitsAtDoubleFontScale() {
@@ -786,13 +788,18 @@ class AccessibilityTest {
             "Install a plugin from a file",
             "Safe mode: hold every plugin back",
             "Load tag_large.py",
-            "Remove tag_large.py",
-            "Replace tag_large.py with a file",
-            "Go back to the earlier copy of tag_large.py",
+            "Actions for tag_large.py",
         ) + packagesControls).forEach { label ->
             compose.onNodeWithContentDescription(label).performScrollTo().assertExists()
         }
+        // Before the menu opens: a menu is a second root, and this checks one.
         assertAccessible()
+        compose.onNodeWithContentDescription("Actions for tag_large.py").performScrollTo().performClick()
+        listOf(
+            "Remove tag_large.py",
+            "Replace tag_large.py with a file",
+            "Go back to the earlier copy of tag_large.py",
+        ).forEach { compose.onNodeWithContentDescription(it).assertExists() }
     }
 
     /**

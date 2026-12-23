@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.app.mirror.MirrorStatus
 import io.github.pintofi.beanbook.core.data.MirrorAction
@@ -64,7 +65,7 @@ class MirrorStatusTest {
 
         // And it says why, rather than sitting there greyed out with no explanation.
         compose.onNodeWithContentDescription("Mirror after every change").assertIsNotEnabled()
-        compose.onNodeWithText("Choose a folder first.").assertIsDisplayed()
+        compose.onNodeWithText("Choose a folder first.").performScrollTo().assertIsDisplayed()
     }
 
     @Test fun aChosenFolderWithTheSwitchOffIsMirroringByHand() {
@@ -78,7 +79,7 @@ class MirrorStatusTest {
 
         compose.onNodeWithText("Mirroring after every change").assertIsDisplayed()
         compose.onNodeWithText("Both ways: writes here go out, and changes there come back.")
-            .assertIsDisplayed()
+            .performScrollTo().assertIsDisplayed()
     }
 
     @Test fun aPassInFlightIsCountedOnScreen() {
@@ -100,7 +101,7 @@ class MirrorStatusTest {
         compose.onNodeWithText("1 file needs your decision").assertIsDisplayed()
         compose.onNodeWithContentDescription(
             "Keep this device's version of files/transactions.beancount",
-        ).assertIsDisplayed()
+        ).performScrollTo().assertIsDisplayed()
     }
 
     @Test fun aFailedPassSaysTheProjectIsUnchanged() {

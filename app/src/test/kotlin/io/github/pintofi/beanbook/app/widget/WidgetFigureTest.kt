@@ -1,6 +1,8 @@
 package io.github.pintofi.beanbook.app.widget
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** The one-figure widget never hides its first line behind the ones after it. */
@@ -23,6 +25,22 @@ class WidgetFigureTest {
 
     @Test fun `blank lines are not counted`() {
         assertEquals("1.00 EUR", widgetFigure("1.00 EUR\n"))
+    }
+
+    @Test fun `the larger line is for a widget with room, and one whose size is not known has none`() {
+        assertTrue(WidgetRenderer.isRoomy(220, 400, 100, 150, landscape = false))
+        assertFalse(WidgetRenderer.isRoomy(219, 400, 100, 150, landscape = false))
+        assertFalse(WidgetRenderer.isRoomy(220, 400, 100, 149, landscape = false))
+        assertFalse(WidgetRenderer.isRoomy(220, 400, 100, 200, landscape = true))
+        assertTrue(WidgetRenderer.isRoomy(180, 400, 150, 200, landscape = true))
+        assertFalse(WidgetRenderer.isRoomy(0, 0, 0, 0, landscape = false))
+    }
+
+    @Test fun `a figure takes the larger line only when all of it fits there`() {
+        assertTrue(WidgetRenderer.fitsLargeLine("812,345.67 PKR", fontScale = 1f))
+        assertFalse(WidgetRenderer.fitsLargeLine("812,345.67 PKR", fontScale = 2f))
+        assertFalse(WidgetRenderer.fitsLargeLine("1,250,812,345.67 PKR", fontScale = 1f))
+        assertFalse(WidgetRenderer.fitsLargeLine("1.00 PKR\n2.00 USD", fontScale = 1f))
     }
 }
 

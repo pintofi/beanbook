@@ -5,7 +5,7 @@ A document is a receipt, an invoice or a statement kept with your ledger and lin
 
 ## Where to find it
 
-**More, Documents** has two tabs:
+**More, Documents** has two views:
 
 - **Add** files a new document.
 - **Organize** lists the documents in the ledger, lets you refile, unlink or delete one, and holds the
@@ -13,18 +13,18 @@ A document is a receipt, an invoice or a statement kept with your ledger and lin
 
 ## Filing a document
 
-On the **Add** tab:
+Under **Add**:
 
-1. Get the pages in one of three ways: **Scan pages** opens the scanner, **Attach a file from this phone**
-   takes a PDF or image you already have, and **Add pages from photos on this phone** takes photos from
-   the gallery.
+1. Get the pages in one of three ways: **Scan pages** opens the scanner, **Attach a file** (in the menu
+   beside it) takes a PDF or image you already have, and **Add pages from photos on this phone** takes
+   photos from the gallery.
 2. Enter the account to file it under, for example `Expenses:Groceries`.
 3. Give it a short name if you like (letters, numbers and dashes). It is added to the file name so you
    can tell documents apart.
 4. Tap **Save as PDF and file** for scanned pages, or **File under this account** for an attached file.
 
-A document that is in the ledger but not yet linked to an account appears on the **Organize** tab with
-**File document**.
+A document that is in the ledger but not yet linked to an account appears under **Organize**. Its menu has
+**File**.
 
 The first time you file a document, Beanbook asks you to approve one line, `include
 "files/documents.beancount"`, added to your main file. Documents are linked from that file. Nothing is
@@ -52,8 +52,10 @@ you photograph a page. If you refuse, attach files instead.
 
 Beanbook says which of two things you are doing:
 
-- **Unlink** removes the `document` line, or the `document:` metadata on an entry, and keeps the file.
-- **Delete the file** moves the file to the Trash.
+**View** opens a document. Its menu has Share, Refile and these two:
 
-The Trash is on the **Organize** tab. Tap a deleted document there to put it back where it was. Anything
+- **Unlink** removes the `document` line, or the `document:` metadata on an entry, and keeps the file.
+- **Delete file** moves the file to the Trash.
+
+The Trash is under **Organize**. Tap a deleted document there to put it back where it was. Anything
 in the Trash is deleted for good after 30 days.

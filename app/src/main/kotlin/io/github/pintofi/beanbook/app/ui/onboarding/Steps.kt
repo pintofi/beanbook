@@ -1,17 +1,19 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Delete
@@ -38,9 +40,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.onboarding.AccountChoice
@@ -57,16 +64,19 @@ import io.github.pintofi.beanbook.app.ui.FolioNote
 import io.github.pintofi.beanbook.app.ui.FolioRow
 import io.github.pintofi.beanbook.app.ui.FolioSwitchRow
 import io.github.pintofi.beanbook.app.ui.Highlight
+import io.github.pintofi.beanbook.app.ui.InBalanceStamp
 import io.github.pintofi.beanbook.app.ui.LedgerHairline
+import io.github.pintofi.beanbook.app.ui.LedgerReveal
 import io.github.pintofi.beanbook.app.ui.NumberField
+import io.github.pintofi.beanbook.app.ui.PageLoadingIndicator
 import io.github.pintofi.beanbook.app.ui.RuledColumn
 import io.github.pintofi.beanbook.app.ui.SquircleCheckbox
-import io.github.pintofi.beanbook.app.ui.StatusLine
 import io.github.pintofi.beanbook.app.ui.SuggestingField
 import io.github.pintofi.beanbook.app.ui.WorkingBanner
 import io.github.pintofi.beanbook.app.ui.parseTypedAmount
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.ThemeChoice
+import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 import io.github.pintofi.beanbook.app.ui.unreadableAmountMessage
 import io.github.pintofi.beanbook.core.domain.AccountName
 import io.github.pintofi.beanbook.core.domain.CommodityName
@@ -533,67 +543,131 @@ internal fun FinishPage(
     modifier: Modifier = Modifier,
 ) {
     androidx.activity.compose.BackHandler(onBack = onBack)
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        when (creation) {
-            is Creation.Idle, is Creation.Working -> {
-                Text(stringResource(R.string.making_your_ledger), style = MaterialTheme.typography.headlineSmall)
-                StatusLine((creation as? Creation.Working)?.what ?: "Starting")
-            }
-            is Creation.Done -> {
-                Text(stringResource(R.string.your_ledger_is_ready), style = MaterialTheme.typography.headlineSmall)
-                RuledColumn {
-                    Highlight(if (creation.imported) "Copied as they are" else "Your new ledger", creation.summary)
-                    if (creation.facts != null || creation.factsPending) LedgerHairline()
-                    when {
-                        creation.facts != null ->
-                            Highlight("What Beancount found", factsLine(creation.facts, creation.imported))
-                        creation.factsPending -> WorkingBanner("Having Beancount read it…")
+    Column(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .readableMeasureCentred()
+                .fillMaxWidth()
+                .padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            when (creation) {
+                is Creation.Idle, is Creation.Working -> MakingLedger(creation)
+                is Creation.Done -> LedgerReady(creation)
+                is Creation.Failed -> {
+                    Text(
+                        stringResource(R.string.that_did_not_work),
+                        style = MaterialTheme.typography.headlineMediumEmphasized,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(creation.message, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.nothing_was_kept_your_answers_are_still),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Button(onClick = onRetry, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
+                        Text(stringResource(R.string.try_again))
                     }
+                    OutlinedButton(
+                        onClick = onDefaults, modifier = Modifier.fillMaxWidth(),
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(R.string.create_with_defaults_instead))
+                    }
+                    OutlinedButton(
+                        onClick = onBack,
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(R.string.back_to_my_answers)) }
                 }
-                // At the foot, so they do not move under a finger when Beancount's summary arrives above.
-                Spacer(Modifier.weight(1f))
+            }
+        }
+        // At the foot and outside the scroll, so they do not move under a finger when Beancount's summary arrives.
+        LedgerReveal(visible = creation is Creation.Done) {
+            val done = creation as? Creation.Done ?: return@LedgerReveal
+            Column(
+                modifier = Modifier
+                    .readableMeasureCentred()
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Button(
-                    onClick = { onFinish(creation.projectId, true) }, modifier = Modifier.fillMaxWidth(),
+                    onClick = { onFinish(done.projectId, true) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = ButtonDefaults.MediumContainerHeight),
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text(if (creation.imported) "Add an entry" else "Add your first entry")
+                    Text(if (done.imported) "Add an entry" else "Add your first entry")
                 }
                 OutlinedButton(
-                    onClick = { onFinish(creation.projectId, false) }, modifier = Modifier.fillMaxWidth(),
+                    onClick = { onFinish(done.projectId, false) }, modifier = Modifier.fillMaxWidth(),
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(R.string.go_to_home))
                 }
             }
-            is Creation.Failed -> {
-                Text(stringResource(R.string.that_did_not_work), style = MaterialTheme.typography.headlineSmall)
-                Text(creation.message, style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    stringResource(R.string.nothing_was_kept_your_answers_are_still),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                Button(onClick = onRetry, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) { Text(
-                    stringResource(R.string.try_again),
-                ) }
-                OutlinedButton(
-                    onClick = onDefaults, modifier = Modifier.fillMaxWidth(),
-                    shapes = ButtonDefaults.shapes(),
-                ) {
-                    Text(stringResource(R.string.create_with_defaults_instead))
-                }
-                OutlinedButton(
-                    onClick = onBack,
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(R.string.back_to_my_answers)) }
-            }
         }
     }
 }
+
+/** The ledger being written and read: the page's one subject, with the stage in words under the loader. */
+@Composable
+private fun MakingLedger(creation: Creation) {
+    Text(
+        stringResource(R.string.making_your_ledger),
+        style = MaterialTheme.typography.headlineMediumEmphasized,
+        modifier = Modifier.semantics { heading() },
+    )
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = Measure.chapter),
+        verticalArrangement = Arrangement.spacedBy(Measure.gutter),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        PageLoadingIndicator()
+        Text(
+            (creation as? Creation.Working)?.what ?: "Starting",
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
+}
+
+/**
+ * What was made or imported, and what Beancount found in it. The stamp lands only once Beancount has read the
+ * ledger and found no errors. Its room is kept from the start and the summary is last, so nothing moves when
+ * they arrive.
+ */
+@Composable
+private fun LedgerReady(done: Creation.Done) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Measure.gap),
+    ) {
+        Text(
+            stringResource(R.string.your_ledger_is_ready),
+            style = MaterialTheme.typography.headlineMediumEmphasized,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        Box(Modifier.size(FINISH_STAMP)) {
+            // The words are in the summary below; the stamp's own say "again", which is for Home.
+            if (done.facts?.errors == 0) {
+                InBalanceStamp(modifier = Modifier.clearAndSetSemantics { }, size = FINISH_STAMP)
+            }
+        }
+    }
+    RuledColumn {
+        Highlight(if (done.imported) "Copied as they are" else "Your new ledger", done.summary)
+        if (done.facts != null || done.factsPending) LedgerHairline()
+        when {
+            done.facts != null -> Highlight("What Beancount found", factsLine(done.facts, done.imported))
+            done.factsPending -> WorkingBanner("Having Beancount read it…")
+        }
+    }
+}
+
+private val FINISH_STAMP = 72.dp
 
 private fun plural(n: Int, one: String, many: String = one + "s") =
     "${"%,d".format(n)} ${if (n == 1) one else many}"

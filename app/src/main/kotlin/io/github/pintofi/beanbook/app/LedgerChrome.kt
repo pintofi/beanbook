@@ -190,6 +190,20 @@ internal fun LedgerNavigationRail(
 internal fun railHoldsAdd(): Boolean =
     androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= SHORT_RAIL_DP
 
+/**
+ * Whether the page's name is set large: More, and the pages under it that are only read. Not in a short
+ * window or at large text, where the title would take the room of the page.
+ */
+@Composable
+internal fun hasLargeTitle(selected: Surface, adding: Boolean, section: MoreSection?): Boolean {
+    val page = selected == Surface.MORE && !adding && section in LARGE_TITLES
+    return railHoldsAdd() && LocalDensity.current.fontScale <= LARGE_TITLE_TEXT_CAP && page
+}
+
+/** Null is More itself. */
+private val LARGE_TITLES = setOf(null, MoreSection.LICENCES, MoreSection.ABOUT)
+private const val LARGE_TITLE_TEXT_CAP = 1.3f
+
 /** The window height below which the add button leaves the rail. */
 private const val SHORT_RAIL_DP = 480
 

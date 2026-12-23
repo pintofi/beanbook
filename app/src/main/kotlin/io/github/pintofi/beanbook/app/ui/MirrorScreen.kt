@@ -15,7 +15,7 @@ import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -285,15 +285,16 @@ private fun MirrorStatusCard(status: MirrorStatus) {
         is MirrorStatus.Failed -> "${status.reason}. Your ledger is unchanged."
     }
     val tone = when (status) {
-        is MirrorStatus.NeedsDecision, is MirrorStatus.Failed -> NoticeTone.PROBLEM
-        else -> NoticeTone.QUIET
+        is MirrorStatus.NeedsDecision -> FolioTone.ATTENTION
+        is MirrorStatus.Failed -> FolioTone.PROBLEM
+        else -> FolioTone.ACCENT
     }
 
-    Notice(
-        tone,
+    PageHero(
         modifier = Modifier.semantics {
             contentDescription = "Mirroring status: $headline. $detail"
         },
+        tone = tone,
     ) {
         // A pass changes what this says several times in a few seconds -- comparing, copying
         // 3 of 40, done -- and text that is replaced between frames reads as flicker. The
@@ -302,12 +303,7 @@ private fun MirrorStatusCard(status: MirrorStatus) {
             targetState = headline to detail,
             label = stringResource(R.string.mirrorstatus),
             move = { _, _ -> io.github.pintofi.beanbook.app.ui.Move.none },
-        ) { (shownHeadline, shownDetail) ->
-            Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
-                Text(shownHeadline, style = MaterialTheme.typography.titleSmall)
-                Text(shownDetail, style = MaterialTheme.typography.bodyMedium)
-            }
-        }
+        ) { (shownHeadline, shownDetail) -> HeroWords(shownHeadline, shownDetail) }
         // A rule filling, in the app's own measure: a pass that is counting files fills it
         // by count, and one that is still comparing draws it without a figure to fill to.
         when (status) {
@@ -315,10 +311,11 @@ private fun MirrorStatusCard(status: MirrorStatus) {
                 progress = {
                     if (status.total <= 0) 0f else status.done.toFloat() / status.total
                 },
+                colour = LocalContentColor.current,
             )
 
             // Still, with animations off (LedgerProgressRule).
-            MirrorStatus.Comparing -> LedgerProgressRule()
+            MirrorStatus.Comparing -> LedgerProgressRule(colour = LocalContentColor.current)
 
             else -> Unit
         }

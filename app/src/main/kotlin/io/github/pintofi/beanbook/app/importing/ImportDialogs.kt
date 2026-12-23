@@ -4,24 +4,28 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.DriveFolderUpload
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -40,6 +45,8 @@ import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.MessageBox
 import io.github.pintofi.beanbook.app.ui.NoticeKind
 import io.github.pintofi.beanbook.app.ui.WorkingBanner
+import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
+import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.data.PreviewLine
 import io.github.pintofi.beanbook.core.domain.LinkProblem
 import io.github.pintofi.beanbook.core.domain.UnresolvedLink
@@ -96,7 +103,7 @@ fun ImportDialogs(
             confirmButton = {},
         )
         is ImportState.NeedsFolder -> NeedsFolderDialog(state, onChooseFolder, onImportAlone, onCancel)
-        is ImportState.Preview -> PreviewDialog(state, onImport, onCancel)
+        is ImportState.Preview -> PreviewSheet(state, onImport, onCancel)
         is ImportState.Failed -> AlertDialog(
             onDismissRequest = onCancel,
             title = { Text(stringResource(R.string.not_imported)) },
@@ -175,16 +182,38 @@ private fun NeedsFolderDialog(
     )
 }
 
+/**
+ * Exactly the files that would come in, in a sheet: the list scrolls and the two answers stay in reach. Closing
+ * the sheet any other way is Cancel, as it was for the dialog, so nothing is imported unless Import is pressed.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PreviewDialog(state: ImportState.Preview, onImport: () -> Unit, onCancel: () -> Unit) {
+private fun PreviewSheet(state: ImportState.Preview, onImport: () -> Unit, onCancel: () -> Unit) {
     val title = stringResource(R.string.import_preview_title, state.name)
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onCancel,
-        modifier = Modifier.semantics { paneTitle = title },
-        icon = { Icon(Icons.Outlined.DriveFolderUpload, contentDescription = null) },
-        title = { Text(title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        shape = BeanbookShape.sheet,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier
+                .navigationBarsPadding()
+                .padding(horizontal = Measure.gutter)
+                .padding(bottom = Measure.gutter)
+                .semantics { paneTitle = title },
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            // One scroll for everything above the buttons, so at large text they are never pushed off the sheet.
+            Column(
+                modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
+                    modifier = Modifier.semantics { heading() },
+                )
                 Text(
                     pluralStringResource(
                         R.plurals.import_preview_summary, state.fileCount, state.fileCount, size(state.totalBytes),
@@ -193,11 +222,9 @@ private fun PreviewDialog(state: ImportState.Preview, onImport: () -> Unit, onCa
                 Surface(
                     shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Column(
-                        modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 6.dp),
-                    ) { state.lines.forEach { PreviewRow(it) } }
+                    Column(Modifier.padding(vertical = 6.dp)) { state.lines.forEach { PreviewRow(it) } }
                 }
                 if (state.unresolved.isNotEmpty()) {
                     val shown = state.unresolved.take(UNRESOLVED_SHOWN).map(::describe)
@@ -209,20 +236,23 @@ private fun PreviewDialog(state: ImportState.Preview, onImport: () -> Unit, onCa
                     )
                 }
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = onImport, modifier = Modifier.semantics { contentDescription = "Import these files" },
-                shapes = ButtonDefaults.shapes(),
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(stringResource(R.string.import_label))
+                OutlinedButton(onClick = onCancel, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.cancel))
+                }
+                Button(
+                    onClick = onImport, modifier = Modifier.semantics { contentDescription = "Import these files" },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(stringResource(R.string.import_label))
+                }
             }
-        },
-        dismissButton = { OutlinedButton(
-            onClick = onCancel,
-            shapes = ButtonDefaults.shapes(),
-        ) { Text(stringResource(R.string.cancel)) } },
-    )
+        }
+    }
 }
 
 /** One line of the list: a folder in the heading weight, a file indented under it, the main file marked. */

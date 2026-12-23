@@ -55,9 +55,9 @@ object WidgetRenderer {
         // The figure is coloured here rather than in `paint`, because the multi-account
         // layout has rows instead of one figure and an action naming a view it does not have
         // fails when the launcher applies it.
-        val palette = WidgetPalette.of(context)
+        val palette = WidgetPalette.of(context).let { if (metric == WidgetMetric.NET_WORTH) it.onAccent() else it }
         views.paint(palette)
-        views.setTextTint(R.id.widget_value, palette) { it.value }
+        val shape = shapeOf(context, widgetId, sizes)
 
         // The balance widget says *which* account, because an unlabelled figure on a home
         // screen is not information. Only the leaf: "Checking" fits where
@@ -80,10 +80,10 @@ object WidgetRenderer {
         // that lands on the label or the footnote and does nothing reads as a broken widget.
         views.setOnClickPendingIntent(R.id.widget_root, launchIntent(context, snapshot, metric))
         views.setOnClickPendingIntent(R.id.widget_add, addIntent(context, snapshot))
-        views.bindBasis(context, metric.provider, widgetId, effectiveBasis(option, snapshot), palette, sizes)
+        views.bindBasis(context, metric.provider, widgetId, effectiveBasis(option, snapshot), palette, shape)
 
         if (snapshot == null) {
-            views.setTextViewText(R.id.widget_value, "—")
+            views.bindFigure(context, "—", metric, palette, shape)
             views.setTextViewText(R.id.widget_footnote, "Open the app once to set this up.")
             return views
         }
@@ -93,14 +93,12 @@ object WidgetRenderer {
             WidgetMetric.BALANCE -> account?.let { figureFor(snapshot, it, option) }
         }
 
-        views.setTextViewText(
-            R.id.widget_value,
-            when {
-                value == null -> "—"
-                redacted -> "•••"
-                else -> widgetFigure(value)
-            },
-        )
+        val figure = when {
+            value == null -> "—"
+            redacted -> "•••"
+            else -> widgetFigure(value)
+        }
+        views.bindFigure(context, figure, metric, palette, shape)
 
         // An account the user chose that the ledger no longer has is said plainly, and the
         // widget does **not** quietly fall back to the default account. Falling back would
@@ -136,7 +134,8 @@ object WidgetRenderer {
         val palette = WidgetPalette.of(context)
         views.paint(palette)
         views.bindBasis(
-            context, WidgetMetric.BALANCE.provider, widgetId, effectiveBasis(option, snapshot), palette, sizes,
+            context, WidgetMetric.BALANCE.provider, widgetId, effectiveBasis(option, snapshot), palette,
+            shapeOf(context, widgetId, sizes),
         )
         views.setTextViewText(R.id.widget_label, WidgetMetric.BALANCE.label)
         views.setOnClickPendingIntent(
@@ -268,11 +267,10 @@ object WidgetRenderer {
         widgetId: Int,
         selected: Valuation,
         palette: WidgetPalette,
-        sizes: Bundle?,
+        shape: WidgetShape,
     ) {
-        val room = roomForBasis(context, widgetId, sizes)
-        setViewVisibility(R.id.widget_basis, if (room) android.view.View.VISIBLE else android.view.View.GONE)
-        if (!room) return
+        setShown(R.id.widget_basis, shape.basisRow)
+        if (!shape.basisRow) return
         Valuation.entries.forEach { basis ->
             val id = basisViewId(basis)
             val on = basis == selected
@@ -296,19 +294,19 @@ object WidgetRenderer {
     }
 
     /**
-     * Whether the widget is tall enough for the basis row; one whose size is not known gets it.
+     * What the widget's size and place allow it to draw; one whose size is not known gets the basis row
+     * and the ordinary figure.
      *
      * [sizes] are the options the launcher just reported, which a resize passes along: reading them
      * again from the manager while the widget is still being dragged can return the size from a
      * step before, and the row then comes and goes.
      */
-    private fun roomForBasis(context: Context, widgetId: Int, sizes: Bundle?): Boolean {
+    private fun shapeOf(context: Context, widgetId: Int, sizes: Bundle?): WidgetShape {
         val options = sizes ?: runCatching {
             AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
         }.getOrNull()
-        return basisRowFits(
-            minHeightDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0,
-            maxHeightDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0,
+        return WidgetShape.of(
+            options ?: Bundle.EMPTY,
             landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE,
         )
     }
@@ -321,6 +319,59 @@ object WidgetRenderer {
         val height = if (landscape) maxHeightDp else minHeightDp
         return height == 0 || height >= MIN_HEIGHT_FOR_BASIS_DP
     }
+
+    /**
+     * Whether there is room for the larger figure and the double rule under it, beside everything else.
+     *
+     * As Android documents the sizes: upright, a widget has the smaller width and the larger height; on its
+     * side, the larger width and the smaller height.
+     */
+    internal fun isRoomy(
+        minWidthDp: Int,
+        maxWidthDp: Int,
+        minHeightDp: Int,
+        maxHeightDp: Int,
+        landscape: Boolean,
+    ): Boolean = (if (landscape) maxWidthDp else minWidthDp) >= ROOMY_WIDTH_DP &&
+        (if (landscape) minHeightDp else maxHeightDp) >= ROOMY_HEIGHT_DP
+
+    /**
+     * Whether [figure] fits one line of a roomy widget at the ordinary size, so the larger line it is given
+     * can grow and is never cut. The digits are monospaced, 0.6 of the text size each.
+     */
+    internal fun fitsLargeLine(figure: String, fontScale: Float): Boolean =
+        '\n' !in figure && figure.length * 0.6f * ORDINARY_FIGURE_SP * fontScale <= ROOMY_WIDTH_DP - FIGURE_MARGINS_DP
+
+    /**
+     * The figure, in the larger line where the widget has the room and the figure is one short line, and in the
+     * ordinary two otherwise. Net worth is a total, so it is double-ruled where there is room for that.
+     */
+    private fun RemoteViews.bindFigure(
+        context: Context,
+        figure: String,
+        metric: WidgetMetric,
+        palette: WidgetPalette,
+        shape: WidgetShape,
+    ) {
+        val large = shape.roomy && fitsLargeLine(figure, context.resources.configuration.fontScale)
+        listOf(R.id.widget_value to !large, R.id.widget_value_large to large).forEach { (id, shown) ->
+            setTextTint(id, palette) { it.value }
+            setTextViewText(id, figure)
+            setShown(id, shown)
+        }
+        setFilterTint(R.id.widget_total_rule, palette) { it.value }
+        setShown(R.id.widget_total_rule, shape.roomy && metric == WidgetMetric.NET_WORTH)
+    }
+
+    private fun RemoteViews.setShown(viewId: Int, shown: Boolean) =
+        setViewVisibility(viewId, if (shown) android.view.View.VISIBLE else android.view.View.GONE)
+
+    private const val ROOMY_WIDTH_DP = 220
+    private const val ROOMY_HEIGHT_DP = 150
+    private const val ORDINARY_FIGURE_SP = 22
+
+    /** The rule and the space each side of the figure in widget_metric.xml. */
+    private const val FIGURE_MARGINS_DP = 34
 
     private const val BASIS_REQUEST = 1000
     private const val BASES = 3
@@ -358,7 +409,8 @@ object WidgetRenderer {
         setFilterTint(R.id.widget_rule, palette) { it.rule }
         setTextTint(R.id.widget_label, palette) { it.label }
         setTextTint(R.id.widget_footnote, palette) { it.footnote }
-        setTextTint(R.id.widget_add, palette) { it.rule }
+        setFilterTint(R.id.widget_add_ground, palette) { it.rule }
+        setTextTint(R.id.widget_add, palette) { it.onRule }
     }
 
     /**

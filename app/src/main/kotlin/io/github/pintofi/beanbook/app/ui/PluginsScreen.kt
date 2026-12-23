@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,8 +12,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.HealthAndSafety
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -252,7 +256,17 @@ private fun PluginCard(
             describe = "Load ${plugin.name}",
         )
         FolioBody(modifier = Modifier.padding(top = 0.dp)) {
-            PluginStatusLine(status)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { PluginStatusLine(status) }
+                if (!confirming && !replacing) {
+                    PluginCardMenu(
+                        row,
+                        onReplace = { replacing = true },
+                        onGoBack = { onGoBack(plugin.id) },
+                        onRemove = { confirming = true },
+                    )
+                }
+            }
             if (dimmed && plugin.enabled) {
                 Text(
                     stringResource(R.string.held_back_while_safe_mode_is_on),
@@ -300,32 +314,38 @@ private fun PluginCard(
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.cancel)) }
                 }
-            } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = { replacing = true },
-                        modifier = Modifier.semantics { contentDescription = "Replace ${plugin.name} with a file" },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(R.string.replace_with_a_file)) }
-                    OutlinedButton(
-                        onClick = { confirming = true },
-                        modifier = Modifier.semantics { contentDescription = "Remove ${plugin.name}" },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(R.string.remove)) }
-                }
-                if (source?.available == true) PluginSource(plugin, source)
-                if (row.previous != null) {
-                    OutlinedButton(
-                        onClick = { onGoBack(plugin.id) },
-                        modifier = Modifier.semantics {
-                            contentDescription = "Go back to the earlier copy of ${plugin.name}"
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(R.string.go_back_to_the_earlier_copy)) }
-                }
+            } else if (source?.available == true) {
+                PluginSource(plugin, source)
             }
         }
     }
+}
+
+/** The rarer things a plugin added from a file can do. Replacing and removing still ask first. */
+@Composable
+private fun PluginCardMenu(row: PluginRow, onReplace: () -> Unit, onGoBack: () -> Unit, onRemove: () -> Unit) {
+    val name = row.plugin.name
+    OverflowMenu(
+        stringResource(R.string.files_actions_for, name),
+        listOfNotNull(
+            MenuAction(
+                stringResource(R.string.replace_with_a_file), "Replace $name with a file",
+                Icons.Outlined.FileOpen, onClick = onReplace,
+            ),
+            if (row.previous != null) {
+                MenuAction(
+                    stringResource(R.string.go_back_to_the_earlier_copy), "Go back to the earlier copy of $name",
+                    Icons.Outlined.History, onClick = onGoBack,
+                )
+            } else {
+                null
+            },
+            MenuAction(
+                stringResource(R.string.remove), "Remove $name", Icons.Outlined.Delete,
+                removes = true, onClick = onRemove,
+            ),
+        ),
+    )
 }
 
 @Composable
@@ -659,6 +679,7 @@ private fun CatalogueRow(
     val updatable = installed && (upstreamVersion != null || entry.updatesFrom(installedVersion))
     val updateTo = upstreamVersion ?: entry.install?.version
     val working = catalogue.status
+    val busy = (working as? io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Installing)?.id == entry.id
     FolioBody {
         Row(verticalAlignment = Alignment.Top) {
             FolioBadge(
@@ -671,6 +692,7 @@ private fun CatalogueRow(
                 verticalArrangement = Arrangement.spacedBy(Measure.tight),
             ) {
                 Text(entry.name, style = MaterialTheme.typography.titleMedium)
+                if (installed) PluginStatusLine(status)
                 Text(
                     entry.description,
                     style = MaterialTheme.typography.bodyMedium,
@@ -685,7 +707,6 @@ private fun CatalogueRow(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (installed) PluginStatusLine(status)
                 if (updatable) {
                     Text(
                         "Update available: $installedVersion → $updateTo",
@@ -694,39 +715,17 @@ private fun CatalogueRow(
                     )
                 }
             }
+            if (installed && !busy) CatalogueMenu(entry, catalogue)
         }
-        val busy = (working as? io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Installing)?.id == entry.id
         when {
             busy -> StatusLine(if (updatable) "Updating…" else "Installing…")
-            installed -> androidx.compose.foundation.layout.FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(Measure.snug),
-                verticalArrangement = Arrangement.spacedBy(Measure.snug),
-            ) {
-                if (updatable && catalogue.canInstall) {
-                    FilledTonalButton(
-                        onClick = { catalogue.onUpdate(entry.id) },
-                        enabled = working is io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Idle,
-                        modifier = Modifier.semantics { contentDescription = "Update ${entry.name}" },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(R.string.update)) }
-                }
-                catalogue.previous[entry.id]?.let { earlier ->
-                    OutlinedButton(
-                        onClick = { catalogue.onRollback(entry.id) },
-                        enabled = working is io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Idle,
-                        modifier = Modifier.semantics {
-                            contentDescription = "Go back to $earlier of ${entry.name}"
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text("Go back to $earlier") }
-                }
-                OutlinedButton(
-                    onClick = { catalogue.onRemove(entry.id) },
-                    enabled = working is io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Idle,
-                    modifier = Modifier.semantics { contentDescription = "Remove ${entry.name}" },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(R.string.remove)) }
-            }
+            installed && updatable && catalogue.canInstall -> FilledTonalButton(
+                onClick = { catalogue.onUpdate(entry.id) },
+                enabled = working is io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Idle,
+                modifier = Modifier.semantics { contentDescription = "Update ${entry.name}" },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.update)) }
+            installed -> Unit
             catalogue.canInstall && entry.install != null && entry.status != "unsupported" -> FilledTonalButton(
                 onClick = { catalogue.onInstall(entry.id) },
                 enabled = working is io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Idle,
@@ -736,6 +735,33 @@ private fun CatalogueRow(
             else -> Unit
         }
     }
+}
+
+/** Going back a version and removing, for an installed catalogue plugin. */
+@Composable
+private fun CatalogueMenu(
+    entry: io.github.pintofi.beanbook.core.data.PluginCatalogue.Entry,
+    catalogue: io.github.pintofi.beanbook.app.plugins.CatalogueUi,
+) {
+    val idle = catalogue.status is io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Idle
+    OverflowMenu(
+        stringResource(R.string.files_actions_for, entry.name),
+        listOfNotNull(
+            catalogue.previous[entry.id]?.let { earlier ->
+                MenuAction(
+                    stringResource(R.string.go_back_to_version, earlier),
+                    stringResource(R.string.go_back_to_version_of, earlier, entry.name),
+                    Icons.Outlined.History,
+                    enabled = idle,
+                    onClick = { catalogue.onRollback(entry.id) },
+                )
+            },
+            MenuAction(
+                stringResource(R.string.remove), "Remove ${entry.name}", Icons.Outlined.Delete,
+                enabled = idle, removes = true, onClick = { catalogue.onRemove(entry.id) },
+            ),
+        ),
+    )
 }
 
 /** What the card of a plugin added from a file can do about where its newer versions come from. */

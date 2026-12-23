@@ -121,6 +121,11 @@
     <string name="arrive" translatable="false">arrive</string>
     <string name="attach_a_document">Attach a document</string>
     <string name="attach_a_file">Attach a file</string>
+    <string name="attach_file_from_phone">Attach a file from this phone</string>
+    <string name="document_more_ways">More ways to add a document</string>
+    <string name="document_more_actions">More actions for %1$s</string>
+    <string name="share_named">Share %1$s</string>
+    <string name="page_of_count">Page %1$d of %2$d</string>
     <string name="attention" translatable="false">attention</string>
     <string name="author">Author</string>
     <string name="auto_capture_hold" translatable="false">auto-capture hold</string>
@@ -267,6 +272,10 @@
     <string name="licence">Licence</string>
     <string name="main_currency">Main currency</string>
     <string name="making_your_ledger">Making your ledger</string>
+    <string name="engine_starting">Starting Beancount…</string>
+    <string name="engine_reading">Reading your ledger…</string>
+    <string name="set_up_a_ledger">Set up a ledger</string>
+    <string name="skip_to_setup">Skip to setup</string>
     <string name="marking_changes">Marking changes</string>
     <string name="files_choose">Choose a file to edit.</string>
     <string name="files_top">Ledger folder</string>
@@ -1050,4 +1059,14 @@
     <string name="period_last_year">Last year</string>
     <string name="saves_to_file">Saves to %1$s</string>
     <string name="files_add">New file or folder</string>
+    <string name="ledger_open_now">Open now</string>
+    <string name="export_a_copy_describe">Export a copy of the open ledger to a folder</string>
+    <string name="copy_address">Copy address</string>
+    <string name="address_copied">Address copied</string>
+    <string name="backup_hero_on">Scheduled backups are on</string>
+    <string name="backup_hero_off">Scheduled backups are off</string>
+    <string name="backup_hero_failed">The last scheduled backup failed</string>
+    <string name="backup_hero_none">No scheduled backup has run yet.</string>
+    <string name="remote_reports_from_server">Reports come from this server. The Reports tab shows it.</string>
+    <string name="stop_script">Stop</string>
 </resources>

@@ -371,7 +371,7 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         art?.let {
-            EmptyIllustration(it)
+            ShapedGround { EmptyIllustration(it) }
             Spacer(Modifier.height(Measure.gap))
         }
         // Emphasized: the heading is the instruction, and the line under it the detail.

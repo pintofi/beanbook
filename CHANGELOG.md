@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Documents and the scanner: Attach a file is in the Scan button's menu, each document has its own menu, and the scanner has one toolbar. ([#710])
+- More and its pages show the open ledger, backup, mirror and sharing state first, with rarer actions in menus. ([#710])
+- First run, the import preview, loading, undo and the Home screen widgets have a new look. ([#710])
 - In Files, New file and New folder are behind one add button at the bottom. ([#709])
 - The Save button says which file it writes to, and Select all in the Journal leaves generated entries alone. ([#708])
 - Filters have one-tap periods and a Done button that stays in view; Appearance previews at the top; widgets take the system's corners. ([#707])
@@ -691,3 +694,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#707]: https://github.com/pintofi/beanbook/issues/707
 [#708]: https://github.com/pintofi/beanbook/issues/708
 [#709]: https://github.com/pintofi/beanbook/issues/709
+[#710]: https://github.com/pintofi/beanbook/issues/710

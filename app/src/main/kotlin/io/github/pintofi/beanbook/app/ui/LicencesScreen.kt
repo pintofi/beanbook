@@ -175,10 +175,7 @@ fun LicencesScreen(modifier: Modifier = Modifier) {
         // Each row its own slip with the folio's seams, so the long list is the same object as
         // every other set of rows in the app while staying lazy.
         itemsIndexed(shown, key = { _, entry -> "${entry.kind()}:${entry.name}" }) { index, entry ->
-            androidx.compose.material3.Surface(
-                shape = io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.Folio.at(index, shown.size),
-                color = folioContainer(),
-            ) {
+            FolioSlip(index, shown.size) {
                 FolioRow(
                     title = entry.name,
                     detail = entry.version,

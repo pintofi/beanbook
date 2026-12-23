@@ -14,8 +14,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -23,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -42,7 +41,7 @@ import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.core.domain.TextFind
 
 /**
- * The find bar under the editor: a box, a count, previous and next, chips for match case, whole word and regular
+ * The find bar under the editor: a box, a count, previous and next, toggles for match case, whole word and regular
  * expression, a replace box with Replace and Replace all, and close. It sits at
  * the bottom so it rides above the keyboard, and Enter on the keyboard goes to the next match.
  */
@@ -130,29 +129,23 @@ internal fun EditorFindBar(
         ) {
             val on = stringResource(R.string.find_case_on)
             val off = stringResource(R.string.find_case_off)
-            FilterChip(
-                selected = matchCase,
-                onClick = { onMatchCase(!matchCase) },
-                label = { Text(stringResource(R.string.find_match_case)) },
+            ToggleButton(
+                checked = matchCase,
+                onCheckedChange = onMatchCase,
                 modifier = Modifier.semantics { stateDescription = if (matchCase) on else off },
-                shapes = FilterChipDefaults.shapes(),
-            )
+            ) { Text(stringResource(R.string.find_match_case)) }
             val stateOn = stringResource(R.string.find_option_on)
             val stateOff = stringResource(R.string.find_option_off)
-            FilterChip(
-                selected = wholeWord,
-                onClick = { onWholeWord(!wholeWord) },
-                label = { Text(stringResource(R.string.find_whole_word)) },
+            ToggleButton(
+                checked = wholeWord,
+                onCheckedChange = onWholeWord,
                 modifier = Modifier.semantics { stateDescription = if (wholeWord) stateOn else stateOff },
-                shapes = FilterChipDefaults.shapes(),
-            )
-            FilterChip(
-                selected = regex,
-                onClick = { onRegex(!regex) },
-                label = { Text(stringResource(R.string.find_regex)) },
+            ) { Text(stringResource(R.string.find_whole_word)) }
+            ToggleButton(
+                checked = regex,
+                onCheckedChange = onRegex,
                 modifier = Modifier.semantics { stateDescription = if (regex) stateOn else stateOff },
-                shapes = FilterChipDefaults.shapes(),
-            )
+            ) { Text(stringResource(R.string.find_regex)) }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             OutlinedTextField(

@@ -15,11 +15,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -37,12 +39,14 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.github.pintofi.beanbook.app.R
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -72,6 +76,16 @@ fun DocumentViewer(
     onShare: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val opened by produceState<Opened>(Opened.Opening, file.path, file.length()) {
+        value = withContext(Dispatchers.IO) { open(file) }
+    }
+    DisposableEffect(opened) {
+        val shown = opened
+        onDispose { (shown as? Opened.Pdf)?.source?.close() }
+    }
+    val pageCount = (opened as? Opened.Pdf)?.source?.pageCount ?: 0
+    val pager = rememberPagerState { pageCount }
+    val share = stringResource(R.string.share_named, file.name)
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -94,14 +108,27 @@ fun DocumentViewer(
                         overflow = TextOverflow.MiddleEllipsis,
                         modifier = Modifier.weight(1f),
                     )
-                    IconButton(
-                        onClick = onShare,
-                        modifier = Modifier.semantics { contentDescription = "Share ${file.name}" },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) { Icon(Icons.Filled.Share, contentDescription = null) }
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    DocumentPages(file)
+                    DocumentPages(file, opened, pager)
+                }
+                // Under the page rather than over it: the foot of a receipt is where the total is.
+                HorizontalFloatingToolbar(
+                    expanded = true,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp),
+                ) {
+                    if (pageCount > 0) {
+                        Text(
+                            stringResource(R.string.page_of_count, pager.currentPage + 1, pageCount),
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = 12.dp),
+                        )
+                    }
+                    IconButton(
+                        onClick = onShare,
+                        modifier = Modifier.semantics { contentDescription = share },
+                        shapes = IconButtonDefaults.shapes(),
+                    ) { Icon(Icons.Filled.Share, contentDescription = null) }
                 }
             }
         }
@@ -117,15 +144,7 @@ private sealed interface Opened {
 }
 
 @Composable
-private fun DocumentPages(file: File) {
-    val opened by produceState<Opened>(Opened.Opening, file.path, file.length()) {
-        value = withContext(Dispatchers.IO) { open(file) }
-    }
-    val current = opened
-    DisposableEffect(current) {
-        onDispose { (current as? Opened.Pdf)?.source?.close() }
-    }
-
+private fun DocumentPages(file: File, current: Opened, pager: PagerState) {
     when (current) {
         Opened.Opening -> StatusLine("Opening…", modifier = Modifier.padding(24.dp))
         is Opened.Failed -> Text(
@@ -142,21 +161,8 @@ private fun DocumentPages(file: File) {
             // come from Telephoto, which also hands a drag to the pager once a page is at its
             // edge -- the hand-written two-finger gesture this replaced could not fling or stop
             // at the page's bounds, and could only zoom the whole list at once.
-            val pager = rememberPagerState { current.source.pageCount }
-            Box(Modifier.fillMaxSize()) {
-                VerticalPager(state = pager, modifier = Modifier.fillMaxSize()) { index ->
-                    PdfPage(current.source, index)
-                }
-                Text(
-                    "Page ${pager.currentPage + 1} of ${current.source.pageCount}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.inverseOnSurface,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(12.dp)
-                        .background(MaterialTheme.colorScheme.inverseSurface, MaterialTheme.shapes.small)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                )
+            VerticalPager(state = pager, modifier = Modifier.fillMaxSize()) { index ->
+                PdfPage(current.source, index)
             }
         }
     }
