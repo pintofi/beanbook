@@ -72,4 +72,12 @@ class EditorCompletionTest {
         val full = EditorCompletion.at("x 1 EUR", 7)!!
         assertEquals(emptyList<String>(), EditorCompletion.suggestions(full, vocabulary).filter { it == "EUR" })
     }
+
+    @Test fun `an account with letters outside ASCII is completed around`() {
+        fun kind(line: String) = EditorCompletion.at(line, line.length)?.kind
+
+        assertEquals(EditorCompletion.Kind.ACCOUNT, kind("2026-01-01 pad Assets:Girokonto-Süd Equity:"))
+        assertEquals(EditorCompletion.Kind.CURRENCY, kind("2026-01-01 open Assets:Girokonto-Süd EU"))
+        assertEquals(EditorCompletion.Kind.CURRENCY, kind("2026-01-01 open Активы:Банк EU"))
+    }
 }
