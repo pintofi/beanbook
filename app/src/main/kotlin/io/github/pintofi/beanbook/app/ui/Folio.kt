@@ -341,6 +341,8 @@ fun FolioCheckRow(
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
     below: (@Composable ColumnScope.() -> Unit)? = null,
+    /** False for a change that only asks first, so nothing ticks for a switch that stays as it was. */
+    tick: (Boolean) -> Boolean = { true },
 ) {
     val haptics = rememberOutcomeHaptics()
     Column(modifier = modifier.fillMaxWidth()) {
@@ -358,7 +360,7 @@ fun FolioCheckRow(
                         enabled = enabled,
                         role = Role.Checkbox,
                         onValueChange = {
-                    haptics.toggle(it)
+                    if (tick(it)) haptics.toggle(it)
                     onCheckedChange(it)
                 },
                     )

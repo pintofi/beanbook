@@ -30,6 +30,7 @@ fun AutoInstallSwitch(
     onChange: (Boolean) -> Unit,
 ) {
     var asking by remember { mutableStateOf(false) }
+    val haptics = rememberOutcomeHaptics()
     val context = androidx.compose.ui.platform.LocalContext.current
     val askBattery = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult(),
@@ -43,6 +44,8 @@ fun AutoInstallSwitch(
                 checked = checked,
                 onCheckedChange = { if (it) asking = true else onChange(false) },
                 describe = "$title. $detail",
+                // Turning it on only asks; the tick is for Turn on.
+                tick = { !it },
             )
         }
     }
@@ -60,6 +63,7 @@ fun AutoInstallSwitch(
                 Button(
                     onClick = {
                         asking = false
+                        haptics.toggle(true)
                         onChange(true)
                         // Only after Turn on, and only where Android may still ask; a refusal changes nothing.
                         if (needsBattery) runCatching { askBattery.launch(BatteryExemption.request(context)) }
