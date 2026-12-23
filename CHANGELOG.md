@@ -9,8 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Saving now checks the ledger with your installed plugins, so a plugin's accounts no longer block a save and its rules apply at once. ([#712])
-- Wide screens show More beside the open page, Balances has its own search, and menus, breadcrumbs and Appearance are tidier. ([#712])
+- Wide screens show More beside the open page, Balances has its own search, and menus, breadcrumbs and Appearance are tidier. ([#711])
 - New entry starts with a large amount field, with rarer extras under More details; reminders, share rules and account details open as sheets. ([#711])
 - The Journal's search row tucks away as you scroll, and an empty search offers a button to undo it. ([#711])
 - Wide screens get a labelled side rail and show a Journal entry beside the list; Back previews where Android supports it. ([#711])
@@ -701,4 +700,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#709]: https://github.com/pintofi/beanbook/issues/709
 [#710]: https://github.com/pintofi/beanbook/issues/710
 [#711]: https://github.com/pintofi/beanbook/issues/711
-[#712]: https://github.com/pintofi/beanbook/issues/712
