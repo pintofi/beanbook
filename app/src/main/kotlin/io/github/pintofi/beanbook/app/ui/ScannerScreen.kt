@@ -84,8 +84,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
@@ -1070,9 +1068,6 @@ private fun ShutterButton(
 
 /**
  * One switch on the scanner's toolbar: its corners change with its state, as well as its fill.
- *
- * Read out as a button, because [spoken] already says the state or what a tap does, and "checked" beside
- * "Turn the light off" would say two things.
  */
 @Composable
 private fun ScannerToggle(checked: Boolean, onToggle: () -> Unit, icon: ImageVector, spoken: String) {
@@ -1080,14 +1075,7 @@ private fun ScannerToggle(checked: Boolean, onToggle: () -> Unit, icon: ImageVec
         checked = checked,
         onCheckedChange = { onToggle() },
         shapes = IconButtonDefaults.toggleableShapes(),
-        modifier = Modifier.clearAndSetSemantics {
-            contentDescription = spoken
-            role = Role.Button
-            onClick {
-                onToggle()
-                true
-            }
-        },
+        modifier = Modifier.semantics { contentDescription = spoken },
         colors = IconButtonDefaults.filledTonalIconToggleButtonColors(
             containerColor = Color.Transparent,
             contentColor = Color.White,
