@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.FolderZip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -345,7 +346,7 @@ private fun WaysInPage(
                                 shapes = ButtonDefaults.shapes(),
                             ) { Text(stringResource(R.string.set_it_up)) }
                             // Both start the same setup; the plain one skips the questions.
-                            OutlinedButton(
+                            FilledTonalButton(
                                 onClick = actions.onCreateWithDefaults,
                                 enabled = askedAnswered,
                                 modifier = Modifier.fillMaxWidth(),

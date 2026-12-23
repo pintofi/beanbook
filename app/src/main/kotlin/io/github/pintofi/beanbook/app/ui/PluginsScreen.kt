@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.HealthAndSafety
 import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -702,7 +703,7 @@ private fun CatalogueRow(
                 verticalArrangement = Arrangement.spacedBy(Measure.snug),
             ) {
                 if (updatable && catalogue.canInstall) {
-                    Button(
+                    FilledTonalButton(
                         onClick = { catalogue.onUpdate(entry.id) },
                         enabled = working is io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Idle,
                         modifier = Modifier.semantics { contentDescription = "Update ${entry.name}" },
@@ -726,7 +727,7 @@ private fun CatalogueRow(
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.remove)) }
             }
-            catalogue.canInstall && entry.install != null && entry.status != "unsupported" -> Button(
+            catalogue.canInstall && entry.install != null && entry.status != "unsupported" -> FilledTonalButton(
                 onClick = { catalogue.onInstall(entry.id) },
                 enabled = working is io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Idle,
                 modifier = Modifier.semantics { contentDescription = "Install ${entry.name}" },
@@ -870,7 +871,7 @@ private fun PackageUpdates(packages: PackagesUi) {
                         modifier = Modifier.weight(1f),
                     )
                     val describe = stringResource(R.string.update_one_package, update.name)
-                    OutlinedButton(
+                    FilledTonalButton(
                         onClick = { packages.onUpdateOne(update.name) },
                         enabled = idle,
                         modifier = Modifier.semantics { contentDescription = describe },
