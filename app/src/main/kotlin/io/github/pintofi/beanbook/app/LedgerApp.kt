@@ -532,7 +532,8 @@ internal fun LedgerApp(
             // whenever the form opens, and a control that vanishes between frames reads as a
             // glitch rather than as the thing that became the page in front of you.
             // On the rail layout it lives in the rail's header instead;
-            // here it also steps aside while the keyboard is up, where it sat between the list and the keys covering rows.
+            // here it also steps aside while the keyboard is up, where it sat between the list and the
+            // keys covering rows.
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
             val keyboard = WindowInsets.isImeVisible
             io.github.pintofi.beanbook.app.ui.LedgerAction(
