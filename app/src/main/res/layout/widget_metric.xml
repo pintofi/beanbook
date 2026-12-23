@@ -115,6 +115,7 @@
                 android:autoSizeMaxTextSize="22sp"
                 android:autoSizeStepGranularity="1sp"
                 android:fontFamily="monospace"
+                android:textDirection="ltr"
                 android:text="—"
                 android:textColor="@color/widget_value" />
 
@@ -136,6 +137,7 @@
                 android:autoSizeMaxTextSize="36sp"
                 android:autoSizeStepGranularity="1sp"
                 android:fontFamily="monospace"
+                android:textDirection="ltr"
                 android:text="—"
                 android:textColor="@color/widget_value"
                 android:visibility="gone" />
