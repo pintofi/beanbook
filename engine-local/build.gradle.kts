@@ -95,4 +95,11 @@ tasks.matching { it.name.matches(Regex("install.*PythonRequirements")) }.configu
                 "tools/build-wheels.sh --out $wheelDir"
         }
     }
+    // Installed by pip, never opened on a device: source maps (only browser developer tools ask for them),
+    // gettext sources (only the compiled .mo files are loaded), Cython sources and type stubs.
+    doLast {
+        outputs.files.asFileTree
+            .matching { include(listOf("map", "po", "pot", "pyi", "pxd", "pxi", "pyx").map { "**/*.$it" }) }
+            .forEach { check(it.delete()) { "could not remove $it" } }
+    }
 }
