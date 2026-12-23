@@ -8,6 +8,8 @@
             android:height="288dp"
             android:viewportWidth="512"
             android:viewportHeight="512">
+            <!-- Inside the circle the system cuts the icon to. -->
+            <group android:scaleX="0.9" android:scaleY="0.9" android:pivotX="256" android:pivotY="256">
             <path
                 android:pathData="M211,150 H148 Q126,150 126,172 V340 Q126,362 148,362 H211"
                 android:strokeColor="@color/widget_rule"
@@ -30,6 +32,7 @@
                 android:strokeWidth="22"
                 android:strokeLineCap="round"
                 android:trimPathEnd="0" />
+            </group>
         </vector>
     </aapt:attr>
     <target android:name="first">
