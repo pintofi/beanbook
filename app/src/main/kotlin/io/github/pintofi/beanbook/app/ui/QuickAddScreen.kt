@@ -959,15 +959,36 @@ fun QuickAddScreen(
                 Text(if (hasDocuments) "$what with $documentsWord" else what)
             }
         }
-        SaveButton(save, canSave, saveTargets.takeIf { editing == null }, label)
+        val targets = saveTargets.takeIf { editing == null }
+        // Said beside Save, where it is pressed: the arrow can change it with the picker out of sight.
+        targets?.let { SaveTargetLine(it) }
+        SaveButton(save, canSave, targets, saving != null, label)
     }
     }
+}
+
+@Composable
+private fun SaveTargetLine(targets: SaveTargets) {
+    val file = targets.selected ?: targets.defaultFor(TRANSACTION_KIND) ?: return
+    Text(
+        stringResource(R.string.saves_to_file, file),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = androidx.compose.ui.text.style.TextOverflow.MiddleEllipsis,
+    )
 }
 
 /** Save, split where there is a choice of file: the second half picks where the entry is written. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SaveButton(save: () -> Unit, enabled: Boolean, targets: SaveTargets?, label: @Composable () -> Unit) {
+private fun SaveButton(
+    save: () -> Unit,
+    enabled: Boolean,
+    targets: SaveTargets?,
+    busy: Boolean,
+    label: @Composable () -> Unit,
+) {
     if (targets == null) {
         Button(
             onClick = save,
@@ -993,6 +1014,7 @@ private fun SaveButton(save: () -> Unit, enabled: Boolean, targets: SaveTargets?
                 SplitButtonDefaults.TrailingButton(
                     checked = choosing,
                     onCheckedChange = { choosing = it },
+                    enabled = !busy,
                     modifier = Modifier.heightIn(min = 52.dp).semantics { contentDescription = choose },
                 ) { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) }
                 SaveToMenu(targets, TRANSACTION_KIND, choosing, onDismiss = { choosing = false })

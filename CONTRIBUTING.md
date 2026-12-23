@@ -366,7 +366,8 @@ or change should appear.
 ./gradlew --write-verification-metadata sha256 -Pbeancount.wheelDir="$HOME/tools/wheels" \
   :app:assembleExpertRelease :app:assemblePlayRelease :app:assembleExpertDebugAndroidTest \
   :app:assemblePlayDebugAndroidTest :app:lintPlayDebug :app:lintExpertDebug \
-  :app:testPlayDebugUnitTest :core-domain:test :core-data:test :core-engine:test detekt
+  :app:testPlayDebugUnitTest :core-domain:test :core-data:test :core-engine:test detekt \
+  :app:assembleExpertBenchmark :benchmark:assembleBenchmark
 ```
 
 The checksums are recorded the first time an artifact is seen, so they catch a later change to

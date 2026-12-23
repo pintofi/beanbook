@@ -235,6 +235,15 @@ internal fun PostingLotText(
     )
 }
 
+/**
+ * The entries Select all may take from [shown]. Entries Beancount generated are left out: a padding entry, and any
+ * that shares its line with another, stand for a directive that deleting them would remove.
+ */
+private fun selectable(all: List<JournalEntry>, shown: List<JournalEntry>): List<JournalEntry> {
+    val perLine = all.groupingBy { it.file to it.line }.eachCount()
+    return shown.filter { it.file != null && it.flag != "P" && perLine[it.file to it.line] == 1 }
+}
+
 @Composable
 fun JournalScreen(
     snapshot: LedgerSnapshot,
@@ -322,7 +331,7 @@ fun JournalScreen(
     }
 
     // A search or filter change drops the selection: nothing out of sight stays picked.
-    LaunchedEffect(query, filter) { picked = emptySet() }
+    LaunchedEffect(sharedFilter.filter, filter) { picked = emptySet() }
     val holdAction = LocalHoldAction.current
     DisposableEffect(selecting) {
         holdAction(selecting)
@@ -523,7 +532,7 @@ fun JournalScreen(
         SelectionToolbar(
             count = picked.size,
             onCancel = { picked = emptySet() },
-            onSelectAll = { picked = found.filter { it.file != null }.mapTo(mutableSetOf(), ::keyOf) },
+            onSelectAll = { picked = selectable(snapshot.journal, found).mapTo(mutableSetOf(), ::keyOf) },
             onDelete = { confirmingDelete = true },
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Measure.gap),
         )
