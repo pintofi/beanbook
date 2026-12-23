@@ -9,8 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- An entry's page has a larger title and a floating bar with Clone and Edit, with Delete in its menu. ([#699])
 - Choice rows and switches give a light tick on Android 14 and later. ([#697])
 - Quiet actions such as Tag, Install and Create with defaults are tonal buttons. ([#698])
+- Home's search is an icon that opens a full-screen search. ([#699])
 - Filter and choice chips take Material's newer shape and are more compact. ([#696])
 - Buttons change shape while you press them, and are a little narrower. ([#695])
 - The Journal groups entries under month headings that stay in view as you scroll. ([#693])
@@ -22,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Switches now give the tick; it had gone to checkboxes. ([#699])
 - The buttons after setting up a ledger no longer move when its summary appears. ([#697])
 - At large text sizes, the search box on Home and Journal keeps its width and Filters moves below it. ([#684])
 
@@ -668,3 +671,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#696]: https://github.com/pintofi/beanbook/issues/696
 [#697]: https://github.com/pintofi/beanbook/issues/697
 [#698]: https://github.com/pintofi/beanbook/issues/698
+[#699]: https://github.com/pintofi/beanbook/issues/699

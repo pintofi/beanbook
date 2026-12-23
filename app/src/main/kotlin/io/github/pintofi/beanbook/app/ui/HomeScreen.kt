@@ -165,10 +165,9 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(Measure.section),
         ) {
             header()
-            // The same search, filters and period as the Journal and Balances. Home shows what they
-            // match too, so a figure here is never from a different slice of the books than the one
-            // the other two screens are looking at.
-            EntryFilterBar(ledger, inset = 0.dp)
+            // The same filters and period as the Journal and Balances, so a figure here is never from a
+            // different slice of the books. Words typed in the Journal show as a chip, which removes them.
+            EntryFilterBar(ledger, inset = 0.dp, search = ledger?.let { { HomeSearch(it, hideAmounts, onOpenEntry) } })
             if (ledger == null) {
                 EmptyState(
                     title = stringResource(R.string.no_ledger_open),
@@ -935,13 +934,14 @@ private fun markOf(entry: JournalEntry): LedgerMark = markForFlag(entry.flag)
  * the description is what a person is scanning for.
  */
 @Composable
-private fun EntryRow(
+internal fun EntryRow(
     entry: JournalEntry,
     hideAmounts: Boolean,
     onOpen: (JournalEntry) -> Unit,
     mark: LedgerMark = markOf(entry),
     /** How the open ledger asks its figures to be written. */
     format: LedgerFormat = LedgerFormat.PLAIN,
+    modifier: Modifier = Modifier,
 ) {
     val amount = entry.postings.firstOrNull()?.amount
     val shown = when {
@@ -953,7 +953,7 @@ private fun EntryRow(
         else -> format.format(amount)
     }
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(role = Role.Button) { onOpen(entry) }
             .semantics { contentDescription = "${entry.date}, ${entry.description}" }

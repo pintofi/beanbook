@@ -540,8 +540,8 @@ class AccessibilityTest {
             EntryDetailScreen(entry = entry, onClone = {}, onClose = {}, onDelete = {})
         }
 
-        compose.onNodeWithContentDescription("Delete this transaction").performScrollTo()
-            .performClick()
+        compose.onNodeWithContentDescription("More actions for this entry").performClick()
+        compose.onNodeWithContentDescription("Delete this transaction").performClick()
         compose.onNodeWithContentDescription("Confirm deleting this transaction")
             .performScrollTo().assertExists()
         compose.onNodeWithContentDescription("Delete this transaction")

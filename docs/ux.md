@@ -34,6 +34,9 @@ confirmations) is rendered natively. Web content never asks for trust.
 
 ## 2. Information architecture
 
+Home searches behind an icon that opens a full-screen list of entries; the words typed there never narrow
+the cards. Words typed in the Journal do, and show on Home as a chip that removes them.
+
 Bottom navigation (phone) / navigation rail (tablet):
 
 1. **Journal**: the default surface. Chronological entries under month headings, search, filter, quick-add FAB.
