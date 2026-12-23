@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -163,6 +164,7 @@ fun HeadlineFigure(
                 OutlinedButton(
                     onClick = onMore,
                     modifier = Modifier.semantics { contentDescription = "$words. Open Balances to see them all" },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text("+${figures.more} more", style = MaterialTheme.typography.labelLarge) }
             } else {
                 Text(

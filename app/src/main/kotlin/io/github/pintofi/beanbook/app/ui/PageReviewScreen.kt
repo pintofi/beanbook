@@ -1,9 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -21,11 +17,13 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -46,12 +44,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.documents.PageReviewActions
 import io.github.pintofi.beanbook.core.domain.CapturedPages
 import io.github.pintofi.beanbook.core.domain.PageEdit
@@ -199,6 +199,7 @@ fun PageReviewScreen(
                     IconButton(
                         onClick = onBack,
                         modifier = Modifier.semantics { contentDescription = backLabel },
+                        shapes = IconButtonDefaults.shapes(),
                     ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
                 },
                 actions = {
@@ -206,6 +207,7 @@ fun PageReviewScreen(
                         onClick = { edit(PageEdit.Remove(shown), "Page ${shown + 1} removed.") },
                         enabled = !pages.isEmpty,
                         modifier = Modifier.semantics { contentDescription = "Remove page ${shown + 1}" },
+                        shapes = IconButtonDefaults.shapes(),
                     ) { Icon(Icons.Filled.Delete, contentDescription = null) }
                     // Moving a page is in words, in a menu, as well as by dragging on the strip: the
                     // arrows that used to sit under the page read as "next page".
@@ -214,6 +216,7 @@ fun PageReviewScreen(
                             onClick = { menu = true },
                             enabled = !pages.isEmpty,
                             modifier = Modifier.semantics { contentDescription = "More actions for these pages" },
+                            shapes = IconButtonDefaults.shapes(),
                         ) { Icon(Icons.Filled.MoreVert, contentDescription = null) }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(
@@ -288,11 +291,17 @@ private fun EmptyReview(onDone: () -> Unit, onAddPage: (() -> Unit)?) {
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         onAddPage?.let {
-            OutlinedButton(onClick = it, modifier = Modifier.padding(top = 16.dp)) { Text(
+            OutlinedButton(
+                onClick = it, modifier = Modifier.padding(top = 16.dp),
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(
                 stringResource(R.string.add_page),
             ) }
         }
-        Button(onClick = onDone, enabled = false, modifier = Modifier.padding(top = 16.dp)) {
+        Button(
+            onClick = onDone, enabled = false, modifier = Modifier.padding(top = 16.dp),
+            shapes = ButtonDefaults.shapes(),
+        ) {
             Text(stringResource(R.string.finish_with_0_pages))
         }
     }
@@ -339,8 +348,11 @@ private fun ReviewBody(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
-            onAddPage?.let { OutlinedButton(onClick = it) { Text(stringResource(R.string.add_page)) } }
-            Button(onClick = onDone) {
+            onAddPage?.let { OutlinedButton(
+                onClick = it,
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.add_page)) } }
+            Button(onClick = onDone, shapes = ButtonDefaults.shapes()) {
                 Text(if (pages.size == 1) "Finish with 1 page" else "Finish with ${pages.size} pages")
             }
         }

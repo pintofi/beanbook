@@ -2,20 +2,22 @@ package io.github.pintofi.beanbook.app.ui
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -86,7 +88,10 @@ internal fun EditorFindBar(
                 modifier = Modifier.weight(1f).focusRequester(focus),
             )
             val closeCd = stringResource(R.string.find_close)
-            IconButton(onClick = onClose, modifier = Modifier.semantics { contentDescription = closeCd }) {
+            IconButton(
+                onClick = onClose, modifier = Modifier.semantics { contentDescription = closeCd },
+                shapes = IconButtonDefaults.shapes(),
+            ) {
                 Icon(Icons.Filled.Close, null)
             }
         }
@@ -103,6 +108,7 @@ internal fun EditorFindBar(
                 onClick = onPrevious,
                 enabled = count > 0,
                 modifier = Modifier.semantics { contentDescription = prevCd },
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(Icons.Filled.KeyboardArrowUp, null)
             }
@@ -110,6 +116,7 @@ internal fun EditorFindBar(
                 onClick = onNext,
                 enabled = count > 0,
                 modifier = Modifier.semantics { contentDescription = nextCd },
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(Icons.Filled.KeyboardArrowDown, null)
             }
@@ -151,8 +158,11 @@ internal fun EditorFindBar(
                 singleLine = true,
                 modifier = Modifier.weight(1f),
             )
-            OutlinedButton(onClick = onReplace, enabled = count > 0) { Text(stringResource(R.string.find_replace)) }
-            OutlinedButton(onClick = onReplaceAll, enabled = count > 0) {
+            OutlinedButton(
+                onClick = onReplace, enabled = count > 0,
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.find_replace)) }
+            OutlinedButton(onClick = onReplaceAll, enabled = count > 0, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.find_replace_all))
             }
         }

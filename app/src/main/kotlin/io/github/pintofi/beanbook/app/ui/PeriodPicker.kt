@@ -2,8 +2,8 @@ package io.github.pintofi.beanbook.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
@@ -21,6 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -82,11 +84,14 @@ internal fun PeriodPickerDialog(today: LocalDate, onPick: (String) -> Unit, onDi
     DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            Button(enabled = picked != null, onClick = { picked?.let(onPick) }) {
+            Button(enabled = picked != null, onClick = { picked?.let(onPick) }, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.period_use))
             }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     ) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             FlowRow(
@@ -134,6 +139,7 @@ private fun YearStepper(year: Int, onYear: (Int) -> Unit) {
         IconButton(
             onClick = { onYear(year - 1) },
             modifier = Modifier.semantics { contentDescription = earlier },
+            shapes = IconButtonDefaults.shapes(),
         ) { Icon(Icons.Filled.ChevronLeft, contentDescription = null) }
         Text(
             year.toString(),
@@ -143,6 +149,7 @@ private fun YearStepper(year: Int, onYear: (Int) -> Unit) {
         IconButton(
             onClick = { onYear(year + 1) },
             modifier = Modifier.semantics { contentDescription = later },
+            shapes = IconButtonDefaults.shapes(),
         ) { Icon(Icons.Filled.ChevronRight, contentDescription = null) }
     }
 }

@@ -1,35 +1,31 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-
-import io.github.pintofi.beanbook.app.backup.RestoreStatus
-import io.github.pintofi.beanbook.app.backup.RestoreItem
-import io.github.pintofi.beanbook.app.backup.Clash
-import io.github.pintofi.beanbook.app.backup.AppDataItem
-import io.github.pintofi.beanbook.core.data.AppDataGroup
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.RadioButton
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.SettingsBackupRestore
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,19 +34,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import io.github.pintofi.beanbook.core.data.RestoreStaged
+import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.backup.AppDataItem
+import io.github.pintofi.beanbook.app.backup.Clash
+import io.github.pintofi.beanbook.app.backup.RestoreItem
+import io.github.pintofi.beanbook.app.backup.RestoreStatus
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material.icons.outlined.SettingsBackupRestore
+import io.github.pintofi.beanbook.core.data.AppDataGroup
+import io.github.pintofi.beanbook.core.data.RestoreStaged
 
 /**
  * Whether scheduled backups are encrypted, and how to change it: [onChange] gets the passphrase
@@ -227,6 +226,7 @@ fun BackupScreen(
                 .fillMaxWidth()
                 .heightIn(min = 52.dp)
                 .semantics { contentDescription = "Back up $projectTitle now" },
+            shapes = ButtonDefaults.shapes(),
         ) { Text(if (encrypt) "Back up, encrypted" else "Back up now") }
 
         message?.let {
@@ -263,6 +263,7 @@ fun BackupScreen(
                                 onClick = { onUnlockRestore(unlockPassphrase.toCharArray()) },
                                 enabled = unlockPassphrase.isNotEmpty(),
                                 modifier = Modifier.fillMaxWidth(),
+                                shapes = ButtonDefaults.shapes(),
                             ) { Text(stringResource(R.string.open_this_backup)) }
                         }
                     }
@@ -289,8 +290,12 @@ fun BackupScreen(
                     modifier = Modifier.semantics {
                         contentDescription = "Restore this backup over the current ledger"
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.restore)) }
-                OutlinedButton(onClick = onDiscardRestore) { Text(stringResource(R.string.cancel)) }
+                OutlinedButton(
+                    onClick = onDiscardRestore,
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.cancel)) }
             }
         }
         val installAgain = appData.installAgain
@@ -300,6 +305,7 @@ fun BackupScreen(
             Button(
                 onClick = installAgain,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                shapes = ButtonDefaults.shapes(),
             ) { Text("Install again: $names") }
         }
 
@@ -420,6 +426,7 @@ fun BackupScreen(
                             },
                             enabled = schedulePassphrasesMatch,
                             modifier = Modifier.fillMaxWidth(),
+                            shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.encrypt_scheduled_backups)) }
                     }
                 }
@@ -559,6 +566,7 @@ private fun AppDataSections(rows: List<AppDataRow>, ticked: Set<String>, onTicke
                 modifier = Modifier.semantics {
                     contentDescription = if (allTicked) "Clear every $title item" else "Tick every $title item"
                 },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(if (allTicked) "None" else "All") }
         }
         if (folds) {

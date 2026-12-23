@@ -1,46 +1,43 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-
-import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.FilterChip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.automirrored.filled.Rule
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
@@ -51,49 +48,51 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
-import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import io.github.pintofi.beanbook.core.domain.BeancountText
+import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
+import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
+import io.github.pintofi.beanbook.app.ui.theme.LedgerType
+import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.AccountSuggestions
 import io.github.pintofi.beanbook.core.domain.Amount
-import io.github.pintofi.beanbook.core.domain.ShareRule
-import io.github.pintofi.beanbook.core.domain.ShareRules
+import io.github.pintofi.beanbook.core.domain.BeancountText
+import io.github.pintofi.beanbook.core.domain.CommodityDetails
 import io.github.pintofi.beanbook.core.domain.DraftProblem
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
 import io.github.pintofi.beanbook.core.domain.FlagChoice
-import io.github.pintofi.beanbook.app.ui.theme.LedgerType
-import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.LedgerVocabulary
 import io.github.pintofi.beanbook.core.domain.PostingDraft
+import io.github.pintofi.beanbook.core.domain.ShareRule
+import io.github.pintofi.beanbook.core.domain.ShareRules
 import io.github.pintofi.beanbook.core.domain.TransactionDraft
 import java.time.LocalDate
-import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
-import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
-import io.github.pintofi.beanbook.core.domain.CommodityDetails
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.heightIn
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 /**
  * Transaction entry: fast for the common case, complete for the rest.
@@ -878,6 +877,7 @@ fun QuickAddScreen(
                 onClick = { namingTemplate = true },
                 enabled = rows.any { it.account.isNotBlank() },
                 modifier = Modifier.semantics { contentDescription = "Save this entry as a template" },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.save_as_template)) }
 
             // The text editor is still there for an entry being edited: for a layout of one's
@@ -886,6 +886,7 @@ fun QuickAddScreen(
                 OutlinedButton(
                     onClick = session.onEditAsText,
                     modifier = Modifier.semantics { contentDescription = "Edit this entry as text instead" },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.edit_as_text_instead)) }
             }
         }
@@ -943,6 +944,7 @@ fun QuickAddScreen(
             },
             enabled = saving == null && draft != submitted,
             modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            shapes = ButtonDefaults.shapes(),
         ) {
             val inFlight = saving
             if (inFlight != null) {
@@ -1035,6 +1037,7 @@ private fun SmallAction(
         onClick = onClick,
         contentPadding = androidx.compose.material3.ButtonDefaults.ButtonWithIconContentPadding,
         modifier = Modifier.semantics { contentDescription = describe },
+        shapes = ButtonDefaults.shapes(),
     ) {
         Icon(
             icon,
@@ -1384,7 +1387,10 @@ private fun TemplateDialog(
                 enabled = problems.isEmpty(),
             ) { Text(stringResource(R.string.save_template)) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -1503,6 +1509,7 @@ private fun AttachDocumentSection(
             modifier = Modifier.semantics {
                 contentDescription = "Scan a document for this transaction"
             },
+            shapes = ButtonDefaults.shapes(),
         ) {
             Icon(
                 Icons.Filled.PhotoCamera,
@@ -1537,6 +1544,7 @@ private fun AttachDocumentSection(
                     OutlinedButton(
                         onClick = { capture.onTidyFile(index) { openLastPage = true } },
                         modifier = Modifier.padding(end = 4.dp).semantics { contentDescription = tidy },
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.tidy_as_a_scan)) }
                 }
                 RemoveButton("Remove the attached file $name") { capture.onRemoveFile(index) }

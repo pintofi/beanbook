@@ -1,12 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
@@ -20,15 +15,18 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.RotateLeft
 import androidx.compose.material.icons.filled.RotateRight
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -38,14 +36,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.core.domain.CapturedPage
 import io.github.pintofi.beanbook.core.domain.CapturedPages
 import io.github.pintofi.beanbook.core.domain.PageLayout
@@ -165,6 +165,7 @@ internal fun StyleSection(
         enabled = pages.size > 1 && differs,
         modifier = Modifier.padding(horizontal = 16.dp)
             .semantics { contentDescription = "Render every page in ${style.label()}" },
+        shapes = ButtonDefaults.shapes(),
     ) { Text(stringResource(R.string.use_for_all_pages)) }
 }
 
@@ -181,19 +182,23 @@ internal fun PageTools(
             IconButton(
                 onClick = { onTurn(false) },
                 modifier = Modifier.semantics { contentDescription = "Turn page ${shown + 1} anticlockwise" },
+                shapes = IconButtonDefaults.shapes(),
             ) { Icon(Icons.Filled.RotateLeft, contentDescription = null) }
             IconButton(
                 onClick = { onTurn(true) },
                 modifier = Modifier.semantics { contentDescription = "Turn page ${shown + 1} clockwise" },
+                shapes = IconButtonDefaults.shapes(),
             ) { Icon(Icons.Filled.RotateRight, contentDescription = null) }
             IconButton(
                 onClick = onCrop,
                 modifier = Modifier.semantics { contentDescription = "Set the corners of page ${shown + 1}" },
+                shapes = IconButtonDefaults.shapes(),
             ) { Icon(Icons.Filled.Crop, contentDescription = null) }
             onRetake?.let {
                 IconButton(
                     onClick = it,
                     modifier = Modifier.semantics { contentDescription = "Retake page ${shown + 1}" },
+                    shapes = IconButtonDefaults.shapes(),
                 ) { Icon(Icons.Filled.CameraAlt, contentDescription = null) }
             }
         }

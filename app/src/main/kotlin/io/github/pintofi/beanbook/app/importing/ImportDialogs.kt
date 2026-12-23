@@ -1,47 +1,46 @@
 package io.github.pintofi.beanbook.app.importing
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
-
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.DriveFolderUpload
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.font.FontWeight
-import io.github.pintofi.beanbook.app.ui.MessageBox
-import io.github.pintofi.beanbook.app.ui.NoticeKind
-import io.github.pintofi.beanbook.app.ui.WorkingBanner
-import io.github.pintofi.beanbook.core.data.PreviewLine
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.ui.MessageBox
+import io.github.pintofi.beanbook.app.ui.NoticeKind
+import io.github.pintofi.beanbook.app.ui.WorkingBanner
+import io.github.pintofi.beanbook.core.data.PreviewLine
 import io.github.pintofi.beanbook.core.domain.LinkProblem
 import io.github.pintofi.beanbook.core.domain.UnresolvedLink
 
@@ -102,7 +101,10 @@ fun ImportDialogs(
             onDismissRequest = onCancel,
             title = { Text(stringResource(R.string.not_imported)) },
             text = { MessageBox(state.message, kind = NoticeKind.ERROR) },
-            confirmButton = { Button(onClick = onCancel) { Text(stringResource(R.string.close)) } },
+            confirmButton = { Button(
+                onClick = onCancel,
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.close)) } },
         )
         else -> Unit
     }
@@ -157,14 +159,19 @@ private fun NeedsFolderDialog(
                 OutlinedButton(
                     onClick = onImportAlone,
                     modifier = Modifier.semantics { contentDescription = importAlone },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.on_its_own)) }
                 Button(
                     onClick = onChooseFolder,
                     modifier = Modifier.semantics { contentDescription = chooseFolder },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.choose_folder)) }
             }
         },
-        dismissButton = { OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onCancel,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -204,11 +211,17 @@ private fun PreviewDialog(state: ImportState.Preview, onImport: () -> Unit, onCa
             }
         },
         confirmButton = {
-            Button(onClick = onImport, modifier = Modifier.semantics { contentDescription = "Import these files" }) {
+            Button(
+                onClick = onImport, modifier = Modifier.semantics { contentDescription = "Import these files" },
+                shapes = ButtonDefaults.shapes(),
+            ) {
                 Text(stringResource(R.string.import_label))
             }
         },
-        dismissButton = { OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onCancel,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
 }
 

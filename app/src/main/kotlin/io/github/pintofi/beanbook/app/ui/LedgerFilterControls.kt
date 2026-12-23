@@ -15,8 +15,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -115,6 +117,7 @@ internal fun EntryFilterBar(
                         IconButton(
                             onClick = { shared.setQuery("") },
                             modifier = Modifier.semantics { contentDescription = clearSearch },
+                            shapes = IconButtonDefaults.shapes(),
                         ) { Icon(Icons.Filled.Close, contentDescription = null) }
                     }
                 },
@@ -262,7 +265,10 @@ internal fun FiltersSheet(
                 describe = "Filter by period",
                 placeholder = "2020-03",
             )
-            OutlinedButton(onClick = { picking = true }) { Text(stringResource(R.string.period_pick)) }
+            OutlinedButton(
+                onClick = { picking = true },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.period_pick)) }
             FolioNote(
                 "Fava's time filter: 2020, 2020-03, 2020-Q1, FY2020, month-1 or 2020-01-15 to 2020-03-10. " +
                     "A period shows what each account held at its end, with earlier history carried in.",

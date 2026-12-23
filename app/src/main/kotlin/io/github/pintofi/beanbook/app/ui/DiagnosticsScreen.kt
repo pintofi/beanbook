@@ -1,67 +1,67 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.ui.theme.Measure
+import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 import io.github.pintofi.beanbook.core.data.LogLevel
 import io.github.pintofi.beanbook.core.data.LogLine
 import io.github.pintofi.beanbook.core.data.idsBetween
 import io.github.pintofi.beanbook.core.data.joinSelected
 import io.github.pintofi.beanbook.core.data.parseLogLines
-import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.runtime.LaunchedEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
-import io.github.pintofi.beanbook.app.ui.theme.Measure
-import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 
 /**
  * What the app has been doing, for somebody trying to say what went wrong.
@@ -150,15 +150,22 @@ fun DiagnosticsScreen(
                     val shareCd = stringResource(R.string.share_report_cd)
                     val copyCd = stringResource(R.string.copy_report_cd)
                     val clearCd = stringResource(R.string.clear_log_cd)
-                    Button(onClick = onShare, modifier = Modifier.semantics { contentDescription = shareCd }) {
+                    Button(
+                        onClick = onShare, modifier = Modifier.semantics { contentDescription = shareCd },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
                         Text(stringResource(R.string.share_report))
                     }
-                    OutlinedButton(onClick = onCopy, modifier = Modifier.semantics { contentDescription = copyCd }) {
+                    OutlinedButton(
+                        onClick = onCopy, modifier = Modifier.semantics { contentDescription = copyCd },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
                         Text(stringResource(R.string.copy_all))
                     }
                     OutlinedButton(
                         onClick = { confirmingClear = true },
                         modifier = Modifier.semantics { contentDescription = clearCd },
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.clear)) }
                 }
                 if (!system) {
@@ -197,6 +204,7 @@ fun DiagnosticsScreen(
                             IconButton(
                                 onClick = { query = "" },
                                 modifier = Modifier.semantics { contentDescription = clearSearch },
+                                shapes = IconButtonDefaults.shapes(),
                             ) {
                                 Icon(Icons.Filled.Close, null)
                             }
@@ -318,7 +326,10 @@ fun DiagnosticsScreen(
                 ) { Text(stringResource(R.string.clear_it)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { confirmingClear = false }) { Text(stringResource(R.string.keep_it)) }
+                OutlinedButton(
+                    onClick = { confirmingClear = false },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.keep_it)) }
             },
         )
     }
@@ -392,16 +403,25 @@ private fun SelectionBar(
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.semantics { heading() },
             )
-            OutlinedButton(onClick = if (allSelected) onDeselect else onSelectAll) {
+            OutlinedButton(onClick = if (allSelected) onDeselect else onSelectAll, shapes = ButtonDefaults.shapes()) {
                 Text(
                     stringResource(
                         if (allSelected) R.string.diagnostics_deselect else R.string.diagnostics_select_all,
                     ),
                 )
             }
-            Button(onClick = onCopy) { Text(stringResource(R.string.diagnostics_copy_selected)) }
-            Button(onClick = onShare) { Text(stringResource(R.string.diagnostics_share_selected)) }
-            OutlinedButton(onClick = onDeselect) { Text(stringResource(R.string.diagnostics_selection_done)) }
+            Button(
+                onClick = onCopy,
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.diagnostics_copy_selected)) }
+            Button(
+                onClick = onShare,
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.diagnostics_share_selected)) }
+            OutlinedButton(
+                onClick = onDeselect,
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.diagnostics_selection_done)) }
         }
     }
 }

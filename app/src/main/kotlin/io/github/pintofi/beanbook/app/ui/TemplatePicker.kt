@@ -1,9 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,10 +15,12 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.outlined.NotificationAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -38,12 +36,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
 import io.github.pintofi.beanbook.core.domain.Reminders
@@ -77,6 +77,7 @@ internal fun TemplatePicker(
         modifier = modifier.semantics {
             contentDescription = "Templates, ${ordered.size} saved. Choose, rename or delete one"
         },
+        shapes = ButtonDefaults.shapes(),
     ) { Text("Templates (${ordered.size})") }
     if (open) {
         TemplateSheet(
@@ -187,11 +188,17 @@ private fun RenameTemplateDialog(
             )
         },
         confirmButton = {
-            Button(onClick = { onRename(trimmed) }, enabled = trimmed.isNotEmpty() && !clash) { Text(
+            Button(
+                onClick = { onRename(trimmed) }, enabled = trimmed.isNotEmpty() && !clash,
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(
                 stringResource(R.string.rename),
             ) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { OutlinedButton(
+            onClick = onDismiss,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
@@ -224,6 +231,7 @@ internal fun TemplateActionButtons(template: EntryTemplate, editing: TemplateEdi
         IconButton(
             onClick = { editing.reminding = template },
             modifier = Modifier.semantics { contentDescription = bell },
+            shapes = IconButtonDefaults.shapes(),
         ) {
             val icon = if (every == null) Icons.Outlined.NotificationAdd else Icons.Filled.NotificationsActive
             Icon(icon, contentDescription = null)
@@ -232,11 +240,13 @@ internal fun TemplateActionButtons(template: EntryTemplate, editing: TemplateEdi
         IconButton(
             onClick = { editing.renaming = template },
             modifier = Modifier.semantics { contentDescription = rename },
+            shapes = IconButtonDefaults.shapes(),
         ) { Icon(Icons.Filled.Edit, contentDescription = null) }
         val describe = "Delete the template ${template.name}"
         IconButton(
             onClick = { editing.deleting = template },
             modifier = Modifier.semantics { contentDescription = describe },
+            shapes = IconButtonDefaults.shapes(),
         ) { Icon(Icons.Filled.Delete, contentDescription = null) }
     }
 }
@@ -286,9 +296,16 @@ internal fun TemplateEditingDialogs(
                 Button(onClick = {
                     onDelete(template.name)
                     editing.deleting = null
-                }) { Text(stringResource(R.string.delete)) }
+                },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(stringResource(R.string.delete))
+                }
             },
-            dismissButton = { OutlinedButton(onClick = { editing.deleting = null }) { Text(
+            dismissButton = { OutlinedButton(
+                onClick = { editing.deleting = null },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(
                 stringResource(R.string.keep_it),
             ) } },
         )

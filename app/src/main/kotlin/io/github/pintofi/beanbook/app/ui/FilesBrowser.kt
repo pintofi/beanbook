@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -220,7 +221,10 @@ internal fun FileDetails(state: EditorState.Details, onClose: () -> Unit, modifi
             ),
             kind = NoticeKind.INFO,
         )
-        OutlinedButton(onClick = onClose) { Text(stringResource(R.string.files_back_to_list)) }
+        OutlinedButton(
+            onClick = onClose,
+            shapes = ButtonDefaults.shapes(),
+        ) { Text(stringResource(R.string.files_back_to_list)) }
     }
 }
 

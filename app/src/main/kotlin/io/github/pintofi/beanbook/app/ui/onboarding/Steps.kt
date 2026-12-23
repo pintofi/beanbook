@@ -1,26 +1,23 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
@@ -34,10 +31,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.onboarding.AccountChoice
 import io.github.pintofi.beanbook.app.onboarding.Creation
 import io.github.pintofi.beanbook.app.onboarding.LedgerFacts
@@ -53,16 +52,16 @@ import io.github.pintofi.beanbook.app.ui.FolioRow
 import io.github.pintofi.beanbook.app.ui.FolioSwitchRow
 import io.github.pintofi.beanbook.app.ui.Highlight
 import io.github.pintofi.beanbook.app.ui.LedgerHairline
-import io.github.pintofi.beanbook.app.ui.RuledColumn
-import io.github.pintofi.beanbook.app.ui.WorkingBanner
 import io.github.pintofi.beanbook.app.ui.NumberField
-import io.github.pintofi.beanbook.app.ui.StatusLine
+import io.github.pintofi.beanbook.app.ui.RuledColumn
 import io.github.pintofi.beanbook.app.ui.SquircleCheckbox
+import io.github.pintofi.beanbook.app.ui.StatusLine
 import io.github.pintofi.beanbook.app.ui.SuggestingField
+import io.github.pintofi.beanbook.app.ui.WorkingBanner
 import io.github.pintofi.beanbook.app.ui.parseTypedAmount
-import io.github.pintofi.beanbook.app.ui.unreadableAmountMessage
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.ThemeChoice
+import io.github.pintofi.beanbook.app.ui.unreadableAmountMessage
 import io.github.pintofi.beanbook.core.domain.AccountName
 import io.github.pintofi.beanbook.core.domain.CommodityName
 import io.github.pintofi.beanbook.core.domain.LedgerBlueprint
@@ -152,6 +151,7 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
                         extra = ""
                     },
                     enabled = CommodityName.isValid(extra.trim()),
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.add_currency)) }
                 if (draft.otherCurrencies.isNotEmpty()) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -408,6 +408,7 @@ private fun AddAccount(draft: SetupDraft, update: Update) {
             typed = ""
         },
         enabled = typed.isNotBlank() && problems.isEmpty(),
+        shapes = ButtonDefaults.shapes(),
     ) { Text(stringResource(R.string.add_account)) }
 }
 
@@ -533,10 +534,16 @@ internal fun FinishPage(
                         creation.factsPending -> WorkingBanner("Having Beancount read it…")
                     }
                 }
-                Button(onClick = { onFinish(creation.projectId, true) }, modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = { onFinish(creation.projectId, true) }, modifier = Modifier.fillMaxWidth(),
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(if (creation.imported) "Add an entry" else "Add your first entry")
                 }
-                OutlinedButton(onClick = { onFinish(creation.projectId, false) }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = { onFinish(creation.projectId, false) }, modifier = Modifier.fillMaxWidth(),
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(R.string.go_to_home))
                 }
             }
@@ -547,13 +554,19 @@ internal fun FinishPage(
                     stringResource(R.string.nothing_was_kept_your_answers_are_still),
                     style = MaterialTheme.typography.bodySmall,
                 )
-                Button(onClick = onRetry, modifier = Modifier.fillMaxWidth()) { Text(
+                Button(onClick = onRetry, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) { Text(
                     stringResource(R.string.try_again),
                 ) }
-                OutlinedButton(onClick = onDefaults, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    onClick = onDefaults, modifier = Modifier.fillMaxWidth(),
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(R.string.create_with_defaults_instead))
                 }
-                OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back_to_my_answers)) }
+                OutlinedButton(
+                    onClick = onBack,
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.back_to_my_answers)) }
             }
         }
     }

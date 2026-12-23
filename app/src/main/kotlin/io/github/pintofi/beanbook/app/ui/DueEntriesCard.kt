@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -97,10 +98,12 @@ internal fun DueEntriesCard(
                     Button(
                         onClick = { onEnter(reminder) },
                         modifier = Modifier.semantics { contentDescription = enter },
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.due_enter)) }
                     OutlinedButton(
                         onClick = { if (reminder.dates.size > 1) asking = reminder else onMarkDone(reminder, false) },
                         modifier = Modifier.semantics { contentDescription = done },
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.due_mark_done)) }
                 }
             }
@@ -116,15 +119,26 @@ internal fun DueEntriesCard(
                     OutlinedButton(onClick = {
                         onMarkDone(reminder, true)
                         asking = null
-                    }) { Text(pluralStringResource(R.plurals.due_mark_all, reminder.dates.size, reminder.dates.size)) }
-                    OutlinedButton(onClick = { asking = null }) { Text(stringResource(R.string.cancel)) }
+                    },
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(pluralStringResource(R.plurals.due_mark_all, reminder.dates.size, reminder.dates.size))
+                    }
+                    OutlinedButton(
+                        onClick = { asking = null },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(R.string.cancel)) }
                 }
             },
             confirmButton = {
                 Button(onClick = {
                     onMarkDone(reminder, false)
                     asking = null
-                }) { Text(stringResource(R.string.due_mark_this)) }
+                },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
+                    Text(stringResource(R.string.due_mark_this))
+                }
             },
         )
     }

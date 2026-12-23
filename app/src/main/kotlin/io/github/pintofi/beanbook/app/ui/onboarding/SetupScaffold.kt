@@ -16,8 +16,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -29,8 +31,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 import io.github.pintofi.beanbook.app.ui.theme.Measure
+import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 
 /** How many steps the setup has after "ways in": Basics, Accounts, Get set. */
 internal const val SETUP_STEPS = 3
@@ -65,6 +67,7 @@ internal fun SetupPage(
             IconButton(
                 onClick = onBack,
                 modifier = Modifier.semantics { contentDescription = "Back" },
+                shapes = IconButtonDefaults.shapes(),
             ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -78,7 +81,10 @@ internal fun SetupPage(
                     modifier = Modifier.semantics { heading() },
                 )
             }
-            if (secondaryLabel != null) OutlinedButton(onClick = onSecondary) { Text(secondaryLabel) }
+            if (secondaryLabel != null) OutlinedButton(
+                onClick = onSecondary,
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(secondaryLabel) }
         }
         StepRules(step)
         Column(
@@ -104,6 +110,7 @@ internal fun SetupPage(
                     .readableMeasureCentred()
                     .fillMaxWidth()
                     .padding(horizontal = Measure.gutter, vertical = Measure.gap),
+                shapes = ButtonDefaults.shapes(),
             ) { Text(primaryLabel) }
         }
     }

@@ -1,64 +1,63 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
-
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.SecondaryTabRow
-import androidx.compose.material3.Tab
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.ui.theme.LedgerType
+import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.data.DocumentStore
 import io.github.pintofi.beanbook.core.domain.BeancountText
+import io.github.pintofi.beanbook.core.domain.DocumentRemoval
 import io.github.pintofi.beanbook.core.domain.DocumentRow
 import io.github.pintofi.beanbook.core.domain.DocumentStatus
-import io.github.pintofi.beanbook.core.domain.DocumentRemoval
 import io.github.pintofi.beanbook.core.domain.LedgerVocabulary
 import java.io.File
-import io.github.pintofi.beanbook.app.ui.theme.Measure
-import io.github.pintofi.beanbook.app.ui.theme.LedgerType
-import androidx.compose.ui.graphics.graphicsLayer
 
 /** The two jobs the documents screen does, kept apart so neither is in the other's way. */
 enum class DocumentsMode(val label: String) {
@@ -190,7 +189,7 @@ fun DocumentsScreen(
                 stringResource(R.string.camera_note),
                 style = MaterialTheme.typography.bodySmall,
             )
-            Button(onClick = { askForCamera.launch(Manifest.permission.CAMERA) }) {
+            Button(onClick = { askForCamera.launch(Manifest.permission.CAMERA) }, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.allow_the_camera))
             }
         } else {
@@ -202,11 +201,13 @@ fun DocumentsScreen(
                 modifier = Modifier.semantics {
                     contentDescription = "Open the scanner and photograph pages"
                 },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(if (capture.pages.isEmpty) "Scan pages" else "Scan more pages") }
         }
         OutlinedButton(
             onClick = { pickFile.launch(arrayOf("application/pdf", "image/*")) },
             modifier = Modifier.semantics { contentDescription = "Attach a file from this phone" },
+            shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.attach_a_file)) }
 
         val pictures by capture.attachedPictures.collectAsState()
@@ -234,11 +235,13 @@ fun DocumentsScreen(
                     OutlinedButton(
                         onClick = { capture.onTidyFile(index) { openLastPage = true } },
                         modifier = Modifier.semantics { contentDescription = tidy },
+                        shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.tidy_as_a_scan)) }
                 }
                 OutlinedButton(
                     onClick = { capture.onRemoveFile(index) },
                     modifier = Modifier.semantics { contentDescription = "Remove the attached file $name" },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.remove)) }
             }
         }
@@ -301,9 +304,10 @@ fun DocumentsScreen(
                 onClick = { onSave(account.trim(), label.trim().ifBlank { null }) },
                 enabled = account.isNotBlank() && BeancountText.ACCOUNT.matches(account.trim()),
                 modifier = Modifier.fillMaxWidth(),
+                shapes = ButtonDefaults.shapes(),
             ) { Text(if (capture.pages.isEmpty) "File under this account" else "Save as PDF and file") }
 
-            OutlinedButton(onClick = onDiscard) {
+            OutlinedButton(onClick = onDiscard, shapes = ButtonDefaults.shapes()) {
                 Text(if (attachedFiles.isEmpty()) "Discard these pages" else "Discard")
             }
         }
@@ -412,6 +416,7 @@ fun DocumentsScreen(
                                     modifier = Modifier.semantics {
                                         contentDescription = "View $path"
                                     },
+                                    shapes = ButtonDefaults.shapes(),
                                 ) { Text(stringResource(R.string.view)) }
                             }
                             OutlinedButton(
@@ -419,6 +424,7 @@ fun DocumentsScreen(
                                 modifier = Modifier.semantics {
                                     contentDescription = "Share $path"
                                 },
+                                shapes = ButtonDefaults.shapes(),
                             ) { Text(stringResource(R.string.share)) }
                             // Two separate actions, deliberately worded differently: one
                             // removes the reference, the other removes the file.
@@ -434,6 +440,7 @@ fun DocumentsScreen(
                                         "File $path under a different account"
                                     }
                                 },
+                                shapes = ButtonDefaults.shapes(),
                             ) { Text(if (unfiled) "File" else "Refile") }
                             // Each removal is offered only where there is something to
                             // remove: nothing refers to an unfiled document, and a missing
@@ -449,6 +456,7 @@ fun DocumentsScreen(
                                     modifier = Modifier.semantics {
                                         contentDescription = "Unlink $path from its entry"
                                     },
+                                    shapes = ButtonDefaults.shapes(),
                                 ) { Text(stringResource(R.string.unlink)) }
                             }
                             if (row.status != DocumentStatus.MISSING) {
@@ -457,6 +465,7 @@ fun DocumentsScreen(
                                     modifier = Modifier.semantics {
                                         contentDescription = "Delete the file $path"
                                     },
+                                    shapes = ButtonDefaults.shapes(),
                                 ) { Text(stringResource(R.string.delete_file)) }
                             }
                         }
@@ -566,7 +575,10 @@ fun DocumentsScreen(
                     enabled = BeancountText.ACCOUNT.matches(target.trim()),
                 ) { Text(if (row.linked) "Refile" else "File") }
             },
-            dismissButton = { OutlinedButton(onClick = { refiling = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { OutlinedButton(
+                onClick = { refiling = null },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.cancel)) } },
         )
     }
 
@@ -615,7 +627,10 @@ fun DocumentsScreen(
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { pendingRemoval = null }) { Text(stringResource(R.string.cancel)) }
+                OutlinedButton(
+                    onClick = { pendingRemoval = null },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
@@ -708,11 +723,17 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
             title = { Text(stringResource(R.string.delete_this_document_for_good)) },
             text = { Text("${item.trashed.relativePath} will be deleted and cannot be brought back.") },
             confirmButton = {
-                Button(onClick = { trash.onDeleteForever(item.trashed); pendingForever = null }) {
+                Button(
+                    onClick = { trash.onDeleteForever(item.trashed); pendingForever = null },
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(R.string.delete_for_good))
                 }
             },
-            dismissButton = { OutlinedButton(onClick = { pendingForever = null }) { Text(
+            dismissButton = { OutlinedButton(
+                onClick = { pendingForever = null },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(
                 stringResource(R.string.keep_it),
             ) } },
         )
@@ -725,11 +746,14 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
                 Text(pluralStringResource(R.plurals.documents_trash_empty, trash.items.size, trash.items.size))
             },
             confirmButton = {
-                Button(onClick = { trash.onEmpty(); confirmEmpty = false }) { Text(
+                Button(onClick = { trash.onEmpty(); confirmEmpty = false }, shapes = ButtonDefaults.shapes()) { Text(
                     stringResource(R.string.empty_the_trash),
                 ) }
             },
-            dismissButton = { OutlinedButton(onClick = { confirmEmpty = false }) { Text(
+            dismissButton = { OutlinedButton(
+                onClick = { confirmEmpty = false },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(
                 stringResource(R.string.keep_them),
             ) } },
         )

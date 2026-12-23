@@ -1,20 +1,19 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-
-import androidx.compose.ui.res.stringResource
-
 import android.graphics.BitmapFactory
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.lifecycle.awaitInstance
-import sh.calvin.reorderable.ReorderableItem
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,75 +23,75 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Crop
+import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.FlashAuto
 import androidx.compose.material.icons.filled.FlashOff
-import androidx.compose.material.icons.filled.Highlight
-import androidx.compose.material.icons.filled.PhotoSizeSelectLarge
-import androidx.compose.material.icons.filled.CropFree
-import androidx.compose.material.icons.filled.Crop
-import androidx.compose.material.icons.filled.HighlightOff
 import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.Highlight
+import androidx.compose.material.icons.filled.HighlightOff
 import androidx.compose.material.icons.filled.MotionPhotosAuto
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.PhotoSizeSelectLarge
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectTransformGestures
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.core.domain.CapturedPage
+import io.github.pintofi.beanbook.core.domain.CropQuad
 import io.github.pintofi.beanbook.core.domain.PageEdit
 import io.github.pintofi.beanbook.core.domain.apply
-import io.github.pintofi.beanbook.core.domain.CropQuad
 import io.github.pintofi.beanbook.scanner.ScanStyle
 import io.github.pintofi.beanbook.scanner.Scanner
 import java.io.File
-import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import sh.calvin.reorderable.ReorderableItem
 
 /**
  * The scanner, filling the screen.
@@ -639,6 +638,7 @@ fun ScannerScreen(
                 IconButton(
                     onClick = { leaveOrReturn() },
                     modifier = Modifier.semantics { contentDescription = "Leave the scanner" },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
@@ -671,6 +671,7 @@ fun ScannerScreen(
                         else -> "Flash is automatic"
                     }
                 },
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     when (flash) {
@@ -690,6 +691,7 @@ fun ScannerScreen(
                 modifier = Modifier.semantics {
                     contentDescription = if (torch) "Turn the light off" else "Turn the light on"
                 },
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 // A lamp, not a flash: two struck-through bolts side by side said nothing
                 // about which was which.
@@ -708,6 +710,7 @@ fun ScannerScreen(
                         "Shoot a page as soon as it is in frame"
                     }
                 },
+                shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
                     if (autoCapture) Icons.Filled.MotionPhotosAuto else Icons.Filled.PhotoCamera,
@@ -724,6 +727,7 @@ fun ScannerScreen(
                             "Keep the whole photo is on"
                         }
                     },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
                         if (autoCrop) Icons.Filled.Crop else Icons.Filled.CropFree,
@@ -737,6 +741,7 @@ fun ScannerScreen(
                         modifier = Modifier.semantics {
                             contentDescription = "Photo size: ${shownSize?.label}"
                         },
+                        shapes = IconButtonDefaults.shapes(),
                     ) { Icon(Icons.Filled.PhotoSizeSelectLarge, contentDescription = null, tint = Color.White) }
                     androidx.compose.material3.DropdownMenu(
                         expanded = photoMenu,
@@ -840,6 +845,7 @@ fun ScannerScreen(
                     modifier = Modifier.size(56.dp).semantics {
                         contentDescription = "Add pages from photos on this phone"
                     },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(Icons.Filled.PhotoLibrary, contentDescription = null, tint = Color.White)
                 }
@@ -858,6 +864,7 @@ fun ScannerScreen(
                     modifier = Modifier.size(56.dp).semantics {
                         contentDescription = "Review the ${pages.size} pages"
                     },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
                         Icons.Filled.Check,
@@ -952,7 +959,10 @@ private fun PageStrip(
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
-                IconButton(onClick = { onOpen(index) }, modifier = Modifier.fillMaxSize()) {}
+                IconButton(
+                    onClick = { onOpen(index) }, modifier = Modifier.fillMaxSize(),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {}
                 Text(
                     "${index + 1}",
                     color = Color.White,
@@ -967,6 +977,7 @@ private fun PageStrip(
                         .align(Alignment.TopEnd)
                         .size(24.dp)
                         .semantics { contentDescription = "Remove page ${index + 1}" },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     Icon(
                         Icons.Filled.Close,

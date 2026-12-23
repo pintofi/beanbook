@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -84,6 +85,7 @@ fun DocumentViewer(
                     IconButton(
                         onClick = onDismiss,
                         modifier = Modifier.semantics { contentDescription = "Close ${file.name}" },
+                        shapes = IconButtonDefaults.shapes(),
                     ) { Icon(Icons.Filled.Close, contentDescription = null) }
                     Text(
                         file.name,
@@ -95,6 +97,7 @@ fun DocumentViewer(
                     IconButton(
                         onClick = onShare,
                         modifier = Modifier.semantics { contentDescription = "Share ${file.name}" },
+                        shapes = IconButtonDefaults.shapes(),
                     ) { Icon(Icons.Filled.Share, contentDescription = null) }
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
