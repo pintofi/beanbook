@@ -42,6 +42,7 @@ class JournalSelectionTest {
             entry("Written", line = 30),
             entry("Also written", line = 25),
             entry("Padding", line = 20, flag = "P"),
+            entry("Summary", line = 15, flag = "S"),
             entry("Generated one", line = 10),
             entry("Generated two", line = 10),
         )

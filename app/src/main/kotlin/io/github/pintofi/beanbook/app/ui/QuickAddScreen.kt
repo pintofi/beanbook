@@ -972,6 +972,7 @@ private fun SaveTargetLine(targets: SaveTargets) {
     val file = targets.selected ?: targets.defaultFor(TRANSACTION_KIND) ?: return
     Text(
         stringResource(R.string.saves_to_file, file),
+        modifier = Modifier.padding(bottom = Measure.snug),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,

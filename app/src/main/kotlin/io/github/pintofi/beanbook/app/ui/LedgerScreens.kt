@@ -235,13 +235,16 @@ internal fun PostingLotText(
     )
 }
 
+/** Beancount's own flags: padding, summaries, transfers, conversions and merges. */
+private val GENERATED_FLAGS = setOf("P", "S", "T", "C", "M")
+
 /**
- * The entries Select all may take from [shown]. Entries Beancount generated are left out: a padding entry, and any
+ * The entries Select all may take from [shown]. Entries Beancount generated are left out: those it flags as its own, and any
  * that shares its line with another, stand for a directive that deleting them would remove.
  */
 private fun selectable(all: List<JournalEntry>, shown: List<JournalEntry>): List<JournalEntry> {
     val perLine = all.groupingBy { it.file to it.line }.eachCount()
-    return shown.filter { it.file != null && it.flag != "P" && perLine[it.file to it.line] == 1 }
+    return shown.filter { it.file != null && it.flag !in GENERATED_FLAGS && perLine[it.file to it.line] == 1 }
 }
 
 @Composable
