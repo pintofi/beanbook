@@ -56,10 +56,10 @@ class FilesToolbarTest {
         onClearProblem = {},
     )
 
-    private fun show(path: String = "files") {
+    private fun show() {
         compose.setContent {
             MaterialTheme {
-                FilesToolbar(path, actions(), onOpenTrash = { trash++ }, onOpenSearch = { searched++ })
+                FilesToolbar(actions(), onOpenTrash = { trash++ }, onOpenSearch = { searched++ })
             }
         }
     }

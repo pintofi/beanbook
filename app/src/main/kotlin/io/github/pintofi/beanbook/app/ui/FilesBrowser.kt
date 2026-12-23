@@ -71,7 +71,7 @@ internal fun FolderBrowser(
     Column(modifier.fillMaxSize()) {
         header()
         if (actions != null) {
-            FilesToolbar(folder?.path.orEmpty(), actions, onOpenTrash, onOpenSearch)
+            FilesToolbar(actions, onOpenTrash, onOpenSearch)
             FileProblemDialog(actions.problem, actions.onClearProblem)
         }
         Breadcrumb(folder?.path.orEmpty(), onShowFolder)

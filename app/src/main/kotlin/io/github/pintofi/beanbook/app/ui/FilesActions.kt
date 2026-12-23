@@ -103,7 +103,6 @@ private enum class NameFor { FILE, FOLDER }
 /** Sort, search and Trash for the folder shown. */
 @Composable
 internal fun FilesToolbar(
-    path: String,
     actions: FilesActions,
     onOpenTrash: () -> Unit,
     onOpenSearch: () -> Unit,
@@ -143,7 +142,7 @@ internal fun NewInFolderMenu(path: String, actions: FilesActions, modifier: Modi
                 Icon(
                     if (open) Icons.Filled.Close else Icons.Filled.Add,
                     contentDescription = null,
-                    tint = if (open) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
+                    tint = MaterialTheme.colorScheme.run { if (open) onPrimary else onPrimaryContainer },
                 )
             }
         },
