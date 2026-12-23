@@ -871,7 +871,7 @@ private fun PackageUpdates(packages: PackagesUi) {
                         modifier = Modifier.weight(1f),
                     )
                     val describe = stringResource(R.string.update_one_package, update.name)
-                    OutlinedButton(
+                    FilledTonalButton(
                         onClick = { packages.onUpdateOne(update.name) },
                         enabled = idle,
                         modifier = Modifier.semantics { contentDescription = describe },
