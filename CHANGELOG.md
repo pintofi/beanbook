@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Choice rows and switches give a light tick on Android 14 and later. ([#697])
 - Filter and choice chips take Material's newer shape and are more compact. ([#696])
 - Buttons change shape while you press them, and are a little narrower. ([#695])
 - The Journal groups entries under month headings that stay in view as you scroll. ([#693])
@@ -20,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The buttons after setting up a ledger no longer move when its summary appears. ([#697])
 - At large text sizes, the search box on Home and Journal keeps its width and Filters moves below it. ([#684])
 
 ## [1.1.0] - 2026-12-19
@@ -663,3 +665,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#694]: https://github.com/pintofi/beanbook/issues/694
 [#695]: https://github.com/pintofi/beanbook/issues/695
 [#696]: https://github.com/pintofi/beanbook/issues/696
+[#697]: https://github.com/pintofi/beanbook/issues/697
