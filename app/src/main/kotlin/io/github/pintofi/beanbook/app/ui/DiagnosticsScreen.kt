@@ -365,6 +365,7 @@ private fun LevelChips(lines: List<LogLine>, hidden: List<String>, onChange: (Li
                     null
                 },
                 modifier = Modifier.semantics { contentDescription = cd },
+                shapes = FilterChipDefaults.shapes(),
             )
         }
     }

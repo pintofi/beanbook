@@ -19,6 +19,7 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -215,6 +216,7 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
                             selected = draft.booking == method,
                             onClick = { update { it.copy(booking = method) } },
                             label = { Text(method) },
+                            shapes = FilterChipDefaults.shapes(),
                         )
                     }
                 }
@@ -236,6 +238,7 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
                             selected = draft.reportsOpenOn == path,
                             onClick = { update { it.copy(reportsOpenOn = path) } },
                             label = { Text(label) },
+                            shapes = FilterChipDefaults.shapes(),
                         )
                     }
                 }
@@ -387,7 +390,12 @@ private fun AddAccount(draft: SetupDraft, update: Update) {
     var typed by rememberSaveable { mutableStateOf("") }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf("Assets", "Liabilities", "Income", "Expenses", "Equity").forEach {
-            FilterChip(selected = root == it, onClick = { root = it }, label = { Text(it) })
+            FilterChip(
+                selected = root == it,
+                onClick = { root = it },
+                label = { Text(it) },
+                shapes = FilterChipDefaults.shapes(),
+            )
         }
     }
     OutlinedTextField(
@@ -457,6 +465,7 @@ internal fun GetSetStep(
                             selected = themeChoice == it,
                             onClick = { actions.onThemeChoice(it) },
                             label = { Text(it.label) },
+                            shapes = FilterChipDefaults.shapes(),
                         )
                     }
                 }
@@ -708,6 +717,7 @@ private fun AssetClassGroup(draft: SetupDraft, update: Update) {
                                 selected = (draft.assetClasses[code] ?: "other") == kind,
                                 onClick = { update { it.copy(assetClasses = it.assetClasses + (code to kind)) } },
                                 label = { Text(stringResource(label)) },
+                                shapes = FilterChipDefaults.shapes(),
                             )
                         }
                     }

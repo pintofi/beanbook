@@ -190,6 +190,7 @@ internal fun LayoutBuilderDialog(
                                     selectedLabelColor = look.ink,
                                     selectedLeadingIconColor = look.ink,
                                 ),
+                                shapes = FilterChipDefaults.shapes(),
                             )
                         }
                     }
@@ -298,11 +299,13 @@ internal fun LayoutBuilderDialog(
                                 selected = direction == Direction.OUT,
                                 onClick = { direction = Direction.OUT },
                                 label = { Text(stringResource(R.string.layout_out)) },
+                                shapes = FilterChipDefaults.shapes(),
                             )
                             FilterChip(
                                 selected = direction == Direction.IN,
                                 onClick = { direction = Direction.IN },
                                 label = { Text(stringResource(R.string.layout_in)) },
+                                shapes = FilterChipDefaults.shapes(),
                             )
                         }
                         OutlinedTextField(

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -134,6 +135,7 @@ internal fun EditorFindBar(
                 onClick = { onMatchCase(!matchCase) },
                 label = { Text(stringResource(R.string.find_match_case)) },
                 modifier = Modifier.semantics { stateDescription = if (matchCase) on else off },
+                shapes = FilterChipDefaults.shapes(),
             )
             val stateOn = stringResource(R.string.find_option_on)
             val stateOff = stringResource(R.string.find_option_off)
@@ -142,12 +144,14 @@ internal fun EditorFindBar(
                 onClick = { onWholeWord(!wholeWord) },
                 label = { Text(stringResource(R.string.find_whole_word)) },
                 modifier = Modifier.semantics { stateDescription = if (wholeWord) stateOn else stateOff },
+                shapes = FilterChipDefaults.shapes(),
             )
             FilterChip(
                 selected = regex,
                 onClick = { onRegex(!regex) },
                 label = { Text(stringResource(R.string.find_regex)) },
                 modifier = Modifier.semantics { stateDescription = if (regex) stateOn else stateOff },
+                shapes = FilterChipDefaults.shapes(),
             )
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

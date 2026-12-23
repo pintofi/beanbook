@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PhotoSizeSelectLarge
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -792,6 +793,7 @@ fun ScannerScreen(
                                 }
                                 role = androidx.compose.ui.semantics.Role.RadioButton
                             },
+                            shapes = FilterChipDefaults.shapes(),
                         )
                     }
                 }

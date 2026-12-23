@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.RotateLeft
 import androidx.compose.material.icons.filled.RotateRight
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -149,6 +150,7 @@ internal fun StyleSection(
                     contentDescription = "Render page ${shown + 1} in ${option.label()}"
                     role = Role.RadioButton
                 },
+                shapes = FilterChipDefaults.shapes(),
             )
         }
     }

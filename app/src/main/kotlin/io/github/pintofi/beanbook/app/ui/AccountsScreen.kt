@@ -16,6 +16,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -371,7 +372,12 @@ private fun OpenAccountForm(
         }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        names.roots.forEach { FilterChip(selected = root == it, onClick = { root = it }, label = { Text(it) }) }
+        names.roots.forEach { FilterChip(
+            selected = root == it,
+            onClick = { root = it },
+            label = { Text(it) },
+            shapes = FilterChipDefaults.shapes(),
+        ) }
     }
     OutlinedTextField(
         value = typed,
