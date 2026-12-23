@@ -175,7 +175,7 @@ internal fun CropCanvas(
                     }
                 },
         ) {
-            drawCrop(image, editor, layout, finger, touchRadiusPx)
+            drawCrop(image, editor, layout, finger, touchRadiusPx, cropInk)
         }
         if (canvasSize != Size.Zero) HandleNodes(editor, layout, onEditor, touchRadiusPx)
     }
@@ -203,6 +203,7 @@ private fun DrawScope.drawCrop(
     layout: CropLayout,
     finger: Offset?,
     touchRadiusPx: Float,
+    cropInk: Color,
 ) {
     drawTurnedImage(image, layout)
     val points = editor.quad.corners().map { layout.toScreen(it) }
