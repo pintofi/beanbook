@@ -240,7 +240,12 @@ object HomeInsights {
                 detail = if (onEntries.isEmpty()) {
                     "None of them is on a particular entry. Tap to read them in the Journal."
                 } else {
-                    "${onEntries.values.sumOf { it.size }} of them are on entries, marked in the Journal."
+                    val marked = onEntries.values.sumOf { it.size }
+                    if (errorCount == 1) {
+                        "It is marked on its entry in the Journal."
+                    } else {
+                        "$marked of them ${if (marked == 1) "is" else "are"} on entries, marked in the Journal."
+                    }
                 },
                 destination = AttentionItem.Destination.JOURNAL,
             )
