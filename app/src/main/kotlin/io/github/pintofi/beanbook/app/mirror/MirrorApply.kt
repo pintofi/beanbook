@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.mirror
 
+import io.github.pintofi.beanbook.core.data.BackupArchive
+import io.github.pintofi.beanbook.core.data.ProjectWriter
+import io.github.pintofi.beanbook.core.data.WriteResult
+import java.io.File
 import kotlinx.coroutines.CancellationException
 
 /** Applies a pass's actions one by one, so one file that cannot be handled does not stop the others. */
@@ -32,4 +36,38 @@ internal object MirrorApply {
         }
         return failed
     }
+
+    /**
+     * The paths of the files a pass mirrors. Throws when the ledger's folder is gone (moved to the trash while
+     * the pass waited or walked): read as empty, it would have every synced file removed from the person's folder.
+     */
+    fun projectFiles(projectDir: File): List<String> {
+        val files = projectDir.walkTopDown()
+            .filter { it.isFile }
+            .map { it.relativeTo(projectDir).path.replace(File.separatorChar, '/') }
+            // Runtime state and the conflict copies themselves are ours, not the folder's.
+            .filterNot { BackupArchive.isExcluded(it) || it.contains(".conflict-") }
+            .toList()
+        // Asked after the walk, so a move during it is caught too.
+        check(projectDir.isDirectory) { "this ledger is not there any more" }
+        return files
+    }
+
+    /**
+     * Brings the folder's [bytes] into [target]. [planned] is the file's hash as the pass compared it (null when it
+     * was not here), not as it is now: an edit made since is refused, and the next pass shows it as a conflict.
+     */
+    suspend fun pullIn(
+        writer: ProjectWriter,
+        projectId: String,
+        target: File,
+        planned: String?,
+        bytes: ByteArray,
+    ): WriteResult = writer.replaceBytes(
+        projectId = projectId,
+        file = target,
+        expectedSha = planned.orEmpty(),
+        newContent = bytes,
+        operation = "mirror-pull-in",
+    )
 }

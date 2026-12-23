@@ -337,13 +337,7 @@ class MirrorController(
                     // stood here is no longer needed.
                     val bytes = read(externalFiles.getValue(action.path))
                     val target = File(projectDir, action.path)
-                    val result = writer.replaceBytes(
-                        projectId = projectId,
-                        file = target,
-                        expectedSha = if (target.isFile) WriteJournal.sha256(target) else "",
-                        newContent = bytes,
-                        operation = "mirror-pull-in",
-                    )
+                    val result = MirrorApply.pullIn(writer, projectId, target, local[action.path], bytes)
                     // Only what actually committed is recorded as agreed. Recording a refused
                     // or rolled-back file would tell the next pass the two sides match.
                     if (result is WriteResult.Committed) {
@@ -548,18 +542,9 @@ class MirrorController(
     private val externals = ExternalFiles(context.contentResolver)
 
     private fun hashLocal(projectDir: File, cache: FileHashCache): Map<String, String> =
-        if (!projectDir.isDirectory) {
-            emptyMap()
-        } else {
-            projectDir.walkTopDown()
-                .filter { it.isFile }
-                .map { it.relativeTo(projectDir).path.replace(File.separatorChar, '/') }
-                // Runtime state and the conflict copies themselves are ours, not the folder's.
-                .filterNot { BackupArchive.isExcluded(it) || it.contains(".conflict-") }
-                .associateWith { path ->
-                    val file = File(projectDir, path)
-                    cache.hashOf("$LOCAL$path", file.length(), file.lastModified()) { BackupArchive.sha256(file) }
-                }
+        MirrorApply.projectFiles(projectDir).associateWith { path ->
+            val file = File(projectDir, path)
+            cache.hashOf("$LOCAL$path", file.length(), file.lastModified()) { BackupArchive.sha256(file) }
         }
 
     /** Streamed, so a large PDF is hashed without being held in memory whole. */

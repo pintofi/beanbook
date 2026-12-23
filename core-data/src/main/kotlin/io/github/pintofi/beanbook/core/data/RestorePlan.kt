@@ -229,8 +229,8 @@ class RestorePlan(
                 .associateWith { BackupArchive.sha256(File(root, it)) }
         }
 
-    private companion object {
-        const val STAGING_SUFFIX = ".restoring"
+    internal companion object {
+        private const val STAGING_SUFFIX = ".restoring"
         const val PREVIOUS_SUFFIX = ".previous-"
     }
 }
