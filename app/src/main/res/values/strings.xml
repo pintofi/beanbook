@@ -435,6 +435,8 @@
     <string name="payee">Payee</string>
     <string name="payee_filter_note">Lists only entries whose payee contains this. Figures are worked out again from those entries.</string>
     <string name="search_entries">Search entries</string>
+    <string name="close_search">Close search</string>
+    <string name="no_entries_match">No entries match</string>
     <string name="search_plugins">Search plugins</string>
     <string name="search_templates">Search templates</string>
     <string name="see_the_entries">See the entries</string>

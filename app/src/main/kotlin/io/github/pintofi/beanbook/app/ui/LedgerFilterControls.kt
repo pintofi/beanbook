@@ -90,6 +90,8 @@ internal fun EntryFilterBar(
     modifier: Modifier = Modifier,
     inset: Dp = Measure.gutter,
     tagSuggestions: List<String>? = null,
+    /** In place of the search box, where a screen searches its own way. */
+    search: (@Composable () -> Unit)? = null,
 ) {
     val shared = ledgerFilter()
     val query = shared.filter.query
@@ -103,35 +105,39 @@ internal fun EntryFilterBar(
             modifier = Modifier.fillMaxWidth().padding(horizontal = inset, vertical = Measure.snug),
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
         ) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = shared::setQuery,
-                label = { Text(stringResource(R.string.search_entries)) },
-                singleLine = true,
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                // Null when empty: an empty slot still takes its width from the label.
-                trailingIcon = if (query.isEmpty()) {
-                    null
-                } else {
-                    {
-                        IconButton(
-                            onClick = { shared.setQuery("") },
-                            modifier = Modifier.semantics { contentDescription = clearSearch },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) { Icon(Icons.Filled.Close, contentDescription = null) }
-                    }
-                },
-                shape = BeanbookShape.control,
-                modifier = Modifier
-                    .weight(1f)
-                    .width(searchMinWidth)
-                    .semantics { contentDescription = searchDescribed },
-            )
+            if (search != null) {
+                search()
+            } else {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = shared::setQuery,
+                    label = { Text(stringResource(R.string.search_entries)) },
+                    singleLine = true,
+                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    // Null when empty: an empty slot still takes its width from the label.
+                    trailingIcon = if (query.isEmpty()) {
+                        null
+                    } else {
+                        {
+                            IconButton(
+                                onClick = { shared.setQuery("") },
+                                modifier = Modifier.semantics { contentDescription = clearSearch },
+                                shapes = IconButtonDefaults.shapes(),
+                            ) { Icon(Icons.Filled.Close, contentDescription = null) }
+                        }
+                    },
+                    shape = BeanbookShape.control,
+                    modifier = Modifier
+                        .weight(1f)
+                        .width(searchMinWidth)
+                        .semantics { contentDescription = searchDescribed },
+                )
+            }
             FiltersButton(
                 active = activeFilterCount(),
                 onClick = { filtering = true },
                 // Lined up with the field's box, under the floating label's notch.
-                modifier = Modifier.padding(top = Measure.snug),
+                modifier = Modifier.padding(top = if (search == null) Measure.snug else 0.dp),
             )
         }
         LedgerFilterBar(inset = inset)
