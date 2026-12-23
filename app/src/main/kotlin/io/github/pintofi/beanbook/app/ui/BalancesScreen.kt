@@ -456,7 +456,8 @@ private fun AccountRow(
     val share = shareOfParent(node.subtotal(basis::of), parent, operating.firstOrNull())
     Box(Modifier.padding(start = Measure.gutter + Measure.rule + Measure.gap)) {
         LedgerHairline()
-        if (share != null) {
+        // Not at the whole: an only child's full line would read as a heavy divider.
+        if (share != null && share < java.math.BigDecimal.ONE) {
             Box(Modifier.fillMaxWidth(share.toFloat()).height(Measure.rule).background(BeancountTheme.ledger.rule))
         }
     }
