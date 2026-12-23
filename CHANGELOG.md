@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Home's "Needs attention" box has a terracotta tint. ([#705])
 - Picking Journal entries shows a floating bar with Select all and Delete. ([#703])
 - The ledger switcher is a tonal pill, and the scanner's marks follow your colour. ([#704])
 - In Balances, a line under each account shows its share of the account above it. ([#700])
@@ -681,3 +682,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#701]: https://github.com/pintofi/beanbook/issues/701
 [#703]: https://github.com/pintofi/beanbook/issues/703
 [#704]: https://github.com/pintofi/beanbook/issues/704
+[#705]: https://github.com/pintofi/beanbook/issues/705

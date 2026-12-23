@@ -610,13 +610,12 @@ private fun AttentionCard(
         return@LedgerContent
     }
 
-    // Calm ground, marked items: the attention marks and the heading carry
-    // the alarm, so one ordinary error no longer turns a third of Home red.
-    Notice(NoticeTone.QUIET) {
+    // A light terracotta tint, not red: one ordinary error should not turn a third of Home into an alarm.
+    Notice(NoticeTone.ATTENTION) {
         Text(
             "Needs attention",
             style = MaterialTheme.typography.titleSmallEmphasized,
-            color = MaterialTheme.colorScheme.error,
+            color = MaterialTheme.colorScheme.tertiary,
         )
         shown.forEach { item ->
             val go = when (item.destination) {
