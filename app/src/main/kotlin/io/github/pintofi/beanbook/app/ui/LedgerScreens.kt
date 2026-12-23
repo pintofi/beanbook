@@ -239,8 +239,8 @@ internal fun PostingLotText(
 private val GENERATED_FLAGS = setOf("P", "S", "T", "C", "M")
 
 /**
- * The entries Select all may take from [shown]. Entries Beancount generated are left out: those it flags as its own, and any
- * that shares its line with another, stand for a directive that deleting them would remove.
+ * The entries Select all may take from [shown]. Entries Beancount generated are left out: those it flags as its
+ * own, and any that shares its line with another, stand for a directive that deleting them would remove.
  */
 private fun selectable(all: List<JournalEntry>, shown: List<JournalEntry>): List<JournalEntry> {
     val perLine = all.groupingBy { it.file to it.line }.eachCount()
