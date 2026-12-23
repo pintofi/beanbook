@@ -9,7 +9,7 @@
       "notes": [
         {
           "target": "Household",
-          "label": "Switch projects",
+          "label": "Switch ledgers",
           "text": "The ledger you are in, its number of transactions and whether Beancount found errors. Tap to open another.",
           "x": 38.4,
           "y": 8.6
@@ -99,7 +99,7 @@
     },
     {
       "id": "detail",
-      "alt": "One transaction opened from the Journal: Corner grocer, Weekly shop, 12 September 2026, with its two postings of 71.85 EUR, an attached receipt, its place in transactions.beancount, and Clone, Edit, Delete and Close buttons.",
+      "alt": "One transaction opened from the Journal: Corner grocer, Weekly shop, 12 September 2026, with its two postings of 71.85 EUR, an attached receipt, its place in transactions.beancount, and a floating bar with Clone, Edit, a menu and Close.",
       "title": "One entry",
       "caption": "Tap a transaction to read it in full: its postings, the receipts filed against it, and the line in the file where it lives. From here you can clone, edit or delete it.",
       "overview": "A transaction opened from the Journal: everything about it, and what you can do with it.",
@@ -135,7 +135,7 @@
         {
           "target": "Edit",
           "label": "Clone, edit or delete",
-          "text": "Clone starts a new entry from this one. Edit and delete change the file, and delete can be undone.",
+          "text": "Clone starts a new entry from this one. Edit changes the file. Delete is in the menu, and can be undone.",
           "x": 42.6,
           "y": 69.6
         }
@@ -144,7 +144,7 @@
     },
     {
       "id": "entry",
-      "alt": "The New entry form, copied from a grocery transaction: date, payee, description, and the first posting's account.",
+      "alt": "The New entry form, copied from a grocery transaction: a large amount field, then date, payee and description.",
       "title": "New entry",
       "caption": "Clone an entry, or start fresh. The form offers the accounts, payees and commodities your ledger already uses.",
       "overview": "Recording a transaction with a form. This one was copied from an earlier grocery shop.",
@@ -172,9 +172,9 @@
           "y": 53.9
         },
         {
-          "target": "Link",
-          "label": "Tags, links and details",
-          "text": "Everything that belongs to the whole transaction.",
+          "target": "Amount",
+          "label": "Amount first",
+          "text": "The figure for the first posting, typed before anything else.",
           "x": 48.6,
           "y": 71.6
         },
@@ -312,15 +312,15 @@
     },
     {
       "id": "documents",
-      "alt": "The Documents screen's Organize tab: two receipts, each with the account it is filed under and actions to view, share, refile, unlink or delete.",
+      "alt": "The Documents screen's Organize tab: two receipts, each with the account it is filed under, a View button and a menu.",
       "title": "Documents",
       "caption": "Receipts and statements, photographed or attached, filed under an account or an entry.",
-      "overview": "Receipts and statements in the project, each filed under an account or linked from an entry.",
+      "overview": "Receipts and statements in the ledger, each filed under an account or linked from an entry.",
       "notes": [
         {
           "target": "Organize",
           "label": "Add and organize",
-          "text": "Scan or attach on Add; Organize lists every document in the project.",
+          "text": "Scan or attach on Add; Organize lists every document in the ledger.",
           "x": 82.0,
           "y": 19.0
         },
@@ -333,9 +333,10 @@
           "y": 34.9
         },
         {
-          "target": "Share",
+          "target": "More actions for ",
           "label": "Actions on the file",
-          "text": "View it, share it, move it to another account, unlink it, or delete the file.",
+          "text": "Share it, move it to another account, unlink it, or delete the file.",
+          "prefix": true,
           "x": 44.4,
           "y": 39.8
         }

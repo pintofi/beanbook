@@ -215,7 +215,7 @@
           {
             "x": 38.4,
             "y": 8.6,
-            "label": "Switch projects",
+            "label": "Switch ledgers",
             "text": "The ledger you are in, its number of transactions and whether Beancount found errors. Tap to open another."
           },
           {
@@ -318,7 +318,7 @@
             "x": 42.6,
             "y": 69.6,
             "label": "Clone, edit or delete",
-            "text": "Clone starts a new entry from this one. Edit and delete change the file, and delete can be undone."
+            "text": "Clone starts a new entry from this one. Edit changes the file. Delete is in the menu, and can be undone."
           }
         ]
       },
@@ -347,8 +347,8 @@
           {
             "x": 48.6,
             "y": 71.6,
-            "label": "Tags, links and details",
-            "text": "Everything that belongs to the whole transaction."
+            "label": "Amount first",
+            "text": "The figure for the first posting, typed before anything else."
           },
           {
             "x": 97.6,
@@ -456,13 +456,13 @@
       },
       "documents": {
         "title": "Documents",
-        "overview": "Receipts and statements in the project, each filed under an account or linked from an entry.",
+        "overview": "Receipts and statements in the ledger, each filed under an account or linked from an entry.",
         "notes": [
           {
             "x": 82.0,
             "y": 19.0,
             "label": "Add and organize",
-            "text": "Scan or attach on Add; Organize lists every document in the project."
+            "text": "Scan or attach on Add; Organize lists every document in the ledger."
           },
           {
             "x": 80.8,
@@ -474,7 +474,7 @@
             "x": 44.4,
             "y": 39.8,
             "label": "Actions on the file",
-            "text": "View it, share it, move it to another account, unlink it, or delete the file."
+            "text": "Share it, move it to another account, unlink it, or delete the file."
           }
         ]
       },
