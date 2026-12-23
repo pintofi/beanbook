@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Saving on a large ledger is faster: the save check, the reload and Reports share one parse. ([#722])
 - The download is about 1 MB smaller: files the app never opens are left out. ([#715])
 - Wide screens show More beside the open page, Balances has its own search, and menus, breadcrumbs and Appearance are tidier. ([#711])
 - New entry starts with a large amount field, with rarer extras under More details; reminders, share rules and account details open as sheets. ([#711])
@@ -711,3 +712,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#715]: https://github.com/pintofi/beanbook/issues/715
 [#718]: https://github.com/pintofi/beanbook/issues/718
 [#721]: https://github.com/pintofi/beanbook/issues/721
+[#722]: https://github.com/pintofi/beanbook/issues/722
