@@ -91,7 +91,7 @@ with or endorsed by them.
 <table>
 <tr>
 <td align="center" width="33%">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/entry-dark.webp"><img src="docs/assets/screenshots/entry-light.webp" width="240" alt="An entry: Corner grocer, Weekly shop, 2026-09-12, cleared. Postings Expenses:Food:Groceries 71.85 EUR and Assets:Bank:Checking -71.85 EUR, one receipt PDF with View and Share, and where it is: transactions.beancount line 62. Buttons Clone, Edit, Delete, Close."></picture><br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/entry-dark.webp"><img src="docs/assets/screenshots/entry-light.webp" width="240" alt="An entry: Corner grocer, Weekly shop, 2026-09-12, cleared. Postings Expenses:Food:Groceries 71.85 EUR and Assets:Bank:Checking -71.85 EUR, one receipt PDF with View and Share, and where it is: transactions.beancount line 62. A floating bar with Clone, Edit, a menu that holds Delete, and Close."></picture><br>
 <sub><b>An entry</b>: its postings, its receipt, and the file and line it lives on.</sub>
 </td>
 <td align="center" width="33%">
@@ -113,7 +113,7 @@ with or endorsed by them.
 <sub><b>Reports</b>: Fava itself, dressed in the app's colours.</sub>
 </td>
 <td align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/documents-dark.webp"><img src="docs/assets/screenshots/documents-light.webp" width="240" alt="Documents, Organize tab: two PDFs. One attached to the 2026-09-12 Corner grocer entry, one filed under Expenses:Home:Utilities. Each has View, Share, Refile, Unlink and Delete file."></picture><br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/documents-dark.webp"><img src="docs/assets/screenshots/documents-light.webp" width="240" alt="Documents, Organize tab: two PDFs. One attached to the 2026-09-12 Corner grocer entry, one filed under Expenses:Home:Utilities. Each has a View button and a menu."></picture><br>
 <sub><b>Documents</b>: receipts filed under an entry or an account.</sub>
 </td>
 </tr>
@@ -175,7 +175,7 @@ Beanbook is not a general expense tracker, and it will not guess your categories
 
 Home shows net worth, income and expenses, and where the money went this month. Balances lists every
 account, and Home, Balances and the widgets show figures in Units, At cost or Market value, the way
-Fava's own switch does. The Journal lists every transaction with search and filters for errors,
+Fava's own switch does. The Journal lists every transaction under month headings, with search and filters for errors,
 pending entries and other flags. The figures come from Beancount and Fava themselves.
 
 ### Work on your ledger
@@ -611,7 +611,7 @@ accessibility checks. [CONTRIBUTING.md](CONTRIBUTING.md) lists the commands and 
 | Document | Contents |
 |---|---|
 | [docs/help.md](docs/help.md) | The user guide: every page below, in order |
-| [docs/getting-started.md](docs/getting-started.md) | First project, adding an entry from outside the app, importing an existing ledger, moving data, troubleshooting |
+| [docs/getting-started.md](docs/getting-started.md) | First ledger, adding an entry from outside the app, importing an existing ledger, moving data, troubleshooting |
 | [docs/install-and-updates.md](docs/install-and-updates.md) | Which APK to take, checking a download, updating and uninstalling |
 | [docs/editions.md](docs/editions.md) | Play against Expert, and moving between them |
 | [docs/documents-and-scanning.md](docs/documents-and-scanning.md) | Filing receipts and other documents, and the scanner |

@@ -232,6 +232,7 @@ def journal(dev):
 def entry(dev):
     # An existing entry, opened and cloned: the form as it looks with something in it.
     dev.tap("Journal")
+    dev.scroll_to("2026-09-12, Corner grocer", prefix=True)  # month headings push it down
     dev.tap("2026-09-12, Corner grocer", prefix=True)
     dev.tap("Clone")
     dev.wait_for("Save entry")
@@ -239,8 +240,9 @@ def entry(dev):
 
 
 def detail(dev):
-    """An entry opened, with its postings, its document and its Clone, Edit and Delete."""
+    """An entry opened, with its postings, its document and its floating Clone and Edit bar."""
     dev.tap("Journal")
+    dev.scroll_to("2026-09-12, Corner grocer", prefix=True)  # month headings push it down
     dev.tap("2026-09-12, Corner grocer", prefix=True)
     dev.wait_for("Clone")
     time.sleep(1.0)
@@ -260,6 +262,11 @@ def preview(dev):
         dev.swipe_up()
     else:
         raise Stop('"Will be written as" was not found below the entry form')
+    for _ in range(6):  # its button is under the preview, and a note points at it
+        if dev.locate("Save as template"):
+            break
+        dev.shell("input swipe 540 1300 540 1150 400")
+        time.sleep(0.6)
     time.sleep(0.8)
 
 
@@ -289,14 +296,14 @@ def reports(dev):
 
 def documents(dev):
     dev.tap("More")
+    dev.scroll_to("Documents", prefix=True)
     dev.tap("Documents", prefix=True)
     dev.tap("Organize")
     time.sleep(1.5)
 
 
 def more(dev):
-    dev.tap("More")
-    dev.wait_for("Ledgers", prefix=True)
+    more_top(dev)  # More keeps its scroll position
     time.sleep(1.0)
 
 
@@ -316,12 +323,16 @@ def more_from(dev, label):
     showed whole, so every row appears in a picture and none is cut off at an edge.
     """
     more_top(dev)
+    last, still = None, 0
     for _ in range(80):
         box = dev.rect(label)
-        if box and box[1] <= 350:
+        # The end of the list is the other stop: a short page cannot bring the row all the way up.
+        still = still + 1 if box and box == last else 0
+        if box and (box[1] <= 420 or still >= 2):
             time.sleep(0.8)
             return
-        dev.shell("input swipe 540 1300 540 1200 400")
+        last = box
+        dev.shell("input swipe 540 1300 540 1100 500")
         time.sleep(0.6)
     raise Stop(f'More could not be scrolled so that "{label}" is at the top')
 
@@ -344,7 +355,7 @@ def more_last(dev):
 
 
 def plugins(dev):
-    dev.tap("More")
+    more_top(dev)  # More keeps its scroll position, and Plugins may be above it
     dev.scroll_to("Plugins", prefix=True)
     dev.tap("Plugins", prefix=True)
     time.sleep(1.5)
