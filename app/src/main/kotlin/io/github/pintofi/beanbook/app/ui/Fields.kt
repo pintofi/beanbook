@@ -18,6 +18,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -40,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.coerceIn
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -434,6 +436,9 @@ fun AmountField(
     label: String = "Amount",
     placeholder: String? = null,
     imeAction: ImeAction = ImeAction.Default,
+    textStyle: TextStyle = LocalTextStyle.current,
+    /** Shown after the figure: the commodity it is in, where that is not in a box beside it. */
+    suffix: String? = null,
 ) {
     var selection by remember { mutableStateOf(TextRange(value.length)) }
     val field = TextFieldValue(value, selection.coerceIn(0, value.length))
@@ -445,6 +450,8 @@ fun AmountField(
         },
         label = { Text(label) },
         placeholder = placeholder?.let { { Text(it) } },
+        textStyle = textStyle,
+        suffix = suffix?.let { { Text(it) } },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = imeAction),
         trailingIcon = {

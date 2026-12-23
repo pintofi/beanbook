@@ -11,11 +11,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -326,7 +323,6 @@ private fun EntryActions(onClone: () -> Unit, onEdit: (() -> Unit)?, onDelete: (
     val delete = stringResource(R.string.delete_describe)
     val more = stringResource(R.string.more_entry_actions)
     val close = stringResource(R.string.close)
-    var menu by remember { mutableStateOf(false) }
     Button(
         onClick = onClone,
         modifier = Modifier.semantics { contentDescription = clone },
@@ -340,23 +336,7 @@ private fun EntryActions(onClone: () -> Unit, onEdit: (() -> Unit)?, onDelete: (
         ) { Text(stringResource(R.string.edit)) }
     }
     if (onDelete != null) {
-        Box {
-            IconButton(
-                onClick = { menu = true },
-                modifier = Modifier.semantics { contentDescription = more },
-                shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Filled.MoreVert, contentDescription = null) }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.delete)) },
-                    onClick = {
-                        menu = false
-                        onDelete()
-                    },
-                    modifier = Modifier.semantics { contentDescription = delete },
-                )
-            }
-        }
+        OverflowMenu(more, listOf(MenuAction(stringResource(R.string.delete), delete, removes = true) { onDelete() }))
     }
     IconButton(
         onClick = onClose,

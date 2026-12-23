@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.EntryFilter
+import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import io.github.pintofi.beanbook.core.domain.ViewAnswer
 import io.github.pintofi.beanbook.core.domain.ViewRequest
 
@@ -38,6 +39,9 @@ import io.github.pintofi.beanbook.core.domain.ViewRequest
 class LedgerFilterState {
     var filter by mutableStateOf(EntryFilter())
         private set
+
+    /** The open ledger before any filter, for counting what a filter would keep; null on a screen on its own. */
+    var whole by mutableStateOf<LedgerSnapshot?>(null)
 
     fun setQuery(query: String) {
         filter = filter.copy(query = query)

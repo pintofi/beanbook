@@ -16,11 +16,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -100,7 +97,6 @@ fun PageReviewScreen(
     ) { latest.size }
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    var menu by remember { mutableStateOf(false) }
     var choosingSize by rememberSaveable { mutableStateOf(false) }
     var undo by remember { mutableStateOf<UndoOffer?>(null) }
     var cropping by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -212,30 +208,19 @@ fun PageReviewScreen(
                     ) { Icon(Icons.Filled.Delete, contentDescription = null) }
                     // Moving a page is in words, in a menu, as well as by dragging on the strip: the
                     // arrows that used to sit under the page read as "next page".
-                    androidx.compose.foundation.layout.Box {
-                        IconButton(
-                            onClick = { menu = true },
-                            enabled = !pages.isEmpty,
-                            modifier = Modifier.semantics { contentDescription = "More actions for these pages" },
-                            shapes = IconButtonDefaults.shapes(),
-                        ) { Icon(Icons.Filled.MoreVert, contentDescription = null) }
-                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                            DropdownMenuItem(
-                                text = { Text("Move page ${shown + 1} earlier") },
-                                enabled = shown > 0,
-                                onClick = { menu = false; edit(PageEdit.Move(shown, shown - 1)) },
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Move page ${shown + 1} later") },
-                                enabled = shown < pages.size - 1,
-                                onClick = { menu = false; edit(PageEdit.Move(shown, shown + 1)) },
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Page size: ${pages.pageSize.label()}") },
-                                onClick = { menu = false; choosingSize = true },
-                            )
-                        }
-                    }
+                    OverflowMenu(
+                        "More actions for these pages",
+                        listOf(
+                            MenuAction("Move page ${shown + 1} earlier", enabled = shown > 0) {
+                                edit(PageEdit.Move(shown, shown - 1))
+                            },
+                            MenuAction("Move page ${shown + 1} later", enabled = shown < pages.size - 1) {
+                                edit(PageEdit.Move(shown, shown + 1))
+                            },
+                            MenuAction("Page size: ${pages.pageSize.label()}") { choosingSize = true },
+                        ),
+                        enabled = !pages.isEmpty,
+                    )
                 },
             )
         },

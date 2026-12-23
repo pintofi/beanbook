@@ -121,6 +121,7 @@ class AccessibilityTest {
         // The control opens the fullscreen scanner now rather than unfolding a viewfinder
         // inside the form, so its name says scanning. What this case checks is unchanged:
         // that the way to attach a document during entry is reachable and labelled at 200%.
+        compose.onNodeWithContentDescription("More details").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Scan a document for this transaction")
             .performScrollTo().assertExists()
         assertAccessible()
@@ -256,16 +257,16 @@ class AccessibilityTest {
         // this one below the fold. A zero rect reads as "side by side" and fails for the
         // wrong reason.
         //
-        // `onAllNodesWithText(...)[0]` rather than `onNodeWithText`: every posting's amount
+        // `onAllNodesWithText(...)[1]` rather than `onNodeWithText`: every posting's amount
         // field is labelled "Amount" now. It used to say "Amount (optional)" from the second
         // row down, which made the plain label unique by accident — and made that label long
         // enough to wrap in its own field, which is why it moved to supporting text. The
-        // first posting is the one this measures, so take it by index.
+        // second posting is the one this measures (the first one's amount is at the top of the form).
         val amountFields = compose.onAllNodesWithText("Amount")
-        amountFields[0].performScrollTo()
+        amountFields[1].performScrollTo()
 
-        val account = compose.onNodeWithText("Account 1").fetchSemanticsNode().boundsInRoot
-        val amount = amountFields[0].fetchSemanticsNode().boundsInRoot
+        val account = compose.onNodeWithText("Account 2").fetchSemanticsNode().boundsInRoot
+        val amount = amountFields[1].fetchSemanticsNode().boundsInRoot
         assertTrue(
             "account ($account) and amount ($amount) are still side by side",
             amount.top >= account.bottom - 1f,
@@ -274,7 +275,7 @@ class AccessibilityTest {
         // The currency field shares the amount's line rather than taking a third: it is
         // short enough to, and a three-line posting at 200% font leaves room for almost
         // nothing else.
-        val currency = compose.onAllNodesWithContentDescription("Commodity for posting 1")
+        val currency = compose.onAllNodesWithContentDescription("Commodity for posting 2")
             .fetchSemanticsNodes().first().boundsInRoot
         assertTrue(
             "currency ($currency) dropped onto its own line below the amount ($amount)",

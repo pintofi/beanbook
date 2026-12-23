@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -33,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -50,6 +53,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -62,6 +69,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.entryId
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
@@ -254,8 +262,13 @@ fun JournalScreen(
     onOpenEntry: (JournalEntry) -> Unit = {},
     /** Deletes the entries picked by holding one and tapping others. */
     onDeleteEntries: (List<JournalEntry>) -> Unit = {},
-    /** The period the figures cover, as Fava's time filter expresses it, and how to change it. */
+    /** The entry shown beside the list, by [entryId]; null where the list is on its own. */
+    openId: String? = null,
+    /** Opens the entry form, offered when the ledger has no entries. */
+    onAdd: (() -> Unit)? = null,
 ) {
+    // The last row opened, which the entry page shrinks back into.
+    var opened by rememberSaveable { mutableStateOf<String?>(null) }
     // Picked by holding a row; then a tap adds or removes rather than opening. Keyed by
     // file and line, which is what identifies an entry until the ledger is read again.
     var picked by remember(snapshot) { mutableStateOf(emptySet<String>()) }
@@ -341,9 +354,28 @@ fun JournalScreen(
         onDispose { holdAction(false) }
     }
 
+    // Scrolling down the book puts the search row away; scrolling up, or the top, brings it back.
+    val list = rememberLazyListState()
+    val threshold = with(LocalDensity.current) { SEARCH_ROW_TRAVEL.toPx() }
+    // Only while rows are left below, so a short list cannot grow to fit, jump to the top and flicker.
+    val scrollAway = remember(threshold, list) {
+        ScrollAway(threshold) {
+            val info = list.layoutInfo
+            (info.visibleItemsInfo.lastOrNull()?.index ?: 0) < info.totalItemsCount - 1
+        }
+    }
+    val atTop by remember { derivedStateOf { !list.canScrollBackward } }
+    LaunchedEffect(atTop) { if (atTop) scrollAway.reset() }
+    var searchFocused by remember { mutableStateOf(false) }
+
     Box(modifier = modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxSize()) {
-    EntryFilterBar(snapshot)
+    EntryFilterBar(
+        snapshot,
+        showRow = !scrollAway.away || query.isNotBlank() || searchFocused,
+        onRowFocus = { searchFocused = it },
+        countable = filter == null,
+    )
     BasisChoice(describe = { "Show amounts ${it.label}" })
 
     if (confirmingDelete) {
@@ -405,7 +437,8 @@ fun JournalScreen(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().readableMeasure(),
+        state = list,
+        modifier = Modifier.fillMaxSize().readableMeasure().nestedScroll(scrollAway),
         contentPadding = PaddingValues(bottom = Measure.actionClearance),
     ) {
         if (loose.isNotEmpty()) {
@@ -434,27 +467,51 @@ fun JournalScreen(
             }
         }
         val filtering = filter != null
-        if (found.isEmpty() && filtering && query.isBlank()) {
+        if (found.isEmpty() && filtering && query.isBlank() && snapshot.journal.isNotEmpty()) {
             item {
                 EmptyState(
                     title = stringResource(R.string.no_entries_match_these_filters),
                     detail = "Turn a filter off to see more.",
                     art = EmptyArt.SEARCH,
                     modifier = Modifier.padding(horizontal = Measure.gutter),
+                    action = {
+                        FilledTonalButton(onClick = { filter = null }, shapes = ButtonDefaults.shapes()) {
+                            Text(stringResource(R.string.turn_off_this_filter))
+                        }
+                    },
                 )
             }
         }
-        if (found.isEmpty() && query.isNotBlank()) {
+        if (found.isEmpty() && query.isNotBlank() && snapshot.journal.isNotEmpty()) {
             item {
                 EmptyState(
                     title = "Nothing matches \"$query\"",
                     detail = "Every word has to appear somewhere in the entry. Try fewer of them.",
                     art = EmptyArt.SEARCH,
                     modifier = Modifier.padding(horizontal = Measure.gutter),
+                    action = {
+                        FilledTonalButton(onClick = { sharedFilter.setQuery("") }, shapes = ButtonDefaults.shapes()) {
+                            Text(stringResource(R.string.clear_search))
+                        }
+                    },
                 )
             }
         }
-        if (snapshot.journal.isEmpty()) {
+        if (snapshot.journal.isEmpty() && sharedFilter.filter.isActive) {
+            item {
+                EmptyState(
+                    title = stringResource(R.string.no_entries_match_these_filters),
+                    detail = stringResource(R.string.clear_filters_to_see_every_entry),
+                    art = EmptyArt.SEARCH,
+                    modifier = Modifier.padding(horizontal = Measure.gutter),
+                    action = {
+                        FilledTonalButton(onClick = sharedFilter::clear, shapes = ButtonDefaults.shapes()) {
+                            Text(stringResource(R.string.clear_all))
+                        }
+                    },
+                )
+            }
+        } else if (snapshot.journal.isEmpty()) {
             item {
                 // Centred in the viewport rather than pinned to the top: an empty state
                 // anchored to the top reads as content that failed to load, and this one is
@@ -471,6 +528,13 @@ fun JournalScreen(
                         title = stringResource(R.string.no_transactions_yet),
                         detail = "Tap + to write your first one.",
                         art = EmptyArt.SHEET,
+                        action = onAdd?.let { add ->
+                            {
+                                FilledTonalButton(onClick = add, shapes = ButtonDefaults.shapes()) {
+                                    Text(stringResource(R.string.new_entry))
+                                }
+                            }
+                        },
                     )
                 }
             }
@@ -485,13 +549,21 @@ fun JournalScreen(
                 // top of one another. A journal is read row by row; a filter that simply shows its
                 // result is clearer than one that shows its working.
                 val key = keyOf(entry)
+                val id = entryId(entry)
                 JournalRow(
                     entry = entry,
+                    // A second row at the same place keeps out of it: two cannot shrink into one page.
+                    modifier = Modifier.sharedEntry(
+                        id.takeIf { it == opened && rowKeys[entry]?.contains('#') == false },
+                    ),
+                    // While picking, only what is picked may look it.
+                    open = !selecting && id == openId,
                     format = snapshot.format,
                     onClick = {
                         if (selecting) {
                             if (entry.file != null) picked = if (key in picked) picked - key else picked + key
                         } else {
+                            opened = id
                             onOpenEntry(entry)
                         }
                     },
@@ -542,6 +614,28 @@ fun JournalScreen(
     }
     }
 }
+
+/** Turns a list's scrolling into "put the row away" or "bring it back", ignoring small movements. */
+private class ScrollAway(private val threshold: Float, private val hasRoom: () -> Boolean) : NestedScrollConnection {
+    var away by mutableStateOf(false)
+        private set
+    private var travel = 0f
+
+    fun reset() {
+        away = false
+        travel = 0f
+    }
+
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        val moved = consumed.y
+        travel = if (moved * travel < 0) moved else travel + moved
+        if (travel < -threshold && hasRoom()) away = true else if (travel > threshold) away = false
+        return Offset.Zero
+    }
+}
+
+/** How far a list moves one way before the search row follows. */
+private val SEARCH_ROW_TRAVEL = 24.dp
 
 /** "July 2023" over the entries of that month; it stays at the top while they scroll under it. */
 @Composable
@@ -601,6 +695,8 @@ private fun JournalRow(
     errors: List<LedgerError> = emptyList(),
     onLongClick: (() -> Unit)? = null,
     selected: Boolean = false,
+    /** Whether this entry is the one shown beside the list. */
+    open: Boolean = false,
     /** Whether rows are being picked, so every row shows whether it is one of them. */
     selecting: Boolean = false,
     /** The basis the amounts are shown on, with the prices and the currency market value is in. */
@@ -618,7 +714,7 @@ private fun JournalRow(
             .fillMaxWidth()
             .pressResponse(interactions)
             .then(
-                if (selected) {
+                if (selected || open) {
                     Modifier.background(MaterialTheme.colorScheme.secondaryContainer)
                 } else {
                     Modifier
@@ -635,7 +731,7 @@ private fun JournalRow(
             // The whole row, not the text inside it: a row that reads as one thing and
             // responds only where the words happen to be is one people tap twice.
             .semantics(mergeDescendants = true) {
-                this.selected = selected
+                this.selected = selected || open
                 contentDescription = buildString {
                     append(entry.date).append(", ").append(entry.description.ifBlank { NO_DESCRIPTION })
                     // Said only when it is not the ordinary case, so a page of cleared entries

@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -212,7 +211,9 @@ internal fun ChooseAccounts(
                         val on = commodity in chosen
                         ListItem(
                             headlineContent = { Text(commodity) },
-                            trailingContent = { Checkbox(checked = on, onCheckedChange = null) },
+                            trailingContent = {
+                                io.github.pintofi.beanbook.app.ui.SquircleCheckbox(checked = on, onCheckedChange = null)
+                            },
                             modifier = Modifier
                                 .padding(start = 24.dp)
                                 .toggleable(

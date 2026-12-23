@@ -122,83 +122,13 @@ internal fun RepeatDialog(
         context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     val app = context.applicationContext as? BeancountApplication
 
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.reminder_dialog_title, templateName)) },
-        text = {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-            ) {
-                Column(Modifier.selectableGroup()) {
-                    Reminders.QUICK.forEachIndexed { at, (quickUnit, quickEvery) ->
-                        ChoiceRow(choice == at, everyWords(quickUnit, quickEvery)) { choice = at }
-                    }
-                    ChoiceRow(choice == CUSTOM, stringResource(R.string.reminder_custom)) { choice = CUSTOM }
-                }
-                if (choice == CUSTOM) {
-                    NumberField(
-                        value = every,
-                        onValueChange = { number = it },
-                        range = 1..unit.max,
-                        label = stringResource(R.string.reminder_every_label),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    Column(Modifier.selectableGroup()) {
-                        RepeatUnit.entries.forEach { option ->
-                            ChoiceRow(unitAt == option.ordinal, everyWords(option, number.coerceAtLeast(1))) {
-                                unitAt = option.ordinal
-                            }
-                        }
-                    }
-                }
-                DateField(
-                    value = firstText,
-                    onValueChange = { firstText = it },
-                    label = stringResource(R.string.reminder_first_due),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (first != null && !firstOk) {
-                    MessageBox(stringResource(R.string.reminder_first_due_error), kind = NoticeKind.INFO)
-                }
-                repeat?.let {
-                    val dates = Reminders.preview(it).joinToString(" · ") { date -> reminderDate(date) }
-                    FolioNote(stringResource(R.string.reminder_next, dates))
-                    if (it.first.dayOfMonth > 28 && (it.unit == RepeatUnit.MONTHS || it.unit == RepeatUnit.YEARS)) {
-                        FolioNote(stringResource(R.string.reminder_month_end))
-                    }
-                }
-                FolioNote(stringResource(R.string.reminder_nothing_saved))
-                if (notificationsOff) {
-                    MessageBox(stringResource(R.string.reminder_notifications_off), kind = NoticeKind.INFO)
-                    OutlinedButton(onClick = {
-                        val open = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                        runCatching { context.startActivity(open) }
-                    },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(R.string.reminder_notification_settings))
-                    }
-                }
-                if (app != null) {
-                    val window = app.reminderSettings.window
-                    val from = hourText(window.start)
-                    val until = hourText(window.end)
-                    FolioNote(stringResource(R.string.reminder_hours_note, from, until))
-                    OutlinedButton(onClick = { changingHours = true }, shapes = ButtonDefaults.shapes()) {
-                        Text(stringResource(R.string.reminder_hours_change))
-                    }
-                }
-                if (existing != null) {
-                    OutlinedButton(
-                        onClick = { onSave(null) },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(R.string.reminder_stop)) }
-                }
-            }
-        },
-        confirmButton = {
+    FormSheet(
+        title = stringResource(R.string.reminder_dialog_title, templateName),
+        dirty = choice != startChoice || number != (existing?.every ?: 10) ||
+            unitAt != (existing?.unit ?: RepeatUnit.DAYS).ordinal ||
+            firstText != (existing?.first ?: today).toString(),
+        onDismiss = onDismiss,
+        confirm = {
             Button(
                 onClick = { if (needsAsk) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else repeat?.let(onSave) },
                 enabled = repeat != null,
@@ -207,11 +137,74 @@ internal fun RepeatDialog(
                 Text(stringResource(R.string.reminder_remind_me))
             }
         },
-        dismissButton = { OutlinedButton(
-            onClick = onDismiss,
-            shapes = ButtonDefaults.shapes(),
-        ) { Text(stringResource(R.string.cancel)) } },
-    )
+    ) {
+        Column(Modifier.selectableGroup()) {
+            Reminders.QUICK.forEachIndexed { at, (quickUnit, quickEvery) ->
+                ChoiceRow(choice == at, everyWords(quickUnit, quickEvery)) { choice = at }
+            }
+            ChoiceRow(choice == CUSTOM, stringResource(R.string.reminder_custom)) { choice = CUSTOM }
+        }
+        if (choice == CUSTOM) {
+            NumberField(
+                value = every,
+                onValueChange = { number = it },
+                range = 1..unit.max,
+                label = stringResource(R.string.reminder_every_label),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Column(Modifier.selectableGroup()) {
+                RepeatUnit.entries.forEach { option ->
+                    ChoiceRow(unitAt == option.ordinal, everyWords(option, number.coerceAtLeast(1))) {
+                        unitAt = option.ordinal
+                    }
+                }
+            }
+        }
+        DateField(
+            value = firstText,
+            onValueChange = { firstText = it },
+            label = stringResource(R.string.reminder_first_due),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (first != null && !firstOk) {
+            MessageBox(stringResource(R.string.reminder_first_due_error), kind = NoticeKind.INFO)
+        }
+        repeat?.let {
+            val dates = Reminders.preview(it).joinToString(" · ") { date -> reminderDate(date) }
+            FolioNote(stringResource(R.string.reminder_next, dates))
+            if (it.first.dayOfMonth > 28 && (it.unit == RepeatUnit.MONTHS || it.unit == RepeatUnit.YEARS)) {
+                FolioNote(stringResource(R.string.reminder_month_end))
+            }
+        }
+        FolioNote(stringResource(R.string.reminder_nothing_saved))
+        if (notificationsOff) {
+            MessageBox(stringResource(R.string.reminder_notifications_off), kind = NoticeKind.INFO)
+            OutlinedButton(onClick = {
+                val open = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                runCatching { context.startActivity(open) }
+            },
+                shapes = ButtonDefaults.shapes(),
+            ) {
+                Text(stringResource(R.string.reminder_notification_settings))
+            }
+        }
+        if (app != null) {
+            val window = app.reminderSettings.window
+            val from = hourText(window.start)
+            val until = hourText(window.end)
+            FolioNote(stringResource(R.string.reminder_hours_note, from, until))
+            OutlinedButton(onClick = { changingHours = true }, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.reminder_hours_change))
+            }
+        }
+        if (existing != null) {
+            OutlinedButton(
+                onClick = { onSave(null) },
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(R.string.reminder_stop)) }
+        }
+    }
     if (changingHours && app != null) {
         ReminderHoursDialog(
             window = app.reminderSettings.window,

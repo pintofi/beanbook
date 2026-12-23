@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,13 +36,53 @@ import kotlinx.coroutines.launch
  * Home's search: an icon that opens a full-screen box over the entries. What is typed here stays here, so
  * the cards underneath are never narrowed by words the person can no longer see.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeSearch(ledger: LedgerSnapshot, hideAmounts: Boolean, onOpenEntry: (JournalEntry) -> Unit) {
+    val scope = rememberCoroutineScope()
+    SearchIcon(
+        describe = stringResource(R.string.search_entries_describe),
+        placeholder = stringResource(R.string.search_entries),
+    ) { query, close ->
+        val found = rememberSearched(ledger.journal.size, ledger.journal, query) {
+            if (query.isBlank()) ledger.journal else ledger.journal.filter { it.matches(query) }
+        }
+        if (found.isEmpty()) {
+            Text(
+                stringResource(R.string.no_entries_match),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(Measure.gutter),
+            )
+        }
+        LazyColumn(Modifier.fillMaxWidth()) {
+            items(found) { entry ->
+                EntryRow(
+                    entry,
+                    hideAmounts,
+                    onOpen = {
+                        scope.launch {
+                            close()
+                            onOpenEntry(it)
+                        }
+                    },
+                    format = ledger.format,
+                    modifier = Modifier.padding(horizontal = Measure.gutter),
+                )
+            }
+        }
+    }
+}
+
+/** An icon that opens a full-screen search box, with [results] for what is typed under it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SearchIcon(
+    describe: String,
+    placeholder: String,
+    results: @Composable ColumnScope.(query: String, close: suspend () -> Unit) -> Unit,
+) {
     val state = rememberSearchBarState()
     val text = rememberTextFieldState()
     val scope = rememberCoroutineScope()
-    val open = stringResource(R.string.search_entries_describe)
     val back = stringResource(R.string.close_search)
     val clear = stringResource(R.string.clear_search)
     IconButton(
@@ -49,7 +90,7 @@ internal fun HomeSearch(ledger: LedgerSnapshot, hideAmounts: Boolean, onOpenEntr
             text.clearText()
             scope.launch { state.animateToExpanded() }
         },
-        modifier = Modifier.semantics { contentDescription = open },
+        modifier = Modifier.semantics { contentDescription = describe },
         shapes = IconButtonDefaults.shapes(),
     ) { Icon(Icons.Filled.Search, contentDescription = null) }
 
@@ -60,7 +101,7 @@ internal fun HomeSearch(ledger: LedgerSnapshot, hideAmounts: Boolean, onOpenEntr
                 textFieldState = text,
                 searchBarState = state,
                 onSearch = {},
-                placeholder = { Text(stringResource(R.string.search_entries)) },
+                placeholder = { Text(placeholder) },
                 leadingIcon = {
                     IconButton(
                         onClick = { scope.launch { state.animateToCollapsed() } },
@@ -82,32 +123,6 @@ internal fun HomeSearch(ledger: LedgerSnapshot, hideAmounts: Boolean, onOpenEntr
             )
         },
     ) {
-        val query = text.text.toString()
-        val found = rememberSearched(ledger.journal.size, ledger.journal, query) {
-            if (query.isBlank()) ledger.journal else ledger.journal.filter { it.matches(query) }
-        }
-        if (found.isEmpty()) {
-            Text(
-                stringResource(R.string.no_entries_match),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(Measure.gutter),
-            )
-        }
-        LazyColumn(Modifier.fillMaxWidth()) {
-            items(found) { entry ->
-                EntryRow(
-                    entry,
-                    hideAmounts,
-                    onOpen = {
-                        scope.launch {
-                            state.animateToCollapsed()
-                            onOpenEntry(it)
-                        }
-                    },
-                    format = ledger.format,
-                    modifier = Modifier.padding(horizontal = Measure.gutter),
-                )
-            }
-        }
+        results(text.text.toString()) { state.animateToCollapsed() }
     }
 }

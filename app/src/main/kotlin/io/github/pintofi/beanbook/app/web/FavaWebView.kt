@@ -560,9 +560,9 @@ fun FavaWebView(
 /**
  * What stands in front of a report that has not arrived.
  *
- * The app's own paper and its own rule, filling: the same mark the startup screen draws,
- * because this is the same kind of wait. It covers the WebView rather than replacing it, so
- * Fava is loading underneath the whole time and nothing is torn down when it finishes.
+ * The app's own paper and its page loader, the same as waiting for the ledger. It covers the WebView
+ * rather than replacing it, so Fava is loading underneath the whole time and nothing is torn down
+ * when it finishes.
  */
 @Composable
 private fun ReportLoading() {
@@ -572,9 +572,10 @@ private fun ReportLoading() {
             .background(androidx.compose.material3.MaterialTheme.colorScheme.background)
             .padding(horizontal = 20.dp, vertical = 32.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
     ) {
-        // Still when animations are off (LedgerProgressRule).
-        io.github.pintofi.beanbook.app.ui.LedgerProgressRule()
+        // Still when animations are off.
+        io.github.pintofi.beanbook.app.ui.PageLoadingIndicator()
         androidx.compose.material3.Text(
             "Drawing the report…",
             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,

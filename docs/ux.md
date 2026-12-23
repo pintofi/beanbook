@@ -39,12 +39,13 @@ the cards. Words typed in the Journal do, and show on Home as a chip that remove
 
 Bottom navigation (phone) / navigation rail (tablet):
 
-1. **Journal**: the default surface. Chronological entries under month headings, search, filter, quick-add FAB.
-2. **Balances**: account tree with balances (free), linking to Fava reports.
-3. **Reports**: the Fava WebView host, with balance sheet, income statement, trial balance,
+1. **Home**: net worth, spending and what needs attention.
+2. **Journal**: chronological entries under month headings, search, filter, quick-add FAB. The search row
+   tucks away on scrolling down.
+3. **Balances**: the account tree with balances.
+4. **Reports**: the Fava WebView host, with balance sheet, income statement, trial balance,
    holdings, commodities, queries, charts, extension pages.
-4. **Files**: the project's file tree with the raw editor.
-5. **More**: documents, backup, import/export, plugins, settings, diagnostics.
+5. **More**: ledgers, accounts, files, documents, backup, plugins, settings, diagnostics.
 
 Project switching lives in the top app bar, showing project name and health (parse status,
 last write, mirror state). More has a large title instead, with the ledger's name and health under it,
@@ -67,8 +68,8 @@ Dark theme is first-class and follows the system setting with a manual override.
 
 ## 4. Entry workflows
 
-**Quick-add** (one screen, no scrolling on a phone): date, payee with completion,
-narration, amount, from/to account. Sensible defaults from recent usage; opening the
+**Quick-add** (one screen, no scrolling on a phone): a large amount field first, then date, payee with completion,
+narration, from/to account. Attach, scan and commodity details wait behind More details. Sensible defaults from recent usage; opening the
 account picker is one tap.
 
 **Full entry**: multi-posting, costs `{}`, prices `@`/`@@`, totals, metadata, tags,
@@ -108,6 +109,7 @@ shutter. It goes through the system's own haptic feedback, so the person's touch
 switch, the app needs no vibration permission, and there is none on Android 10, which lacks the effects.
 Android 13 and later show their own "Copied" confirmation, so the app's own clipboard message is shown only
 before that.
+Choice rows and switches also give a light tick on Android 14 and later.
 
 ---
 
@@ -148,8 +150,8 @@ errors kept, and Undo can take it back.
 | Width | Layout |
 |---|---|
 | Compact (< 600dp) | Bottom nav, single pane, FAB quick-add |
-| Medium (600–840dp) | Navigation rail, list-detail where useful |
-| Expanded (> 840dp) | Rail + two-pane (list + detail / editor + preview); Fava WebView gets the wider pane |
+| Medium (600–840dp) | Navigation rail, single pane |
+| Expanded (840dp and up) | Labelled side rail; Journal list beside the open entry, More's menu beside its page, Files beside the editor |
 
 Rotation and window resizing never lose editor state (drafts persist).
 

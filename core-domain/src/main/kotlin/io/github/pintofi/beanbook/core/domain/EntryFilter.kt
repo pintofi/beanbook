@@ -104,6 +104,19 @@ fun LedgerSnapshot.filteredBy(filter: EntryFilter, answer: ViewAnswer? = null): 
     )
 }
 
+/**
+ * How many entries [filteredBy] would list for [filter], or null when only the engine can say: a Fava request
+ * that [answer] is not the answer to.
+ */
+fun LedgerSnapshot.matchCount(filter: EntryFilter, answer: ViewAnswer? = null): Int? {
+    val base = when {
+        !filter.view.isActive -> journal
+        answer is ViewAnswer.Ready && answer.request == filter.view && answer.describes(this) -> viewed(answer).journal
+        else -> return null
+    }
+    return base.count(filter::matches)
+}
+
 private fun LedgerSnapshot.viewed(answer: ViewAnswer.Ready): LedgerSnapshot {
     // The journal is newest first and the engine counts oldest first. The rows Fava makes up for a period are
     // dated the day before it starts, so they come last.

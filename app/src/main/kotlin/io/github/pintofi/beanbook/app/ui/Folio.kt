@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -254,10 +255,15 @@ internal fun FolioTone.colours(): Pair<Color, Color> {
 
 /** The tinted square an icon sits on at the start of a row. Decorative: the row is named. */
 @Composable
-fun FolioBadge(icon: ImageVector, tone: FolioTone = FolioTone.PLAIN, modifier: Modifier = Modifier) {
+fun FolioBadge(
+    icon: ImageVector,
+    tone: FolioTone = FolioTone.PLAIN,
+    modifier: Modifier = Modifier,
+    shape: Shape = BeanbookShape.badge,
+) {
     val (ground, ink) = tone.colours()
     Surface(
-        shape = BeanbookShape.badge,
+        shape = shape,
         color = ground,
         contentColor = ink,
         modifier = modifier.size(Measure.badge),
@@ -290,6 +296,7 @@ fun FolioRow(
     /** A chevron says "opens a page"; omit it for a row that acts in place. */
     opens: Boolean = false,
     titleColor: Color = Color.Unspecified,
+    badgeShape: Shape = BeanbookShape.badge,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Row(
@@ -319,7 +326,7 @@ fun FolioRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            FolioBadge(icon, tone)
+            FolioBadge(icon, tone, shape = badgeShape)
             Spacer(Modifier.width(Measure.indent))
         }
         Column(

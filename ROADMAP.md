@@ -40,6 +40,9 @@ are named that way.
 | Import bank statements on the phone ([#27](https://github.com/pintofi/beanbook/issues/27)) | proposed | The importers are already bundled |
 | Syncthing conflict files in Mirror ([#28](https://github.com/pintofi/beanbook/issues/28)) | proposed | A common way to sync a ledger folder |
 
+The visual redesign (grouped folio rows, shapes, motion and wide screens) is **in progress**. The screens
+it changes are checked by screenshot tests, whose pictures are recorded once the design settles.
+
 ## Later
 
 **1.3.0 Reach**
@@ -55,7 +58,7 @@ are named that way.
 
 A sync that merges conflicting edits for you (it can lose money without saying so; Git sync, if it
 comes, stops and shows both versions), cloud OCR or text AI (they send your data off the phone),
-accounts, analytics, ads, and another full redesign before the screenshot tests exist.
+accounts, analytics and ads.
 
 ## How to propose something
 

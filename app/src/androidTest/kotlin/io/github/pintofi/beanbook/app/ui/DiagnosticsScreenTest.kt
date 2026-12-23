@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -118,10 +119,10 @@ class DiagnosticsScreenTest {
         compose.onNodeWithText("1 selected").assertIsDisplayed()
         compose.onNodeWithText("engine failed", substring = true).performClick()
         compose.onNodeWithText("2 selected").assertIsDisplayed()
-        compose.onNodeWithText("Copy").performClick()
+        compose.onNodeWithContentDescription("Copy").performClick()
 
         assertEquals(listOf(lines.joinToString("\n")), copiedLines)
-        compose.onNodeWithText("Share").performClick()
+        compose.onNodeWithContentDescription("Share").performClick()
         assertEquals(listOf(lines.joinToString("\n")), shared)
         assertEquals("a selection copies nothing as a single line", emptyList<String>(), copied)
     }
@@ -132,7 +133,7 @@ class DiagnosticsScreenTest {
         compose.waitUntilAtLeastOneExists(hasText("ledger loaded"))
 
         compose.onNodeWithText("ledger loaded").performTouchInput { longClick() }
-        compose.onNodeWithText("Done").performClick()
+        compose.onNodeWithContentDescription("Done").performClick()
         compose.onAllNodesWithText("1 selected").assertCountEquals(0)
 
         compose.onNodeWithText("ledger loaded").performTouchInput { longClick() }
