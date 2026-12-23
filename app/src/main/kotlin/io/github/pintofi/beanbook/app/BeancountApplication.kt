@@ -402,10 +402,14 @@ class BeancountApplication : Application() {
     val projectsState: ProjectsState by lazy {
         ProjectsState(
             workspace, registry, ProjectImporter(workspace), appScope,
-            validator = BeancountValidator(this, connection = engineConnection),
+            validator = ledgerValidator(),
             pluginPolicy = pluginPolicy,
             reloadPreferences = ::reloadPreferences,
         )
+    }
+
+    private fun ledgerValidator() = BeancountValidator(this, connection = engineConnection) {
+        pluginsState.enabledDirectories() to pluginPolicy.allowsAndroidBridge
     }
 
     val editor: BeancountEditor by lazy { BeancountEditor(this, connection = engineConnection) }
@@ -418,7 +422,7 @@ class BeancountApplication : Application() {
         ProjectWriter(
             workspace,
             journal,
-            BeancountValidator(this, connection = engineConnection),
+            ledgerValidator(),
             // Every write's outcome in the app's own log. What a person needs when a
             // save did not take: which file, which operation, and what the protocol said.
             observer = { line ->

@@ -224,8 +224,8 @@ class EngineService : Service() {
             runCatching { python().getModule("plugins").callAttr("cancel_script", handle) }
         }
 
-        override fun validate(mainFile: String): String = guarded {
-            python().getModule("writer").callAttr("validate", mainFile).toString()
+        override fun validate(mainFile: String, pluginDirs: String?, allowBridge: Boolean): String = guarded {
+            python().getModule("writer").callAttr("validate", mainFile, pluginDirs.orEmpty(), allowBridge).toString()
         }
 
         override fun checkSourceToFile(

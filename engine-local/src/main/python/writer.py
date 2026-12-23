@@ -37,17 +37,20 @@ def split_lines(text: str) -> list[str]:
     return lines
 
 
-def validate(main_file: str) -> str:
+def validate(main_file: str, plugin_dirs: str = "", allow_bridge: bool = True) -> str:
     """Re-parse a project. Returns JSON: {"ok": bool, "errors": [...]}.
+
+    Loaded the way the screens load it, with the installed plugins: without them a save was refused for an
+    account a plugin opens, and passed with a rule of a plugin's broken.
 
     `ok` is False only when the ledger could not be loaded at all. A ledger that loads
     with errors is `ok` with a non-empty `errors` list — errors are a normal state, and
     the caller decides what to do about them.
     """
     try:
-        from beancount import loader
+        import ledger
 
-        _entries, errors, _options = loader.load_file(main_file)
+        errors = ledger._load(main_file, plugin_dirs, allow_bridge)[1]
     except Exception as exc:  # noqa: BLE001 - the failure itself is the answer
         return json.dumps({"ok": False, "errors": [f"{type(exc).__name__}: {exc}"]})
 
