@@ -27,12 +27,12 @@ class AccountTreeTest {
     @Test fun `a share is of the parent's figure in one currency`() {
         fun amount(value: String, currency: String = "USD") = Amount(BigDecimal(value), currency)
         val parent = listOf(amount("-200"), amount("10", "EUR"))
-        assertEquals(0.25f, shareOfParent(listOf(amount("-50")), parent, "USD"))
+        assertEquals(BigDecimal("0.2500"), shareOfParent(listOf(amount("-50")), parent, "USD"))
         assertNull(shareOfParent(listOf(amount("50")), parent, "USD"))
         assertNull(shareOfParent(listOf(amount("-50")), parent, null))
         assertNull(shareOfParent(listOf(amount("5", "GBP")), parent, "USD"))
         assertNull(shareOfParent(listOf(amount("0")), listOf(amount("0")), null))
-        assertEquals(1f, shareOfParent(listOf(amount("7")), listOf(amount("7")), "EUR"))
+        assertEquals(BigDecimal("1.0000"), shareOfParent(listOf(amount("7")), listOf(amount("7")), "EUR")?.setScale(4))
     }
 
     @Test fun `an ancestor nothing posted to is still a node`() {

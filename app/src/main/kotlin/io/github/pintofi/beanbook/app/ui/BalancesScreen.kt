@@ -457,7 +457,7 @@ private fun AccountRow(
     Box(Modifier.padding(start = Measure.gutter + Measure.rule + Measure.gap)) {
         LedgerHairline()
         if (share != null) {
-            Box(Modifier.fillMaxWidth(share).height(Measure.rule).background(BeancountTheme.ledger.rule))
+            Box(Modifier.fillMaxWidth(share.toFloat()).height(Measure.rule).background(BeancountTheme.ledger.rule))
         }
     }
 }
