@@ -142,6 +142,7 @@ internal fun CropCanvas(
     }
 
     Box(modifier = modifier.onSizeChanged { canvasSize = Size(it.width.toFloat(), it.height.toFloat()) }) {
+        val cropInk = scannerInk()
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
@@ -174,7 +175,7 @@ internal fun CropCanvas(
                     }
                 },
         ) {
-            drawCrop(image, editor, layout, finger, touchRadiusPx)
+            drawCrop(image, editor, layout, finger, touchRadiusPx, cropInk)
         }
         if (canvasSize != Size.Zero) HandleNodes(editor, layout, onEditor, touchRadiusPx)
     }
@@ -202,6 +203,7 @@ private fun DrawScope.drawCrop(
     layout: CropLayout,
     finger: Offset?,
     touchRadiusPx: Float,
+    cropInk: Color,
 ) {
     drawTurnedImage(image, layout)
     val points = editor.quad.corners().map { layout.toScreen(it) }
@@ -217,7 +219,7 @@ private fun DrawScope.drawCrop(
         addPath(outline)
     }
     drawPath(outside, Color.Black.copy(alpha = CROP_DIM))
-    val ink = if (editor.limited) CROP_ERROR else CROP_INK
+    val ink = if (editor.limited) CROP_ERROR else cropInk
     drawPath(outline, ink.copy(alpha = 0.8f), style = Stroke(width = 1.5.dp.toPx()))
     // Bracketed corners, as the scanner draws them, with a dot on the exact point.
     pageBrackets(ink, points, arm = CROP_BRACKET_ARM.dp.toPx(), thickness = 6.dp.toPx())
@@ -413,5 +415,4 @@ private const val LOUPE_GAP = 40
 private const val LOUPE_MAGNIFICATION = 3f
 private const val CROP_DIM = 0.45f
 private const val CROP_BRACKET_ARM = 36
-private val CROP_INK = Color(0xFF80D5D4)
 private val CROP_ERROR = Color(0xFFFFB4AB)

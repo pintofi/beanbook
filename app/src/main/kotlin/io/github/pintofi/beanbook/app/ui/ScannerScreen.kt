@@ -70,6 +70,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -558,6 +559,7 @@ fun ScannerScreen(
             label = stringResource(R.string.auto_capture_hold),
         )
         liveQuad?.let { quad ->
+            val scanInk = scannerInk()
             androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
                 if (liveFrame.width == 0 || liveFrame.height == 0) return@Canvas
                 val fit = minOf(size.width / liveFrame.width, size.height / liveFrame.height)
@@ -570,13 +572,13 @@ fun ScannerScreen(
                     pts.drop(1).forEach { lineTo(it.x, it.y) }
                     close()
                 }
-                drawPath(path, SCAN_INK.copy(alpha = 0.18f))
-                drawPath(path, SCAN_INK.copy(alpha = 0.7f), style = Stroke(width = 2.dp.toPx()))
+                drawPath(path, scanInk.copy(alpha = 0.18f))
+                drawPath(path, scanInk.copy(alpha = 0.7f), style = Stroke(width = 2.dp.toPx()))
                 // The page's corners, bracketed: the same mark the crop editor uses for
                 // its handles, so the page found here is recognisably the page cropped there.
                 val corners = listOf(quad.topLeft, quad.topRight, quad.bottomRight, quad.bottomLeft)
                 pageBrackets(
-                    colour = SCAN_INK,
+                    colour = scanInk,
                     points = corners.map { Offset(left + it.x * fit, top + it.y * fit) },
                     arm = SCAN_BRACKET_ARM.dp.toPx(),
                     thickness = 4.dp.toPx(),
@@ -699,7 +701,7 @@ fun ScannerScreen(
                 Icon(
                     if (torch) Icons.Filled.Highlight else Icons.Filled.HighlightOff,
                     contentDescription = null,
-                    tint = if (torch) Color(0xFF80D5D4) else Color.White,
+                    tint = if (torch) scannerInk() else Color.White,
                 )
             }
             IconButton(
@@ -716,7 +718,7 @@ fun ScannerScreen(
                 Icon(
                     if (autoCapture) Icons.Filled.MotionPhotosAuto else Icons.Filled.PhotoCamera,
                     contentDescription = null,
-                    tint = if (aimed) Color(0xFF80D5D4) else Color.White,
+                    tint = if (aimed) scannerInk() else Color.White,
                 )
                 }
                 IconButton(
@@ -733,7 +735,7 @@ fun ScannerScreen(
                     Icon(
                         if (autoCrop) Icons.Filled.Crop else Icons.Filled.CropFree,
                         contentDescription = null,
-                        tint = if (autoCrop) Color(0xFF80D5D4) else Color.White,
+                        tint = if (autoCrop) scannerInk() else Color.White,
                     )
                 }
                 if (photoSizes.isNotEmpty()) Box {
@@ -1013,8 +1015,8 @@ private fun ShutterButton(
 ) {
     val ring = when {
         !auto -> Color.White
-        aimed -> Color(0xFF80D5D4)
-        else -> Color(0xFF80D5D4).copy(alpha = 0.5f)
+        aimed -> scannerInk()
+        else -> scannerInk().copy(alpha = 0.5f)
     }
     Box(
         modifier = Modifier
@@ -1056,12 +1058,18 @@ private fun ShutterButton(
 }
 
 
+/** The scanner's ink: the palette's dark-theme tone, legible over any camera picture. */
+@Composable
+internal fun scannerInk(): Color = MaterialTheme.colorScheme.run {
+    if (surface.luminance() < DARK_BELOW) primary else inversePrimary
+}
+
+private const val DARK_BELOW = 0.5f
+
 /** How much a page grows while it is being dragged, so it reads as lifted. */
 private const val DRAG_SCALE = 1.08f
 
 /** The focus ring: how long it shows, how big it starts, and when it stops closing and fades. */
-/** The scanner's ink: the dark theme's rule colour, legible over any camera picture. */
-private val SCAN_INK = Color(0xFF80D5D4)
 private const val SCAN_BRACKET_ARM = 28
 
 private const val FOCUS_RING_MILLIS = 900
