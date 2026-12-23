@@ -57,7 +57,6 @@ const val ACCOUNT_KIND = "ACCOUNT"
 @Composable
 fun SaveToPicker(targets: SaveTargets, kind: String, modifier: Modifier = Modifier, label: String = "Save to") {
     var open by remember { mutableStateOf(false) }
-    var naming by rememberSaveable { mutableStateOf(false) }
     val default = targets.defaultFor(kind)
     val current = targets.selected
     val shown = if (current != null) {
@@ -73,18 +72,26 @@ fun SaveToPicker(targets: SaveTargets, kind: String, modifier: Modifier = Modifi
         ) {
             Text(shown, style = LedgerType.source, maxLines = 2)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text("Default" + (default?.let { " · $it" }.orEmpty())) },
-                onClick = { open = false; targets.onSelect(null) },
-            )
-            targets.files.forEach { file ->
-                DropdownMenuItem(text = { Text(file) }, onClick = { open = false; targets.onSelect(file) })
-            }
-            DropdownMenuItem(text = { Text(
-                stringResource(R.string.new_file),
-            ) }, onClick = { open = false; naming = true })
+        SaveToMenu(targets, kind, open, onDismiss = { open = false })
+    }
+}
+
+/** The files to choose from, under whichever control opened it, and the dialog that names a new one. */
+@Composable
+fun SaveToMenu(targets: SaveTargets, kind: String, open: Boolean, onDismiss: () -> Unit) {
+    var naming by rememberSaveable { mutableStateOf(false) }
+    val default = targets.defaultFor(kind)
+    DropdownMenu(expanded = open, onDismissRequest = onDismiss) {
+        DropdownMenuItem(
+            text = { Text("Default" + (default?.let { " · $it" }.orEmpty())) },
+            onClick = { onDismiss(); targets.onSelect(null) },
+        )
+        targets.files.forEach { file ->
+            DropdownMenuItem(text = { Text(file) }, onClick = { onDismiss(); targets.onSelect(file) })
         }
+        DropdownMenuItem(text = { Text(
+            stringResource(R.string.new_file),
+        ) }, onClick = { onDismiss(); naming = true })
     }
     if (naming) {
         NewFileDialog(targets, onDismiss = { naming = false }) { path ->

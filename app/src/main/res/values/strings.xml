@@ -1043,4 +1043,5 @@
     <string name="journal_cancel_selection">Cancel selection</string>
     <string name="journal_select_all">Select all entries shown</string>
     <string name="journal_delete_selected">Delete the selected entries</string>
+    <string name="choose_save_file">Choose the file to save to</string>
 </resources>

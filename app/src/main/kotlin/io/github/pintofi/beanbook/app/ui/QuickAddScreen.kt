@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.automirrored.filled.Rule
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CurrencyExchange
@@ -35,6 +37,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -44,6 +47,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SplitButtonDefaults
+import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -917,8 +922,7 @@ fun QuickAddScreen(
         // What the write did, arriving beside the button that did it.
         message = saveState,
     ) {
-        Button(
-            onClick = onClick@{
+        val save: () -> Unit = onClick@{
                 // Pressed with something wrong: say all of it, and write nothing.
                 if (problems.isNotEmpty() || unreadableAmounts.isNotEmpty()) {
                     form.saveAttempted = true
@@ -942,11 +946,9 @@ fun QuickAddScreen(
                 } else {
                     onSave(draft)
                 }
-            },
-            enabled = saving == null && draft != submitted,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-            shapes = ButtonDefaults.shapes(),
-        ) {
+            }
+        val canSave = saving == null && draft != submitted
+        val label: @Composable () -> Unit = {
             val inFlight = saving
             if (inFlight != null) {
                 // Only the words. The working banner above the button already shows the save as it
@@ -957,8 +959,46 @@ fun QuickAddScreen(
                 Text(if (hasDocuments) "$what with $documentsWord" else what)
             }
         }
+        SaveButton(save, canSave, saveTargets.takeIf { editing == null }, label)
     }
     }
+}
+
+/** Save, split where there is a choice of file: the second half picks where the entry is written. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun SaveButton(save: () -> Unit, enabled: Boolean, targets: SaveTargets?, label: @Composable () -> Unit) {
+    if (targets == null) {
+        Button(
+            onClick = save,
+            enabled = enabled,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            shapes = ButtonDefaults.shapes(),
+        ) { label() }
+        return
+    }
+    var choosing by remember { mutableStateOf(false) }
+    val choose = stringResource(R.string.choose_save_file)
+    SplitButtonLayout(
+        modifier = Modifier.fillMaxWidth(),
+        leadingButton = {
+            SplitButtonDefaults.LeadingButton(
+                onClick = save,
+                enabled = enabled,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+            ) { label() }
+        },
+        trailingButton = {
+            Box {
+                SplitButtonDefaults.TrailingButton(
+                    checked = choosing,
+                    onCheckedChange = { choosing = it },
+                    modifier = Modifier.heightIn(min = 52.dp).semantics { contentDescription = choose },
+                ) { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) }
+                SaveToMenu(targets, TRANSACTION_KIND, choosing, onDismiss = { choosing = false })
+            }
+        },
+    )
 }
 
 /**
