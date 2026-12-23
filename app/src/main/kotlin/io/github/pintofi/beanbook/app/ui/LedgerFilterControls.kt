@@ -251,10 +251,11 @@ internal fun FiltersSheet(
         shape = io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.sheet,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
+        Column(modifier = Modifier.navigationBarsPadding()) {
         Column(
             modifier = Modifier
+                .weight(1f, fill = false)
                 .androidxVerticalScroll()
-                .navigationBarsPadding()
                 .padding(horizontal = Measure.gutter)
                 .padding(bottom = Measure.section),
             verticalArrangement = Arrangement.spacedBy(Measure.snug),
@@ -266,6 +267,7 @@ internal fun FiltersSheet(
             )
             FolioNote("Home, Journal and Balances share these filters.")
             FolioHeading("Period")
+            PeriodChips(draft.time) { draft = draft.copy(time = it) }
             FilterField(
                 value = draft.time,
                 onValueChange = { draft = draft.copy(time = it) },
@@ -340,12 +342,37 @@ internal fun FiltersSheet(
                 modifier = Modifier.fillMaxWidth(),
             )
             FolioNote(stringResource(R.string.payee_filter_note))
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = Measure.gap),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                androidx.compose.material3.Button(onClick = close) { Text(stringResource(R.string.done)) }
-            }
+        }
+        // Pinned, so closing the sheet never needs a scroll to the end of it.
+        androidx.compose.material3.Button(
+            onClick = close,
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Measure.gutter, vertical = Measure.gap)
+                .heightIn(min = 52.dp),
+        ) { Text(stringResource(R.string.done)) }
+        }
+    }
+}
+
+/** The periods asked for most, one tap each; the field below takes the rest. A second tap clears it. */
+@OptIn(ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun PeriodChips(time: String, onTime: (String) -> Unit) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(Measure.snug)) {
+        listOf(
+            R.string.period_this_month to "month",
+            R.string.period_last_month to "month-1",
+            R.string.period_this_year to "year",
+            R.string.period_last_year to "year-1",
+        ).forEach { (label, value) ->
+            androidx.compose.material3.FilterChip(
+                selected = time == value,
+                onClick = { onTime(if (time == value) "" else value) },
+                label = { Text(stringResource(label)) },
+                shapes = androidx.compose.material3.FilterChipDefaults.shapes(),
+            )
         }
     }
 }
