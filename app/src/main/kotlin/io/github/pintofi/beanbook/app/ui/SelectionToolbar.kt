@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -54,7 +55,8 @@ internal fun SelectionToolbar(
         Text(
             pluralStringResource(R.plurals.diagnostics_selected, count, count),
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.align(Alignment.CenterVertically).padding(horizontal = 8.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite },
         )
         IconButton(
             onClick = onSelectAll,
