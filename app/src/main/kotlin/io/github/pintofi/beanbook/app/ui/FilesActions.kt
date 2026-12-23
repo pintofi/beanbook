@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -27,6 +29,9 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingActionButtonMenu
+import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +41,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -93,7 +99,7 @@ class FilesActions(
 
 private enum class NameFor { FILE, FOLDER }
 
-/** New file, New folder and Trash, acting on the folder shown. */
+/** Sort, search and Trash for the folder shown. */
 @Composable
 internal fun FilesToolbar(
     path: String,
@@ -101,7 +107,6 @@ internal fun FilesToolbar(
     onOpenTrash: () -> Unit,
     onOpenSearch: () -> Unit,
 ) {
-    var naming by rememberSaveable { mutableStateOf<NameFor?>(null) }
     var sorting by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
@@ -112,11 +117,50 @@ internal fun FilesToolbar(
             SortMenu(sorting, actions.sort, actions.onSort) { sorting = false }
         }
         ToolbarIcon(Icons.Outlined.Search, R.string.files_search, onOpenSearch)
-        ToolbarIcon(Icons.Outlined.NoteAdd, R.string.files_new_file) { naming = NameFor.FILE }
-        ToolbarIcon(Icons.Outlined.CreateNewFolder, R.string.files_new_folder) { naming = NameFor.FOLDER }
         ToolbarIcon(Icons.Outlined.DeleteOutline, R.string.files_trash, onOpenTrash)
     }
     HorizontalDivider()
+}
+
+/** The add button of the folder shown: it opens into New file and New folder. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun NewInFolderMenu(path: String, actions: FilesActions, modifier: Modifier = Modifier) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var naming by rememberSaveable { mutableStateOf<NameFor?>(null) }
+    androidx.activity.compose.BackHandler(enabled = open) { open = false }
+    val add = stringResource(R.string.files_add)
+    FloatingActionButtonMenu(
+        expanded = open,
+        modifier = modifier,
+        button = {
+            ToggleFloatingActionButton(
+                checked = open,
+                onCheckedChange = { open = it },
+                modifier = Modifier.semantics { contentDescription = add },
+            ) {
+                Icon(
+                    if (open) Icons.Filled.Close else Icons.Filled.Add,
+                    contentDescription = null,
+                    tint = if (open) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        },
+    ) {
+        listOf(
+            Triple(NameFor.FILE, R.string.files_new_file, Icons.Outlined.NoteAdd),
+            Triple(NameFor.FOLDER, R.string.files_new_folder, Icons.Outlined.CreateNewFolder),
+        ).forEach { (kind, label, icon) ->
+            FloatingActionButtonMenuItem(
+                onClick = {
+                    open = false
+                    naming = kind
+                },
+                icon = { Icon(icon, contentDescription = null) },
+                text = { Text(stringResource(label)) },
+            )
+        }
+    }
     naming?.let { kind ->
         NameDialog(
             title = stringResource(if (kind == NameFor.FILE) R.string.files_new_file else R.string.files_new_folder),

@@ -2,7 +2,9 @@ package io.github.pintofi.beanbook.app.ui
 
 import android.os.Build
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.pintofi.beanbook.app.LedgerTopBar
 import io.github.pintofi.beanbook.app.MoreMenu
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.ThemeChoice
@@ -128,6 +131,50 @@ class ScreenshotTest {
 
     @Test fun addEntry() = shoot("add-entry") {
         QuickAddScreen(vocabulary = vocabulary, onSave = {}, today = LocalDate.of(2026, 10, 25))
+    }
+
+    @Test fun addEntryWithFileChoice() = shoot("add-entry-save") {
+        QuickAddScreen(
+            vocabulary = vocabulary,
+            onSave = {},
+            today = LocalDate.of(2026, 10, 25),
+            saveTargets = SaveTargets(
+                files = listOf("main.beancount"),
+                selected = null,
+                defaultFor = { "main.beancount" },
+                mainFile = "main.beancount",
+                onSelect = {},
+            ),
+        )
+    }
+
+    @Test fun entryDetail() = shoot("entry-detail") {
+        EntryDetailScreen(entry = ledger.journal.first(), onClone = {}, onClose = {}, onEdit = {}, onDelete = {})
+    }
+
+    @Test fun appearance() = shoot("appearance") {
+        AppearanceScreen(
+            choice = ThemeChoice.SYSTEM,
+            dynamicColour = false,
+            dynamicColourSupported = true,
+            onChoice = {},
+            onDynamicColour = {},
+            hideWidgetAmounts = false,
+            onHideWidgetAmounts = {},
+        )
+    }
+
+    @Test fun chrome() = shoot("chrome") {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            LedgerTopBar(
+                projectName = "Household",
+                health = "3 transactions · no errors",
+                sectionTitle = null,
+                onBack = {},
+                onSwitchProject = {},
+            )
+            SelectionToolbar(count = 2, onCancel = {}, onSelectAll = {}, onDelete = {})
+        }
     }
 
     @Test fun documentsAdd() = shoot("documents-add") { documents(DocumentsMode.ADD) }
