@@ -8,6 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ProjectWorkspaceTest {
@@ -146,5 +147,16 @@ class ProjectWorkspaceTest {
             workspace.createProject("c", operatingCurrency = "usd\n2020-01-01 close Assets:Cash")
         }
         assertFalse(workspace.projectDir("c").exists())
+    }
+
+    @Test
+    fun `a file is held by its own project folder, however deep`() {
+        val workspace = ProjectWorkspace(java.io.File("/w"))
+        for (id in listOf("one", "two")) {
+            val folder = workspace.projectDir(id)
+            assertEquals(folder, workspace.projectHolding(folder.resolve("main.beancount")))
+            assertEquals(folder, workspace.projectHolding(folder.resolve("a/b/main.beancount")))
+        }
+        assertNull(workspace.projectHolding(java.io.File("/elsewhere/main.beancount")))
     }
 }

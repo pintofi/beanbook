@@ -99,8 +99,8 @@ class PluginsState(
      * point of the toggle, and only actually true because a plugin's modules are evicted
      * after every load (`plugins.activated`).
      */
-    fun enabledDirectories(): String {
-        val root = projectRoot ?: return ""
+    fun enabledDirectories(of: File? = projectRoot): String {
+        val root = of ?: return ""
         val store = PluginStore(root)
         val plugins = PluginSafeMode(root).pluginsToLoad(store)
             .map { store.directoryFor(it).absolutePath }

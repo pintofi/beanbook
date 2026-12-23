@@ -408,8 +408,10 @@ class BeancountApplication : Application() {
         )
     }
 
-    private fun ledgerValidator() = BeancountValidator(this, connection = engineConnection) {
-        pluginsState.enabledDirectories() to pluginPolicy.allowsAndroidBridge
+    private fun ledgerValidator() = BeancountValidator(this, connection = engineConnection) { mainFile ->
+        // The saved ledger's own plugins, not the open one's: a save can go to another, or happen with none open.
+        val ledger = workspace.projectHolding(java.io.File(mainFile))
+        pluginsState.enabledDirectories(ledger) to pluginPolicy.allowsAndroidBridge
     }
 
     val editor: BeancountEditor by lazy { BeancountEditor(this, connection = engineConnection) }
