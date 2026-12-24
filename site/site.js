@@ -219,7 +219,7 @@
             "text": "The ledger you are in, its number of transactions and whether Beancount found errors. Tap to open another."
           },
           {
-            "x": 44.1,
+            "x": 94.0,
             "y": 20.6,
             "label": "Filters",
             "text": "Narrow what Home, the Journal and Balances add up by period, text, tags, amount or account."
@@ -231,14 +231,14 @@
             "text": "Net worth, income and expenses, worked out by Beancount and double-ruled like a closed column."
           },
           {
-            "x": 93.0,
-            "y": 48.3,
+            "x": 92.2,
+            "y": 47.7,
             "label": "Units, At cost or Market value",
             "text": "The same switch Fava has: the figures on Home, Balances and the widgets follow it."
           },
           {
             "x": 81.3,
-            "y": 70.2,
+            "y": 69.0,
             "label": "Where the money went",
             "text": "This month's spending by category, compared with the month before."
           },
@@ -255,32 +255,32 @@
         "overview": "Every transaction in the ledger, newest first, with the accounts and amounts it moves.",
         "notes": [
           {
-            "x": 92.0,
-            "y": 20.1,
+            "x": 94.0,
+            "y": 19.0,
             "label": "Filters",
             "text": "Find transactions by period, text, tags, amount or account."
           },
           {
-            "x": 94.9,
-            "y": 29.1,
+            "x": 93.5,
+            "y": 27.2,
             "label": "Units, At cost or Market value",
             "text": "Show the amounts as held, at what they cost, or at market value."
           },
           {
             "x": 44.4,
-            "y": 37.9,
+            "y": 35.4,
             "label": "Errors, Pending, Other flags",
             "text": "Choose one to narrow the list to entries with errors, pending entries, or entries with another flag."
           },
           {
             "x": 63.1,
-            "y": 83.4,
+            "y": 81.0,
             "label": "Open an entry",
             "text": "Tap to see a transaction and clone, edit or delete it. Hold to select several."
           },
           {
             "x": 58.2,
-            "y": 86.4,
+            "y": 83.9,
             "label": "Linked receipts",
             "text": "A transaction with a document says so, and its page opens the file."
           }
@@ -303,7 +303,7 @@
             "text": "Each account the entry touches and the amount, as written in the file."
           },
           {
-            "x": 74.8,
+            "x": 69.0,
             "y": 52.6,
             "label": "Its receipt",
             "text": "A document filed against this entry. View it or share it from here."
@@ -315,7 +315,7 @@
             "text": "The file and line the entry is on, so you can find it in your own text."
           },
           {
-            "x": 51.9,
+            "x": 51.8,
             "y": 81.8,
             "label": "Clone, edit or delete",
             "text": "Clone starts a new entry from this one. Edit changes the file. Delete is in the menu, and can be undone."
@@ -334,25 +334,25 @@
           },
           {
             "x": 29.9,
-            "y": 49.6,
+            "y": 47.9,
             "label": "Flag",
             "text": "Cleared, pending or another flag, as Beancount writes it."
           },
           {
             "x": 42.1,
-            "y": 67.3,
+            "y": 64.7,
             "label": "Reuse the last entry",
             "text": "Fills in the accounts used the last time for this payee."
           },
           {
             "x": 22.9,
-            "y": 24.2,
+            "y": 25.3,
             "label": "Amount first",
             "text": "The figure for the first posting, typed before anything else."
           },
           {
             "x": 97.6,
-            "y": 72.3,
+            "y": 71.0,
             "label": "Payee and description",
             "text": "Suggestions come from what your ledger already uses, so names stay the same from one entry to the next."
           }
@@ -370,19 +370,19 @@
           },
           {
             "x": 37.4,
-            "y": 25.0,
+            "y": 35.7,
             "label": "Postings",
             "text": "Each posting is an account and an amount. The form says what does not balance before you save."
           },
           {
             "x": 97.6,
-            "y": 43.9,
+            "y": 54.6,
             "label": "Will be written as",
             "text": "The exact lines, in the source face. What you see is what lands in the file."
           },
           {
-            "x": 39.4,
-            "y": 55.7,
+            "x": 41.4,
+            "y": 66.4,
             "label": "Save as a template",
             "text": "Keep this entry's shape, without its date, to start from next time."
           },
@@ -399,26 +399,26 @@
         "overview": "Every account's balance, with the subtotals Beancount works out.",
         "notes": [
           {
-            "x": 68.1,
+            "x": 94.0,
             "y": 19.0,
             "label": "Filters",
             "text": "Narrow the accounts by period, text, tags, amount or account."
           },
           {
-            "x": 94.9,
-            "y": 27.8,
+            "x": 93.5,
+            "y": 27.2,
             "label": "Units, At cost or Market value",
             "text": "The same switch as on Home: how holdings in other commodities are shown."
           },
           {
             "x": 97.6,
-            "y": 36.2,
+            "y": 35.1,
             "label": "Totals per branch",
             "text": "Each branch of the account tree adds up its children, double-ruled."
           },
           {
             "x": 29.4,
-            "y": 44.4,
+            "y": 43.2,
             "label": "Open or close a branch",
             "text": "Tap a branch to see the accounts beneath it, or fold them away."
           }
