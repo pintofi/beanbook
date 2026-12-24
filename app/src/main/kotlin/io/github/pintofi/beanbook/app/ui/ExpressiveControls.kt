@@ -21,13 +21,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -56,7 +52,6 @@ import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
-import io.github.pintofi.beanbook.app.ui.theme.Measure
 
 // The Material 3 Expressive components this app composes with, in its own proportions.
 // Each one honours LocalMotionEnabled: the theme hands
@@ -69,8 +64,7 @@ import io.github.pintofi.beanbook.app.ui.theme.Measure
  * Replaces the segmented rows (valuation basis, spending period, page style, entry kind).
  * Each segment is a [ToggleButton] whose shape morphs when it is pressed and when it is
  * chosen -- seams tighten under a finger, the chosen segment takes the control radius on every
- * corner ([BeanbookShape.Connected]) -- and the chosen one also carries a check, so the
- * choice is said in shape and mark as well as in colour, as the segmented row's check did.
+ * corner ([BeanbookShape.Connected]), so the choice is said in shape as well as in colour.
  *
  * Read as a set of radio buttons: the row is a selectable group and every segment is a radio
  * button that says whether it is selected. [describe] supplies the spoken description where a
@@ -87,14 +81,12 @@ fun <T> ConnectedChoiceRow(
     colors: ToggleButtonColors = connectedChoiceColours(),
     border: BorderStroke? = null,
     maxLines: Int = Int.MAX_VALUE,
-    /** False for a short row, where the tick would take the room the label needs; the colour still says which. */
-    showCheck: Boolean = true,
 ) {
     BoxWithConstraints(modifier = modifier) {
         // A label may wrap between words, but never inside one: "Mar / ket / val / ue" is not a
         // label. When even the longest word does not fit its share of the row, as with three
         // choices at 200% text on a narrow phone, the segments stack, one to a line.
-        val stacked = maxLines == Int.MAX_VALUE && !wordsFit(options.map(label), maxWidth, showCheck)
+        val stacked = maxLines == Int.MAX_VALUE && !wordsFit(options.map(label), maxWidth)
         if (stacked) {
             Column(
                 modifier = Modifier.fillMaxWidth().selectableGroup(),
@@ -102,7 +94,7 @@ fun <T> ConnectedChoiceRow(
             ) {
                 options.forEach { option ->
                     ChoiceButton(
-                        option, option == selected, onSelect, label, describe, colors, border, maxLines, showCheck,
+                        option, option == selected, onSelect, label, describe, colors, border, maxLines,
                         shapes = connectedShapes(0, 1),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -120,7 +112,7 @@ fun <T> ConnectedChoiceRow(
             ) {
                 options.forEachIndexed { index, option ->
                     ChoiceButton(
-                        option, option == selected, onSelect, label, describe, colors, border, maxLines, showCheck,
+                        option, option == selected, onSelect, label, describe, colors, border, maxLines,
                         shapes = connectedShapes(index, options.size),
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                     )
@@ -132,14 +124,13 @@ fun <T> ConnectedChoiceRow(
 
 /** Whether the longest word of every label fits its share of a row [width] wide, at the current text size. */
 @Composable
-private fun wordsFit(labels: List<String>, width: Dp, showCheck: Boolean): Boolean {
+private fun wordsFit(labels: List<String>, width: Dp): Boolean {
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.labelLarge
     val density = LocalDensity.current
-    return remember(labels, width, showCheck, style, density) {
+    return remember(labels, width, style, density) {
         val gaps = ButtonGroupDefaults.ConnectedSpaceBetween * (labels.size - 1)
-        val check = if (showCheck) CHECK_ROOM else 0.dp
-        val room = (width - gaps) / labels.size - ConnectedChoicePadding.horizontal() - check
+        val room = (width - gaps) / labels.size - ConnectedChoicePadding.horizontal()
         val share = with(density) { room.toPx() }
         labels.flatMap { it.split(' ') }.all { measurer.measure(it, style).size.width <= share }
     }
@@ -155,7 +146,6 @@ private fun <T> ChoiceButton(
     colors: ToggleButtonColors,
     border: BorderStroke?,
     maxLines: Int,
-    showCheck: Boolean,
     shapes: ToggleButtonShapes,
     modifier: Modifier,
 ) {
@@ -180,11 +170,6 @@ private fun <T> ChoiceButton(
         elevation = null,
         border = border,
         contentPadding = ConnectedChoicePadding,
-        icon = if (chosen && showCheck) {
-            { Icon(Icons.Filled.Check, contentDescription = null) }
-        } else {
-            null
-        },
     ) {
         Text(
             label(option),
@@ -195,9 +180,6 @@ private fun <T> ChoiceButton(
     }
 }
 
-/** What the tick on a chosen segment takes from the label: its icon and the space beside it. */
-private val CHECK_ROOM = 26.dp
-
 private fun androidx.compose.foundation.layout.PaddingValues.horizontal(): Dp =
     calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr) +
         calculateRightPadding(androidx.compose.ui.unit.LayoutDirection.Ltr)
@@ -207,21 +189,22 @@ private fun androidx.compose.foundation.layout.PaddingValues.horizontal(): Dp =
  * and the label is what needs the room. The same 12dp a segmented button gave its label.
  */
 private val ConnectedChoicePadding = androidx.compose.foundation.layout.PaddingValues(
-    horizontal = 12.dp,
+    horizontal = 8.dp,
     vertical = 8.dp,
 )
 
 /**
- * The connected row's colours: paper raised a step for an unchosen segment, the sage container
- * for the chosen one -- the pair the segmented rows used, so the change is in shape and motion,
- * not in what the colours mean. The teal stays a rule rather than a filled block.
+ * The connected row's colours: paper raised a step for an unchosen segment, the full accent for the chosen
+ * one. The sage container it used before was 1.01:1 against the accent card and 1.11:1 against its
+ * neighbours, so the choice could not be seen.
  */
 @Composable
 fun connectedChoiceColours(): ToggleButtonColors = ToggleButtonDefaults.colors(
-    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    // Not a surface container: a card in the dark themes is one of those, and the segment vanished into it.
+    containerColor = MaterialTheme.colorScheme.surfaceVariant,
     contentColor = MaterialTheme.colorScheme.onSurface,
-    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    checkedContainerColor = MaterialTheme.colorScheme.primary,
+    checkedContentColor = MaterialTheme.colorScheme.onPrimary,
 )
 
 /** Leading, middle or trailing, by position, in this app's connected shapes. */
@@ -356,26 +339,3 @@ private const val LOADING_INDICATOR_SIZE = 48
 
 /** How much of its box the still indicator fills: Material's 38dp active shape in 48dp. */
 private const val STILL_INDICATOR_FRACTION = 38f / 48f
-
-/**
- * A long piece of work with no count to fill to, outside the ledger -- a script running.
- *
- * The Expressive wavy bar, because a script is not the ledger and a wave says "moving" more
- * plainly than a sliding block. Deliberately not used for reading the ledger or mirroring,
- * where the bar is the app's rule filling and stays flat. With
- * animation off it is the flat track, announced as indeterminate progress.
- */
-@Composable
-fun WorkingBar(modifier: Modifier = Modifier) {
-    if (LocalMotionEnabled.current) {
-        LinearWavyProgressIndicator(modifier = modifier.fillMaxWidth())
-    } else {
-        Box(
-            modifier
-                .fillMaxWidth()
-                .height(Measure.rule)
-                .progressSemantics()
-                .background(MaterialTheme.colorScheme.outlineVariant),
-        )
-    }
-}

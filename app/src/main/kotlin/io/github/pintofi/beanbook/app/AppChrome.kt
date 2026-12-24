@@ -1,6 +1,5 @@
 package io.github.pintofi.beanbook.app
 
-import androidx.compose.ui.Alignment
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,13 +40,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -59,6 +58,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.ui.Notice
 import io.github.pintofi.beanbook.app.ui.NoticeTone
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.RuledColumn
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -564,6 +564,7 @@ internal fun MoreMenu(
 
     if (confirmingRestart) {
         androidx.compose.material3.AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { confirmingRestart = false },
             icon = { androidx.compose.material3.Icon(Icons.Filled.RestartAlt, contentDescription = null) },
             title = { Text(stringResource(R.string.restart_the_app_2)) },
@@ -577,10 +578,11 @@ internal fun MoreMenu(
                         onRestartApp()
                     },
                     modifier = Modifier.semantics { contentDescription = "Restart the app now" },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.restart)) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { confirmingRestart = false }, shapes = ButtonDefaults.shapes()) {
+                TonalButton(onClick = { confirmingRestart = false }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.cancel))
                 }
             },
@@ -611,7 +613,7 @@ internal fun RecoveryBanner(message: String, onDismiss: () -> Unit) {
                 contentDescription = "$message"
             },
         )
-        OutlinedButton(
+        TonalButton(
             onClick = onDismiss,
             modifier = Modifier.semantics { contentDescription = "Dismiss this notice" },
             shapes = ButtonDefaults.shapes(),
@@ -652,7 +654,7 @@ internal fun LoadingOrError(
             }
             else -> {
                 // The page has nothing else on it, so the wait is the page's subject. A ledger
-                // already on screen keeps the flat rule (LedgerProgressRule).
+                // already on screen keeps the bar (LedgerProgressRule).
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(vertical = Measure.chapter),
                     verticalArrangement = Arrangement.spacedBy(Measure.gutter),

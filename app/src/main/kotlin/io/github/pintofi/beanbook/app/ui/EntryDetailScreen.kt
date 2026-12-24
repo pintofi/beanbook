@@ -18,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -204,7 +203,7 @@ fun EntryDetailScreen(
                             modifier = Modifier.weight(1f),
                         )
                         if (fileForDocument != null) {
-                            OutlinedButton(
+                            TonalButton(
                                 onClick = { viewing = path },
                                 modifier = Modifier.semantics {
                                     contentDescription = "View ${path.substringAfterLast('/')}"
@@ -213,7 +212,7 @@ fun EntryDetailScreen(
                             ) { Text(stringResource(R.string.view)) }
                         }
                         if (onOpenDocument != null) {
-                            OutlinedButton(
+                            TonalButton(
                                 onClick = { onOpenDocument(path) },
                                 modifier = Modifier.semantics {
                                     contentDescription = "Share ${path.substringAfterLast('/')}"
@@ -277,7 +276,7 @@ fun EntryDetailScreen(
                         },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.delete_it)) }
-                    OutlinedButton(
+                    TonalButton(
                         onClick = { confirmingDelete = false },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.keep_it)) }
@@ -329,7 +328,7 @@ private fun EntryActions(onClone: () -> Unit, onEdit: (() -> Unit)?, onDelete: (
         shapes = ButtonDefaults.shapes(),
     ) { Text(stringResource(R.string.clone)) }
     if (onEdit != null) {
-        OutlinedButton(
+        TonalButton(
             onClick = onEdit,
             modifier = Modifier.semantics { contentDescription = edit },
             shapes = ButtonDefaults.shapes(),

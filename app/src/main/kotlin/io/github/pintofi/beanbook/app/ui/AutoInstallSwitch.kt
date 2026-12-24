@@ -5,16 +5,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.work.BatteryExemption
 
 /**
@@ -51,6 +52,7 @@ fun AutoInstallSwitch(
     }
     if (asking) {
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { asking = false },
             title = { Text(stringResource(R.string.auto_install_confirm_title)) },
             text = {
@@ -72,7 +74,7 @@ fun AutoInstallSwitch(
                 ) { Text(stringResource(R.string.turn_on)) }
             },
             dismissButton = {
-                OutlinedButton(
+                TonalButton(
                     onClick = { asking = false },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.cancel)) }

@@ -255,11 +255,10 @@ object WidgetRenderer {
     /**
      * The Units, At cost and Market value row on the widget itself, drawn the way the app's
      * connected buttons are: three segments side by side, the outer corners round, the chosen one
-     * filled with the app's sage container and ticked, the others on the raised paper.
+     * filled with the app's sage container, the others on the raised paper.
      *
-     * Tapping one asks the widget's provider to show that basis, for this widget only. The tick, as
-     * in the app, says it in a mark as well as in colour. The row is left out on a widget too short
-     * to hold it beside the figure.
+     * Tapping one asks the widget's provider to show that basis, for this widget only. The row is left
+     * out on a widget too short to hold it beside the figure.
      */
     private fun RemoteViews.bindBasis(
         context: Context,
@@ -275,7 +274,10 @@ object WidgetRenderer {
             val id = basisViewId(basis)
             val on = basis == selected
             setFilterTint(basisBackgroundId(basis), palette) { if (on) it.segmentOn else it.segment }
-            setTextViewText(id, if (on) "\u2713 ${basis.label}" else basis.label)
+            setTextViewText(id, basis.label)
+            // With no tick, a screen reader is told which one is chosen in words.
+            val spoken = if (on) R.string.widget_basis_chosen else R.string.widget_basis_show
+            setContentDescription(id, context.getString(spoken, basis.label))
             setTextTint(id, palette) { if (on) it.segmentOnText else it.label }
             val intent = Intent(context, provider)
                 .setAction(MetricWidget.ACTION_BASIS)

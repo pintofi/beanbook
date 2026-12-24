@@ -166,9 +166,9 @@
     <string name="connect">Connect</string>
     <string name="copy">Copy</string>
     <string name="setup_locale">Language and number format</string>
-    <string name="setup_locale_hint">Fava\'s language, and how numbers read: 1,234.56 or 1.234,56. Write it like en, en_IE or de_DE.</string>
+    <string name="setup_locale_hint">Fava\'s language, and how numbers read: 1,234.56 or 1.234,56.</string>
     <string name="setup_locale_error">Write it like en or de_DE: lower-case letters, then an underscore and capitals.</string>
-    <string name="setup_fiscal_hint">The last day of your financial year. 12-31 is the calendar year.</string>
+    <string name="setup_fiscal_hint">The last day of your financial year.</string>
     <string name="setup_fiscal_error">Write it as MM-DD, like 12-31 or 06-30.</string>
     <string name="setup_precision">Precision</string>
     <string name="setup_precision_all">All other currencies</string>
@@ -363,12 +363,13 @@
     <string name="mirrorstatus" translatable="false">mirrorStatus</string>
     <string name="move_to_trash">Move to trash</string>
     <string name="name">Name</string>
-    <string name="name_of_the_project_on_pypi">Name of the project on PyPI</string>
+    <string name="name_of_the_project_on_pypi">Package name on PyPI</string>
     <string name="name_optional">Name (optional)</string>
     <string name="navigationicon" translatable="false">navigationIcon</string>
     <string name="net_worth">Net worth</string>
     <string name="new_entry">New entry</string>
     <string name="new_file">New file…</string>
+    <string name="search_try_fewer">Try fewer or different words.</string>
     <string name="no_documents_yet">No documents yet</string>
     <string name="no_entries_match_these_filters">No entries match these filters</string>
     <string name="no_ledger_open">No ledger open</string>
@@ -419,7 +420,7 @@
     <string name="restore_a_backup_bcaz">Restore a backup (.bcaz)</string>
     <string name="rule" translatable="false">rule</string>
     <string name="run">Run</string>
-    <string name="s_400_00_pkr_120_05_pkr">{400.00 PKR} @ 120.05 PKR</string>
+    <string name="hint_commodity_details">{400.00 USD} @ 120.05 USD</string>
     <string name="s_4_50_usd">-4.50 USD</string>
     <string name="safe_mode">Safe mode</string>
     <string name="save">Save</string>
@@ -500,7 +501,7 @@
     <string name="this_page_could_not_be_opened">This page could not be opened.</string>
     <string name="time">Time</string>
     <string name="title" translatable="false">title</string>
-    <string name="trip_reimbursed_invoice_4411">#trip -#reimbursed, ^invoice-4411</string>
+    <string name="trip_reimbursed_invoice_4411">#trip -#reimbursed, ^invoice-4411, any(account:Food)</string>
     <string name="try_again">Try again</string>
     <string name="undo">Undo</string>
     <string name="undomessage" translatable="false">undoMessage</string>
@@ -522,7 +523,9 @@
     <string name="zoom_pressed" translatable="false">zoom-pressed</string>
     <string name="units">Units</string>
     <string name="at_cost">At cost</string>
-    <string name="market_value">✓ Market value</string>
+    <string name="market_value">Market value</string>
+    <string name="widget_basis_chosen">%1$s, chosen</string>
+    <string name="widget_basis_show">Show %1$s</string>
     <string name="balance_checking">Balance · Checking</string>
     <string name="show_units">Show units</string>
     <string name="show_at_cost">Show at cost</string>
@@ -773,7 +776,7 @@
     <string name="diagnostics_clear_body">Removes what has been recorded so far. Your ledger, documents and settings are not changed.</string>
     <string name="help_for">Help with %1$s. Opens the guide on GitHub in your browser</string>
     <string name="entry_files_note">Choose the file each kind of entry is saved to. If your ledger does not read a file yet, you see the line that will be added to %1$s first.</string>
-    <string name="custom_account_note">Pick the type, then type the rest of the name. A custom account always starts with its type: Savings under Assets becomes Assets:Savings.</string>
+    <string name="custom_account_note">Pick the type, then type the rest of the name. A custom account always starts with its type.</string>
     <string name="onboarding_remote_note">For a server you host yourself. Connect here, or set up or import a ledger above; documents and backups stay on this phone.</string>
     <!-- The tour: shown once after setup, and again from More. Each body is two short sentences at most. -->
     <string name="tour_title">Tour of Beanbook</string>
@@ -1082,4 +1085,50 @@
     </plurals>
     <string name="no_account_matches">No account matches.</string>
     <string name="resize_panes">Resize the two panes</string>
+    <!-- Examples shown inside an empty typing field once it is being used. -->
+    <string name="hint_currencies">USD, EUR</string>
+    <string name="hint_account">Expenses:Food</string>
+    <string name="hint_bank_account">Assets:Bank:Checking</string>
+    <string name="hint_sub_account">Bank:Joint</string>
+    <string name="hint_ledger_name">Household</string>
+    <string name="hint_username">alex</string>
+    <string name="hint_server_address">https://fava.example.com</string>
+    <string name="hint_template_name">Rent</string>
+    <string name="hint_note">Called the bank about a fee</string>
+    <string name="hint_document_path">documents/receipt.pdf</string>
+    <string name="hint_event">Berlin</string>
+    <string name="hint_query">SELECT account, sum(position)</string>
+    <string name="hint_custom">monthly 400.00 USD</string>
+    <string name="hint_detail_name">institution</string>
+    <string name="hint_detail_value">Example Bank</string>
+    <string name="hint_file_name">travel.beancount</string>
+    <string name="hint_layout_name">My bank card</string>
+    <string name="hint_currency">EUR</string>
+    <string name="hint_pypi_name">beancount-reds-plugins</string>
+    <string name="hint_meta_key">invoice</string>
+    <string name="hint_meta_value">INV-0042</string>
+    <string name="hint_new_file">files/2027.beancount</string>
+    <string name="hint_share_text">Coffee</string>
+    <string name="hint_locale">de_DE</string>
+    <string name="hint_year_end">12-31</string>
+    <string name="hint_new_account">Savings</string>
+    <string name="hint_payee">Corner grocer</string>
+    <string name="hint_description">Weekly shop</string>
+    <string name="hint_pad_source">Equity:Opening-Balances</string>
+    <string name="hint_other_currencies">USD, GBP</string>
+    <string name="hint_amount_or_empty">25.00 or empty</string>
+    <string name="hint_tolerance">0.005</string>
+    <string name="hint_trip_tag">trip-2026</string>
+    <string name="hint_invoice_link">invoice-0042</string>
+    <string name="hint_replacement">Expenses:Groceries</string>
+    <string name="hint_entry_text">2026-03-14 * \"Corner grocer\" \"Weekly shop\"</string>
+    <string name="hint_event_type">location</string>
+    <string name="hint_query_name">food-by-month</string>
+    <string name="hint_custom_type">budget</string>
+    <string name="hint_commodity_name">Euro</string>
+    <string name="entry_text_label">Entry text</string>
+    <string name="journal_select">Select</string>
+    <string name="journal_select_to_here">Select up to here</string>
+    <string name="hint_date">2026-03-14</string>
+    <string name="hint_amount">25.00</string>
 </resources>

@@ -25,16 +25,15 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -58,6 +57,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.ChangeMarks
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
@@ -170,7 +170,11 @@ fun HomeScreen(
             header()
             // The same filters and period as the Journal and Balances, so a figure here is never from a
             // different slice of the books. Words typed in the Journal show as a chip, which removes them.
-            EntryFilterBar(ledger, inset = 0.dp, search = ledger?.let { { HomeSearch(it, hideAmounts, onOpenEntry) } })
+            EntryFilterBar(
+                ledger,
+                inset = 0.dp,
+                search = ledger?.let { { place -> HomeSearch(it, hideAmounts, place, onOpenEntry) } },
+            )
             if (ledger == null) {
                 EmptyState(
                     title = stringResource(R.string.no_ledger_open),
@@ -210,7 +214,7 @@ fun HomeScreen(
                 )
             }
 
-            OutlinedButton(
+            TonalButton(
                 onClick = { customising = true },
                 modifier = Modifier.semantics { contentDescription = "Choose what Home shows" },
                 shapes = ButtonDefaults.shapes(),
@@ -487,7 +491,7 @@ private fun SpendingCard(
             }
         }
 
-        OutlinedButton(
+        TonalButton(
             onClick = onOpenJournal,
             modifier = Modifier
                 .padding(top = Measure.tight)
@@ -732,6 +736,7 @@ private fun CustomiseHomeSheet(
     var compare by remember(layout) { mutableStateOf(layout.compare) }
 
     androidx.compose.material3.ModalBottomSheet(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onDismiss,
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.sheet,
@@ -870,7 +875,7 @@ private fun CustomiseHomeSheet(
                     .padding(top = Measure.gap),
                 horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
             ) {
-                OutlinedButton(
+                TonalButton(
                     onClick = onDismiss,
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.cancel)) }
@@ -887,6 +892,7 @@ private fun CustomiseHomeSheet(
                         onDismiss()
                     },
                     modifier = Modifier.semantics { contentDescription = "Save what Home shows" },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.save)) }
             }
         }

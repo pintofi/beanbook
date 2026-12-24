@@ -1,5 +1,8 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.runtime.mutableStateMapOf
+import io.github.pintofi.beanbook.app.ledgerBack
+import io.github.pintofi.beanbook.app.BackLayers
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -61,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.engine.EditorChecks
 import io.github.pintofi.beanbook.core.domain.BeancountText
 import io.github.pintofi.beanbook.core.domain.EditorCompletion
@@ -135,8 +138,10 @@ fun RawEditorScreen(
     LaunchedEffect(inTrash) { if (inTrash) actions?.onShowTrash() }
     LaunchedEffect(path) { onShowFolder(path) }
     // Back reads as one step at a time: out of the file, then up a folder, and only then out of the page.
-    androidx.activity.compose.BackHandler(
+    // In two panes nothing is covered, so nothing is drawn back.
+    val drawnBack = ledgerBack(
         enabled = state != EditorState.Idle || path.isNotEmpty() || inTrash || inSearch,
+        preview = !twoPane,
     ) {
         when {
             state != EditorState.Idle -> onClose()
@@ -145,32 +150,37 @@ fun RawEditorScreen(
             else -> path = path.substringBeforeLast('/', "")
         }
     }
-    // A folder that has gone (deleted by a script or the mirror) falls back to the nearest one that is there.
-    val shown = folder?.takeIf { it.path == path }
+    // Each folder as last read, to draw the one above beneath a Back gesture and until it is read again.
+    val seen = remember { mutableStateMapOf<String, FolderView>() }
     LaunchedEffect(folder, path) {
-        if (folder != null && folder.path == path && folder.gone && path.isNotEmpty()) {
-            path = path.substringBeforeLast('/', "")
+        if (folder == null) return@LaunchedEffect
+        if (folder.gone) seen.remove(folder.path) else seen[folder.path] = folder
+        // A folder that has gone (deleted by a script or the mirror) falls back to the nearest one that is there.
+        if (folder.path == path && folder.gone && path.isNotEmpty()) path = path.substringBeforeLast('/', "")
+    }
+    val browser: @Composable (String, Modifier) -> Unit = { which, m ->
+        if (which == TRASH && actions != null) {
+            TrashList(actions, m)
+        } else if (which == SEARCH && actions != null) {
+            SearchResults(actions, m)
+        } else {
+            val at = which.removePrefix(FOLDER)
+            FolderBrowser(
+                folder = folder?.takeIf { it.path == at } ?: seen[at],
+                onShowFolder = { path = it },
+                onOpen = onOpen,
+                modifier = m,
+                actions = actions,
+                onOpenTrash = { inTrash = true },
+                onOpenSearch = { inSearch = true },
+                header = {
+                    if (errors.isNotEmpty()) ErrorBanner(errors)
+                    message?.let { MessageBox(it) }
+                },
+            )
         }
     }
-    val browser: @Composable (Modifier) -> Unit = { m ->
-        if (inTrash && actions != null) {
-            TrashList(actions, m)
-        } else if (inSearch && actions != null) {
-            SearchResults(actions, m)
-        } else FolderBrowser(
-            folder = shown,
-            onShowFolder = { path = it },
-            onOpen = onOpen,
-            modifier = m,
-            actions = actions,
-            onOpenTrash = { inTrash = true },
-            onOpenSearch = { inSearch = true },
-            header = {
-                if (errors.isNotEmpty()) ErrorBanner(errors)
-                message?.let { MessageBox(it) }
-            },
-        )
-    }
+    val listed = if (inTrash) TRASH else if (inSearch) SEARCH else FOLDER + path
     LifecycleResumeEffect(path) {
         onShowFolder(path)
         onPauseOrDispose {}
@@ -180,7 +190,7 @@ fun RawEditorScreen(
         // closing the file you are editing to see which other files exist, which is exactly
         // the comparison someone editing a ledger across several files wants to make.
         Row(modifier) {
-            browser(Modifier.weight(0.38f))
+            browser(listed, Modifier.weight(0.38f))
             androidx.compose.material3.VerticalDivider()
             Box(Modifier.weight(0.62f)) {
                 when (state) {
@@ -208,21 +218,31 @@ fun RawEditorScreen(
         return
     }
 
-    when (state) {
-        EditorState.Idle -> browser(modifier)
-        is EditorState.Details -> FileDetailsOrViewer(state, onClose, actions, modifier)
-        is EditorState.Editing -> Editor(
-            state = state,
-            errors = errors,
-            message = message,
-            onClose = onClose,
-            onTextChanged = onTextChanged,
-            onSave = onSave,
-            onDiscardDraft = onDiscardDraft,
-            vocabulary = vocabulary,
-            checks = checks,
-            modifier = modifier,
-        )
+    val above = when {
+        state != EditorState.Idle -> listed
+        inTrash || inSearch -> FOLDER + path
+        path.isNotEmpty() -> (FOLDER + path.substringBeforeLast('/', "")).takeIf { it.removePrefix(FOLDER) in seen }
+        else -> null
+    }
+    BackLayers(drawnBack, if (state == EditorState.Idle) listed else OPEN_FILE, above, modifier) { shown ->
+        if (shown != OPEN_FILE) {
+            browser(shown, Modifier)
+        } else if (state is EditorState.Details) {
+            FileDetailsOrViewer(state, onClose, actions, Modifier)
+        } else if (state is EditorState.Editing) {
+            Editor(
+                state = state,
+                errors = errors,
+                message = message,
+                onClose = onClose,
+                onTextChanged = onTextChanged,
+                onSave = onSave,
+                onDiscardDraft = onDiscardDraft,
+                vocabulary = vocabulary,
+                checks = checks,
+                modifier = Modifier,
+            )
+        }
     }
 }
 
@@ -372,8 +392,7 @@ private fun Editor(
                 ) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) }
                 Button(
                     onClick = { if (newErrors) confirmingSave = true else onSave() },
-                    modifier = Modifier.heightIn(min = ButtonDefaults.MediumContainerHeight),
-                    shapes = ButtonDefaults.shapesFor(ButtonDefaults.MediumContainerHeight),
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(R.string.save), maxLines = 1, softWrap = false)
                 }
@@ -391,14 +410,14 @@ private fun Editor(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                 kind = if (state.draftIsStale) NoticeKind.ERROR else NoticeKind.INFO,
             )
-            OutlinedButton(
+            TonalButton(
                 onClick = onDiscardDraft,
                 modifier = Modifier.padding(horizontal = 12.dp),
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.discard_restored_changes)) }
         }
 
-        message?.let { StatusLine(it, Modifier.padding(horizontal = 12.dp)) }
+        message?.let { StatusLine(it, Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) }
 
         if (errors.isNotEmpty()) ErrorBanner(errors)
 
@@ -463,6 +482,7 @@ private fun Editor(
         }
         if (confirmingSave) {
             androidx.compose.material3.AlertDialog(
+                modifier = Modifier.clearFocusOnBlankTap(),
                 onDismissRequest = { confirmingSave = false },
                 title = { Text(stringResource(R.string.editor_save_with_errors_title)) },
                 text = {
@@ -478,7 +498,7 @@ private fun Editor(
                     }
                 },
                 dismissButton = {
-                    OutlinedButton(
+                    TonalButton(
                         onClick = { confirmingSave = false; showError() },
                         shapes = ButtonDefaults.shapes(),
                     ) {
@@ -507,7 +527,7 @@ private fun Editor(
                     modifier = Modifier.weight(1f),
                     kind = NoticeKind.SUCCESS,
                 )
-                OutlinedButton(
+                TonalButton(
                     onClick = {
                         beforeReplaceAll = null
                         apply(before, minOf(value.selection.start, before.length))
@@ -521,6 +541,7 @@ private fun Editor(
         if (goingToLine) {
             var number by remember { mutableStateOf(caretLine) }
             androidx.compose.material3.AlertDialog(
+                modifier = Modifier.clearFocusOnBlankTap(),
                 onDismissRequest = { goingToLine = false },
                 title = { Text(stringResource(R.string.find_go_to_line)) },
                 text = {
@@ -630,7 +651,7 @@ private fun CompletionRow(options: List<String>, onPick: (String) -> Unit) {
     ) {
         items(options, key = { it }) { option ->
             val cd = stringResource(R.string.editor_insert_suggestion, option)
-            androidx.compose.material3.AssistChip(
+            AssistChip(
                 onClick = { onPick(option) },
                 label = { Text(option, maxLines = 1) },
                 modifier = Modifier.semantics { contentDescription = cd },
@@ -712,3 +733,9 @@ internal fun fileSize(bytes: Long): String = when {
     bytes < 1_000_000 -> "${bytes / 1_000} KB"
     else -> "%.1f MB".format(bytes / 1_000_000.0)
 }
+
+/** The keys of the pages Files shows one at a time. */
+private const val OPEN_FILE = "file"
+private const val TRASH = "trash"
+private const val SEARCH = "search"
+private const val FOLDER = "folder:"

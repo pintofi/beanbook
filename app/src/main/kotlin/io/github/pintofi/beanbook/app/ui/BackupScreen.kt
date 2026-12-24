@@ -21,7 +21,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -294,7 +293,7 @@ fun BackupScreen(
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.restore)) }
-                OutlinedButton(
+                TonalButton(
                     onClick = onDiscardRestore,
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.cancel)) }
@@ -580,7 +579,7 @@ private fun AppDataSections(rows: List<AppDataRow>, ticked: Set<String>, onTicke
         val folds = inSection.size > FOLD_ABOVE
         var open by rememberSaveable(title) { mutableStateOf(!folds) }
         val tickAll: @Composable () -> Unit = {
-            OutlinedButton(
+            TonalButton(
                 onClick = { onTicked(if (allTicked) ticked - choosable.toSet() else ticked + choosable) },
                 modifier = Modifier.semantics {
                     contentDescription = if (allTicked) "Clear every $title item" else "Tick every $title item"

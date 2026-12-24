@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.ledgerBack
+import io.github.pintofi.beanbook.app.backPreview
 import android.graphics.BitmapFactory
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
@@ -27,8 +29,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -44,9 +48,9 @@ import androidx.compose.material.icons.filled.MotionPhotosAuto
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.PhotoSizeSelectLarge
-import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.FilledTonalIconToggleButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
@@ -163,7 +167,8 @@ fun ScannerScreen(
             onCancel()
         }
     }
-    androidx.activity.compose.BackHandler(enabled = true) { leaveOrReturn() }
+    // While retaking, Back goes to the review page, which is not what lies beneath.
+    val drawnBack = ledgerBack(enabled = true, preview = chosenTarget !is ScanTarget.Replace) { leaveOrReturn() }
 
     // The form underneath stays composed while scanning, and a field in it may still
     // hold focus -- which would keep the keyboard up over the viewfinder.
@@ -336,7 +341,7 @@ fun ScannerScreen(
     fun onSample(quad: CropQuad?, frame: androidx.compose.ui.unit.IntSize) {
         // Not while a page is open for editing: the camera is still running behind the editor, and
         // a shutter that fires there would add a page nobody asked for to the batch being reviewed.
-        if (busy || previewing != null) return
+        if (busy || previewing != null || drawnBack.showing) return
         liveQuad = quad
         liveFrame = frame
         aimed = quad != null
@@ -481,6 +486,7 @@ fun ScannerScreen(
 
     Box(
         modifier = modifier
+            .backPreview(drawnBack)
             .fillMaxSize()
             .background(Color.Black)
             // Pinch to zoom, for a page you cannot lean closer to.
@@ -731,7 +737,12 @@ fun ScannerScreen(
                             shapes = IconButtonDefaults.shapes(),
                         ) { Icon(Icons.Filled.PhotoSizeSelectLarge, contentDescription = null, tint = Color.White) }
                         // The scrolling menu, since a camera can list more sizes than fit on the screen.
-                        DropdownMenu(expanded = photoMenu, onDismissRequest = { photoMenu = false }) {
+                        DropdownMenuPopup(
+                            expanded = photoMenu,
+                            onDismissRequest = { photoMenu = false },
+                            modifier = Modifier.verticalScroll(rememberScrollState()),
+                        ) {
+                            DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                             photoSizes.forEachIndexed { index, size ->
                                 SelectableDropdownMenuItem(
                                     selected = size.key == shownSize?.key,
@@ -743,8 +754,9 @@ fun ScannerScreen(
                                         Text(size.label + if (size.key == defaultSize?.key) " · default" else "")
                                     },
                                     shapes = MenuDefaults.itemShape(index, photoSizes.size),
-                                    selectedLeadingIcon = { Icon(Icons.Filled.Check, contentDescription = null) },
+                colors = menuChoiceColours(),
                                 )
+                            }
                             }
                         }
                     }
@@ -779,18 +791,9 @@ fun ScannerScreen(
                                 if (chosenStyle != option?.name) haptics.choose()
                                 chosenStyle = option?.name
                             },
+                            // Always on the camera's black, so the theme's ink would vanish in light.
+                            colors = FilterChipDefaults.filterChipColors(labelColor = Color.White),
                             label = { Text(option?.label() ?: "Automatic") },
-                            leadingIcon = if (chosenStyle == option?.name) {
-                                {
-                                    Icon(
-                                        Icons.Filled.Check,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                    )
-                                }
-                            } else {
-                                null
-                            },
                             modifier = Modifier.semantics {
                                 contentDescription = if (option == null) {
                                     "Capture pages in the style the scanner chooses"

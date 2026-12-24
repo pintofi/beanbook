@@ -23,8 +23,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -291,7 +289,7 @@ private fun PluginCard(
                         modifier = Modifier.semantics { contentDescription = "Confirm removing ${plugin.name}" },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.remove)) }
-                    OutlinedButton(
+                    TonalButton(
                         onClick = { confirming = false },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.cancel)) }
@@ -309,7 +307,7 @@ private fun PluginCard(
                         },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.choose_file)) }
-                    OutlinedButton(
+                    TonalButton(
                         onClick = { replacing = false },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.cancel)) }
@@ -451,7 +449,7 @@ private fun PackagesSection(
                                     },
                                     shapes = ButtonDefaults.shapes(),
                                 ) { Text(stringResource(R.string.download)) }
-                                OutlinedButton(
+                                TonalButton(
                                     onClick = onCancel,
                                     shapes = ButtonDefaults.shapes(),
                                 ) { Text(stringResource(R.string.not_now)) }
@@ -516,7 +514,7 @@ private fun PackagesSection(
                         packages.kept[UpstreamRef.normalise(pkg.name)]?.let { earlier ->
                             val spoken = stringResource(R.string.go_back_to_version_of, earlier, pkg.name)
                             FolioBody {
-                                OutlinedButton(
+                                TonalButton(
                                     onClick = { packages.onGoBackOne(UpstreamRef.normalise(pkg.name)) },
                                     enabled = status is PackagesStatus.Idle,
                                     modifier = Modifier.semantics { contentDescription = spoken },
@@ -546,7 +544,7 @@ private fun PackagesSection(
                 onDismiss = { confirmingRemoval = false },
             )
         }
-        OutlinedButton(
+        TonalButton(
             onClick = { confirmingRemoval = true },
             modifier = Modifier.semantics {
                 contentDescription = "Remove every fetched package"
@@ -634,7 +632,7 @@ internal fun CatalogueSection(
     }
     val hidden = shown.size - visible.size
     if (hidden > 0) {
-        OutlinedButton(
+        TonalButton(
             onClick = { expanded = true },
             modifier = Modifier.semantics {
                 contentDescription = "Show the other $hidden plugins"
@@ -642,7 +640,7 @@ internal fun CatalogueSection(
             shapes = ButtonDefaults.shapes(),
         ) { Text("Show more ($hidden)") }
     } else if (expanded && shown.size > CATALOGUE_PREVIEW) {
-        OutlinedButton(
+        TonalButton(
             onClick = { expanded = false },
             modifier = Modifier.semantics { contentDescription = "Show fewer plugins" },
             shapes = ButtonDefaults.shapes(),
@@ -792,6 +790,7 @@ private fun PluginSource(plugin: io.github.pintofi.beanbook.core.data.InstalledP
             label = { Text(stringResource(R.string.name_of_the_project_on_pypi)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(stringResource(R.string.hint_pypi_name)) },
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
@@ -800,7 +799,7 @@ private fun PluginSource(plugin: io.github.pintofi.beanbook.core.data.InstalledP
                 modifier = Modifier.semantics { contentDescription = "Save the source of ${plugin.name}" },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.save)) }
-            OutlinedButton(
+            TonalButton(
                 onClick = { editing = false },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.cancel)) }
@@ -809,7 +808,7 @@ private fun PluginSource(plugin: io.github.pintofi.beanbook.core.data.InstalledP
     }
     val upstream = plugin.upstream
     if (upstream == null) {
-        OutlinedButton(
+        TonalButton(
             onClick = { editing = true },
             modifier = Modifier.semantics { contentDescription = "Set where ${plugin.name} comes from" },
             shapes = ButtonDefaults.shapes(),
@@ -821,13 +820,13 @@ private fun PluginSource(plugin: io.github.pintofi.beanbook.core.data.InstalledP
         style = MaterialTheme.typography.bodySmall,
     )
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedButton(
+        TonalButton(
             onClick = source.onCheck,
             enabled = !source.working,
             modifier = Modifier.semantics { contentDescription = "Check ${plugin.name} for a newer version" },
             shapes = ButtonDefaults.shapes(),
         ) { Text(if (source.working) "Checking…" else "Check for a newer version") }
-        OutlinedButton(
+        TonalButton(
             onClick = source.onForget,
             modifier = Modifier.semantics { contentDescription = "Forget the source of ${plugin.name}" },
             shapes = ButtonDefaults.shapes(),
@@ -856,7 +855,7 @@ private fun PackageUpdates(packages: PackagesUi) {
     }
     FolioBody {
         if (packages.canCheck && packages.installed.isNotEmpty()) {
-            OutlinedButton(
+            TonalButton(
                 onClick = packages.onCheck,
                 enabled = idle && !packages.checking,
                 modifier = Modifier.semantics { contentDescription = "Check the fetched packages for updates" },
@@ -912,14 +911,14 @@ private fun PackageUpdates(packages: PackagesUi) {
                     modifier = Modifier.semantics { contentDescription = "Update the fetched packages" },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.update_packages)) }
-                OutlinedButton(
+                TonalButton(
                     onClick = packages.onDismissUpdates,
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.not_now)) }
             }
         }
         if (packages.canGoBack) {
-            OutlinedButton(
+            TonalButton(
                 onClick = packages.onGoBack,
                 enabled = idle,
                 modifier = Modifier.semantics { contentDescription = "Go back to the earlier packages" },
@@ -940,7 +939,7 @@ private fun CheckForUpdates(catalogue: io.github.pintofi.beanbook.app.plugins.Ca
             .format(java.util.Date(it))
     }
     FolioBody {
-        OutlinedButton(
+        TonalButton(
             onClick = catalogue.onCheck,
             enabled = !catalogue.checking &&
                 catalogue.status is io.github.pintofi.beanbook.app.plugins.CatalogueStatus.Idle,
@@ -1004,7 +1003,6 @@ internal fun AutomaticChecks(pluginSwitch: Boolean, notificationsOn: Boolean? = 
             label = { names.getValue(it) },
             describe = { "Check for updates ${names.getValue(it).lowercase()}" },
             maxLines = 1,
-            showCheck = false,
             modifier = Modifier.fillMaxWidth(),
         )
         Text(
@@ -1027,7 +1025,7 @@ internal fun AutomaticChecks(pluginSwitch: Boolean, notificationsOn: Boolean? = 
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            OutlinedButton(onClick = {
+            TonalButton(onClick = {
                 runCatching {
                     context.startActivity(
                         android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)

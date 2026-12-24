@@ -91,3 +91,11 @@ private fun MenuLine(action: MenuAction, shape: Shape, onChosen: () -> Unit) {
         },
     )
 }
+
+/** A menu's chosen item in the accent's container, not Material's tertiary one, which this app uses nowhere. */
+@Composable
+internal fun menuChoiceColours() = MenuDefaults.selectableItemColors(
+    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+    selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+)

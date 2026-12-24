@@ -406,6 +406,8 @@ fun FavaWebView(
     // Bumped when the page's renderer dies, which discards the WebView and builds a new one.
     val rebuilds = androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
 
+    // Called through the State, not read out of it here: the WebView is built once and keeps
+    // what it was given, while `loaded` is a new state for every address.
     val onLoaded = androidx.compose.runtime.rememberUpdatedState { at: String ->
         documentLoading = false
         loaded = true
@@ -414,7 +416,7 @@ fun FavaWebView(
             it.loaded = true
             it.currentUrl = at
         }
-    }.value
+    }
 
     androidx.compose.foundation.layout.Box(modifier) {
     androidx.compose.runtime.key(rebuilds.intValue) {
@@ -460,7 +462,7 @@ fun FavaWebView(
                         onExternalLink = onExternalLink,
                         httpAuth = httpAuth,
                         onLoadProblem = onLoadProblem,
-                        onPageLoaded = { onLoaded(it) },
+                        onPageLoaded = { onLoaded.value(it) },
                         themeScript = { currentTheme.value },
                         onUrlChanged = { retained?.currentUrl = it },
                         onPageBegan = { documentLoading = true },

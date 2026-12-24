@@ -47,12 +47,12 @@ class TextSendersSectionTest {
 
     @Test fun sendersAreAddedValidatedAndRemovedAndTheSwitchTurnsTheReceiverOnAndOff() {
         compose.setContent { androidx.compose.foundation.layout.Column { TextSendersSection() } }
-        compose.onNodeWithText("Sender or number, such as HDFCBK or 1234").performTextInput("A".repeat(31))
+        compose.onNodeWithText("Sender or number").performTextInput("A".repeat(31))
         compose.onNodeWithText("Add").performClick()
         compose.onNodeWithText("Type a name of up to 30 characters.").assertExists()
         assertTrue(app.smsSenderStore.load().senders.isEmpty())
 
-        compose.onNodeWithText("Sender or number, such as HDFCBK or 1234").performTextReplacement("HDFCBK")
+        compose.onNodeWithText("Sender or number").performTextReplacement("HDFCBK")
         compose.onNodeWithText("Add").performClick()
         assertEquals(listOf("HDFCBK"), app.smsSenderStore.load().senders)
         compose.onNodeWithText("HDFCBK").assertExists()

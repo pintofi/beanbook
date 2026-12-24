@@ -6,7 +6,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -178,12 +180,12 @@ class InputFieldsTest {
         compose.onNodeWithText("City Garage · City Garage visit").assertIsDisplayed()
     }
 
-    @Test fun homeSearchFindsAnEntryBehindItsIcon() {
+    @Test fun homeSearchFindsAnEntryFromItsPill() {
         var opened: JournalEntry? = null
         compose.setContent { MaterialTheme { HomeSearch(snapshot, hideAmounts = false) { opened = it } } }
 
         compose.onNodeWithContentDescription("Search entries by date, payee, description or account").performClick()
-        compose.onNode(hasSetTextAction()).performTextInput("garage")
+        compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("garage")
         compose.waitForIdle()
 
         compose.onAllNodesWithText("Corner Coffee · Corner Coffee visit").assertCountEqualsZero()

@@ -327,6 +327,7 @@ class ScreenshotTest {
         ListAndPage(
             twoPane = true,
             open = ledger.journal.first(),
+            onBack = {},
             key = { it.payee.orEmpty() },
             list = { JournalScreen(snapshot = ledger) },
             page = { EntryDetailScreen(entry = it, onClone = {}, onClose = {}, onEdit = {}, onDelete = {}) },

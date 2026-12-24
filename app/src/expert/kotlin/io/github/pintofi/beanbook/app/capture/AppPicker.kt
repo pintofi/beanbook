@@ -12,8 +12,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -36,8 +36,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.FolioCheckRow
 import io.github.pintofi.beanbook.app.ui.FolioNote
+import io.github.pintofi.beanbook.app.ui.OutlinedTextField
 import io.github.pintofi.beanbook.app.ui.folioContainer
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -68,8 +70,9 @@ internal fun AppPicker(
     }
     val icons = remember { mutableMapOf<String, ImageBitmap?>() }
     AlertDialog(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onDone,
-        confirmButton = { Button(onClick = onDone) { Text(stringResource(R.string.apps_done)) } },
+        confirmButton = { Button(onClick = onDone, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.apps_done)) } },
         title = { Text(stringResource(R.string.apps_choose)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {

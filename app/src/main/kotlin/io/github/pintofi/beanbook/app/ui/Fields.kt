@@ -20,8 +20,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -79,6 +77,7 @@ fun DateField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
+        placeholder = { Text(stringResource(R.string.hint_date)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(imeAction = imeAction),
         trailingIcon = {
@@ -88,7 +87,6 @@ fun DateField(
                 shapes = IconButtonDefaults.shapes(),
             ) { Icon(Icons.Filled.DateRange, contentDescription = null) }
         },
-        shape = io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.control,
         modifier = modifier,
     )
 
@@ -113,9 +111,10 @@ fun DateField(
                         }
                         picking = false
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.use_this_date)) }
             },
-            dismissButton = { OutlinedButton(
+            dismissButton = { TonalButton(
                 onClick = { picking = false },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.cancel)) } },
@@ -165,10 +164,11 @@ fun SuggestingField(
     /** Applied to what is typed, before it reaches the caller: tags refuse spaces, say. */
     transform: (String) -> String = { it },
     /**
-     * What an empty field stands for, shown faintly inside it: the commodity a posting falls
-     * back to, say. Never the only label: the label stays above it.
+     * An example of what to type, shown inside the empty field once it is being used.
      */
     placeholder: String? = null,
+    /** What an empty field stands for, such as the commodity a posting falls back to: said beside the label. */
+    fallback: String? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
     /**
      * How typed text picks from [suggestions] and orders what it picks, when a substring match
@@ -245,16 +245,15 @@ fun SuggestingField(
             // ("Commodity · PKR"), then moves into the box as the placeholder.
             label = {
                 Text(
-                    if (placeholder != null && value.isEmpty() && !focused) "$label · $placeholder" else label,
+                    if (fallback != null && value.isEmpty() && !focused) "$label · $fallback" else label,
                     maxLines = 1,
                 )
             },
-            placeholder = placeholder?.let { { Text(it) } },
+            placeholder = (placeholder ?: fallback)?.let { { Text(it) } },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = imeAction),
             trailingIcon = trailingIcon,
             leadingIcon = leadingIcon,
-            shape = io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.control,
             modifier = Modifier
                 .fillMaxWidth()
                 .onFocusChanged { focused = it.isFocused }
@@ -449,7 +448,7 @@ fun AmountField(
             onValueChange(it.text)
         },
         label = { Text(label) },
-        placeholder = placeholder?.let { { Text(it) } },
+        placeholder = { Text(placeholder ?: stringResource(R.string.hint_amount)) },
         textStyle = textStyle,
         suffix = suffix?.let { { Text(it) } },
         singleLine = true,

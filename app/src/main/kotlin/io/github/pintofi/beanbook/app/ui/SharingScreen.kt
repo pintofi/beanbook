@@ -13,8 +13,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.sharing.ShareAccess
 import io.github.pintofi.beanbook.app.sharing.SharingStatus
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -119,6 +118,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                             label = { Text(stringResource(R.string.username)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text(stringResource(R.string.hint_username)) },
                         )
                         PasswordField(
                             value = password,
@@ -146,7 +146,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(if (saving) "Saving…" else "Save sign-in") }
                         if (savedName != null) {
-                            OutlinedButton(
+                            TonalButton(
                                 onClick = { editing = false; password = "" },
                                 shapes = ButtonDefaults.shapes(),
                             ) { Text(
@@ -160,7 +160,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                         detail = stringResource(R.string.sharing_password_kept),
                         icon = Icons.Outlined.Key,
                     ) {
-                        OutlinedButton(
+                        TonalButton(
                             onClick = {
                                 sharing.stop()
                                 editing = true
@@ -196,7 +196,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
         }
 
         when (val current = status) {
-            is SharingStatus.On -> OutlinedButton(
+            is SharingStatus.On -> TonalButton(
                 onClick = { sharing.stop() },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 shapes = ButtonDefaults.shapes(),
@@ -223,6 +223,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
     }
     if (confirmEdit) {
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { confirmEdit = false },
             title = { Text(stringResource(R.string.allow_editing_from_another_device)) },
             text = {
@@ -236,7 +237,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
                     Text(stringResource(R.string.allow_editing))
                 }
             },
-            dismissButton = { OutlinedButton(
+            dismissButton = { TonalButton(
                 onClick = { confirmEdit = false },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(

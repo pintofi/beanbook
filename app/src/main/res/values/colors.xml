@@ -14,7 +14,7 @@
     <color name="widget_footnote">#5E6B66</color>
     <!-- The Units, At cost, Market value segments in the picker preview: the app's raised paper
          and sage container (light). The live widget takes them from WidgetPalette. -->
-    <color name="widget_segment">#E1E7E1</color>
+    <color name="widget_segment">#E2E8E3</color>
     <color name="widget_segment_on">#CFE4DE</color>
     <!-- The + on its accent ground, and the accent ground a net worth widget stands on. -->
     <color name="widget_on_rule">#FFFFFF</color>

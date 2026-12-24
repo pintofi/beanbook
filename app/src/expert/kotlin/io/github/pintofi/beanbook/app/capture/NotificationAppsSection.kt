@@ -1,21 +1,17 @@
 package io.github.pintofi.beanbook.app.capture
 
 import android.content.ComponentName
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.runtime.produceState
-import io.github.pintofi.beanbook.app.ui.theme.Measure
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -36,8 +32,12 @@ import io.github.pintofi.beanbook.app.ui.FolioNote
 import io.github.pintofi.beanbook.app.ui.FolioSwitchRow
 import io.github.pintofi.beanbook.app.ui.MessageBox
 import io.github.pintofi.beanbook.app.ui.NoticeKind
+import io.github.pintofi.beanbook.app.ui.TonalButton
+import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.NotificationAppRules
 import io.github.pintofi.beanbook.core.domain.NotificationApps
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** An installed app with a launcher icon: what the person picks from. */
 internal data class LaunchableApp(val packageName: String, val label: String)
@@ -111,7 +111,7 @@ internal fun NotificationAppsSection() {
         }
         item {
             FolioBody {
-                OutlinedButton(
+                TonalButton(
                     enabled = installed.isNotEmpty() && rules.packages.size < NotificationAppRules.MAX_APPS,
                     onClick = { picking = true },
                 ) { Text(stringResource(R.string.apps_choose)) }
@@ -124,10 +124,10 @@ internal fun NotificationAppsSection() {
     if (rules.enabled && !access) {
         MessageBox(stringResource(R.string.apps_access), kind = NoticeKind.ERROR)
         Row(horizontalArrangement = Arrangement.spacedBy(Measure.snug)) {
-            OutlinedButton(onClick = { openNotificationAccess(context) }) {
+            TonalButton(onClick = { openNotificationAccess(context) }) {
                 Text(stringResource(R.string.apps_access_open))
             }
-            OutlinedButton(onClick = { openAppInfo(context) }) { Text(stringResource(R.string.capture_app_info)) }
+            TonalButton(onClick = { openAppInfo(context) }) { Text(stringResource(R.string.capture_app_info)) }
         }
     }
     if (picking) {
@@ -141,7 +141,7 @@ private fun AppRow(label: String, onRemove: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, modifier = Modifier.weight(1f))
             val remove = stringResource(R.string.apps_remove, label)
-            OutlinedButton(onClick = onRemove, modifier = Modifier.semantics { contentDescription = remove }) {
+            TonalButton(onClick = onRemove, modifier = Modifier.semantics { contentDescription = remove }) {
                 Text(stringResource(R.string.share_rule_delete))
             }
         }

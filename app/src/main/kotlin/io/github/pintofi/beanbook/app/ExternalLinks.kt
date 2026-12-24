@@ -4,10 +4,11 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 
 /**
@@ -43,6 +44,7 @@ internal fun MainActivity.askToOpenExternally(uri: Uri) {
 internal fun MainActivity.ExternalLinkDialog() {
     val link = pendingExternalLink ?: return
     AlertDialog(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = { pendingExternalLink = null },
         title = { Text(stringResource(R.string.open_this_link_in_your_browser)) },
         text = { Text(link.toString(), style = LedgerType.source) },
@@ -52,10 +54,11 @@ internal fun MainActivity.ExternalLinkDialog() {
                     pendingExternalLink = null
                     runCatching { startActivity(Intent(Intent.ACTION_VIEW, link)) }
                 },
+                shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.open)) }
         },
         dismissButton = {
-            OutlinedButton(
+            TonalButton(
                 onClick = { pendingExternalLink = null },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.cancel)) }

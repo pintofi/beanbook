@@ -8,9 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +37,9 @@ import io.github.pintofi.beanbook.core.domain.ViewRequest
 class LedgerFilterState {
     var filter by mutableStateOf(EntryFilter())
         private set
+
+    /** The Journal's one chip: errors, pending or other flags. */
+    internal var chip by mutableStateOf<JournalFilter?>(null)
 
     /** The open ledger before any filter, for counting what a filter would keep; null on a screen on its own. */
     var whole by mutableStateOf<LedgerSnapshot?>(null)
@@ -172,7 +173,7 @@ fun LedgerFilterBar(modifier: Modifier = Modifier, inset: androidx.compose.ui.un
                     state.setView(view.copy(amount = ""))
                 }
             }
-            OutlinedButton(
+            TonalButton(
                 onClick = state::clear,
                 modifier = Modifier.semantics { contentDescription = "Remove every filter" },
                 shapes = ButtonDefaults.shapes(),

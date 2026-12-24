@@ -15,8 +15,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -175,7 +173,7 @@ fun RemoteScreen(
                             },
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.try_again)) }
-                        OutlinedButton(
+                        TonalButton(
                             onClick = onDiscardPending,
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.discard_it)) }
@@ -218,6 +216,7 @@ fun RemoteScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .semantics { contentDescription = "Username" },
+                        placeholder = { Text(stringResource(R.string.hint_username)) },
                     )
                     PasswordField(
                         value = secret,

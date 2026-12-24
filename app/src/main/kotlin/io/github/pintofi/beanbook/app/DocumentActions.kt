@@ -3,13 +3,14 @@ package io.github.pintofi.beanbook.app
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import io.github.pintofi.beanbook.app.documents.reviewActions
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.core.domain.DirectiveDraft
 import java.io.File
 import java.time.LocalDate
@@ -1145,6 +1146,7 @@ internal fun MainActivity.FollowDiskChanges(app: BeancountApplication, activeId:
 internal fun MainActivity.LedgerEditDialog() {
     val edit = pendingLedgerEdit ?: return
     androidx.compose.material3.AlertDialog(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = { pendingLedgerEdit = null },
         title = { androidx.compose.material3.Text("Add a line to ${edit.file}?") },
         text = {
@@ -1166,10 +1168,11 @@ internal fun MainActivity.LedgerEditDialog() {
                     pendingLedgerEdit = null
                     run()
                 },
+                shapes = ButtonDefaults.shapes(),
             ) { androidx.compose.material3.Text(stringResource(R.string.add_the_line)) }
         },
         dismissButton = {
-            OutlinedButton(
+            TonalButton(
                 onClick = { pendingLedgerEdit = null },
                 shapes = ButtonDefaults.shapes(),
             ) { androidx.compose.material3.Text(stringResource(R.string.cancel)) }

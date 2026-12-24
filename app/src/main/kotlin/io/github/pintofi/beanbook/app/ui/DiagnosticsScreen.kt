@@ -1,15 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material3.HorizontalFloatingToolbar
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.SelectAll
-import androidx.compose.material.icons.filled.Deselect
-import androidx.compose.material.icons.filled.ContentCopy
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
@@ -25,25 +15,29 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Deselect
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SelectAll
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -52,12 +46,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 import io.github.pintofi.beanbook.core.data.LogLevel
@@ -163,13 +162,13 @@ fun DiagnosticsScreen(
                     ) {
                         Text(stringResource(R.string.share_report))
                     }
-                    OutlinedButton(
+                    TonalButton(
                         onClick = onCopy, modifier = Modifier.semantics { contentDescription = copyCd },
                         shapes = ButtonDefaults.shapes(),
                     ) {
                         Text(stringResource(R.string.copy_all))
                     }
-                    OutlinedButton(
+                    TonalButton(
                         onClick = { confirmingClear = true },
                         modifier = Modifier.semantics { contentDescription = clearCd },
                         shapes = ButtonDefaults.shapes(),
@@ -282,31 +281,40 @@ fun DiagnosticsScreen(
             LedgerHairline()
         }
     }
-    if (selecting) {
+    // Both arrive and leave as the add button does. The count is held while the bar leaves.
+    var shownCount by remember { mutableIntStateOf(0) }
+    if (selecting) shownCount = selected.size
+    LedgerAction(visible = selecting, modifier = Modifier.align(Alignment.BottomCenter)) {
         SelectionBar(
-            count = selected.size,
+            count = shownCount,
             allSelected = shown.isNotEmpty() && shown.all { it.id in selected },
             onSelectAll = { selected = shown.map { it.id }.toSet() },
             onDeselect = { selected = emptySet(); anchor = null },
             onCopy = { onCopyLines(joinSelected(lines, selected)) },
             onShare = { onShareText(joinSelected(lines, selected)) },
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Measure.gap),
+            modifier = Modifier.padding(bottom = Measure.gap),
         )
-    } else if (listState.firstVisibleItemIndex > 1) {
+    }
+    LedgerAction(
+        visible = !selecting && listState.firstVisibleItemIndex > 1,
+        modifier = Modifier.align(Alignment.BottomEnd),
+    ) {
         val cd = stringResource(R.string.diagnostics_newest_cd)
-        SmallFloatingActionButton(
+        ExtendedFloatingActionButton(
             onClick = { scope.launch { listState.animateScrollToItem(0) } },
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(Measure.gutter)
-                .semantics { contentDescription = cd },
-        ) { Text(stringResource(R.string.diagnostics_newest), modifier = Modifier.padding(horizontal = 12.dp)) }
+            icon = { Icon(Icons.Filled.ArrowUpward, contentDescription = null) },
+            text = { Text(stringResource(R.string.diagnostics_newest)) },
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.padding(Measure.gutter).semantics { contentDescription = cd },
+        )
     }
     }
 
     if (confirmingClear) {
         val confirmCd = stringResource(R.string.diagnostics_clear_confirm_cd)
         androidx.compose.material3.AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { confirmingClear = false },
             title = { Text(stringResource(R.string.clear_the_log)) },
             text = {
@@ -322,10 +330,11 @@ fun DiagnosticsScreen(
                         reads++
                     },
                     modifier = Modifier.semantics { contentDescription = confirmCd },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.clear_it)) }
             },
             dismissButton = {
-                OutlinedButton(
+                TonalButton(
                     onClick = { confirmingClear = false },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.keep_it)) }
@@ -358,11 +367,6 @@ private fun LevelChips(lines: List<LogLine>, hidden: List<String>, onChange: (Li
                 selected = on,
                 onClick = { onChange(if (on) hidden + level.name else hidden - level.name) },
                 label = { Text(label) },
-                leadingIcon = if (on) {
-                    { Icon(Icons.Filled.Check, null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }
-                } else {
-                    null
-                },
                 modifier = Modifier.semantics { contentDescription = cd },
                 shapes = FilterChipDefaults.shapes(),
             )

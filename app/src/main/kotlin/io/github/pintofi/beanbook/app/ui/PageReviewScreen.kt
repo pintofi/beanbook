@@ -1,5 +1,11 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.LocalPeeked
+import io.github.pintofi.beanbook.app.BackDrag
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.layout.Box
+import io.github.pintofi.beanbook.app.ledgerBack
+import io.github.pintofi.beanbook.app.backPreview
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -23,7 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -152,109 +157,117 @@ fun PageReviewScreen(
     if (cropping != null && (croppingPage == null || croppingPage.source != croppingSource)) {
         cropping = null
     }
-    if (cropping != null && croppingPage != null) {
-        val index = cropping!!
-        CropPageScreen(
-            file = fileFor(croppingPage.source),
-            initial = croppingPage.crop,
-            initialRotation = croppingPage.rotation,
-            onCropped = { quad, rotation ->
-                edit(PageEdit.Crop(index, quad, rotation))
-                cropping = null
-            },
-            onDismiss = { cropping = null },
-            modifier = modifier,
-        )
-        return
-    }
+    // The crop lies over the review, which is composed beneath it only while Back is drawing the crop away.
+    val cropDrag = remember { BackDrag() }
+    val cropOpen = cropping != null && croppingPage != null
+    val reviewPage: @Composable () -> Unit = {
+        val drawnBack = ledgerBack(enabled = true, preview = true, onBack = onBack)
+        androidx.compose.runtime.LaunchedEffect(notice) {
+            notice?.let { snackbar.showSnackbar(it, duration = SnackbarDuration.Long) }
+        }
 
-    androidx.activity.compose.BackHandler(enabled = true) { onBack() }
-    androidx.compose.runtime.LaunchedEffect(notice) {
-        notice?.let { snackbar.showSnackbar(it, duration = SnackbarDuration.Long) }
-    }
-
-    if (choosingSize) {
-        PageSizeDialog(
-            current = pages.pageSize,
-            localPaper = remember { io.github.pintofi.beanbook.app.documents.localPaper() },
-            onUse = {
-                choosingSize = false
-                edit(PageEdit.Resize(it))
-            },
-            onDismiss = { choosingSize = false },
-        )
-    }
-
-    val title = if (pages.isEmpty) "Review" else "Page ${shown + 1} of ${pages.size}"
-    val titleUnderBar = LocalDensity.current.fontScale >= LARGE_FONT
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = { if (!titleUnderBar) ReviewTitle(title) },
-                navigationIcon = {
-                    IconButton(
-                        onClick = onBack,
-                        modifier = Modifier.semantics { contentDescription = backLabel },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
+        if (choosingSize) {
+            PageSizeDialog(
+                current = pages.pageSize,
+                localPaper = remember { io.github.pintofi.beanbook.app.documents.localPaper() },
+                onUse = {
+                    choosingSize = false
+                    edit(PageEdit.Resize(it))
                 },
-                actions = {
-                    IconButton(
-                        onClick = { edit(PageEdit.Remove(shown), "Page ${shown + 1} removed.") },
-                        enabled = !pages.isEmpty,
-                        modifier = Modifier.semantics { contentDescription = "Remove page ${shown + 1}" },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) { Icon(Icons.Filled.Delete, contentDescription = null) }
-                    // Moving a page is in words, in a menu, as well as by dragging on the strip: the
-                    // arrows that used to sit under the page read as "next page".
-                    OverflowMenu(
-                        "More actions for these pages",
-                        listOf(
-                            MenuAction("Move page ${shown + 1} earlier", enabled = shown > 0) {
-                                edit(PageEdit.Move(shown, shown - 1))
-                            },
-                            MenuAction("Move page ${shown + 1} later", enabled = shown < pages.size - 1) {
-                                edit(PageEdit.Move(shown, shown + 1))
-                            },
-                            MenuAction("Page size: ${pages.pageSize.label()}") { choosingSize = true },
-                        ),
-                        enabled = !pages.isEmpty,
-                    )
-                },
+                onDismiss = { choosingSize = false },
             )
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize()) {
-            if (titleUnderBar) {
-                // At a large font the title does not fit beside the bar's icons, and a title is
-                // never cut short: it goes on its own line, where it may wrap.
-                Text(
-                    title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
-                )
-            }
-            if (pages.isEmpty) {
-                EmptyReview(onDone, onAddPage)
-            } else {
-                ReviewBody(
-                    pages = pages,
-                    fileFor = fileFor,
-                    pager = pager,
-                    shown = shown,
-                    onShow = ::show,
-                    onEdit = { e, m -> edit(e, m) },
-                    onCrop = {
-                        croppingSource = pages.pages[shown].source
-                        cropping = shown
+        }
+
+        val title = if (pages.isEmpty) "Review" else "Page ${shown + 1} of ${pages.size}"
+        val titleUnderBar = LocalDensity.current.fontScale >= LARGE_FONT
+        Scaffold(
+            modifier = Modifier.backPreview(drawnBack).fillMaxSize(),
+            topBar = {
+                TopAppBar(
+                    title = { if (!titleUnderBar) ReviewTitle(title) },
+                    navigationIcon = {
+                        IconButton(
+                            onClick = onBack,
+                            modifier = Modifier.semantics { contentDescription = backLabel },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
                     },
-                    onDone = onDone,
-                    onRetake = onRetake?.let { retake -> { retake(shown) } },
-                    onAddPage = onAddPage,
+                    actions = {
+                        IconButton(
+                            onClick = { edit(PageEdit.Remove(shown), "Page ${shown + 1} removed.") },
+                            enabled = !pages.isEmpty,
+                            modifier = Modifier.semantics { contentDescription = "Remove page ${shown + 1}" },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) { Icon(Icons.Filled.Delete, contentDescription = null) }
+                        // Moving a page is in words, in a menu, as well as by dragging on the strip: the
+                        // arrows that used to sit under the page read as "next page".
+                        OverflowMenu(
+                            "More actions for these pages",
+                            listOf(
+                                MenuAction("Move page ${shown + 1} earlier", enabled = shown > 0) {
+                                    edit(PageEdit.Move(shown, shown - 1))
+                                },
+                                MenuAction("Move page ${shown + 1} later", enabled = shown < pages.size - 1) {
+                                    edit(PageEdit.Move(shown, shown + 1))
+                                },
+                                MenuAction("Page size: ${pages.pageSize.label()}") { choosingSize = true },
+                            ),
+                            enabled = !pages.isEmpty,
+                        )
+                    },
                 )
+            },
+            snackbarHost = { SnackbarHost(snackbar) },
+        ) { padding ->
+            Column(Modifier.padding(padding).fillMaxSize()) {
+                if (titleUnderBar) {
+                    // At a large font the title does not fit beside the bar's icons, and a title is
+                    // never cut short: it goes on its own line, where it may wrap.
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
+                    )
+                }
+                if (pages.isEmpty) {
+                    EmptyReview(onDone, onAddPage)
+                } else {
+                    ReviewBody(
+                        pages = pages,
+                        fileFor = fileFor,
+                        pager = pager,
+                        shown = shown,
+                        onShow = ::show,
+                        onEdit = { e, m -> edit(e, m) },
+                        onCrop = {
+                            croppingSource = pages.pages[shown].source
+                            cropping = shown
+                        },
+                        onDone = onDone,
+                        onRetake = onRetake?.let { retake -> { retake(shown) } },
+                        onAddPage = onAddPage,
+                    )
+                }
             }
+        }
+    }
+    Box(modifier) {
+        if (!cropOpen || cropDrag.showing) {
+            CompositionLocalProvider(LocalPeeked provides (cropOpen || LocalPeeked.current)) { reviewPage() }
+        }
+        if (cropOpen) {
+            val index = cropping!!
+            CropPageScreen(
+                file = fileFor(croppingPage!!.source),
+                initial = croppingPage.crop,
+                initialRotation = croppingPage.rotation,
+                onCropped = { quad, rotation ->
+                    edit(PageEdit.Crop(index, quad, rotation))
+                    cropping = null
+                },
+                onDismiss = { cropping = null },
+                backDrag = cropDrag,
+            )
         }
     }
 }
@@ -277,7 +290,7 @@ private fun EmptyReview(onDone: () -> Unit, onAddPage: (() -> Unit)?) {
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
         onAddPage?.let {
-            OutlinedButton(
+            TonalButton(
                 onClick = it, modifier = Modifier.padding(top = 16.dp),
                 shapes = ButtonDefaults.shapes(),
             ) { Text(
@@ -334,7 +347,7 @@ private fun ReviewBody(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
-            onAddPage?.let { OutlinedButton(
+            onAddPage?.let { TonalButton(
                 onClick = it,
                 modifier = Modifier.align(Alignment.CenterVertically),
                 shapes = ButtonDefaults.shapes(),

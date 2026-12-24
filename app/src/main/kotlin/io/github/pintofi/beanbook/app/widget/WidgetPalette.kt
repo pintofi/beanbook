@@ -26,7 +26,7 @@ internal data class WidgetPalette(
     val label: Int,
     val value: Int,
     val footnote: Int,
-    /** An unchosen segment of the basis row: the app's raised paper. */
+    /** An unchosen segment of the basis row: the app's surface variant, as its choice buttons are. */
     val segment: Int,
     /** The chosen segment: the app's sage container, with [segmentOnText] on it. */
     val segmentOn: Int,
@@ -109,7 +109,7 @@ internal data class WidgetPalette(
                     label = 0xFFAFBDB8.toInt(),
                     value = 0xFFE4EAE7.toInt(),
                     footnote = 0xFF8A9A94.toInt(),
-                    segment = if (black) 0xFF141C1A.toInt() else 0xFF1A2220.toInt(),
+                    segment = 0xFF2C3734.toInt(),
                     segmentOn = 0xFF2A4A44.toInt(),
                     segmentOnText = 0xFFCFE4DE.toInt(),
                 )
@@ -120,7 +120,7 @@ internal data class WidgetPalette(
                     label = 0xFF4A5754.toInt(),
                     value = 0xFF16201E.toInt(),
                     footnote = 0xFF5E6B66.toInt(), // 4.9:1 on the paper; #6B7873 was 4.2 (WCAG 1.4.3 asks 4.5)
-                    segment = 0xFFE1E7E1.toInt(),
+                    segment = 0xFFE2E8E3.toInt(),
                     segmentOn = 0xFFCFE4DE.toInt(),
                     segmentOnText = 0xFF05201C.toInt(),
                 )
@@ -140,7 +140,7 @@ internal data class WidgetPalette(
                 label = pick(android.R.color.system_neutral2_700, android.R.color.system_neutral2_200),
                 value = pick(android.R.color.system_neutral1_900, android.R.color.system_neutral1_100),
                 footnote = pick(android.R.color.system_neutral2_700, android.R.color.system_neutral2_300),
-                segment = pick(android.R.color.system_neutral1_100, android.R.color.system_neutral1_800),
+                segment = pick(android.R.color.system_neutral2_100, android.R.color.system_neutral2_700),
                 segmentOn = pick(android.R.color.system_accent2_100, android.R.color.system_accent2_700),
                 segmentOnText = pick(android.R.color.system_accent2_900, android.R.color.system_accent2_100),
                 onRule = pick(android.R.color.system_accent1_0, android.R.color.system_accent1_800),

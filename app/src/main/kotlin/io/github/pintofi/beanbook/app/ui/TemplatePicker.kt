@@ -22,8 +22,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -41,6 +39,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
 import io.github.pintofi.beanbook.core.domain.Reminders
@@ -69,7 +68,7 @@ internal fun TemplatePicker(
     if (templates.isEmpty()) return
     val ordered = remember(templates) { templates.sortedBy { it.name.lowercase() } }
     var open by rememberSaveable { mutableStateOf(false) }
-    OutlinedButton(
+    TonalButton(
         onClick = { open = true },
         modifier = modifier.semantics {
             contentDescription = "Templates, ${ordered.size} saved. Choose, rename or delete one"
@@ -107,7 +106,7 @@ private fun TemplateSheet(
         val words = query.trim().split(' ').filter { it.isNotBlank() }
         templates.filter { template -> words.all { template.searchText().contains(it, ignoreCase = true) } }
     }
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet) {
+    ModalBottomSheet(modifier = Modifier.clearFocusOnBlankTap(), onDismissRequest = onClose, sheetState = sheet) {
         Column(modifier = Modifier.padding(horizontal = Measure.gutter)) {
             Text(
                 "Templates",
@@ -170,6 +169,7 @@ private fun RenameTemplateDialog(
     val trimmed = name.trim()
     val clash = taken.any { it.equals(trimmed, ignoreCase = true) && !it.equals(template.name, ignoreCase = true) }
     AlertDialog(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onDismiss,
         title = { Text("Rename the template ${template.name}") },
         text = {
@@ -185,6 +185,7 @@ private fun RenameTemplateDialog(
                     null
                 },
                 modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text(stringResource(R.string.hint_template_name)) },
             )
         },
         confirmButton = {
@@ -195,7 +196,7 @@ private fun RenameTemplateDialog(
                 stringResource(R.string.rename),
             ) }
         },
-        dismissButton = { OutlinedButton(
+        dismissButton = { TonalButton(
             onClick = onDismiss,
             shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.cancel)) } },
@@ -286,6 +287,7 @@ internal fun TemplateEditingDialogs(
     }
     editing.deleting?.let { template ->
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { editing.deleting = null },
             title = { Text("Delete the template ${template.name}?") },
             text = {
@@ -302,7 +304,7 @@ internal fun TemplateEditingDialogs(
                     Text(stringResource(R.string.delete))
                 }
             },
-            dismissButton = { OutlinedButton(
+            dismissButton = { TonalButton(
                 onClick = { editing.deleting = null },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(

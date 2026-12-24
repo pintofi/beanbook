@@ -17,7 +17,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -221,14 +220,14 @@ private fun ConflictRow(
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
             verticalArrangement = Arrangement.spacedBy(Measure.tight),
         ) {
-            OutlinedButton(
+            TonalButton(
                 onClick = { onKeepMine(conflict.path) },
                 modifier = Modifier.semantics {
                     contentDescription = "Keep this device's version of ${conflict.path}"
                 },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(keepMineLabel(conflict.kind)) }
-            OutlinedButton(
+            TonalButton(
                 onClick = { onKeepTheirs(conflict.path) },
                 modifier = Modifier.semantics {
                     contentDescription = "Keep the folder's version of ${conflict.path}"

@@ -40,8 +40,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleFloatingActionButton
@@ -58,14 +56,15 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.engine.FileProblem
 import io.github.pintofi.beanbook.app.engine.FileProblemNotice
 import io.github.pintofi.beanbook.core.data.FileSort
@@ -194,6 +193,7 @@ private fun NameDialog(
 ) {
     var name by rememberSaveable { mutableStateOf(initial) }
     AlertDialog(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
@@ -203,6 +203,7 @@ private fun NameDialog(
                 label = { Text(stringResource(R.string.name)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None),
+                placeholder = { Text(stringResource(R.string.hint_file_name)) },
             )
         },
         confirmButton = {
@@ -214,7 +215,7 @@ private fun NameDialog(
                 shapes = ButtonDefaults.shapes(),
             ) { Text(action) }
         },
-        dismissButton = { OutlinedButton(
+        dismissButton = { TonalButton(
             onClick = onDismiss,
             shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.cancel)) } },
@@ -265,6 +266,7 @@ internal fun RowMenu(row: FolderRow, actions: FilesActions) {
     if (transferring) TransferDialog(row, actions) { transferring = false }
     if (running) {
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { running = false },
             title = { Text(stringResource(R.string.files_run_title, entry.name)) },
             text = { Text(stringResource(R.string.files_run_body)) },
@@ -278,7 +280,7 @@ internal fun RowMenu(row: FolderRow, actions: FilesActions) {
                     Text(stringResource(R.string.files_run_action))
                 }
             },
-            dismissButton = { OutlinedButton(
+            dismissButton = { TonalButton(
                 onClick = { running = false },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.cancel)) } },
@@ -312,6 +314,7 @@ private fun TransferDialog(row: FolderRow, actions: FilesActions, onDismiss: () 
     var name by rememberSaveable { mutableStateOf(row.entry.name) }
     val top = stringResource(R.string.files_top)
     AlertDialog(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onDismiss,
         title = {
             Text(
@@ -328,6 +331,7 @@ private fun TransferDialog(row: FolderRow, actions: FilesActions, onDismiss: () 
                     onValueChange = { name = it },
                     label = { Text(stringResource(R.string.name)) },
                     singleLine = true,
+                    placeholder = { Text(stringResource(R.string.hint_file_name)) },
                 )
                 LazyColumn(Modifier.heightIn(max = 240.dp)) {
                     items(folders, key = { it }) { folder ->
@@ -348,7 +352,7 @@ private fun TransferDialog(row: FolderRow, actions: FilesActions, onDismiss: () 
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!isFolder) {
-                    OutlinedButton(
+                    TonalButton(
                         onClick = {
                             onDismiss()
                             actions.onTransfer(row, to, name, true)
@@ -369,7 +373,7 @@ private fun TransferDialog(row: FolderRow, actions: FilesActions, onDismiss: () 
                 ) { Text(stringResource(R.string.files_move)) }
             }
         },
-        dismissButton = { OutlinedButton(
+        dismissButton = { TonalButton(
             onClick = onDismiss,
             shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.cancel)) } },
@@ -420,7 +424,7 @@ internal fun TrashList(actions: FilesActions, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodyMedium,
             )
         } else {
-            OutlinedButton(
+            TonalButton(
                 onClick = { emptying = true }, modifier = Modifier.padding(horizontal = 16.dp),
                 shapes = ButtonDefaults.shapes(),
             ) {
@@ -448,7 +452,7 @@ internal fun TrashList(actions: FilesActions, modifier: Modifier = Modifier) {
                             onClick = { actions.onRestore(item) },
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.restore)) }
-                        OutlinedButton(onClick = { actions.onDeleteForever(item) }, shapes = ButtonDefaults.shapes()) {
+                        TonalButton(onClick = { actions.onDeleteForever(item) }, shapes = ButtonDefaults.shapes()) {
                             Text(stringResource(R.string.files_delete_forever))
                         }
                     }

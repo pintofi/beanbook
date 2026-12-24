@@ -40,7 +40,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -90,6 +89,7 @@ import io.github.pintofi.beanbook.app.Surface as AppSurface
 import io.github.pintofi.beanbook.app.route
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioRow
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.RollingFigure
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
@@ -244,7 +244,7 @@ internal fun NewFeaturesScreen(
                     horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(Measure.snug),
                 ) {
-                    if (page > 0) OutlinedButton(
+                    if (page > 0) TonalButton(
                         onClick = goBack,
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.tour_previous)) }
@@ -285,7 +285,7 @@ private fun TopBar(title: String, page: Int, count: Int, progress: () -> Float, 
             Marks(count, progress, Modifier.testTag("nf_marks").clearAndSetSemantics {})
         }
         Spacer(Modifier.width(Measure.gap))
-        OutlinedButton(
+        TonalButton(
             onClick = onSkip,
             modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = skipDescription },
             shapes = ButtonDefaults.shapes(),
@@ -476,7 +476,7 @@ private fun Words(feature: Feature, clock: () -> Float, onOpen: (String) -> Unit
         feature.note?.let { Note(stringResource(it)) }
         feature.open?.let { target ->
             openLabel(target)?.let { place ->
-                OutlinedButton(onClick = { onOpen(target) }, shapes = ButtonDefaults.shapes()) {
+                TonalButton(onClick = { onOpen(target) }, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.new_features_open_page, place))
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowForward,

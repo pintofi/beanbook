@@ -22,14 +22,12 @@ import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.RotateLeft
 import androidx.compose.material.icons.filled.RotateRight
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -162,7 +160,7 @@ internal fun StyleSection(
         )
     }
     val differs = pages.pages.any { it.style != style }
-    OutlinedButton(
+    TonalButton(
         onClick = onRestyleAll,
         enabled = pages.size > 1 && differs,
         modifier = Modifier.padding(horizontal = 16.dp)

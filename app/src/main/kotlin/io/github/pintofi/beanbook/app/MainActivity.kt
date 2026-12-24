@@ -76,6 +76,8 @@ class MainActivity : ComponentActivity() {
     private var recoveryMessage: String? by mutableStateOf(null)
     internal var saveMessage: String? by mutableStateOf(null)
 
+    private val dropMessage: () -> Unit = { saveMessage = null }
+
     /**
      * A change the app wants to make to one of the ledger's own files, waiting to be shown to
      * the person and approved.
@@ -285,6 +287,8 @@ class MainActivity : ComponentActivity() {
 
     internal fun openProject(app: BeancountApplication, projectId: String) {
         val ledgerPath = app.workspace.mainFile(projectId).absolutePath
+        // A file left open from another ledger is closed there, before this one takes its place.
+        app.editorController.openedIn?.takeIf { it != projectId }?.let(app.editorController::close)
         app.projectsState.open(projectId)
         // Before anything can sync: the mirror answers for this project only.
         app.mirror.useProject(projectId)
@@ -378,8 +382,16 @@ class MainActivity : ComponentActivity() {
         notificationPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
     }
 
+    override fun onDestroy() {
+        val app = application as BeancountApplication
+        // Let go of this activity, unless a newer one has already taken its place.
+        if (app.dropActivityMessage === dropMessage) app.dropActivityMessage = {}
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        (application as BeancountApplication).dropActivityMessage = dropMessage
 
         // Says out loud what API 35+ already does to a targetSdk-35+ app: draw it behind the
         // system bars. Measured, this line changes nothing on API 36 — the platform had
@@ -446,6 +458,7 @@ class MainActivity : ComponentActivity() {
             // The colour belongs to the open project; reading the map is what makes a change redraw.
             val colour = projectColours[themeProjectId] ?: app.themeSettings.colourOf(themeProjectId)
             val dynamicColour = colour is ProjectColour.Dynamic
+            StartupTheme(themeChoice)
             BeancountTheme(
                 choice = themeChoice,
                 dynamicColour = dynamicColour,

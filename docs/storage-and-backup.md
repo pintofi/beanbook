@@ -89,7 +89,7 @@ these filenames are a convention for new users, never a requirement. The app dis
 structure from the root file's `include` graph.
 
 **Which file an entry goes to.** Every entry is appended to one file. Unless the person chooses another on
-the entry form ("Save to"), the app writes where it always did: `files/transactions.beancount` when the
+the entry form (the arrow beside Save), the app writes where it always did: `files/transactions.beancount` when the
 ledger reads it, `files/commodities.beancount` for a commodity when the ledger reads it, and the main file
 when it does not. Fava's `default-file` line is not used for writing. The choices are the files the ledger
 reads, named relative to the main file's folder, and nothing depends on what they are called. A new file is

@@ -15,7 +15,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -32,6 +31,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import kotlinx.coroutines.launch
@@ -56,6 +56,7 @@ internal fun FormSheet(
     // The sheet may hold on to the first callback it was given, so it reads the latest value.
     val typed by rememberUpdatedState(dirty)
     ModalBottomSheet(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = { if (typed) asking = true else onDismiss() },
         sheetState = sheet,
         sheetGesturesEnabled = !dirty,
@@ -75,7 +76,7 @@ internal fun FormSheet(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
             ) {
-                OutlinedButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(cancel) }
+                TonalButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(cancel) }
                 confirm()
             }
         }
@@ -87,6 +88,7 @@ internal fun FormSheet(
             scope.launch { sheet.show() }
         }
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = keep,
             title = { Text(stringResource(R.string.discard_typed_title)) },
             confirmButton = {
@@ -95,7 +97,7 @@ internal fun FormSheet(
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = keep, shapes = ButtonDefaults.shapes()) {
+                TonalButton(onClick = keep, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.keep_editing))
                 }
             },

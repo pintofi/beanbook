@@ -10,6 +10,13 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.app.ui.ListAndPage
+import io.github.pintofi.beanbook.app.ui.Move
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -77,6 +84,73 @@ class LedgerBackTest {
         assertEquals(1, backs)
     }
 
+    /** A page over the one below, in either container, and how often each was composed afresh. */
+    private fun showPages(layered: Boolean, composed: MutableMap<String, Int>) {
+        compose.setContent {
+            CompositionLocalProvider(LocalMotionEnabled provides true) {
+                MaterialTheme {
+                    var page by remember { mutableStateOf("third") }
+                    val below = mapOf("third" to "second", "second" to "first")[page]
+                    val drag = ledgerBack(enabled = below != null, preview = true) { backs++; page = below!! }
+                    val content: @Composable (String) -> Unit = { shown ->
+                        DisposableEffect(Unit) {
+                            composed[shown] = (composed[shown] ?: 0) + 1
+                            onDispose {}
+                        }
+                        Text(shown)
+                    }
+                    if (layered) {
+                        BackLayers(drag, page, below, content = content)
+                    } else {
+                        BackContent(drag, below?.let { Back(it) }, page, { _, _ -> Move.back() }) { content(it) }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun cancel() {
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.dispatchOnBackCancelled() }
+        compose.waitForIdle()
+    }
+
+    private fun commit() {
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+    }
+
+    private fun drawsBeneath(layered: Boolean) {
+        val composed = mutableMapOf<String, Int>()
+        showPages(layered, composed)
+
+        swipeHalfway()
+        compose.onNodeWithText("third").assertExists()
+        // Drawn, but no part of the page for a screen reader.
+        compose.onNodeWithText("second").assertDoesNotExist()
+        assertEquals(1, composed["second"])
+
+        cancel()
+        compose.onNodeWithText("third").assertExists()
+        assertEquals(0, backs)
+
+        swipeHalfway()
+        commit()
+        compose.onNodeWithText("second").assertExists()
+        compose.onNodeWithText("third").assertDoesNotExist()
+        // The page shown beneath is the page arrived at, not a second one.
+        assertEquals(2, composed["second"])
+
+        swipeHalfway()
+        commit()
+        compose.onNodeWithText("first").assertExists()
+        compose.onNodeWithText("second").assertDoesNotExist()
+        assertEquals(1, composed["first"])
+    }
+
+    @Test fun anAnimatedPageShowsTheOneBelowUnderTheGesture() = drawsBeneath(layered = false)
+
+    @Test fun aLayeredPageShowsTheOneBelowUnderTheGesture() = drawsBeneath(layered = true)
+
     @Test fun neitherPaneCanBeDraggedAway() {
         assertEquals(0.35f, paneShare(0f), 0f)
         assertEquals(0.65f, paneShare(1f), 0f)
@@ -85,7 +159,9 @@ class LedgerBackTest {
     @Test fun twoPanesShowTheListBesideThePage() {
         compose.setContent {
             MaterialTheme {
-                ListAndPage(twoPane = true, open = "one", key = { it }, list = { Text("list") }) { Text(it) }
+                ListAndPage(
+                    twoPane = true, open = "one", onBack = {}, key = { it }, list = { Text("list") },
+                ) { Text(it) }
             }
         }
 

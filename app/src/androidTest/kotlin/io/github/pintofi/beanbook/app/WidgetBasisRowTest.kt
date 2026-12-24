@@ -16,8 +16,6 @@ import io.github.pintofi.beanbook.core.data.WidgetSnapshot
 import io.github.pintofi.beanbook.core.domain.Valuation
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -52,23 +50,26 @@ class WidgetBasisRowTest {
         return views.apply(context, FrameLayout(context))
     }
 
-    /** The chosen segment carries a tick, as the app's connected buttons do. */
-    private fun isMarked(view: TextView): Boolean = view.text.toString().startsWith("\u2713")
+    /** The chosen segment's words take the ink of its fill; the other two share theirs. */
+    private fun chosen(view: android.view.View): Int {
+        val ids = listOf(R.id.widget_basis_units, R.id.widget_basis_cost, R.id.widget_basis_value)
+        val inks = ids.associateWith { view.findViewById<TextView>(it).currentTextColor }
+        return ids.single { id -> inks.values.count { it == inks[id] } == 1 }
+    }
 
     @Test fun theRowMarksTheBasisTheWidgetChose() {
         val view = inflate(WidgetOption(basis = Valuation.COST), valuation = "VALUE")
 
-        assertTrue(isMarked(view.findViewById(R.id.widget_basis_cost)))
-        assertFalse(isMarked(view.findViewById(R.id.widget_basis_units)))
-        assertFalse(isMarked(view.findViewById(R.id.widget_basis_value)))
+        assertEquals(R.id.widget_basis_cost, chosen(view))
+        assertEquals("At cost, chosen", view.findViewById<TextView>(R.id.widget_basis_cost).contentDescription)
         assertEquals("Units", (view.findViewById<TextView>(R.id.widget_basis_units)).text.toString())
         assertEquals("Market value", (view.findViewById<TextView>(R.id.widget_basis_value)).text.toString())
-        assertEquals("\u2713 At cost", (view.findViewById<TextView>(R.id.widget_basis_cost)).text.toString())
+        assertEquals("At cost", (view.findViewById<TextView>(R.id.widget_basis_cost)).text.toString())
     }
 
     @Test fun aWidgetWithNoChoiceMarksTheBasisTheAppWasSetTo() {
         val view = inflate(WidgetOption(), valuation = "UNITS")
-        assertTrue(isMarked(view.findViewById(R.id.widget_basis_units)))
+        assertEquals(R.id.widget_basis_units, chosen(view))
     }
 
     @Test fun aTapNamingAWidgetThatIsNotOursChangesNothing() {

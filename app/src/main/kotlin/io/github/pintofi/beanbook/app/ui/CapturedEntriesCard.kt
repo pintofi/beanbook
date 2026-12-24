@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.capture.CaptureNotice
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.CapturedEntry
 import java.time.Instant
@@ -64,8 +64,9 @@ internal fun CapturedEntriesHost() {
     var open by rememberSaveable { mutableStateOf(false) }
     // A notice tapped with several entries asks for the list; the flag is cleared either way.
     val listAsked by app.captureInboxState.listRequested.collectAsStateWithLifecycle()
-    LaunchedEffect(listAsked) {
-        if (listAsked) {
+    val peeked = io.github.pintofi.beanbook.app.LocalPeeked.current
+    LaunchedEffect(listAsked, peeked) {
+        if (listAsked && !peeked) {
             if (items.size > 1) open = true
             app.captureInboxState.listRequested.value = false
         }
@@ -129,7 +130,7 @@ private fun CapturedEntryRow(
             ) {
                 Text(stringResource(R.string.captured_add))
             }
-            OutlinedButton(
+            TonalButton(
                 onClick = { onDismiss(item) },
                 modifier = Modifier.semantics { contentDescription = dismiss },
                 shapes = ButtonDefaults.shapes(),
@@ -191,7 +192,10 @@ internal fun CapturedEntriesPage(
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Surface(
+            modifier = Modifier.fillMaxSize().clearFocusOnBlankTap(),
+            color = MaterialTheme.colorScheme.surface,
+        ) {
             Column(modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
                 Column(
                     modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(20.dp),
@@ -220,7 +224,7 @@ internal fun CapturedEntriesPage(
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.End,
-                ) { OutlinedButton(
+                ) { TonalButton(
                     onClick = onClose,
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.captured_close)) } }

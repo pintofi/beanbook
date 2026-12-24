@@ -1,7 +1,7 @@
 package io.github.pintofi.beanbook.app
 
-import androidx.compose.ui.res.stringResource
 
+import io.github.pintofi.beanbook.app.ui.LedgerAction
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,19 +9,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationItemColors
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.ShortNavigationBarItemDefaults
@@ -37,14 +32,16 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -135,8 +132,6 @@ internal fun LedgerBottomBar(selected: Surface, adding: Boolean, onSelect: (Surf
  * The navigation rail, for windows too wide for a bottom bar, with the add button in its header
  *: in landscape the floating button sat in the far corner, a hand's width
  * from the content it adds to; on the rail it is beside the destinations, where a hand already is.
- *
- * The wide rail has no scrolling of its own, so a short window keeps the narrow one, which scrolls.
  */
 @Composable
 internal fun LedgerNavigationRail(
@@ -147,54 +142,10 @@ internal fun LedgerNavigationRail(
     onSelect: (Surface) -> Unit,
 ) {
     val window = LocalConfiguration.current
-    if (window.screenHeightDp >= WIDE_RAIL_MIN_HEIGHT_DP) {
-        WideRail(selected, adding, showAdd, window.screenWidthDp >= EXPANDED_RAIL_MIN_WIDTH_DP, onAdd, onSelect)
-        return
-    }
-    NavigationRail(
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        header = {
-            if (showAdd) {
-                FloatingActionButton(
-                    onClick = onAdd,
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    elevation = FloatingActionButtonDefaults.loweredElevation(),
-                    modifier = Modifier.padding(vertical = 4.dp),
-                ) {
-                    Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.add_an_entry))
-                }
-            }
-        },
-    ) {
-        // Scrolls when the window is shorter than the rail, so no destination is ever out of
-        // reach. On a phone in landscape -- about 410dp tall -- the add button leaves the
-        // rail for the corner of the page ([railHoldsAdd]), and the five destinations fit.
-        androidx.compose.foundation.layout.Column(
-            modifier = Modifier
-                .weight(1f, fill = false)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-        Surface.entries.forEach { surface ->
-            val chosen = !adding && selected == surface
-            NavigationRailItem(
-                selected = chosen,
-                onClick = { onSelect(surface) },
-                icon = { Icon(surface.icon, contentDescription = null) },
-                label = { DestinationLabel(surface.label) },
-                colors = NavigationRailItemDefaults.colors(
-                    selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                    indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
-                modifier = Modifier.padding(vertical = 2.dp),
-            )
-        }
-        }
-    }
+    // A short window keeps it collapsed, so all five destinations fit.
+    val expanded = window.screenWidthDp >= EXPANDED_RAIL_MIN_WIDTH_DP &&
+        window.screenHeightDp >= WIDE_RAIL_MIN_HEIGHT_DP
+    WideRail(selected, adding, showAdd, expanded, onAdd, onSelect)
 }
 
 /** The Expressive rail: icons over words, or, on an expanded window, a wider one with the words beside. */
@@ -222,11 +173,13 @@ private fun WideRail(
         state = state,
         colors = WideNavigationRailDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         header = {
-            if (showAdd) {
+            LedgerAction(visible = showAdd) {
                 Box(Modifier.padding(start = 20.dp)) { AddEntryButton(onClick = onAdd, collapsed = !expanded) }
             }
         },
     ) {
+        // The rail has no scrolling of its own; a split screen can be shorter than the five destinations.
+        androidx.compose.foundation.layout.Column(Modifier.verticalScroll(rememberScrollState())) {
         Surface.entries.forEach { surface ->
             WideNavigationRailItem(
                 selected = !adding && selected == surface,
@@ -238,6 +191,7 @@ private fun WideRail(
                 railExpanded = expanded,
                 colors = destinationColours(),
             )
+        }
         }
     }
 }
@@ -339,6 +293,15 @@ internal fun Modifier.releaseFocusOnBlankTap(release: () -> Unit): Modifier =
             detectTapGestures(onTap = { release() })
         },
     )
+
+/**
+ * [releaseFocusOnBlankTap] for the window it is used in. A sheet or a dialog is a window of its own,
+ * out of reach of the app's, so each one with anything to type in asks for this itself.
+ */
+internal fun Modifier.clearFocusOnBlankTap(): Modifier = composed {
+    val focus = LocalFocusManager.current
+    releaseFocusOnBlankTap { focus.clearFocus() }
+}
 
 /** The key a page's kept state is filed under: a destination, or a More section within it. */
 internal fun pageKey(surface: Surface, section: MoreSection? = null): String =

@@ -2,20 +2,18 @@ package io.github.pintofi.beanbook.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
@@ -55,10 +53,10 @@ internal fun ShareRulesSection(
                     )
                     FolioBody {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            OutlinedButton(onClick = { editing = index }, shapes = ButtonDefaults.shapes()) {
+                            TonalButton(onClick = { editing = index }, shapes = ButtonDefaults.shapes()) {
                                 Text(stringResource(R.string.share_rule_edit))
                             }
-                            OutlinedButton(
+                            TonalButton(
                                 onClick = { onChange(set.without(index)) },
                                 shapes = ButtonDefaults.shapes(),
                             ) {
@@ -138,6 +136,7 @@ internal fun RuleDialog(
             },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text(stringResource(R.string.hint_share_text)) },
         )
         SuggestingField(
             value = account,
@@ -146,6 +145,7 @@ internal fun RuleDialog(
             suggestions = accounts,
             matcher = AccountSuggestions::matching,
             modifier = Modifier.fillMaxWidth(),
+            placeholder = stringResource(R.string.hint_bank_account),
         )
         if (account.isNotEmpty() && cleanAccount == null) {
             Text(

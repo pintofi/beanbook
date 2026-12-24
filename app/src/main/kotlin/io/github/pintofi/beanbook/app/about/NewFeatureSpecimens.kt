@@ -25,10 +25,8 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -49,8 +47,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.ui.FilterChip
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioRow
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.RollingFigure
 import io.github.pintofi.beanbook.app.ui.folioContainer
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
@@ -358,7 +358,7 @@ private fun RemindersHero(c: () -> Float) {
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.due_enter)) }
-                OutlinedButton(
+                TonalButton(
                     onClick = {},
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.due_mark_done)) }

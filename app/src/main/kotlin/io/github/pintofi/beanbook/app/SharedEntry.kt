@@ -9,15 +9,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.IntentCompat
 import io.github.pintofi.beanbook.app.reminders.ReminderEntry
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.core.data.ProjectSummary
 import io.github.pintofi.beanbook.core.domain.Amount
 import io.github.pintofi.beanbook.core.domain.CaptureInbox
@@ -289,6 +290,7 @@ internal fun SharedProjectChoice(
     onChoose: (String) -> Unit,
 ) {
     AlertDialog(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onCancel,
         title = {
             val title = if (forAdd) R.string.add_an_entry_to_which_project else R.string.add_this_to_which_project
@@ -302,12 +304,12 @@ internal fun SharedProjectChoice(
                     if (project.id == activeId) {
                         Button(onClick = onClick, shapes = ButtonDefaults.shapes()) { Text(label) }
                     } else {
-                        OutlinedButton(onClick = onClick, shapes = ButtonDefaults.shapes()) { Text(label) }
+                        TonalButton(onClick = onClick, shapes = ButtonDefaults.shapes()) { Text(label) }
                     }
                 }
             }
         },
-        confirmButton = { OutlinedButton(
+        confirmButton = { TonalButton(
             onClick = onCancel,
             shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.cancel)) } },

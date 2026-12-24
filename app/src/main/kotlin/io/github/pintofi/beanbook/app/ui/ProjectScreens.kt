@@ -37,8 +37,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -59,6 +57,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 import io.github.pintofi.beanbook.core.data.ProjectRename
@@ -206,6 +205,7 @@ fun ProjectPickerScreen(
     // the files move to the trash rather than being deleted.
     pendingDelete?.let { project ->
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { pendingDelete = null },
             icon = {
                 Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error)
@@ -223,10 +223,11 @@ fun ProjectPickerScreen(
                     colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.move_to_trash)) }
             },
             dismissButton = {
-                OutlinedButton(
+                TonalButton(
                     onClick = { pendingDelete = null },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.keep_it)) }
@@ -247,7 +248,9 @@ private fun OpenLedgerHero(project: ProjectSummary, onOpen: (String) -> Unit, me
                     .clickable(role = Role.Button) { onOpen(project.id) }
                     .semantics(mergeDescendants = true) {
                         contentDescription = "Open ${project.title}, ${project.describe()}. This is the open ledger"
-                    },
+                    }
+                    // Inside the rounded clip, or its corners cut into the first and last letters.
+                    .padding(horizontal = Measure.snug, vertical = Measure.tight),
             ) {
                 Text(stringResource(R.string.ledger_open_now), style = MaterialTheme.typography.labelLarge)
                 HeroWords(project.title, project.describe())
@@ -293,6 +296,7 @@ private fun RenameDialog(project: ProjectSummary, onRename: (String) -> Unit, on
     var title by remember(project.id) { mutableStateOf(project.title) }
     val problem = ProjectRename.problemWith(title)
     AlertDialog(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.Edit, contentDescription = null) },
         title = { Text("Rename \"${project.title}\"") },
@@ -306,6 +310,7 @@ private fun RenameDialog(project: ProjectSummary, onRename: (String) -> Unit, on
                     isError = problem != null && title.isNotEmpty(),
                     supportingText = { problem?.takeIf { title.isNotEmpty() }?.let { Text(it) } },
                     modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.hint_ledger_name)) },
                 )
                 Text(
                     "Writes the name as the title option in the ledger's main file. You can undo it.",
@@ -320,7 +325,7 @@ private fun RenameDialog(project: ProjectSummary, onRename: (String) -> Unit, on
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.rename)) }
         },
-        dismissButton = { OutlinedButton(
+        dismissButton = { TonalButton(
             onClick = onDismiss,
             shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.cancel)) } },
@@ -453,6 +458,7 @@ internal fun TrashSection(trash: ProjectTrash) {
 
     pendingForever?.let { item ->
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { pendingForever = null },
             title = { Text("Delete \"${item.title}\" for good?") },
             text = {
@@ -471,9 +477,10 @@ internal fun TrashSection(trash: ProjectTrash) {
                     colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.delete_for_good)) }
             },
-            dismissButton = { OutlinedButton(
+            dismissButton = { TonalButton(
                 onClick = { pendingForever = null },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(
@@ -485,6 +492,7 @@ internal fun TrashSection(trash: ProjectTrash) {
     if (confirmEmpty) {
         val names = trash.items.joinToString(", ") { "\"${it.title}\"" }
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { confirmEmpty = false },
             title = { Text(stringResource(R.string.empty_the_trash_2)) },
             text = {
@@ -505,9 +513,10 @@ internal fun TrashSection(trash: ProjectTrash) {
                     colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
                         contentColor = MaterialTheme.colorScheme.error,
                     ),
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.empty_the_trash)) }
             },
-            dismissButton = { OutlinedButton(
+            dismissButton = { TonalButton(
                 onClick = { confirmEmpty = false },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(

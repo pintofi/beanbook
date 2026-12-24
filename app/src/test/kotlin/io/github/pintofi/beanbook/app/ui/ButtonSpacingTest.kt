@@ -32,7 +32,7 @@ class ButtonSpacingTest {
 
     @Test
     fun `the check notices a row that touches`() {
-        val bad = "Row(modifier = m) {\n OutlinedButton(onClick = a) {}\n OutlinedButton(onClick = b) {}\n}"
+        val bad = "Row(modifier = m) {\n TonalButton(onClick = a) {}\n TonalButton(onClick = b) {}\n}"
         val good = "Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {\n" +
             " Button(onClick = a) {}\n Button(onClick = b) {}\n}"
         assertEquals(listOf(1), unspacedRows(bad))
@@ -50,7 +50,7 @@ class ButtonSpacingTest {
             if (bodyStart < 0) return@mapNotNull null
             val bodyEnd = matching(source, bodyStart, '{', '}') ?: return@mapNotNull null
             val body = source.substring(bodyStart, bodyEnd)
-            val buttons = Regex("""(?<![A-Za-z])(Outlined)?Button\(""").findAll(directOnly(body)).count()
+            val buttons = Regex("""(?<![A-Za-z])(Tonal|FilledTonal)?Button\(""").findAll(directOnly(body)).count()
             val spaced = "spacedBy" in args || "SpaceBetween" in args || "SpaceEvenly" in args ||
                 "SpaceAround" in args
             if (buttons >= 2 && !spaced) source.substring(0, match.range.first).count { it == '\n' } + 1 else null

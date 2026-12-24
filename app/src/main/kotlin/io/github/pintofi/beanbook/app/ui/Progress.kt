@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -18,42 +19,44 @@ import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 
 /**
- * The ledger's rule, filling: the progress mark for reading the ledger, mirroring and drawing a
- * report (flat, 2dp, never wavy).
+ * The progress bar for every wait: Material's Expressive wavy bar, or with [wavy] off the flat
+ * rule along the foot of a status banner.
  *
- * **Honours reduce-motion.** An indeterminate bar is a loop, and Material's
- * runs whatever the system says; the audit found the app's bars still sliding with animations
- * turned off. With motion off this draws a still rule -- a third of the track in the rule colour
- * -- and still reports indeterminate progress to accessibility services, so nothing is lost but
- * the movement. A [progress] value is drawn as it is either way: a count filling is information,
- * not decoration.
+ * **Honours reduce-motion.** A wave is a loop, and Material's runs whatever the system says. With
+ * motion off an indeterminate wait draws a still, flat rule -- a third of the track -- and still
+ * reports indeterminate progress to accessibility services, and a [progress] value is drawn
+ * without the wave.
  */
 @Composable
 fun LedgerProgressRule(
     modifier: Modifier = Modifier,
     progress: (() -> Float)? = null,
     colour: Color = BeancountTheme.ledger.rule,
-    track: Color = MaterialTheme.colorScheme.outlineVariant,
+    wavy: Boolean = true,
 ) {
-    val bar = modifier.fillMaxWidth().height(Measure.rule)
+    // Darker than Material's track, which vanishes on the status banner's own tint.
+    val track = MaterialTheme.colorScheme.outlineVariant
+    val bar = modifier.fillMaxWidth()
+    val motion = LocalMotionEnabled.current
     when {
-        progress != null -> LinearProgressIndicator(
+        progress != null -> LinearWavyProgressIndicator(
             progress = progress,
             modifier = bar,
             color = colour,
             trackColor = track,
-            strokeCap = StrokeCap.Butt,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
+            amplitude = { if (motion) 1f else 0f },
         )
-        LocalMotionEnabled.current -> LinearProgressIndicator(
-            modifier = bar,
+        motion && wavy -> LinearWavyProgressIndicator(modifier = bar, color = colour, trackColor = track)
+        motion -> LinearProgressIndicator(
+            modifier = bar.height(Measure.rule),
             color = colour,
             trackColor = track,
             strokeCap = StrokeCap.Butt,
             gapSize = 0.dp,
         )
-        else -> Box(bar.progressSemantics().background(track)) {
+        else -> Box(
+            bar.height(Measure.rule).progressSemantics().background(track),
+        ) {
             Box(
                 Modifier
                     .fillMaxWidth(STILL_FRACTION)
