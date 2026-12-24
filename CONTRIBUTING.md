@@ -304,7 +304,7 @@ the site's, on an emulator, with one command each: `python3 tools/capture-screen
 a change that you can see in them, and commit the new pictures with it. After the README pictures, run
 `python3 tools/build-tour.py`, which redraws the tour animation and the phones montage from them.
 `python3 tools/capture-widget.py` redraws the light and dark widget pictures on the emulator. Only the Balance Sheet
-comparison in the README is made by hand. This is for a maintainer's release routine; a contributor
+comparison is made by hand. This is for a maintainer's release routine; a contributor
 changing a screen does not need to run it. `tools/check-site-screens.py`, which CI runs, warns when the app's screens have changed since the
 pictures were drawn; the warning does not fail the build.
 
