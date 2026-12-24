@@ -161,7 +161,7 @@ class Device:
 
 def prepare(dev, package):
     if dev.run("get-state", check=False).strip() != "device":
-        raise Stop("no emulator is running; start one (AVD s1_api36) and install the Expert debug build")
+        raise Stop("no emulator is running; start one (API 36, google_apis) and install the Expert debug build")
     if f"package:{package}" not in dev.shell("pm list packages " + package):
         raise Stop(f"{package} is not installed; run ./gradlew :app:installExpertDebug")
     root = dev.run("root", check=False)
