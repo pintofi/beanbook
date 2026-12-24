@@ -315,7 +315,7 @@
             "text": "The file and line the entry is on, so you can find it in your own text."
           },
           {
-            "x": 51.8,
+            "x": 46.7,
             "y": 81.8,
             "label": "Clone, edit or delete",
             "text": "Clone starts a new entry from this one. Edit changes the file. Delete is in the menu, and can be undone."
@@ -334,25 +334,19 @@
           },
           {
             "x": 29.9,
-            "y": 47.9,
+            "y": 35.3,
             "label": "Flag",
             "text": "Cleared, pending or another flag, as Beancount writes it."
           },
           {
             "x": 42.1,
-            "y": 64.7,
+            "y": 52.1,
             "label": "Reuse the last entry",
             "text": "Fills in the accounts used the last time for this payee."
           },
           {
-            "x": 22.9,
-            "y": 25.3,
-            "label": "Amount first",
-            "text": "The figure for the first posting, typed before anything else."
-          },
-          {
             "x": 97.6,
-            "y": 71.0,
+            "y": 60.5,
             "label": "Payee and description",
             "text": "Suggestions come from what your ledger already uses, so names stay the same from one entry to the next."
           }
@@ -364,25 +358,25 @@
         "notes": [
           {
             "x": 88.8,
-            "y": 17.9,
+            "y": 17.6,
             "label": "Transactions and more",
             "text": "Switch to other Beancount entries: balance checks, prices, notes, documents."
           },
           {
             "x": 37.4,
-            "y": 35.7,
+            "y": 41.3,
             "label": "Postings",
             "text": "Each posting is an account and an amount. The form says what does not balance before you save."
           },
           {
             "x": 97.6,
-            "y": 54.6,
+            "y": 60.2,
             "label": "Will be written as",
             "text": "The exact lines, in the source face. What you see is what lands in the file."
           },
           {
             "x": 41.4,
-            "y": 66.4,
+            "y": 71.8,
             "label": "Save as a template",
             "text": "Keep this entry's shape, without its date, to start from next time."
           },

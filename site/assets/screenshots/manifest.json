@@ -50,7 +50,7 @@
           "y": 81.8
         }
       ],
-      "notes_image": "7074cd8d7872938a4bf601fae303be692241ec6508d36343c520af82c307bfd3"
+      "notes_image": "4f1e37b6eb04a2352be4f1f4179bb20c828ac4d914aacec5407d72eff6fef1c8"
     },
     {
       "id": "journal",
@@ -95,7 +95,7 @@
           "y": 83.9
         }
       ],
-      "notes_image": "c92b6b3a96d26a017cc32c70e042f6d3734bb5733c8c91bd54f7284f46c8aa7c"
+      "notes_image": "e6447d5cbef2fbb011269d12256f9dc442ee4b6825ba5f4b9cc565d7c89f3eb2"
     },
     {
       "id": "detail",
@@ -136,15 +136,15 @@
           "target": "Edit",
           "label": "Clone, edit or delete",
           "text": "Clone starts a new entry from this one. Edit changes the file. Delete is in the menu, and can be undone.",
-          "x": 51.8,
+          "x": 46.7,
           "y": 81.8
         }
       ],
-      "notes_image": "6a01315939ca1574f81a0403799db228232b2e114fa6ba3270d279245e5583f2"
+      "notes_image": "5126fe6bd22477a169e5b30c33a9933ab152d31e9d21acd4477f1e8c169ba935"
     },
     {
       "id": "entry",
-      "alt": "The New entry form, copied from a grocery transaction: a large amount field, then date, payee and description.",
+      "alt": "The New entry form, copied from a grocery transaction: date, payee and description, then its postings.",
       "title": "New entry",
       "caption": "Clone an entry, or start fresh. The form offers the accounts, payees and commodities your ledger already uses.",
       "overview": "Recording a transaction with a form. This one was copied from an earlier grocery shop.",
@@ -161,7 +161,7 @@
           "label": "Flag",
           "text": "Cleared, pending or another flag, as Beancount writes it.",
           "x": 29.9,
-          "y": 47.9
+          "y": 35.3
         },
         {
           "target": "Use last:",
@@ -169,24 +169,17 @@
           "text": "Fills in the accounts used the last time for this payee.",
           "prefix": true,
           "x": 42.1,
-          "y": 64.7
-        },
-        {
-          "target": "Amount",
-          "label": "Amount first",
-          "text": "The figure for the first posting, typed before anything else.",
-          "x": 22.9,
-          "y": 25.3
+          "y": 52.1
         },
         {
           "target": "Weekly shop",
           "label": "Payee and description",
           "text": "Suggestions come from what your ledger already uses, so names stay the same from one entry to the next.",
           "x": 97.6,
-          "y": 71.0
+          "y": 60.5
         }
       ],
-      "notes_image": "85770d5384094c7a2b5f91fbf1aa14f529989f3cbe101ae51d5e55c8c494988b"
+      "notes_image": "4ed37cb3ee55ff1c49d2668385083a5b8d3a0303564eb7de8220bdf9177f1f24"
     },
     {
       "id": "preview",
@@ -200,14 +193,14 @@
           "label": "Transactions and more",
           "text": "Switch to other Beancount entries: balance checks, prices, notes, documents.",
           "x": 88.8,
-          "y": 17.9
+          "y": 17.6
         },
         {
           "target": "Add posting",
           "label": "Postings",
           "text": "Each posting is an account and an amount. The form says what does not balance before you save.",
           "x": 37.4,
-          "y": 35.7
+          "y": 41.3
         },
         {
           "target": "2026-09-18 * ",
@@ -215,14 +208,14 @@
           "text": "The exact lines, in the source face. What you see is what lands in the file.",
           "prefix": true,
           "x": 97.6,
-          "y": 54.6
+          "y": 60.2
         },
         {
           "target": "Save as template",
           "label": "Save as a template",
           "text": "Keep this entry's shape, without its date, to start from next time.",
           "x": 41.4,
-          "y": 66.4
+          "y": 71.8
         },
         {
           "target": "Save entry",
@@ -232,7 +225,7 @@
           "y": 82.6
         }
       ],
-      "notes_image": "027213279a302a5b537c671a45b5d953bc411eae355487bfc4030c538c7e7bf8"
+      "notes_image": "d1416921817839b8e78193747255c4b74ee0bc01869d69dd96d2c58933d6914a"
     },
     {
       "id": "balances",
@@ -359,7 +352,7 @@
       "caption": "Backup and mirror, your own Fava server, reports on your Wi-Fi, and plugins.",
       "overview": "The second part of More: keeping the ledger safe, reaching it from elsewhere, and adding to it.",
       "notes": [],
-      "notes_image": "3f35634e701cc54c9fec8e0954e6c580df99a2ea95cc90548747a1fc38e439b5"
+      "notes_image": "9ca847157b016227062a418af8a6fcaa90f07a65cd01a3c6bb74674474a5f048"
     },
     {
       "id": "more_app",
@@ -368,7 +361,7 @@
       "caption": "Scripts, the guide, the tour, appearance and the recorded log.",
       "overview": "The third part of More: scripts, and the app itself.",
       "notes": [],
-      "notes_image": "8783d34871582b5fa51982e27a2ab6097a4456d995d7a5e9f14b4ebfa54db561"
+      "notes_image": "b2f5560aae4eaddba8641e9352543a3ddbff203b0ebfa16e5ff6a00bc2942742"
     },
     {
       "id": "more_last",
@@ -381,9 +374,9 @@
     }
   ],
   "capture": {
-    "on": "2026-12-24",
+    "on": "2026-12-25",
     "app": "1.1.0",
-    "commit": "6bd4840dc06fdd35db806d56fb99e7d1faecc656",
+    "commit": "9c5c2a130f2f5b0b11f72aebe7683423cec94133",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",
