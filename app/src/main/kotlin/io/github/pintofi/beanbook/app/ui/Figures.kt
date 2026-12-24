@@ -6,7 +6,6 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -161,7 +160,7 @@ fun HeadlineFigure(
         if (figures.more > 0) {
             val words = if (figures.more == 1) "1 more commodity" else "${figures.more} more commodities"
             if (onMore != null) {
-                OutlinedButton(
+                TonalButton(
                     onClick = onMore,
                     modifier = Modifier.semantics { contentDescription = "$words. Open Balances to see them all" },
                     shapes = ButtonDefaults.shapes(),

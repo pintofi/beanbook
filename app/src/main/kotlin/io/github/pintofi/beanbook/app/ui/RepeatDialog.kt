@@ -19,7 +19,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +37,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.reminders.ReminderNotice
 import io.github.pintofi.beanbook.app.reminders.ReminderWorker
 import io.github.pintofi.beanbook.core.domain.ReminderWindow
@@ -179,7 +179,7 @@ internal fun RepeatDialog(
         FolioNote(stringResource(R.string.reminder_nothing_saved))
         if (notificationsOff) {
             MessageBox(stringResource(R.string.reminder_notifications_off), kind = NoticeKind.INFO)
-            OutlinedButton(onClick = {
+            TonalButton(onClick = {
                 val open = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                 runCatching { context.startActivity(open) }
@@ -194,12 +194,12 @@ internal fun RepeatDialog(
             val from = hourText(window.start)
             val until = hourText(window.end)
             FolioNote(stringResource(R.string.reminder_hours_note, from, until))
-            OutlinedButton(onClick = { changingHours = true }, shapes = ButtonDefaults.shapes()) {
+            TonalButton(onClick = { changingHours = true }, shapes = ButtonDefaults.shapes()) {
                 Text(stringResource(R.string.reminder_hours_change))
             }
         }
         if (existing != null) {
-            OutlinedButton(
+            TonalButton(
                 onClick = { onSave(null) },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.reminder_stop)) }
@@ -238,6 +238,7 @@ internal fun ReminderHoursDialog(
     var end by rememberSaveable { mutableIntStateOf(window.end) }
     val chosen = ReminderWindow.of(start, end)
     AlertDialog(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.reminder_hours_title)) },
         text = {
@@ -272,7 +273,7 @@ internal fun ReminderHoursDialog(
                 Text(stringResource(R.string.reminder_hours_save))
             }
         },
-        dismissButton = { OutlinedButton(
+        dismissButton = { TonalButton(
             onClick = onDismiss,
             shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.cancel)) } },

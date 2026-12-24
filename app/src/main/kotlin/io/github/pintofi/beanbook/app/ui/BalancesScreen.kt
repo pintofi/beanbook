@@ -1,7 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.R
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,14 +15,15 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,11 +38,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -91,20 +94,11 @@ fun BalancesScreen(
         // stays on the page -- it is the one typed while reading -- and the period and the tags
         // move behind one button that says how many are on.
         val extra = activeFilterCount()
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = Measure.gutter, vertical = Measure.snug),
-            horizontalArrangement = Arrangement.spacedBy(Measure.snug),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            AccountSearch(snapshot, basis)
-            FiltersButton(
-                active = extra,
-                onClick = { filtering = true },
-                modifier = Modifier.weight(1f),
-            )
-        }
+        SearchRow(
+            active = extra,
+            onFilters = { filtering = true },
+            modifier = Modifier.padding(horizontal = Measure.gutter, vertical = Measure.snug),
+        ) { place -> AccountSearch(snapshot, basis, place) }
         LedgerFilterBar()
         BasisChoice(describe = { "Show balances ${it.label}" })
 
@@ -143,86 +137,90 @@ fun BalancesScreen(
         // Room at the end for the floating action button, which draws over the list rather
         // than beside it. Without this the last row's figures sit under the FAB — the cost a
         // FAB always carries, and one the surfaces it appears on have to pay.
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().readableMeasure(),
-            contentPadding = PaddingValues(bottom = Measure.actionClearance),
-        ) {
-            if (snapshot.hasErrors) {
-                item { ErrorBanner(snapshot.errors) }
-            }
-            if (shared.filter.view.isActive || shared.filter.query.isNotBlank()) {
-                item(key = "tagNotice") {
-                    Text(
-                        text = if (shared.filter.query.isNotBlank()) {
-                            "Totals of the entries the search keeps, at cost."
-                        } else {
-                            "Worked out by Fava for the period and filters above, valued at the end of the period."
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = Measure.gutter, vertical = Measure.snug),
-                    )
+        // A ledger's table: account names and figures that read left to right in every language.
+        // Mirrored, the figures no longer lined up and the branch rule ran into them.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().readableMeasure(),
+                contentPadding = PaddingValues(bottom = Measure.actionClearance),
+            ) {
+                if (snapshot.hasErrors) {
+                    item { ErrorBanner(snapshot.errors) }
                 }
-            }
-            roots.forEach { root ->
-                val accounts = source
-                    .filter { it.name == root || it.name.startsWith("$root:") }
-                    .filter { needle.isEmpty() || it.name.contains(needle, ignoreCase = true) }
-                if (accounts.isEmpty()) return@forEach
-
-                val tree = AccountTree.of(accounts, root)
-                // A filter is a search, and a search that hides its own results behind a
-                // fold has not answered anything: while one is typed every branch is open.
-                val open = needle.isNotEmpty() || shared.filter.isActive
-                val rows = mutableListOf<AccountNode>()
-                fun collect(nodes: List<AccountNode>) {
-                    nodes.forEach { node ->
-                        rows += node
-                        if (open || node.name in expanded) collect(node.children)
+                if (shared.filter.view.isActive || shared.filter.query.isNotBlank()) {
+                    item(key = "tagNotice") {
+                        Text(
+                            text = if (shared.filter.query.isNotBlank()) {
+                                "Totals of the entries the search keeps, at cost."
+                            } else {
+                                "Worked out by Fava for the period and filters above, valued at the end of the period."
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = Measure.gutter, vertical = Measure.snug),
+                        )
                     }
                 }
-                collect(tree)
-                // What each row is a part of: its parent's branch, or the whole tree for a first level.
-                val byName = rows.associateBy { it.name }
-                val rootTotals = LedgerSummary.sumByCurrency(accounts.flatMap { basis.of(it) })
+                roots.forEach { root ->
+                    val accounts = source
+                        .filter { it.name == root || it.name.startsWith("$root:") }
+                        .filter { needle.isEmpty() || it.name.contains(needle, ignoreCase = true) }
+                    if (accounts.isEmpty()) return@forEach
 
-                item(key = "header-$root") {
-                    // The header totals the accounts *shown*, not the whole root: a total
-                    // that ignored the filter would be a different number from the rows
-                    // under it, which reads as an arithmetic error.
-                    RootHeader(
-                        root = root,
-                        totals = if (needle.isEmpty() && shared.filter.query.isBlank()) {
-                            snapshot.totalFor(root, basis::of)
-                        } else {
-                            LedgerSummary.sumByCurrency(accounts.flatMap { basis.of(it) })
-                        },
-                        expanded = open || root in expanded,
-                        onToggle = { if (root in expanded) expanded.remove(root) else expanded.add(root) },
-                        format = snapshot.format,
-                        operating = snapshot.operatingCurrencies,
-                    )
-                }
-                if (open || root in expanded) {
-                    items(rows, key = { it.name }) { node ->
-                        AccountRow(
-                            // No placement animation: opening a branch slid the rows
-                            // below it down while the new rows appeared at once in the space
-                            // they were still leaving, so the two overlapped mid-move.
-                            node = node,
-                            basis = basis,
-                            expanded = open || node.name in expanded,
-                            onToggle = {
-                                if (node.name in expanded) {
-                                    expanded.remove(node.name)
-                                } else {
-                                    expanded.add(node.name)
-                                }
+                    val tree = AccountTree.of(accounts, root)
+                    // A filter is a search, and a search that hides its own results behind a
+                    // fold has not answered anything: while one is typed every branch is open.
+                    val open = needle.isNotEmpty() || shared.filter.isActive
+                    val rows = mutableListOf<AccountNode>()
+                    fun collect(nodes: List<AccountNode>) {
+                        nodes.forEach { node ->
+                            rows += node
+                            if (open || node.name in expanded) collect(node.children)
+                        }
+                    }
+                    collect(tree)
+                    // What each row is a part of: its parent's branch, or the whole tree for a first level.
+                    val byName = rows.associateBy { it.name }
+                    val rootTotals = LedgerSummary.sumByCurrency(accounts.flatMap { basis.of(it) })
+
+                    item(key = "header-$root") {
+                        // The header totals the accounts *shown*, not the whole root: a total
+                        // that ignored the filter would be a different number from the rows
+                        // under it, which reads as an arithmetic error.
+                        RootHeader(
+                            root = root,
+                            totals = if (needle.isEmpty() && shared.filter.query.isBlank()) {
+                                snapshot.totalFor(root, basis::of)
+                            } else {
+                                LedgerSummary.sumByCurrency(accounts.flatMap { basis.of(it) })
                             },
+                            expanded = open || root in expanded,
+                            onToggle = { if (root in expanded) expanded.remove(root) else expanded.add(root) },
                             format = snapshot.format,
                             operating = snapshot.operatingCurrencies,
-                            parent = byName[node.name.substringBeforeLast(':')]?.subtotal(basis::of) ?: rootTotals,
                         )
+                    }
+                    if (open || root in expanded) {
+                        items(rows, key = { it.name }) { node ->
+                            AccountRow(
+                                // No placement animation: opening a branch slid the rows
+                                // below it down while the new rows appeared at once in the space
+                                // they were still leaving, so the two overlapped mid-move.
+                                node = node,
+                                basis = basis,
+                                expanded = open || node.name in expanded,
+                                onToggle = {
+                                    if (node.name in expanded) {
+                                        expanded.remove(node.name)
+                                    } else {
+                                        expanded.add(node.name)
+                                    }
+                                },
+                                format = snapshot.format,
+                                operating = snapshot.operatingCurrencies,
+                                parent = byName[node.name.substringBeforeLast(':')]?.subtotal(basis::of) ?: rootTotals,
+                            )
+                        }
                     }
                 }
             }
@@ -231,12 +229,13 @@ fun BalancesScreen(
 }
 
 /**
- * Balances' search, the same icon as Home's: each account whose name holds the words, with the figure its row
+ * Balances' search, the same pill as Home's: each account whose name holds the words, with the figure its row
  * in the tree shows. It only looks; the tree underneath and the shared filter are left as they were.
  */
 @Composable
-private fun AccountSearch(snapshot: LedgerSnapshot, basis: Valuation) {
-    SearchIcon(
+private fun AccountSearch(snapshot: LedgerSnapshot, basis: Valuation, modifier: Modifier) {
+    SearchPill(
+        modifier = modifier,
         describe = stringResource(R.string.search_accounts),
         placeholder = stringResource(R.string.search_accounts),
     ) { query, _ ->
@@ -247,14 +246,10 @@ private fun AccountSearch(snapshot: LedgerSnapshot, basis: Valuation) {
         }
         val found = remember(nodes, query) { nodes.filter { it.name.contains(query.trim(), ignoreCase = true) } }
         if (found.isEmpty()) {
-            Text(
-                stringResource(R.string.no_account_matches),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(Measure.gutter),
-            )
+            NoMatch(stringResource(R.string.no_account_matches))
         }
-        LazyColumn(Modifier.fillMaxWidth()) {
-            items(found, key = { it.name }) { node ->
+        SearchResults {
+            itemsIndexed(found, key = { _, node -> node.name }) { index, node ->
                 val figures = io.github.pintofi.beanbook.core.domain.HeadlineFigures.of(
                     node.subtotal(basis::of).map { snapshot.format.signed(it, node.name) },
                     snapshot.operatingCurrencies,
@@ -267,8 +262,9 @@ private fun AccountSearch(snapshot: LedgerSnapshot, basis: Valuation) {
                 LabelAndFigures(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .resultRow(index, found.size)
                         .heightIn(min = 48.dp)
-                        .padding(horizontal = Measure.gutter, vertical = Measure.snug)
+                        .padding(horizontal = Measure.snug, vertical = Measure.snug)
                         .semantics(mergeDescendants = true) {},
                     label = {
                         // Read out as written, without the break points the drawn name carries.
@@ -280,7 +276,6 @@ private fun AccountSearch(snapshot: LedgerSnapshot, basis: Valuation) {
                     },
                     figures = { FigureColumn(figures = figures, format = snapshot.format, style = LedgerType.row) },
                 )
-                LedgerHairline()
             }
         }
     }

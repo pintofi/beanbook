@@ -9,24 +9,23 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Row
-import androidx.compose.ui.Alignment
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.FolioBody
@@ -36,6 +35,8 @@ import io.github.pintofi.beanbook.app.ui.FolioNote
 import io.github.pintofi.beanbook.app.ui.FolioSwitchRow
 import io.github.pintofi.beanbook.app.ui.MessageBox
 import io.github.pintofi.beanbook.app.ui.NoticeKind
+import io.github.pintofi.beanbook.app.ui.TonalButton
+import io.github.pintofi.beanbook.app.ui.OutlinedTextField
 import io.github.pintofi.beanbook.core.domain.SmsSenderRules
 import io.github.pintofi.beanbook.core.domain.SmsSenders
 
@@ -108,7 +109,7 @@ internal fun TextSendersSection() {
             item {
                 FolioBody {
                     MessageBox(stringResource(R.string.texts_refused), kind = NoticeKind.ERROR)
-                    OutlinedButton(onClick = { openAppInfo(context) }) {
+                    TonalButton(onClick = { openAppInfo(context) }) {
                         Text(stringResource(R.string.capture_app_info))
                     }
                 }
@@ -120,7 +121,7 @@ internal fun TextSendersSection() {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(sender, modifier = Modifier.weight(1f))
                         val remove = stringResource(R.string.texts_sender_remove, sender)
-                        OutlinedButton(
+                        TonalButton(
                             onClick = { change(rules.copy(senders = rules.senders - sender)) },
                             modifier = Modifier.semantics { contentDescription = remove },
                         ) { Text(stringResource(R.string.share_rule_delete)) }
@@ -134,6 +135,7 @@ internal fun TextSendersSection() {
                     value = typed,
                     onValueChange = { typed = it; invalid = false },
                     label = { Text(stringResource(R.string.texts_sender_label)) },
+                    placeholder = { Text(stringResource(R.string.texts_sender_hint)) },
                     isError = invalid,
                     supportingText = if (invalid) {
                         { Text(stringResource(R.string.texts_sender_invalid)) }
@@ -143,8 +145,9 @@ internal fun TextSendersSection() {
                         null
                     },
                     singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                OutlinedButton(
+                TonalButton(
                     enabled = rules.senders.size < SmsSenderRules.MAX_SENDERS,
                     onClick = {
                         val name = SmsSenderRules.clean(typed)

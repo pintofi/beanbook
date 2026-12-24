@@ -117,6 +117,9 @@ class BeancountApplication : Application() {
 
     val drafts: DraftStore by lazy { DraftStore(workspace) }
 
+    /** Set by the activity, to drop the message a save, delete or filing left with it. */
+    var dropActivityMessage: () -> Unit = {}
+
     val editorController: EditorController by lazy {
         EditorController(
             workspace, writer, drafts, appScope,
@@ -463,6 +466,17 @@ class BeancountApplication : Application() {
         filesDir.resolve("entitlement").deleteRecursively()
         filesDir.resolve("state/welcomed").delete()
         ProcessLifecycleOwner.get().lifecycle.addObserver(engineManager)
+        var stoppedAt: Long? = null
+        ProcessLifecycleOwner.get().lifecycle.addObserver(
+            androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                    stoppedAt = android.os.SystemClock.elapsedRealtime()
+                } else if (event == androidx.lifecycle.Lifecycle.Event.ON_START) {
+                    val away = stoppedAt?.let { android.os.SystemClock.elapsedRealtime() - it }
+                    if (away != null && away >= VISIT_AWAY_MS) endAllVisits()
+                }
+            },
+        )
         NewEntryShortcut.install(this)
         // A saved interval is scheduled again after an app update; off, or the Play edition, cancels it.
         runCatching { io.github.pintofi.beanbook.app.plugins.UpdateWorker.apply(this, updateSettings) }

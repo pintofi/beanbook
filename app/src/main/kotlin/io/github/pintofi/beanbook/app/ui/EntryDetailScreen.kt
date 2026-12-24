@@ -18,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -204,7 +203,7 @@ fun EntryDetailScreen(
                             modifier = Modifier.weight(1f),
                         )
                         if (fileForDocument != null) {
-                            OutlinedButton(
+                            TonalButton(
                                 onClick = { viewing = path },
                                 modifier = Modifier.semantics {
                                     contentDescription = "View ${path.substringAfterLast('/')}"
@@ -213,7 +212,7 @@ fun EntryDetailScreen(
                             ) { Text(stringResource(R.string.view)) }
                         }
                         if (onOpenDocument != null) {
-                            OutlinedButton(
+                            TonalButton(
                                 onClick = { onOpenDocument(path) },
                                 modifier = Modifier.semantics {
                                     contentDescription = "Share ${path.substringAfterLast('/')}"
@@ -272,12 +271,9 @@ fun EntryDetailScreen(
                             containerColor = MaterialTheme.colorScheme.error,
                             contentColor = MaterialTheme.colorScheme.onError,
                         ),
-                        modifier = Modifier.semantics {
-                            contentDescription = "Delete this transaction"
-                        },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.delete_it)) }
-                    OutlinedButton(
+                    TonalButton(
                         onClick = { confirmingDelete = false },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.keep_it)) }
@@ -315,13 +311,12 @@ fun EntryDetailScreen(
 
 private const val TOOLBAR_MAX_FONT_SCALE = 1.3f
 
-/** Clone and Edit by name, Delete behind a menu so it is never one stray tap away, and Close. */
+/** Clone, Edit and Delete by name, and Close. */
 @Composable
 private fun EntryActions(onClone: () -> Unit, onEdit: (() -> Unit)?, onDelete: (() -> Unit)?, onClose: () -> Unit) {
     val clone = stringResource(R.string.clone_describe)
     val edit = stringResource(R.string.edit_describe)
     val delete = stringResource(R.string.delete_describe)
-    val more = stringResource(R.string.more_entry_actions)
     val close = stringResource(R.string.close)
     Button(
         onClick = onClone,
@@ -329,14 +324,23 @@ private fun EntryActions(onClone: () -> Unit, onEdit: (() -> Unit)?, onDelete: (
         shapes = ButtonDefaults.shapes(),
     ) { Text(stringResource(R.string.clone)) }
     if (onEdit != null) {
-        OutlinedButton(
+        TonalButton(
             onClick = onEdit,
             modifier = Modifier.semantics { contentDescription = edit },
             shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.edit)) }
     }
     if (onDelete != null) {
-        OverflowMenu(more, listOf(MenuAction(stringResource(R.string.delete), delete, removes = true) { onDelete() }))
+        // Coloured as the destructive one; a confirmation stands between this and the file.
+        TonalButton(
+            onClick = onDelete,
+            modifier = Modifier.semantics { contentDescription = delete },
+            shapes = ButtonDefaults.shapes(),
+            colors = ButtonDefaults.filledTonalButtonColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer,
+                contentColor = MaterialTheme.colorScheme.onErrorContainer,
+            ),
+        ) { Text(stringResource(R.string.delete)) }
     }
     IconButton(
         onClick = onClose,

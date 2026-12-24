@@ -39,8 +39,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SplitButtonDefaults
 import androidx.compose.material3.SplitButtonLayout
 import androidx.compose.material3.Text
@@ -63,6 +61,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.data.DocumentStore
@@ -185,7 +184,6 @@ fun DocumentsScreen(
             onSelect = { showMode(it) },
             label = { it.label },
             // Two choices with the colour to tell them apart; a tick would break "Organize" at large text.
-            showCheck = false,
         )
 
         if (shownMode == DocumentsMode.ADD) {
@@ -204,7 +202,7 @@ fun DocumentsScreen(
             }
             // In the open here, not in a menu: without the camera this is the only way in.
             val attach = stringResource(R.string.attach_file_from_phone)
-            OutlinedButton(
+            TonalButton(
                 onClick = attachFile,
                 modifier = Modifier.semantics { contentDescription = attach },
                 shapes = ButtonDefaults.shapes(),
@@ -242,13 +240,13 @@ fun DocumentsScreen(
                 )
                 if (pictures.getOrNull(index) == true) {
                     val tidy = stringResource(R.string.tidy_file_description, name)
-                    OutlinedButton(
+                    TonalButton(
                         onClick = { capture.onTidyFile(index) { openLastPage = true } },
                         modifier = Modifier.semantics { contentDescription = tidy },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.tidy_as_a_scan)) }
                 }
-                OutlinedButton(
+                TonalButton(
                     onClick = { capture.onRemoveFile(index) },
                     modifier = Modifier.semantics { contentDescription = "Remove the attached file $name" },
                     shapes = ButtonDefaults.shapes(),
@@ -291,6 +289,7 @@ fun DocumentsScreen(
                 label = stringResource(R.string.file_under_account),
                 suggestions = vocabulary.accounts,
                 modifier = Modifier.fillMaxWidth(),
+                placeholder = stringResource(R.string.hint_account),
             )
             accountProblem(account, vocabulary.accounts)?.let { Text(it, color = MaterialTheme.colorScheme.error) }
 
@@ -317,7 +316,7 @@ fun DocumentsScreen(
                 shapes = ButtonDefaults.shapes(),
             ) { Text(if (capture.pages.isEmpty) "File under this account" else "Save as PDF and file") }
 
-            OutlinedButton(onClick = onDiscard, shapes = ButtonDefaults.shapes()) {
+            TonalButton(onClick = onDiscard, shapes = ButtonDefaults.shapes()) {
                 Text(if (attachedFiles.isEmpty()) "Discard these pages" else "Discard")
             }
         }
@@ -482,7 +481,8 @@ fun DocumentsScreen(
             ) {
                 androidx.compose.material3.Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = androidx.compose.ui.graphics.Color.Black,
+                    // Clear, so that Back drawing the crop away shows this page; the crop paints its own black.
+                    color = androidx.compose.ui.graphics.Color.Transparent,
                 ) {
                     CropPageScreen(
                         file = capture.fileFor(page.source),
@@ -509,6 +509,7 @@ fun DocumentsScreen(
         // slip of the finger cannot file it under an empty account.
         var target by remember(row) { mutableStateOf(row.account.orEmpty()) }
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { refiling = null },
             title = {
                 Text(
@@ -524,6 +525,7 @@ fun DocumentsScreen(
                         label = stringResource(R.string.file_under_account),
                         suggestions = vocabulary.accounts,
                         modifier = Modifier.fillMaxWidth(),
+                        placeholder = stringResource(R.string.hint_account),
                     )
                     accountProblem(target, vocabulary.accounts)
                         ?.let { Text(it, color = MaterialTheme.colorScheme.error) }
@@ -540,9 +542,10 @@ fun DocumentsScreen(
                     // An account it is not would be written, fail the re-parse and roll back.
                     // Refusing it here says so before the user waits for that.
                     enabled = BeancountText.ACCOUNT.matches(target.trim()),
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(if (row.linked) "Refile" else "File") }
             },
-            dismissButton = { OutlinedButton(
+            dismissButton = { TonalButton(
                 onClick = { refiling = null },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.cancel)) } },
@@ -552,6 +555,7 @@ fun DocumentsScreen(
     pendingRemoval?.let { (row, removal) ->
         val path = row.path
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { pendingRemoval = null },
             title = {
                 Text(
@@ -584,6 +588,7 @@ fun DocumentsScreen(
                         }
                         pendingRemoval = null
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(
                         when (removal) {
@@ -594,7 +599,7 @@ fun DocumentsScreen(
                 }
             },
             dismissButton = {
-                OutlinedButton(
+                TonalButton(
                     onClick = { pendingRemoval = null },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.cancel)) }
@@ -625,15 +630,18 @@ private fun ScanSplitButton(label: String, onScan: () -> Unit, onAttachFile: () 
                     onCheckedChange = { choosing = it },
                     modifier = Modifier.heightIn(min = 52.dp).semantics { contentDescription = more },
                 ) { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) }
-                DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.attach_a_file)) },
-                        onClick = {
-                            choosing = false
-                            onAttachFile()
-                        },
-                        modifier = Modifier.semantics { contentDescription = attach },
-                    )
+                DropdownMenuPopup(expanded = choosing, onDismissRequest = { choosing = false }) {
+                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.attach_a_file)) },
+                            onClick = {
+                                choosing = false
+                                onAttachFile()
+                            },
+                            shape = MenuDefaults.standaloneItemShape,
+                            modifier = Modifier.semantics { contentDescription = attach },
+                        )
+                    }
                 }
             }
         },
@@ -776,6 +784,7 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
                     androidx.compose.material3.IconButton(
                         onClick = { pendingForever = entry },
                         modifier = Modifier.semantics { contentDescription = "Delete $name for good" },
+                        shapes = IconButtonDefaults.shapes(),
                     ) {
                         Icon(
                             Icons.Outlined.Delete,
@@ -799,6 +808,7 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
 
     pendingForever?.let { item ->
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { pendingForever = null },
             title = { Text(stringResource(R.string.delete_this_document_for_good)) },
             text = { Text("${item.trashed.relativePath} will be deleted and cannot be brought back.") },
@@ -810,7 +820,7 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
                     Text(stringResource(R.string.delete_for_good))
                 }
             },
-            dismissButton = { OutlinedButton(
+            dismissButton = { TonalButton(
                 onClick = { pendingForever = null },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(
@@ -820,6 +830,7 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
     }
     if (confirmEmpty) {
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { confirmEmpty = false },
             title = { Text(stringResource(R.string.empty_the_trash_2)) },
             text = {
@@ -830,7 +841,7 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
                     stringResource(R.string.empty_the_trash),
                 ) }
             },
-            dismissButton = { OutlinedButton(
+            dismissButton = { TonalButton(
                 onClick = { confirmEmpty = false },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(

@@ -9,10 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- An open entry has a Delete button beside Clone and Edit, in place of the menu. ([#727])
+- The setup language field has a help button that lists the codes, and field examples are plainer. ([#727])
+- Text fields, buttons, chips and progress bars have the Material 3 Expressive look, with fewer tick marks. ([#727])
+- The Back gesture shows the previous page under your finger as you pull. ([#727])
+- An open file and a finished message no longer wait for you after you leave the page. ([#727])
+- A second long press in the Journal selects the range of entries. ([#727])
+- The opening screen and widget setup follow the app's theme, and widgets show Market value in full. ([#727])
+- On wide screens Reports uses the full width, without the separate report list. ([#727])
 - Saving on a large ledger is faster: the save check, the reload and Reports share one parse. ([#722])
 - The download is about 1 MB smaller: files the app never opens are left out. ([#715])
 - Wide screens show More beside the open page, Balances has its own search, and menus, breadcrumbs and Appearance are tidier. ([#711])
-- New entry starts with a large amount field, with rarer extras under More details; reminders, share rules and account details open as sheets. ([#711])
+- New entry keeps rarer extras under More details; reminders, share rules and account details open as sheets. ([#711])
 - The Journal's search row tucks away as you scroll, and an empty search offers a button to undo it. ([#711])
 - Wide screens get a labelled side rail and show a Journal entry beside the list; Back previews where Android supports it. ([#711])
 - Documents and the scanner: Attach a file is in the Scan button's menu, each document has its own menu, and the scanner has one toolbar. ([#710])
@@ -43,6 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Opening a file no longer leaves a false unsaved draft, and typing during a save is kept. ([#727])
+- Right-to-left layouts align amounts in Balances and the Journal. ([#727])
 - The file editor completes after an account name with non-English letters. ([#725])
 - A Mirror sync no longer overwrites or removes a file changed in your folder while it runs. ([#723])
 - On a right-to-left device, amounts and section rules are drawn in the right place. ([#721])
@@ -717,3 +727,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#722]: https://github.com/pintofi/beanbook/issues/722
 [#723]: https://github.com/pintofi/beanbook/issues/723
 [#725]: https://github.com/pintofi/beanbook/issues/725
+[#727]: https://github.com/pintofi/beanbook/issues/727

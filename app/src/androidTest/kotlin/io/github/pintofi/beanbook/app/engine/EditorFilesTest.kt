@@ -35,7 +35,9 @@ class EditorFilesTest {
     @Before fun setUp() {
         controller.close(id)
         controller.clearProblem()
+        app.undo.dismiss() // an offer left by an earlier test would be undone in its place
         io.github.pintofi.beanbook.core.data.FileTrash(app.workspace).empty(id)
+        runBlocking { app.drafts.clear(id, "files/beangrow.pbtxt") }
         projectDir.deleteRecursively()
         app.workspace.createProject(id, title = "Editor files test")
         put("files/beangrow.pbtxt", "group { name: \"x\" }\n")
@@ -329,6 +331,84 @@ class EditorFilesTest {
 
         val state = withTimeout(20_000) { controller.state.first { it != EditorState.Idle } }
         assertEquals(DetailsReason.GONE, (state as EditorState.Details).reason)
+    }
+
+    private suspend fun editing(path: String) = stateOf(path) as EditorState.Editing
+
+    private suspend fun settled() = withTimeout(20_000) {
+        controller.message.first { it != null && !it.endsWith("…") }
+    }
+
+    @Test fun closingAFileNothingWasTypedIntoLeavesNoDraft() = runBlocking {
+        val open = editing("files/beangrow.pbtxt")
+
+        controller.updateText(id, open.text)
+        controller.close(id)
+        delay(1_000)
+
+        assertNull(app.drafts.load(id, "files/beangrow.pbtxt"))
+    }
+
+    @Test fun closingAnEditedFileKeepsItsTypingAndLosesItsMessage() = runBlocking {
+        val open = editing("files/beangrow.pbtxt")
+        controller.updateText(id, open.text + "typed")
+        controller.save(id) {}
+        assertEquals("Saved.", settled())
+        controller.updateText(id, open.text + "typed more")
+
+        controller.close(id)
+        delay(1_000)
+
+        assertNull(controller.message.value)
+        assertEquals(open.text + "typed more", app.drafts.load(id, "files/beangrow.pbtxt")?.text)
+    }
+
+    @Test fun aFileShownAsDetailsClosesWithoutBeingNamed() = runBlocking {
+        stateOf("files/scan.pdf")
+
+        controller.close()
+
+        assertEquals(EditorState.Idle, controller.state.value)
+    }
+
+    @Test fun aDraftNothingWasTypedIntoIsDroppedEvenAfterTheFileChanged() = runBlocking {
+        val file = File(projectDir, "files/beangrow.pbtxt")
+        app.drafts.save(id, "files/beangrow.pbtxt", file.readText(), BackupArchive.sha256(file))
+        file.appendText("changed elsewhere\n")
+
+        val state = editing("files/beangrow.pbtxt")
+
+        assertFalse(state.restoredDraft)
+        assertEquals(file.readText(), state.text)
+        assertNull(app.drafts.load(id, "files/beangrow.pbtxt"))
+    }
+
+    @Test fun typingPutBackWhileASaveRunsIsNotLost() = runBlocking {
+        val state = editing("files/beangrow.pbtxt")
+        val file = File(projectDir, "files/beangrow.pbtxt")
+        controller.updateText(id, state.text + "added\n")
+
+        controller.save(id) {}
+        until("saving") { controller.message.value != null }
+        controller.updateText(id, state.text)
+        controller.close()
+
+        until("written back as the draft") { app.drafts.load(id, "files/beangrow.pbtxt")?.text == state.text }
+        assertTrue(file.readText().endsWith("added\n"))
+    }
+
+    @Test fun aSaveThatFinishesAfterItsFileWasClosedDoesNotOpenItAgain() = runBlocking {
+        val open = editing("files/beangrow.pbtxt")
+        controller.updateText(id, open.text + "typed")
+
+        controller.save(id) {}
+        controller.close(id)
+        settled()
+
+        assertEquals(EditorState.Idle, controller.state.value)
+        assertEquals(open.text + "typed", File(projectDir, "files/beangrow.pbtxt").readText())
+        delay(1_000)
+        assertNull("the text is saved, so there is nothing to restore", app.drafts.load(id, "files/beangrow.pbtxt"))
     }
 
     @Test fun savingAConfigFileWritesItsExactBytesThroughTheWriterAndUndoCanTakeItBack() = runBlocking {

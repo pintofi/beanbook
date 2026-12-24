@@ -1,17 +1,15 @@
 package io.github.pintofi.beanbook.app.ui
 
 import android.os.Build
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,15 +70,14 @@ fun AddressHero(address: String, content: @Composable ColumnScope.() -> Unit = {
             Text(address, style = LedgerType.figure.copy(textAlign = TextAlign.Start))
         }
         content()
-        OutlinedButton(
+        // Filled: a tonal button is nearly the colour of the card it stands on.
+        Button(
             onClick = {
                 clipboard.setText(AnnotatedString(address))
                 // Android 13 and later says so itself.
                 copied = Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2
             },
             shapes = ButtonDefaults.shapes(),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalContentColor.current),
-            border = BorderStroke(Measure.hairline, LocalContentColor.current),
         ) { Text(stringResource(if (copied) R.string.address_copied else R.string.copy_address)) }
     }
 }

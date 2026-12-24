@@ -14,9 +14,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +30,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.onboarding.Hint
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
@@ -253,6 +253,7 @@ fun AccountsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .semantics { contentDescription = "Currencies the account allows" },
+                    placeholder = { Text(stringResource(R.string.hint_currencies)) },
                 )
                 badCurrency?.let { Hint("\"$it\" is not a currency name. Use capital letters, like USD.") }
                 DetailsFields(editDetails) { editDetails = it }
@@ -264,6 +265,7 @@ fun AccountsScreen(
         val closeDraft = DirectiveDraft.Close(closeDate.trim(), name)
         val closeProblems = closeDraft.validate()
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { closing = null },
             title = { Text("Close $name?") },
             text = {
@@ -285,9 +287,10 @@ fun AccountsScreen(
                         closing = null
                     },
                     enabled = closeProblems.isEmpty(),
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.close_it)) }
             },
-            dismissButton = { OutlinedButton(onClick = { closing = null }, shapes = ButtonDefaults.shapes()) { Text(
+            dismissButton = { TonalButton(onClick = { closing = null }, shapes = ButtonDefaults.shapes()) { Text(
                 stringResource(R.string.keep_it_open),
             ) } },
         )
@@ -308,6 +311,7 @@ private fun AccountSearchField(query: String, onChange: (String) -> Unit) {
                 androidx.compose.material3.IconButton(
                     onClick = { onChange("") },
                     modifier = Modifier.semantics { contentDescription = "Clear the account search" },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     androidx.compose.material3.Icon(Icons.Filled.Close, null)
                 }
@@ -341,7 +345,7 @@ private fun AccountRow(
         describe = if (onEdit != null) "${account.name}. Edit its details" else null,
     ) {
         if (canClose && empty && account.opened != null) {
-            OutlinedButton(
+            TonalButton(
                 onClick = onClose,
                 modifier = Modifier.semantics { contentDescription = "Close the account ${account.name}" },
                 shapes = ButtonDefaults.shapes(),
@@ -365,6 +369,12 @@ private fun OpenAccountForm(
     var typed by rememberSaveable { mutableStateOf("") }
     var currencies by rememberSaveable { mutableStateOf("") }
     var date by rememberSaveable { mutableStateOf(today.toString()) }
+    // A form kept over midnight moves to the new day, unless the date was changed by hand.
+    var defaulted by rememberSaveable { mutableStateOf(today.toString()) }
+    androidx.compose.runtime.LaunchedEffect(today) {
+        if (date == defaulted) date = today.toString()
+        defaulted = today.toString()
+    }
     // Key and value pairs, kept as one saved string so they survive rotation.
     var details by rememberSaveable { mutableStateOf("") }
     val rows = DetailRows.parse(details)
@@ -378,14 +388,13 @@ private fun OpenAccountForm(
             onOpening(false)
         }
     }
-    // Three to a row, so the names stay whole on a phone; no tick, which would take their room.
+    // Three to a row, so the names stay whole on a phone.
     names.roots.chunked(3).forEach { few ->
         ConnectedChoiceRow(
             options = few,
             selected = root,
             onSelect = { root = it },
             label = { it },
-            showCheck = false,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -398,6 +407,7 @@ private fun OpenAccountForm(
         label = { Text("Name under $root") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(R.string.hint_sub_account)) },
     )
     val full = "$root:${AccountName.normalise(typed)}"
     val problems = if (typed.isBlank()) emptyList()
@@ -409,6 +419,7 @@ private fun OpenAccountForm(
         label = { Text(stringResource(R.string.currencies_optional)) },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(R.string.hint_currencies)) },
     )
     Hint("Leave empty to accept any. Otherwise Beancount refuses other currencies in this account.")
     DateField(
@@ -478,6 +489,7 @@ private fun DetailsFields(details: String, onChange: (String) -> Unit) {
                     label = { Text(stringResource(R.string.name)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f).semantics { contentDescription = "Detail name ${index + 1}" },
+                    placeholder = { Text(stringResource(R.string.hint_detail_name)) },
                 )
                 OutlinedTextField(
                     value = value,
@@ -485,9 +497,10 @@ private fun DetailsFields(details: String, onChange: (String) -> Unit) {
                     label = { Text(stringResource(R.string.value)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f).semantics { contentDescription = "Detail value ${index + 1}" },
+                    placeholder = { Text(stringResource(R.string.hint_detail_value)) },
                 )
             }
-            OutlinedButton(
+            TonalButton(
                 onClick = { onChange(DetailRows.encode(rows.filterIndexed { i, _ -> i != index })) },
                 modifier = Modifier
                     .align(Alignment.End)
@@ -496,7 +509,7 @@ private fun DetailsFields(details: String, onChange: (String) -> Unit) {
             ) { Text(stringResource(R.string.remove)) }
         }
     }
-    OutlinedButton(
+    TonalButton(
         onClick = { onChange(DetailRows.encode(rows + ("" to ""))) },
         shapes = ButtonDefaults.shapes(),
     ) { Text(

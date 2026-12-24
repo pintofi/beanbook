@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import io.github.pintofi.beanbook.app.ledgerBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,14 +24,11 @@ import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.InputChip
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,6 +54,7 @@ import io.github.pintofi.beanbook.app.onboarding.LedgerFacts
 import io.github.pintofi.beanbook.app.onboarding.SetupDraft
 import io.github.pintofi.beanbook.app.ui.AmountField
 import io.github.pintofi.beanbook.app.ui.DateField
+import io.github.pintofi.beanbook.app.ui.FilterChip
 import io.github.pintofi.beanbook.app.ui.FolioBody
 import io.github.pintofi.beanbook.app.ui.FolioCheckRow
 import io.github.pintofi.beanbook.app.ui.FolioGroup
@@ -65,9 +64,12 @@ import io.github.pintofi.beanbook.app.ui.FolioRow
 import io.github.pintofi.beanbook.app.ui.FolioSwitchRow
 import io.github.pintofi.beanbook.app.ui.Highlight
 import io.github.pintofi.beanbook.app.ui.InBalanceStamp
+import io.github.pintofi.beanbook.app.ui.InputChip
 import io.github.pintofi.beanbook.app.ui.LedgerHairline
 import io.github.pintofi.beanbook.app.ui.LedgerReveal
 import io.github.pintofi.beanbook.app.ui.NumberField
+import io.github.pintofi.beanbook.app.ui.TonalButton
+import io.github.pintofi.beanbook.app.ui.OutlinedTextField
 import io.github.pintofi.beanbook.app.ui.PageLoadingIndicator
 import io.github.pintofi.beanbook.app.ui.RuledColumn
 import io.github.pintofi.beanbook.app.ui.SquircleCheckbox
@@ -121,12 +123,14 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
                     label = { Text(stringResource(R.string.ledger_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text(stringResource(R.string.hint_ledger_name)) },
                 )
                 SuggestingField(
                     value = draft.mainCurrency,
                     onValueChange = { v -> update { it.copy(mainCurrency = v.uppercase(Locale.ROOT)) } },
                     label = stringResource(R.string.main_currency),
                     suggestions = currencyCodes,
+                    placeholder = stringResource(R.string.hint_currency),
                 )
                 val mainBad = draft.mainCurrency.isNotBlank() && !CommodityName.isValid(draft.mainCurrency.trim())
                 Hint(
@@ -148,6 +152,7 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
                     onValueChange = { extra = it.uppercase(Locale.ROOT) },
                     label = stringResource(R.string.other_currencies),
                     suggestions = currencyCodes - draft.currencies.toSet(),
+                    placeholder = stringResource(R.string.hint_other_currencies),
                 )
                 val extraBad = extra.isNotBlank() && !CommodityName.isValid(extra.trim())
                 Hint(
@@ -158,7 +163,7 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
                     },
                     isError = extraBad,
                 )
-                OutlinedButton(
+                TonalButton(
                     onClick = {
                         val code = extra.trim()
                         if (CommodityName.isValid(code) && code !in draft.currencies) {
@@ -370,6 +375,7 @@ private fun AccountChoiceRow(choice: AccountChoice, everyAccountUsesMain: Boolea
                         }
                     },
                     modifier = Modifier.semantics { contentDescription = "Remove ${choice.name}" },
+                    shapes = IconButtonDefaults.shapes(),
                 ) {
                     androidx.compose.material3.Icon(
                         androidx.compose.material.icons.Icons.Outlined.Delete,
@@ -400,6 +406,7 @@ private fun AccountChoiceRow(choice: AccountChoice, everyAccountUsesMain: Boolea
                         .fillMaxWidth()
                         .padding(horizontal = Measure.indent)
                         .padding(bottom = Measure.gap),
+                    placeholder = { Text(stringResource(R.string.hint_currencies)) },
                 )
             }
         },
@@ -426,13 +433,14 @@ private fun AddAccount(draft: SetupDraft, update: Update) {
         label = { Text("Name under $root") },
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
+        placeholder = { Text(stringResource(R.string.hint_new_account)) },
     )
     val tidy = AccountName.normalise(typed)
     val full = "$root:$tidy"
     val problems = if (typed.isBlank()) emptyList()
     else AccountName.problems(full, existing = draft.accounts.map { it.name }).map { it.describe() }
     if (typed.isNotBlank()) Hint(problems.firstOrNull() ?: "Will be added as $full", isError = problems.isNotEmpty())
-    OutlinedButton(
+    TonalButton(
         onClick = {
             update { it.copy(accounts = it.accounts + AccountChoice(full, on = true, user = true)) }
             typed = ""
@@ -542,7 +550,7 @@ internal fun FinishPage(
     onFinish: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    androidx.activity.compose.BackHandler(onBack = onBack)
+    ledgerBack(enabled = true, preview = true, onBack = onBack)
     Column(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -570,13 +578,13 @@ internal fun FinishPage(
                     Button(onClick = onRetry, modifier = Modifier.fillMaxWidth(), shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.try_again))
                     }
-                    OutlinedButton(
+                    TonalButton(
                         onClick = onDefaults, modifier = Modifier.fillMaxWidth(),
                         shapes = ButtonDefaults.shapes(),
                     ) {
                         Text(stringResource(R.string.create_with_defaults_instead))
                     }
-                    OutlinedButton(
+                    TonalButton(
                         onClick = onBack,
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.back_to_my_answers)) }
@@ -600,7 +608,7 @@ internal fun FinishPage(
                 ) {
                     Text(if (done.imported) "Add an entry" else "Add your first entry")
                 }
-                OutlinedButton(
+                TonalButton(
                     onClick = { onFinish(done.projectId, false) }, modifier = Modifier.fillMaxWidth(),
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -770,6 +778,7 @@ private fun PrecisionRow(
             value = tolerance,
             onValueChange = onTolerance,
             label = stringResource(R.string.setup_tolerance),
+            placeholder = stringResource(R.string.hint_tolerance),
             modifier = Modifier.fillMaxWidth(),
         )
     }

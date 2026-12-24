@@ -27,7 +27,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
@@ -54,6 +53,7 @@ import io.github.pintofi.beanbook.app.ui.AppDataUi
 import io.github.pintofi.beanbook.app.ui.DocumentCaptureHandle
 import io.github.pintofi.beanbook.app.ui.EditAccountDetails
 import io.github.pintofi.beanbook.app.ui.EditableFile
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.ScannerScreen
 import io.github.pintofi.beanbook.app.ui.ScheduleEncryption
 import io.github.pintofi.beanbook.app.web.AllowlistWebViewClient
@@ -627,7 +627,12 @@ internal fun LedgerApp(
             val pages = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
             var stackBefore by remember { mutableStateOf(moreStack) }
             androidx.compose.runtime.LaunchedEffect(moreStack) {
-                (stackBefore - moreStack.toSet()).forEach { pages.removeState(pageKey(Surface.MORE, it)) }
+                (stackBefore - moreStack.toSet()).forEach {
+                    pages.removeState(pageKey(Surface.MORE, it))
+                    val app = context.applicationContext as? BeancountApplication
+                    app?.endVisit(it)
+                    if (it == MoreSection.ACCOUNTS || it == MoreSection.DIAGNOSTICS) app?.dropActivityMessage?.invoke()
+                }
                 stackBefore = moreStack
             }
             // Wide windows keep More's menu beside the page it opened. Outside the page's own transition, so
@@ -647,10 +652,23 @@ internal fun LedgerApp(
                 }
                 androidx.compose.material3.VerticalDivider()
             }
-            io.github.pintofi.beanbook.app.ui.LedgerContent(
+            // What Back would show, drawn beneath while the gesture lasts. Not when the pane would change width.
+            val behind = stack.back()?.let { previous ->
+                Triple(
+                    previous.tab,
+                    previous.isAdding,
+                    previous.overlays.filterIsInstance<Overlay.Section>().lastOrNull()?.section,
+                )
+            }?.takeIf { it != Triple(selected, adding, moreSection) }?.takeIf { (tab, isAdding, section) ->
+                menuBeside == (layout == PaneLayout.EXPANDED && tab == Surface.MORE && !isAdding &&
+                    section != MoreSection.FILES)
+            }
+            BackContent(
+                drag = backProgress,
+                back = behind?.let { Back(it) },
                 targetState = Triple(selected, adding, moreSection),
                 label = stringResource(R.string.destination),
-                modifier = Modifier.weight(SECTION_PANE).backPreview(backProgress),
+                modifier = Modifier.weight(SECTION_PANE),
                 move = { from, to -> surfaceMove(from, to) },
             ) { (shownSurface, shownAdding, shownSection) ->
             // Painted on the app's own paper. Without a background the page being left shows
@@ -787,6 +805,7 @@ internal fun LedgerApp(
 
     confirmingLeave?.let { leave ->
         androidx.compose.material3.AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { confirmingLeave = null },
             title = { Text(if (editSession != null) "Discard your changes?" else "Discard this entry?") },
             text = {
@@ -817,10 +836,11 @@ internal fun LedgerApp(
                             "Discard the entry and leave the form"
                         }
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.discard)) }
             },
             dismissButton = {
-                OutlinedButton(
+                TonalButton(
                     onClick = { confirmingLeave = null },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.keep_editing)) }

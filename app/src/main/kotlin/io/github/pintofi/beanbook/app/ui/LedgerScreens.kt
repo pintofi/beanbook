@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -28,15 +30,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -57,6 +60,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -67,8 +71,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.entryId
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
@@ -247,6 +253,19 @@ internal fun PostingLotText(
 private val GENERATED_FLAGS = setOf("P", "S", "T", "C", "M")
 
 /**
+ * [selected] with [target] and every key of [order] between it and the nearest selected one: the one above
+ * it, or the one below when nothing above is picked. A [target] outside [order] is taken alone.
+ */
+internal fun <K> selectThrough(order: List<K>, selected: Set<K>, target: K): Set<K> {
+    val at = order.indexOf(target)
+    if (at < 0) return selected + target
+    val from = (at - 1 downTo 0).firstOrNull { order[it] in selected }
+        ?: (at + 1..order.lastIndex).firstOrNull { order[it] in selected }
+        ?: at
+    return selected + order.subList(minOf(from, at), maxOf(from, at) + 1)
+}
+
+/**
  * The entries Select all may take from [shown]. Entries Beancount generated are left out: those it flags as its
  * own, and any that shares its line with another, stand for a directive that deleting them would remove.
  */
@@ -300,7 +319,7 @@ fun JournalScreen(
     val book = remember(snapshot.rates) { PriceBook(snapshot.rates) }
     val operating = snapshot.operatingCurrencies.firstOrNull()
     // One choice: errors, pending (`!`), or any other flag (anything but `*` and `!`).
-    var filter by rememberSaveable { mutableStateOf<JournalFilter?>(null) }
+    var filter by sharedFilter::chip
     // The chips are always on screen; a filter that is on with nothing to match simply shows
     // an empty list and says why, rather than hiding.
     val found = rememberSearched(snapshot.journal.size, snapshot.journal, faults, query, filter) {
@@ -382,6 +401,7 @@ fun JournalScreen(
         val chosen = snapshot.journal.filter { keyOf(it) in picked }
         val count = chosen.size
         androidx.compose.material3.AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { confirmingDelete = false },
             title = { Text(if (count == 1) "Delete 1 entry?" else "Delete $count entries?") },
             text = {
@@ -425,10 +445,11 @@ fun JournalScreen(
                     modifier = Modifier.semantics {
                         contentDescription = if (count == 1) "Delete this entry" else "Delete these $count entries"
                     },
+                    shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = {
-                OutlinedButton(
+                TonalButton(
                     onClick = { confirmingDelete = false },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.cancel)) }
@@ -521,6 +542,8 @@ fun JournalScreen(
                     modifier = Modifier
                         .fillParentMaxHeight()
                         .fillMaxWidth()
+                        // With the keyboard up there is no room for all of it: scroll, never squeeze the drawing.
+                        .verticalScroll(rememberScrollState())
                         .padding(horizontal = Measure.gutter),
                     verticalArrangement = Arrangement.Center,
                 ) {
@@ -568,7 +591,12 @@ fun JournalScreen(
                         }
                     },
                     // Opening-balance rows Fava makes up for a period are in no file, so they cannot be deleted.
-                    onLongClick = { if (entry.file != null) picked = picked + key },
+                    onLongClick = {
+                        // Entries Select all leaves out are left out of a range too.
+                        if (entry.file != null) {
+                            picked = selectThrough(selectable(snapshot.journal, found).map(::keyOf), picked, key)
+                        }
+                    },
                     selected = key in picked,
                     selecting = selecting,
                     errors = faults[JournalErrors.keyOf(entry)].orEmpty(),
@@ -603,13 +631,16 @@ fun JournalScreen(
         }
     }
     }
-    if (selecting) {
+    // Held while it leaves, so it does not say "0 selected" on its way out.
+    var shownCount by remember { mutableIntStateOf(0) }
+    if (selecting) shownCount = picked.size
+    LedgerAction(visible = selecting, modifier = Modifier.align(Alignment.BottomCenter)) {
         SelectionToolbar(
-            count = picked.size,
+            count = shownCount,
             onCancel = { picked = emptySet() },
             onSelectAll = { picked = selectable(snapshot.journal, found).mapTo(mutableSetOf(), ::keyOf) },
             onDelete = { confirmingDelete = true },
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Measure.gap),
+            modifier = Modifier.padding(bottom = Measure.gap),
         )
     }
     }
@@ -708,6 +739,7 @@ private fun JournalRow(
         errors.isNotEmpty() -> LedgerMark.ATTENTION
         else -> markForFlag(entry.flag)
     }
+    val longClickLabel = stringResource(if (selecting) R.string.journal_select_to_here else R.string.journal_select)
     val interactions = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     Row(
         modifier = modifier
@@ -724,7 +756,7 @@ private fun JournalRow(
                 role = Role.Button,
                 onClick = onClick,
                 onLongClick = onLongClick,
-                onLongClickLabel = "Select",
+                onLongClickLabel = longClickLabel,
                 interactionSource = interactions,
                 indication = androidx.compose.material3.ripple(),
             )
@@ -835,52 +867,59 @@ private fun JournalRow(
                 )
             }
             if (entry.postings.isNotEmpty()) {
-                val hairline = MaterialTheme.colorScheme.outlineVariant
-                Column(
-                    modifier = Modifier
-                        .padding(top = Measure.snug)
-                        // The postings hang off a hairline of their own, so an entry reads as
-                        // one thing with parts rather than as five loose lines.
-                        .drawBehind {
-                            drawRect(
-                                color = hairline,
-                                size = Size(width = 1.dp.toPx(), height = size.height),
-                            )
-                        }
-                        .padding(start = Measure.gap),
-                ) {
-                    entry.postings.forEach { posting ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = Measure.tight),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            // Breaks between the segments of the name, never inside a word.
-                            Text(
-                                text = breakableAccount(posting.account),
-                                style = MaterialTheme.typography.bodySmall,
-                                modifier = Modifier.weight(1f).padding(end = Measure.snug),
-                            )
-                            // In ink, like every balance: the sign says which way it went, and
-                            // colour is kept for a difference.
-                            posting.amount?.let { units ->
-                                // On the basis the app is set to, as Home and Balances are. When that is
-                                // not the units, the units stay beneath it so nothing is hidden.
-                                val shown = valuation.ofPosting(posting, book, operating) ?: units
-                                androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.End) {
-                                    AmountText(shown, format = format, style = LedgerType.row)
-                                    if (shown != units) {
-                                        val unitsText = format.format(units)
-                                        Text(
-                                            text = unitsText,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.semantics { contentDescription = "units $unitsText" },
-                                        )
+                // Account names and figures, which read left to right in every language. Mirrored, each
+                // amount sat at its own width against the left edge and the decimals no longer lined up.
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+
+                    val hairline = MaterialTheme.colorScheme.outlineVariant
+                    Column(
+                        modifier = Modifier
+                            .padding(top = Measure.snug)
+                            // The postings hang off a hairline of their own, so an entry reads as
+                            // one thing with parts rather than as five loose lines.
+                            .drawBehind {
+                                drawRect(
+                                    color = hairline,
+                                    size = Size(width = 1.dp.toPx(), height = size.height),
+                                )
+                            }
+                            .padding(start = Measure.gap),
+                    ) {
+                        entry.postings.forEach { posting ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = Measure.tight),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                // Breaks between the segments of the name, never inside a word.
+                                Text(
+                                    text = breakableAccount(posting.account),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    modifier = Modifier.weight(1f).padding(end = Measure.snug),
+                                )
+                                // In ink, like every balance: the sign says which way it went, and
+                                // colour is kept for a difference.
+                                posting.amount?.let { units ->
+                                    // On the basis the app is set to, as Home and Balances are. When that is
+                                    // not the units, the units stay beneath it so nothing is hidden.
+                                    val shown = valuation.ofPosting(posting, book, operating) ?: units
+                                    androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.End) {
+                                        AmountText(shown, format = format, style = LedgerType.row)
+                                        if (shown != units) {
+                                            val unitsText = format.format(units)
+                                            Text(
+                                                text = unitsText,
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.semantics {
+                                                    contentDescription = "units $unitsText"
+                                                },
+                                            )
+                                        }
                                     }
                                 }
                             }
+                            PostingLotText(posting, format = format)
                         }
-                        PostingLotText(posting, format = format)
                     }
                 }
             }

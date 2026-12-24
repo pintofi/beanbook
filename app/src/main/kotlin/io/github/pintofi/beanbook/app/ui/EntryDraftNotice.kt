@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -46,7 +45,7 @@ internal fun PickedUpNotice(onDiscard: () -> Unit, modifier: Modifier = Modifier
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
             )
-            OutlinedButton(
+            TonalButton(
                 onClick = onDiscard,
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.discard)) }

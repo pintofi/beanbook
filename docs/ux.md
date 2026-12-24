@@ -68,7 +68,7 @@ Dark theme is first-class and follows the system setting with a manual override.
 
 ## 4. Entry workflows
 
-**Quick-add** (one screen, no scrolling on a phone): a large amount field first, then date, payee with completion,
+**Quick-add** (one screen, no scrolling on a phone): date, payee with completion,
 narration, from/to account. Attach, scan and commodity details wait behind More details. Sensible defaults from recent usage; opening the
 account picker is one tap.
 
@@ -117,7 +117,9 @@ Choice rows and switches also give a light tick on Android 14 and later.
 
 Syntax highlighting, search, account/payee completion, formatting (aligned amounts,
 opt-in), wavy red underlines under lines Beancount cannot read (Beancount reports lines, not columns, so the whole line is marked, as in Fava), large-file
-handling, and drafts persisted on `onStop`.
+handling, and drafts persisted on `onStop`. An open file and a finished message last one visit: leaving
+the page, or 30 minutes away from the app, ends it. A file with unsaved typing stays open over the
+absence, and closing it keeps the typing as a draft.
 
 Save is refused when the on-disk hash changed since open, with a diff-based conflict UI.
 Save asks first when the edit adds lines Beancount cannot read: **Save anyway** keeps the text and the errors stay marked, **Show the error** goes to the first one. A file that already had errors saves without asking. A guided change (the entry form, editing or deleting an entry, a directive from
@@ -154,6 +156,9 @@ errors kept, and Undo can take it back.
 | Expanded (840dp and up) | Labelled side rail; Journal list beside the open entry, More's menu beside its page, Files beside the editor |
 
 Rotation and window resizing never lose editor state (drafts persist).
+
+While the Back gesture is dragged, the page it would go to is drawn beneath the one being left. Reports,
+a changed entry form and two-pane layouts hold still, and so does everything with motion off.
 
 ---
 

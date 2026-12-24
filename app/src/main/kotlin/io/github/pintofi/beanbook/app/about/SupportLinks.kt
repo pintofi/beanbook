@@ -50,6 +50,9 @@ private fun sectionPage(section: MoreSection) = when (section) {
     MoreSection.LICENCES, MoreSection.ABOUT -> null
 }
 
+/** The list of language and number format codes, behind the help button of the setup field. */
+internal const val LOCALE_FORMATS_URL = "https://www.localeplanet.com/icu/"
+
 /** A guide page and what it is about, for the Help action in the top bar. */
 internal data class HelpLink(val url: String, val topic: String)
 

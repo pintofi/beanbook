@@ -14,10 +14,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -174,6 +172,16 @@ fun DirectiveEntryScreen(
             value = account,
             onValueChange = { account = it },
             label = firstLabel,
+            placeholder = stringResource(
+                when (kind) {
+                    DirectiveKind.PRICE, DirectiveKind.COMMODITY -> R.string.hint_currency
+                    DirectiveKind.EVENT -> R.string.hint_event_type
+                    DirectiveKind.QUERY -> R.string.hint_query_name
+                    DirectiveKind.CUSTOM -> R.string.hint_custom_type
+                    DirectiveKind.BALANCE, DirectiveKind.PAD -> R.string.hint_bank_account
+                    else -> R.string.hint_account
+                },
+            ),
             // Commodity directives name a commodity, everything else here names an account,
             // so the list offered is the one the field is actually about.
             suggestions = if (firstLabel == "Account") vocabulary.accounts else vocabulary.currencies,
@@ -187,6 +195,7 @@ fun DirectiveEntryScreen(
                 label = stringResource(R.string.padded_from),
                 suggestions = vocabulary.accounts,
                 modifier = Modifier.fillMaxWidth(),
+                placeholder = stringResource(R.string.hint_pad_source),
             )
         }
 
@@ -203,6 +212,7 @@ fun DirectiveEntryScreen(
                     label = stringResource(R.string.commodity),
                     suggestions = vocabulary.currencies,
                     modifier = Modifier.weight(1f),
+                    placeholder = stringResource(R.string.hint_currency),
                 )
             }
         }
@@ -218,6 +228,12 @@ fun DirectiveEntryScreen(
                     value = attributes[key].orEmpty(),
                     onValueChange = { attributes[key] = it },
                     label = { Text(key) },
+                    // Only for the key whose value is known; a guess for another would mislead.
+                    placeholder = if (key == "name") {
+                        { Text(stringResource(R.string.hint_commodity_name)) }
+                    } else {
+                        null
+                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -237,6 +253,16 @@ fun DirectiveEntryScreen(
                 value = text,
                 onValueChange = { value -> text = value },
                 label = { Text(it) },
+                placeholder = {
+                    val example = when (kind) {
+                        DirectiveKind.NOTE -> R.string.hint_note
+                        DirectiveKind.DOCUMENT -> R.string.hint_document_path
+                        DirectiveKind.EVENT -> R.string.hint_event
+                        DirectiveKind.QUERY -> R.string.hint_query
+                        else -> R.string.hint_custom
+                    }
+                    Text(stringResource(example))
+                },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -259,8 +285,6 @@ fun DirectiveEntryScreen(
             )
         }
 
-        saveTargets?.let { SaveToPicker(it, kind.name) }
-
     }
 
     // On the bar, beside Save, and only once something has been typed (device audit
@@ -270,12 +294,10 @@ fun DirectiveEntryScreen(
         problems = if (dirty) problems.map { it.describe() } else emptyList(),
         message = saveState,
     ) {
-        Button(
-            onClick = { onSave(draft) },
-            enabled = problems.isEmpty(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-            shapes = ButtonDefaults.shapes(),
-        ) { Text("Save ${draft.label.lowercase()}") }
+        saveTargets?.let { SaveTargetLine(it, kind.name) }
+        SaveSplitButton({ onSave(draft) }, problems.isEmpty(), saveTargets, kind.name, busy = false) {
+            Text("Save ${draft.label.lowercase()}")
+        }
     }
     }
 }

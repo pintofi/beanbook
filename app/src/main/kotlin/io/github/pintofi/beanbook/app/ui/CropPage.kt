@@ -1,5 +1,8 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.ledgerBack
+import io.github.pintofi.beanbook.app.BackDrag
+import io.github.pintofi.beanbook.app.backPreview
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,17 +62,18 @@ import kotlinx.coroutines.launch
  *   looks the same here; [onCropped] gives back where it ended up.
  */
 @Composable
-fun CropPageScreen(
+internal fun CropPageScreen(
     file: File,
     initial: CropQuad?,
     onCropped: (CropQuad?, rotation: Int) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     initialRotation: Int = 0,
+    backDrag: BackDrag = remember { BackDrag() },
 ) {
     // Back leaves the crop, not the editor behind it: the gesture that means "not this" has
     // to mean the nearest "this" first.
-    androidx.activity.compose.BackHandler(enabled = true) { onDismiss() }
+    val drawnBack = ledgerBack(enabled = true, preview = true, drag = backDrag, onBack = onDismiss)
 
     // Upright: the corners a person drags have to sit on the page as they see it.
     //
@@ -92,6 +95,7 @@ fun CropPageScreen(
 
     Column(
         modifier = modifier
+            .backPreview(drawnBack)
             .fillMaxSize()
             .background(Color.Black)
             .systemBarsPadding(),
@@ -240,14 +244,17 @@ private fun CropBar(
 
 @Composable
 private fun CropAction(text: String, description: String, enabled: Boolean = true, onClick: () -> Unit) {
-    OutlinedButton(
+    TonalButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.semantics { contentDescription = description },
-        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = if (enabled) 1f else 0.38f)),
+        // Always on black, where the theme's disabled grey cannot be seen in light.
+        colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+            disabledContainerColor = Color.White.copy(alpha = 0.12f),
+            disabledContentColor = Color.White.copy(alpha = 0.38f),
+        ),
         shapes = ButtonDefaults.shapes(),
-    ) { Text(text, color = Color.White.copy(alpha = if (enabled) 1f else 0.38f)) }
+    ) { Text(text) }
 }
 
 /** What a restart keeps of the editor: the corners, the turn and the steps to undo. A held finger is not kept. */

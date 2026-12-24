@@ -7,7 +7,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,6 +25,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.reminders.ReminderEntry
 import io.github.pintofi.beanbook.core.data.DueReminder
 import kotlinx.coroutines.launch
@@ -100,7 +100,7 @@ internal fun DueEntriesCard(
                         modifier = Modifier.semantics { contentDescription = enter },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.due_enter)) }
-                    OutlinedButton(
+                    TonalButton(
                         onClick = { if (reminder.dates.size > 1) asking = reminder else onMarkDone(reminder, false) },
                         modifier = Modifier.semantics { contentDescription = done },
                         shapes = ButtonDefaults.shapes(),
@@ -111,12 +111,13 @@ internal fun DueEntriesCard(
     }
     asking?.let { reminder ->
         AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = { asking = null },
             title = { Text(stringResource(R.string.due_mark_title, reminder.template.name)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.due_mark_body))
-                    OutlinedButton(onClick = {
+                    TonalButton(onClick = {
                         onMarkDone(reminder, true)
                         asking = null
                     },
@@ -124,7 +125,7 @@ internal fun DueEntriesCard(
                     ) {
                         Text(pluralStringResource(R.plurals.due_mark_all, reminder.dates.size, reminder.dates.size))
                     }
-                    OutlinedButton(
+                    TonalButton(
                         onClick = { asking = null },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.cancel)) }

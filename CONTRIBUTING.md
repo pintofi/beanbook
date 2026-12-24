@@ -264,7 +264,7 @@ than pass quietly:
   device. The grant is persistable, so only the first run opens the system picker. Android refuses to grant
   `Download` and the other shared collections, so create a folder in the picker and grant that one.
   `ScriptWithMissingModuleTest` needs a script pushed with `adb push commodities.py /data/local/tmp/`, and
-  `ZakatExtensionTest` needs network access.
+  `ZakatExtensionTest` needs `beancount_zakat.zip` pushed the same way, and network access.
 - `WheelFetcherTest`, `BeangrowOnDeviceTest`, and one case in `FavaExtensionTest` need network
   access, because they exercise the on-demand package installer and there is no other way to
   test it. `BeangrowOnDeviceTest` fetches 37 MB the first time and reuses it afterwards.

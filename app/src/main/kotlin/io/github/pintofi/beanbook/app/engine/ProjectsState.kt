@@ -51,6 +51,10 @@ class ProjectsState(
     private val _message = MutableStateFlow<String?>(null)
     val message: StateFlow<String?> = _message.asStateFlow()
 
+    fun clearMessage() {
+        _message.value = null
+    }
+
     private val _onboarding = MutableStateFlow(false)
 
     /** True while the setup is on screen with a project open, because a new one is being added. */

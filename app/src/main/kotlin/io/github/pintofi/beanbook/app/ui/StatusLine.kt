@@ -88,7 +88,7 @@ fun WorkingBanner(text: String, modifier: Modifier = Modifier) {
                 Text(text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             }
             // Still when animations are off, like the other rules (LedgerProgressRule).
-            LedgerProgressRule()
+            LedgerProgressRule(wavy = false)
         }
     }
 }

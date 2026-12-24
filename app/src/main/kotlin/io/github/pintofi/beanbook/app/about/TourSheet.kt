@@ -28,7 +28,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -54,7 +53,9 @@ import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.MoreSection
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.Surface
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.iconFor
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -166,6 +167,7 @@ internal fun TourSheet(onClose: () -> Unit) {
     val animate = LocalMotionEnabled.current
     val title = stringResource(R.string.tour_title)
     ModalBottomSheet(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onClose,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = BeanbookShape.sheet,
@@ -207,13 +209,13 @@ internal fun TourSheet(onClose: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(Measure.snug),
                 verticalArrangement = Arrangement.spacedBy(Measure.snug),
             ) {
-                OutlinedButton(
+                TonalButton(
                     onClick = onClose,
                     modifier = Modifier.semantics { contentDescription = skipDescription },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.tour_skip)) }
                 if (index > 0) {
-                    OutlinedButton(
+                    TonalButton(
                         onClick = { index-- },
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.tour_previous)) }

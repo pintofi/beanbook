@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The splash for a theme chosen in the app (StartupTheme.kt). Literal colours: the system's night mode must not
+     change them. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.Beancount.Light">
+        <item name="android:windowBackground">#F3F5F2</item>
+        <item name="android:windowSplashScreenBackground">#F3F5F2</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
+        <item name="android:colorAccent">#0B5F5B</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="Theme.Beancount.Dark">
+        <item name="android:windowBackground">#0D1211</item>
+        <item name="android:windowSplashScreenBackground">#0D1211</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
+        <item name="android:colorAccent">#6FD3CA</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+    <style name="Theme.Beancount.Black">
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:windowSplashScreenBackground">#000000</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
+        <item name="android:colorAccent">#6FD3CA</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

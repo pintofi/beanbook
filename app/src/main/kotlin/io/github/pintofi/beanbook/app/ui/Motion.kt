@@ -173,7 +173,7 @@ data class Move(
  * because the surfaces here are full-height: clipping to the shrinking one cuts the arriving
  * page off at the old page's height for the length of the transition.
  */
-private fun <T> AnimatedContentTransitionScope<T>.transformFor(
+internal fun <T> AnimatedContentTransitionScope<T>.transformFor(
     move: Move,
     animate: Boolean,
 ): ContentTransform {

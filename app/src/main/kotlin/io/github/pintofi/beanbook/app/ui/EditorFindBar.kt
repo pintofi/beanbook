@@ -18,8 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -155,14 +153,15 @@ internal fun EditorFindBar(
                     value = replacement,
                     onValueChange = onReplacement,
                     label = { Text(stringResource(R.string.find_replace_with)) },
+                    placeholder = { Text(stringResource(R.string.hint_replacement)) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                 )
-                OutlinedButton(
+                TonalButton(
                     onClick = onReplace, enabled = count > 0,
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.find_replace)) }
-                OutlinedButton(onClick = onReplaceAll, enabled = count > 0, shapes = ButtonDefaults.shapes()) {
+                TonalButton(onClick = onReplaceAll, enabled = count > 0, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.find_replace_all))
                 }
             }

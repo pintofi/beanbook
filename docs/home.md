@@ -6,7 +6,7 @@ Home is the first page you see. It answers questions the Journal cannot: where y
 
 1. Open **Home** from the bottom bar.
 2. Read the cards from the top. Tapping a card opens the page behind it: Balances, the Journal, Documents, the mirror or Plugins.
-3. Tap the magnifier to search your entries on a full screen.
+3. Tap **Search entries** to search on a full screen.
 4. At the bottom, tap **Customise Home** to turn cards on or off and choose their order.
 
 ## The cards

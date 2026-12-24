@@ -38,7 +38,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -73,7 +72,9 @@ import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.BuildConfig
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.route
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.RollingFigure
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -107,6 +108,7 @@ internal fun loadWhatsNew(context: Context): List<WhatsNewRelease> = runCatching
 internal fun WhatsNewSheet(onDismiss: () -> Unit, releases: List<WhatsNewRelease>, lastSeen: String? = null) {
     val newest = releases.firstOrNull()
     ModalBottomSheet(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = BeanbookShape.sheet,
@@ -314,7 +316,7 @@ private fun GroupCard(group: WhatsNewGroup, owner: String) {
                 }
             }
             if (shown.size < group.entries.size) {
-                OutlinedButton(
+                TonalButton(
                     onClick = { all = true }, modifier = Modifier.fillMaxWidth(),
                     shapes = ButtonDefaults.shapes(),
                 ) {

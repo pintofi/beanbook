@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.Notice
 import io.github.pintofi.beanbook.app.ui.NoticeTone
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 
 /**
@@ -46,7 +46,7 @@ internal fun EditionNotice(
         edition.differences.forEach { difference ->
             Text("•  $difference", style = MaterialTheme.typography.bodyMedium)
         }
-        OutlinedButton(
+        TonalButton(
             onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(edition.url))) } },
             modifier = Modifier.semantics {
                 contentDescription = "Read how the ${edition.name} edition differs, opens in your browser"
@@ -80,7 +80,7 @@ internal fun SupportNotice(
             style = MaterialTheme.typography.bodyMedium,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Measure.snug)) {
-            OutlinedButton(
+            TonalButton(
                 onClick = {
                     onAnswered()
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) }
@@ -90,7 +90,7 @@ internal fun SupportNotice(
                 },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.support_on_ko_fi)) }
-            OutlinedButton(
+            TonalButton(
                 onClick = onAnswered,
                 modifier = Modifier.semantics { contentDescription = "Close this and do not show it again" },
                 shapes = ButtonDefaults.shapes(),

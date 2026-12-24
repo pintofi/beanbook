@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
-import androidx.activity.compose.BackHandler
+import io.github.pintofi.beanbook.app.ledgerBack
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +22,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 
@@ -63,8 +64,8 @@ internal fun SetupPage(
     filled: () -> Float = { step.toFloat() },
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    BackHandler(onBack = onBack)
-    Column(modifier = modifier.fillMaxSize()) {
+    ledgerBack(enabled = true, preview = true, onBack = onBack)
+    Column(modifier = modifier.fillMaxSize().clearFocusOnBlankTap()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -86,7 +87,7 @@ internal fun SetupPage(
                     modifier = Modifier.semantics { heading() },
                 )
             }
-            if (secondaryLabel != null) OutlinedButton(
+            if (secondaryLabel != null) TonalButton(
                 onClick = onSecondary,
                 shapes = ButtonDefaults.shapes(),
             ) { Text(secondaryLabel) }

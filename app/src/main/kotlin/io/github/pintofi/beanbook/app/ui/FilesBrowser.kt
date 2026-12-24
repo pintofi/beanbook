@@ -1,5 +1,10 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,7 +27,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,7 +97,11 @@ internal fun FolderBrowser(
                 }
             }
             if (actions != null) {
-                NewInFolderMenu(folder?.path.orEmpty(), actions, Modifier.align(Alignment.BottomEnd))
+                var arrived by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) { arrived = true }
+                LedgerAction(visible = arrived, modifier = Modifier.align(Alignment.BottomEnd)) {
+                    NewInFolderMenu(folder?.path.orEmpty(), actions)
+                }
             }
         }
     }
@@ -237,7 +245,7 @@ internal fun FileDetails(state: EditorState.Details, onClose: () -> Unit, modifi
             ),
             kind = NoticeKind.INFO,
         )
-        OutlinedButton(
+        TonalButton(
             onClick = onClose,
             shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.files_back_to_list)) }

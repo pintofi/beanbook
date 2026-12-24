@@ -22,7 +22,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -42,8 +41,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.MessageBox
 import io.github.pintofi.beanbook.app.ui.NoticeKind
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.WorkingBanner
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -98,6 +99,7 @@ fun ImportDialogs(
     when (state) {
         // The same moving banner as the copy that follows, where a bare line of text looked stuck.
         is ImportState.Reading -> AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = {},
             text = { WorkingBanner("Reading ${state.name}…") },
             confirmButton = {},
@@ -105,6 +107,7 @@ fun ImportDialogs(
         is ImportState.NeedsFolder -> NeedsFolderDialog(state, onChooseFolder, onImportAlone, onCancel)
         is ImportState.Preview -> PreviewSheet(state, onImport, onCancel)
         is ImportState.Failed -> AlertDialog(
+            modifier = Modifier.clearFocusOnBlankTap(),
             onDismissRequest = onCancel,
             title = { Text(stringResource(R.string.not_imported)) },
             text = { MessageBox(state.message, kind = NoticeKind.ERROR) },
@@ -163,7 +166,7 @@ private fun NeedsFolderDialog(
         },
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(end = 4.dp)) {
-                OutlinedButton(
+                TonalButton(
                     onClick = onImportAlone,
                     modifier = Modifier.semantics { contentDescription = importAlone },
                     shapes = ButtonDefaults.shapes(),
@@ -175,7 +178,7 @@ private fun NeedsFolderDialog(
                 ) { Text(stringResource(R.string.choose_folder)) }
             }
         },
-        dismissButton = { OutlinedButton(
+        dismissButton = { TonalButton(
             onClick = onCancel,
             shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.cancel)) } },
@@ -191,6 +194,7 @@ private fun NeedsFolderDialog(
 private fun PreviewSheet(state: ImportState.Preview, onImport: () -> Unit, onCancel: () -> Unit) {
     val title = stringResource(R.string.import_preview_title, state.name)
     ModalBottomSheet(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onCancel,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = BeanbookShape.sheet,
@@ -241,7 +245,7 @@ private fun PreviewSheet(state: ImportState.Preview, onImport: () -> Unit, onCan
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                OutlinedButton(onClick = onCancel, shapes = ButtonDefaults.shapes()) {
+                TonalButton(onClick = onCancel, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.cancel))
                 }
                 Button(

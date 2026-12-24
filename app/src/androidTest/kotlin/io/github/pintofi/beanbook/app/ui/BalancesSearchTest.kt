@@ -47,7 +47,7 @@ class BalancesSearchTest {
         compose.setContent { MaterialTheme { BalancesScreen(ledger) } }
 
         compose.onNodeWithContentDescription("Search accounts").performClick()
-        compose.onNode(hasSetTextAction()).performTextInput("foo")
+        compose.onNode(hasSetTextAction() and hasAnyAncestor(isDialog())).performTextInput("foo")
         compose.waitForIdle()
 
         // Nothing was posted to the parent itself; its row in the tree exists, so it is found too.

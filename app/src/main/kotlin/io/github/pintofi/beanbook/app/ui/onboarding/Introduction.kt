@@ -1,8 +1,8 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import io.github.pintofi.beanbook.app.ledgerBack
 import android.content.Intent
 import android.net.Uri
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.Highlight
 import io.github.pintofi.beanbook.app.ui.LedgerHairline
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.RuledColumn
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
@@ -93,7 +93,8 @@ internal fun IntroductionPages(
     val onPrimary: () -> Unit = { if (page < pages.lastIndex) go(page + 1) else onDone() }
     val primaryLabel = if (page < pages.lastIndex) stringResource(R.string.tour_next) else lastLabel
     val progress = stringResource(R.string.tour_progress, page + 1, pages.size)
-    BackHandler(onBack = onBack)
+    // On a later page Back turns the pager, so there is nothing to draw beneath.
+    ledgerBack(enabled = true, preview = page == 0, onBack = onBack)
     Scaffold(
         modifier = modifier,
         floatingActionButton = {
@@ -123,7 +124,7 @@ internal fun IntroductionPages(
                 PageMarks(pages.size, { pager.currentPage + pager.currentPageOffsetFraction })
                 Spacer(Modifier.weight(1f))
                 if (skipLabel != null) {
-                    OutlinedButton(
+                    TonalButton(
                         onClick = onSkip,
                         modifier = Modifier.semantics { contentDescription = skipLabel },
                         shapes = ButtonDefaults.shapes(),
@@ -328,7 +329,7 @@ private const val PLAIN_TEXT_URL = "https://plaintextaccounting.org/"
 @Composable
 private fun ReadMore(label: String, url: String) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    OutlinedButton(
+    TonalButton(
         onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } },
         modifier = Modifier.semantics { contentDescription = label },
         shapes = ButtonDefaults.shapes(),

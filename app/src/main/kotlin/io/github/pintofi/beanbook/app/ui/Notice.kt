@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 
 /** What a message is, which decides its colour and icon. */
@@ -105,6 +106,7 @@ fun MessageBox(
 fun ErrorDialog(message: String?, onDismiss: () -> Unit) {
     if (message == null || noticeKindOf(message) != NoticeKind.ERROR) return
     AlertDialog(
+        modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.error_dialog_title)) },
         text = { MessageBox(message, kind = NoticeKind.ERROR) },

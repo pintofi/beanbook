@@ -3,7 +3,6 @@ package io.github.pintofi.beanbook.app.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredWidth
@@ -34,9 +33,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performScrollToNode
 import io.github.pintofi.beanbook.core.domain.CapturedPages
@@ -548,12 +545,10 @@ class AccessibilityTest {
             EntryDetailScreen(entry = entry, onClone = {}, onClose = {}, onDelete = {})
         }
 
-        compose.onNodeWithContentDescription("More actions for this entry").performClick()
         compose.onNodeWithContentDescription("Delete this transaction").performClick()
         compose.onNodeWithContentDescription("Confirm deleting this transaction")
             .performScrollTo().assertExists()
-        compose.onNodeWithContentDescription("Delete this transaction")
-            .performScrollTo().assertExists()
+        compose.onNodeWithText("Delete it").performScrollTo().assertExists()
         assertAccessible()
     }
 
@@ -803,50 +798,6 @@ class AccessibilityTest {
             "Replace tag_large.py with a file",
             "Go back to the earlier copy of tag_large.py",
         ).forEach { compose.onNodeWithContentDescription(it).assertExists() }
-    }
-
-    /**
-     * An ordinary phone width with an ordinary font.
-     *
-     * The rest of this suite tests 320dp at 200%, which is the hard case for *text*. This is
-     * the width an actual phone uses, which nothing else here covered — worth having on its
-     * own merits, though note it did **not** catch the clipped switch that prompted it; see
-     * `assertAccessible` for why.
-     */
-    @Test fun reportsPutsTheWebViewInTheWiderPaneOnAnExpandedWindow() {
-        // ux.md 7: "Fava WebView gets the wider pane". Reports rendered as a single pane at
-        // every width until it was fixed, so on a tablet the report ran the full window and the only
-        // way to another report was Fava's own navigation, folded away inside the page.
-        var chosen: io.github.pintofi.beanbook.core.engine.ReportPath? = null
-        render(widthDp = 1000, fontScale = 1f) {
-            ReportsPane(
-                selected = io.github.pintofi.beanbook.core.engine.ReportPath.INCOME_STATEMENT,
-                onSelect = { chosen = it },
-            ) {
-                // Tagged on a box that fills the pane, not on the text: measuring the text
-                // measures the text, which is how the first version of this test "failed".
-                Box(
-                    Modifier
-                        .fillMaxSize()
-                        .testTag("report"),
-                )
-            }
-        }
-
-        val list = compose.onNodeWithContentDescription("Journal report")
-        list.assertExists()
-        val listWidth = list.fetchSemanticsNode().size.width
-        val reportWidth = compose.onNodeWithTag("report", useUnmergedTree = true)
-            .fetchSemanticsNode().size.width
-
-        assertTrue(
-            "the report pane ($reportWidth) is not wider than the list ($listWidth)",
-            reportWidth > listWidth,
-        )
-
-        list.performClick()
-        assertEquals(io.github.pintofi.beanbook.core.engine.ReportPath.JOURNAL, chosen)
-        assertAccessible()
     }
 
     @Test fun theScriptRunnerIsLabelledAndFitsAtDoubleFontScale() {

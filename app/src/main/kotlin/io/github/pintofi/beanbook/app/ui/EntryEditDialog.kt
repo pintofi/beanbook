@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 
 /**
@@ -58,7 +57,7 @@ fun EntryEditDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        Surface(modifier = Modifier.fillMaxSize()) {
+        Surface(modifier = Modifier.fillMaxSize().clearFocusOnBlankTap()) {
             Column(
                 modifier = Modifier.safeDrawingPadding().padding(Measure.gutter),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -71,6 +70,8 @@ fun EntryEditDialog(
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
+                    label = { Text(stringResource(R.string.entry_text_label)) },
+                    placeholder = { Text(stringResource(R.string.hint_entry_text)) },
                     // Monospace, because Beancount's columns are how people read a posting,
                     // and a proportional font makes an aligned ledger look broken.
                     textStyle = TextStyle(fontFamily = FontFamily.Monospace),
@@ -90,7 +91,7 @@ fun EntryEditDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
                 ) {
-                    OutlinedButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                    TonalButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.cancel))
                     }
                     Button(onClick = { onSave(text) }, enabled = text.isNotBlank(), shapes = ButtonDefaults.shapes()) {

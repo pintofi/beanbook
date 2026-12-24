@@ -7,12 +7,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -24,6 +23,8 @@ import io.github.pintofi.beanbook.app.ui.FolioBody
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioHeading
 import io.github.pintofi.beanbook.app.ui.FolioNote
+import io.github.pintofi.beanbook.app.ui.TonalButton
+import io.github.pintofi.beanbook.app.ui.OutlinedTextField
 import io.github.pintofi.beanbook.app.ui.PasswordField
 import io.github.pintofi.beanbook.app.ui.StatusLine
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -43,7 +44,8 @@ internal fun RemoteCard(
 ) {
     var address by rememberSaveable { mutableStateOf("") }
     var user by rememberSaveable { mutableStateOf("") }
-    var secret by rememberSaveable { mutableStateOf("") }
+    // Not saveable: a password has no place in the saved instance state.
+    var secret by remember { mutableStateOf("") }
     Column(modifier = modifier) {
         FolioHeading("Connect to my Fava server")
         FolioGroup {
@@ -56,6 +58,7 @@ internal fun RemoteCard(
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(stringResource(R.string.hint_server_address)) },
                     )
                     Hint("Use https. An http address sends your password without encryption.")
                     OutlinedTextField(
@@ -64,6 +67,7 @@ internal fun RemoteCard(
                         label = { Text(stringResource(R.string.username_optional)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
+                        placeholder = { Text(stringResource(R.string.hint_username)) },
                     )
                     PasswordField(
                         value = secret,
@@ -71,7 +75,7 @@ internal fun RemoteCard(
                         label = stringResource(R.string.password_optional),
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    OutlinedButton(
+                    TonalButton(
                         onClick = {
                             val chars = secret.toCharArray()
                             onConnect(address.trim(), user.trim().ifEmpty { null }, chars.takeIf { it.isNotEmpty() })

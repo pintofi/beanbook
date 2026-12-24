@@ -32,12 +32,9 @@ import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -66,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.core.domain.AccountSuggestions
 import io.github.pintofi.beanbook.core.domain.Direction
 import io.github.pintofi.beanbook.core.domain.LayoutBuilder
@@ -160,7 +158,10 @@ internal fun LayoutBuilderDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        Surface(
+            modifier = Modifier.fillMaxSize().clearFocusOnBlankTap(),
+            color = MaterialTheme.colorScheme.surface,
+        ) {
             val short = LocalConfiguration.current.screenHeightDp < SHORT_SCREEN_DP
             val header: @Composable ColumnScope.() -> Unit = {
                 Text(
@@ -302,6 +303,7 @@ internal fun LayoutBuilderDialog(
                             label = { Text(stringResource(R.string.layout_name_label)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text(stringResource(R.string.hint_layout_name)) },
                         )
                         SuggestingField(
                             value = account,
@@ -309,6 +311,7 @@ internal fun LayoutBuilderDialog(
                             label = stringResource(R.string.layout_account_label),
                             suggestions = accounts,
                             matcher = AccountSuggestions::matching,
+                            placeholder = stringResource(R.string.hint_bank_account),
                         )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             FilterChip(
@@ -330,6 +333,7 @@ internal fun LayoutBuilderDialog(
                             label = { Text(stringResource(R.string.layout_currency_label)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
+                            placeholder = { Text(stringResource(R.string.hint_currency)) },
                         )
                     }
                     // Last, so a message appearing while the account is typed pushes nothing the person is using.
@@ -355,7 +359,7 @@ internal fun LayoutBuilderDialog(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 ) {
-                    OutlinedButton(
+                    TonalButton(
                         onClick = if (step == 1) onDismiss else ({ step = 1 }),
                         shapes = ButtonDefaults.shapes(),
                     ) {

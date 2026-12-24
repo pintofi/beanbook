@@ -39,6 +39,10 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.github.pintofi.beanbook.app.Back
+import io.github.pintofi.beanbook.app.BackContent
+import io.github.pintofi.beanbook.app.LocalBackByHand
+import io.github.pintofi.beanbook.app.ledgerBack
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -51,6 +55,7 @@ import io.github.pintofi.beanbook.app.ui.theme.Measure
 internal fun <T : Any> ListAndPage(
     twoPane: Boolean,
     open: T?,
+    onBack: () -> Unit,
     key: (T) -> Any,
     list: @Composable () -> Unit,
     page: @Composable (T) -> Unit,
@@ -83,14 +88,20 @@ internal fun <T : Any> ListAndPage(
         }
     } else {
         val motion = LocalMotionEnabled.current
+        val drag = ledgerBack(enabled = open != null, preview = true, onBack = onBack)
         SharedTransitionLayout {
-            LedgerContent(
+            BackContent<T?>(
+                drag = drag,
+                back = if (open != null) Back(null) else null,
                 targetState = open,
                 label = "page",
                 contentKey = { it?.let(key) },
                 move = { _, to -> if (to != null) Move.deeper() else Move.back() },
             ) { shown ->
-                val scopes = if (motion) SharedEntryScopes(this@SharedTransitionLayout, this) else null
+                // Not under the gesture, nor while a released page finishes leaving: the shared bounds would
+                // pull against the page, then play it into its row a second time.
+                val shares = motion && !drag.showing && !LocalBackByHand.current
+                val scopes = if (shares) SharedEntryScopes(this@SharedTransitionLayout, this) else null
                 CompositionLocalProvider(LocalSharedEntry provides scopes) {
                     // On its own paper, so the page leaving does not show through the one arriving.
                     Box(Modifier.sharedEntry(shown?.let(key)).background(MaterialTheme.colorScheme.background)) {

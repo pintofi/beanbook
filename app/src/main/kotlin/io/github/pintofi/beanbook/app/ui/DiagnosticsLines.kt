@@ -23,7 +23,6 @@ import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -149,7 +148,7 @@ internal fun LogRow(
         if (expanded) {
             line.time?.let { Text(it, style = LedgerType.small, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             SelectionContainer { Text(line.message, style = LedgerType.small) }
-            OutlinedButton(
+            TonalButton(
                 onClick = { onCopyLine(line.raw) },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.copy_line)) }

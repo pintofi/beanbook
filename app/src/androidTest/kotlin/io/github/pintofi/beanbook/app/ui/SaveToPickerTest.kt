@@ -6,8 +6,9 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -61,7 +62,7 @@ class SaveToPickerTest {
     @Test fun theDefaultIsNamedAndAnyReadFileCanBePicked() {
         show()
 
-        compose.onNodeWithText("Default · books/2026.bean").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Choose the file to save to").performClick()
         compose.onNodeWithText("ledger.bean").performClick()
 
         assertEquals(listOf<String?>("ledger.bean"), chosen)
@@ -69,7 +70,7 @@ class SaveToPickerTest {
 
     @Test fun aNewFileIsCheckedAndTheIncludeLineIsShownBeforeItIsChosen() {
         show()
-        compose.onNodeWithText("Default · books/2026.bean").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Choose the file to save to").performClick()
         compose.onNodeWithText("New file…").performClick()
 
         compose.onNodeWithText("Use this file").assertIsNotEnabled()
@@ -79,7 +80,7 @@ class SaveToPickerTest {
 
     @Test fun aValidNewNameShowsTheLineAndIsChosen() {
         show()
-        compose.onNodeWithText("Default · books/2026.bean").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Choose the file to save to").performClick()
         compose.onNodeWithText("New file…").performClick()
 
         compose.onNodeWithText("File name").performTextInput("books/2027.txt")
@@ -92,7 +93,7 @@ class SaveToPickerTest {
     @Test fun aChosenFileOutsideTheReadOnesIsLabelledNew() {
         show(selected = "books/2027.txt")
 
-        compose.onNodeWithText("books/2027.txt (new file)").assertIsEnabled()
+        compose.onNodeWithText("Saves to books/2027.txt").assertExists()
     }
 }
 
