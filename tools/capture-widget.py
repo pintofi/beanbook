@@ -5,7 +5,7 @@
 
 Writes docs/assets/screenshots/widget-home-light.webp and -dark.webp (480 x 853). The dark one has
 the whole device in dark mode, not only the app. Needs what tools/capture-screens.py needs
-(a rootable google_apis emulator, AVD s1_api36, with the Expert debug build installed), and its launcher
+(a rootable API 36 google_apis emulator, with the Expert debug build installed), and its launcher
 must be the stock one. Dynamic colour is on, so the widgets take their colours from the wallpaper, as on
 a phone. The launcher is reset first, so no earlier widgets are left on the screen. The widgets are put
 there the way a person does it: the launcher's own picker, a drag, and the resize handles.
