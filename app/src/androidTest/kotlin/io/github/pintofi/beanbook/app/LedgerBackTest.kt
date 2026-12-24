@@ -8,17 +8,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.app.ui.ListAndPage
 import io.github.pintofi.beanbook.app.ui.Move
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import io.github.pintofi.beanbook.app.ui.LocalSharedEntry
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,6 +35,11 @@ import org.junit.runner.RunWith
 class LedgerBackTest {
 
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    private companion object {
+        /** Longer than the release and the fade after it. */
+        const val FRAMES = 60
+    }
 
     private var backs = 0
     private var progress: () -> Float = { 0f }
@@ -107,6 +119,62 @@ class LedgerBackTest {
                 }
             }
         }
+    }
+
+    /** A released page only goes on leaving: it never jumps back to slide off a second time. */
+    @Test fun aReleasedPageLeavesOnce() {
+        var leaving: LayoutCoordinates? = null
+        compose.setContent {
+            CompositionLocalProvider(LocalMotionEnabled provides true) {
+                MaterialTheme {
+                    var page by remember { mutableStateOf("second") }
+                    val below = "first".takeIf { page == "second" }
+                    val drag = ledgerBack(enabled = below != null, preview = true) { page = "first" }
+                    BackContent(drag, below?.let { Back(it) }, page, { _, _ -> Move.back() }) { shown ->
+                        Text(shown, Modifier.onGloballyPositioned { if (shown == "second") leaving = it })
+                    }
+                }
+            }
+        }
+        swipeHalfway()
+
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        var last = compose.runOnUiThread { leaving!!.positionInRoot().x }
+        repeat(FRAMES) {
+            compose.mainClock.advanceTimeByFrame()
+            val now = compose.runOnUiThread { leaving!!.takeIf { it.isAttached }?.positionInRoot()?.x }
+            if (now != null) {
+                assertTrue("jumped back from $last to $now", now >= last - 1f)
+                last = now
+            }
+        }
+    }
+
+    /** The row-into-page animation stays off until a released page is gone, or it plays as a second exit. */
+    @Test fun aReleasedPageDoesNotAlsoShrinkIntoItsRow() {
+        var rejoined = false
+        compose.setContent {
+            CompositionLocalProvider(LocalMotionEnabled provides true) {
+                MaterialTheme {
+                    var open by remember { mutableStateOf<String?>("page") }
+                    ListAndPage(
+                        twoPane = false, open = open, onBack = { open = null }, key = { it },
+                        list = { Text("list") },
+                    ) {
+                        val shared = LocalSharedEntry.current
+                        SideEffect { if (open == null && shared != null) rejoined = true }
+                        Text(it)
+                    }
+                }
+            }
+        }
+        swipeHalfway()
+
+        commit()
+
+        assertEquals(false, rejoined)
+        compose.onNodeWithText("list").assertExists()
     }
 
     private fun cancel() {

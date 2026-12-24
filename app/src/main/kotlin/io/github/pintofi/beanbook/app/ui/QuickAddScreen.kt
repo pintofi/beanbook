@@ -118,8 +118,6 @@ import kotlinx.coroutines.launch
  *   it is read.
  * - **One idea per line, and cognitive load.** The account takes the whole row, because an
  *   account name is the longest thing typed; the amount and commodity share the line beneath.
- *   The first posting's amount is the exception: it is the large field at the top of the form,
- *   the one thing every entry is opened to type. Its commodity stays with its account below.
  * - **Fitts's law.** The one primary action, Save, is the full width of the form. Removing a
  *   posting or a detail is a real 48dp button with a visible icon, not a glyph in a text button.
  *
@@ -502,28 +500,6 @@ fun QuickAddScreen(
             TemplatePicker(templates, onApply = ::applyTemplate, onDelete = onDeleteTemplate, onSave = onSaveTemplate)
             FormGap()
         }
-
-        // ---- How much -------------------------------------------------------------------
-        // The first posting's own amount, not a copy of it: the draft, its problems and the kept entry read
-        // the row as before. Keyed on the row, since a template or Use last replaces the rows.
-        rows.firstOrNull()?.let { first ->
-            key(first) {
-                AmountField(
-                    value = first.amount,
-                    onValueChange = { first.amount = it },
-                    modifier = Modifier.fillMaxWidth().whenLeft { first.amountLeft = true }
-                        .focusRequester(first.amountFocus)
-                        .focusProperties {
-                            next = rows.getOrNull(1)?.accountFocus?.takeIf { first.account.isNotBlank() }
-                                ?: payeeFocus
-                        },
-                    imeAction = ImeAction.Next,
-                    textStyle = MaterialTheme.typography.headlineMedium,
-                    suffix = first.commodity.ifBlank { commodity }.trim().takeIf { first.amount.isNotBlank() },
-                )
-            }
-        }
-        FormGap()
 
         // ---- When and who -------------------------------------------------------------
         FormGroup {
@@ -1170,12 +1146,6 @@ private fun PostingEditor(
     moreDetails: Boolean,
     onRemove: () -> Unit,
 ) {
-    // The first posting's amount is the large field above the form, so it has none here.
-    val ownAmount = index > 0
-    // Where Next goes from the account: to the amount still to be typed, else to the next posting.
-    val afterAccount = {
-        if (!ownAmount && row.amount.isNotBlank() && nextAccount != null) nextAccount else row.amountFocus
-    }
     Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
         Row(verticalAlignment = Alignment.Top) {
             SuggestingField(
@@ -1186,9 +1156,9 @@ private fun PostingEditor(
                 describe = "Account for posting ${index + 1}",
                 matcher = AccountSuggestions::matching,
                 modifier = Modifier.weight(1f).whenLeft { row.accountLeft = true }
-                    .focusRequester(row.accountFocus).focusProperties { next = afterAccount() },
+                    .focusRequester(row.accountFocus).focusProperties { next = row.amountFocus },
                 imeAction = ImeAction.Next,
-                onPicked = { afterAccount().requestFocus() },
+                onPicked = { row.amountFocus.requestFocus() },
                 placeholder = stringResource(R.string.hint_account),
             )
             if (removable) {
@@ -1200,19 +1170,17 @@ private fun PostingEditor(
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
             verticalAlignment = Alignment.Top,
         ) {
-            if (ownAmount) {
-                AmountField(
-                    value = row.amount,
-                    onValueChange = { row.amount = it },
-                    placeholder = stringResource(R.string.hint_amount_or_empty),
-                    // Even halves: at 3:2 the commodity box was too narrow for "Commodity · PKR",
-                    // and the default it falls back to was cut off its own label.
-                    modifier = Modifier.weight(1f).whenLeft { row.amountLeft = true }
-                        .focusRequester(row.amountFocus)
-                        .focusProperties { if (nextAccount != null) next = nextAccount },
-                    imeAction = if (nextAccount != null) ImeAction.Next else ImeAction.Done,
-                )
-            }
+            AmountField(
+                value = row.amount,
+                onValueChange = { row.amount = it },
+                placeholder = if (index == 0) null else stringResource(R.string.hint_amount_or_empty),
+                // Even halves: at 3:2 the commodity box was too narrow for "Commodity · PKR",
+                // and the default it falls back to was cut off its own label.
+                modifier = Modifier.weight(1f).whenLeft { row.amountLeft = true }
+                    .focusRequester(row.amountFocus)
+                    .focusProperties { if (nextAccount != null) next = nextAccount },
+                imeAction = if (nextAccount != null) ImeAction.Next else ImeAction.Done,
+            )
             SuggestingField(
                 value = row.commodity,
                 onValueChange = { row.commodity = it },

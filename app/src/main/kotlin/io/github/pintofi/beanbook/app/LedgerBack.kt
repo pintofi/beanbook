@@ -59,6 +59,9 @@ import kotlinx.coroutines.launch
 /** True while a page is only being shown beneath another under the gesture: it must not act. */
 internal val LocalPeeked = compositionLocalOf { false }
 
+/** True from the finger going down until a [BackContent] page has settled, after release too. */
+internal val LocalBackByHand = compositionLocalOf { false }
+
 /** The drag shared by the pages of one [BackLayers], for those that handle Back themselves. */
 internal val LocalBackDrag = compositionLocalOf<BackDrag?> { null }
 
@@ -216,7 +219,9 @@ internal fun <T> BackContent(
             held -> {
                 byHand = true
                 under -= 1f
-                snapshotFlow { drag() }.collect { seek.seekTo(it * DRAG_PART, toward) }
+                // Only while the finger is down: the reset after release would pull the page back to the
+                // start, and it would leave a second time.
+                snapshotFlow { drag() }.collect { if (drag.held) seek.seekTo(it * DRAG_PART, toward) }
             }
             seek.currentState != targetState -> {
                 if (seek.targetState != targetState) byHand = false
@@ -257,7 +262,10 @@ internal fun <T> BackContent(
     ) { shown ->
         // [byHand] too: after a cancelled drag the page beneath is still there while it winds back.
         val peeked = (held || byHand) && shown != targetState
-        CompositionLocalProvider(LocalPeeked provides (peeked || LocalPeeked.current)) {
+        CompositionLocalProvider(
+            LocalPeeked provides (peeked || LocalPeeked.current),
+            LocalBackByHand provides byHand,
+        ) {
             val corners = if (peeked) {
                 Modifier.clearAndSetSemantics {}
             } else {

@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import io.github.pintofi.beanbook.app.Back
 import io.github.pintofi.beanbook.app.BackContent
+import io.github.pintofi.beanbook.app.LocalBackByHand
 import io.github.pintofi.beanbook.app.ledgerBack
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
@@ -97,8 +98,10 @@ internal fun <T : Any> ListAndPage(
                 contentKey = { it?.let(key) },
                 move = { _, to -> if (to != null) Move.deeper() else Move.back() },
             ) { shown ->
-                // Not under the gesture: the shared bounds would pull against the page being drawn back.
-                val scopes = if (motion && !drag.showing) SharedEntryScopes(this@SharedTransitionLayout, this) else null
+                // Not under the gesture, nor while a released page finishes leaving: the shared bounds would
+                // pull against the page, then play it into its row a second time.
+                val shares = motion && !drag.showing && !LocalBackByHand.current
+                val scopes = if (shares) SharedEntryScopes(this@SharedTransitionLayout, this) else null
                 CompositionLocalProvider(LocalSharedEntry provides scopes) {
                     // On its own paper, so the page leaving does not show through the one arriving.
                     Box(Modifier.sharedEntry(shown?.let(key)).background(MaterialTheme.colorScheme.background)) {

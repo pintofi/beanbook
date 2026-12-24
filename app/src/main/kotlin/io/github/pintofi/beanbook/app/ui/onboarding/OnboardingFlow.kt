@@ -51,7 +51,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.pintofi.beanbook.app.HelpAction
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.about.HelpLink
+import io.github.pintofi.beanbook.app.about.LOCALE_FORMATS_URL
 import io.github.pintofi.beanbook.app.onboarding.Creation
 import io.github.pintofi.beanbook.app.onboarding.NewLedgerSetup
 import io.github.pintofi.beanbook.app.onboarding.SetupDraft
@@ -377,6 +380,12 @@ private fun WaysInPage(
                                 singleLine = true,
                                 isError = !draft.localeReadable,
                                 supportingText = { Text(stringResource(R.string.setup_locale_hint)) },
+                                trailingIcon = {
+                                    HelpAction(
+                                        HelpLink(LOCALE_FORMATS_URL, topic = ""),
+                                        stringResource(R.string.help_locale_describe),
+                                    )
+                                },
                                 modifier = Modifier.fillMaxWidth(),
                                 placeholder = { Text(stringResource(R.string.hint_locale)) },
                             )

@@ -251,6 +251,7 @@
     <string name="held_back_while_safe_mode_is_on">Held back while safe mode is on.</string>
     <string name="help">Help</string>
     <string name="help_detail">How every feature works, in the guide on GitHub</string>
+    <string name="help_locale_describe">Help with language codes. Opens localeplanet.com in your browser</string>
     <string name="help_describe">Help. Opens the guide on GitHub in your browser</string>
     <string name="hide_amounts_in_widgets">Hide amounts in widgets</string>
     <string name="higher_contrast">Higher contrast</string>
@@ -420,7 +421,7 @@
     <string name="restore_a_backup_bcaz">Restore a backup (.bcaz)</string>
     <string name="rule" translatable="false">rule</string>
     <string name="run">Run</string>
-    <string name="hint_commodity_details">{400.00 USD} @ 120.05 USD</string>
+    <string name="hint_commodity_details">{0.00 USD} @ 0.00 USD</string>
     <string name="s_4_50_usd">-4.50 USD</string>
     <string name="safe_mode">Safe mode</string>
     <string name="save">Save</string>
@@ -453,7 +454,6 @@
     <string name="clone_describe">Clone this transaction into a new entry</string>
     <string name="edit_describe">Edit this transaction</string>
     <string name="delete_describe">Delete this transaction</string>
-    <string name="more_entry_actions">More actions for this entry</string>
     <string name="no_entries_match">No entries match</string>
     <string name="search_plugins">Search plugins</string>
     <string name="search_templates">Search templates</string>
@@ -1098,7 +1098,7 @@
     <string name="hint_document_path">documents/receipt.pdf</string>
     <string name="hint_event">Berlin</string>
     <string name="hint_query">SELECT account, sum(position)</string>
-    <string name="hint_custom">monthly 400.00 USD</string>
+    <string name="hint_custom">monthly 0.00 USD</string>
     <string name="hint_detail_name">institution</string>
     <string name="hint_detail_value">Example Bank</string>
     <string name="hint_file_name">travel.beancount</string>
@@ -1107,7 +1107,7 @@
     <string name="hint_pypi_name">beancount-reds-plugins</string>
     <string name="hint_meta_key">invoice</string>
     <string name="hint_meta_value">INV-0042</string>
-    <string name="hint_new_file">files/2027.beancount</string>
+    <string name="hint_new_file">files/new_file.beancount</string>
     <string name="hint_share_text">Coffee</string>
     <string name="hint_locale">de_DE</string>
     <string name="hint_year_end">12-31</string>
@@ -1116,7 +1116,7 @@
     <string name="hint_description">Weekly shop</string>
     <string name="hint_pad_source">Equity:Opening-Balances</string>
     <string name="hint_other_currencies">USD, GBP</string>
-    <string name="hint_amount_or_empty">25.00 or empty</string>
+    <string name="hint_amount_or_empty">0.00 or empty</string>
     <string name="hint_tolerance">0.005</string>
     <string name="hint_trip_tag">trip-2026</string>
     <string name="hint_invoice_link">invoice-0042</string>
@@ -1129,6 +1129,6 @@
     <string name="entry_text_label">Entry text</string>
     <string name="journal_select">Select</string>
     <string name="journal_select_to_here">Select up to here</string>
-    <string name="hint_date">2026-03-14</string>
-    <string name="hint_amount">25.00</string>
+    <string name="hint_date">YYYY-MM-DD</string>
+    <string name="hint_amount">0.00</string>
 </resources>

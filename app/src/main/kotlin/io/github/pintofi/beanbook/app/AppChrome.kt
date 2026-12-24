@@ -317,9 +317,11 @@ private fun LargeTitleBar(
 
 /** Opens the guide page for the screen in the browser. Nothing is fetched until it is tapped. */
 @Composable
-private fun HelpAction(help: io.github.pintofi.beanbook.app.about.HelpLink) {
+internal fun HelpAction(
+    help: io.github.pintofi.beanbook.app.about.HelpLink,
+    description: String = stringResource(R.string.help_for, help.topic),
+) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val description = stringResource(R.string.help_for, help.topic)
     IconButton(
         onClick = {
             runCatching {
