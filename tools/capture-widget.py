@@ -3,7 +3,8 @@
 
     python3 tools/capture-widget.py [--serial emulator-5556]
 
-Writes docs/assets/screenshots/widget-home.webp (480 x 853). Needs what tools/capture-screens.py needs
+Writes docs/assets/screenshots/widget-home-light.webp and -dark.webp (480 x 853). The dark one has
+the whole device in dark mode, not only the app. Needs what tools/capture-screens.py needs
 (a rootable google_apis emulator, AVD s1_api36, with the Expert debug build installed), and its launcher
 must be the stock one. Dynamic colour is on, so the widgets take their colours from the wallpaper, as on
 a phone. The launcher is reset first, so no earlier widgets are left on the screen. The widgets are put
@@ -25,7 +26,7 @@ spec = importlib.util.spec_from_file_location("capture_screens", ROOT / "tools" 
 cs = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cs)
 
-OUT = ROOT / "docs" / "assets" / "screenshots" / "widget-home.webp"
+OUT = ROOT / "docs" / "assets" / "screenshots"
 # Where the side handles are dragged to: the launcher's own margins, so the widget fills the row.
 EDGE_LEFT, EDGE_RIGHT = 40, 1040
 LAUNCHER = "com.google.android.apps.nexuslauncher"
@@ -89,6 +90,26 @@ def place(dev, widget, drop, taller, accounts=()):
     drag(dev, where["left"], (EDGE_LEFT, where["left"][1]), 700)
 
 
+def capture(dev, theme):
+    dev.shell(f"cmd uimode night {'yes' if theme == 'dark' else 'no'}")
+    cs.reset_app(dev, cs.PACKAGE, theme, dynamic=True)
+    dev.shell(f"am force-stop {LAUNCHER}; pm clear {LAUNCHER} >/dev/null")
+    cs.start(dev, cs.PACKAGE)
+    dev.wait_for("Home", timeout=40)
+    time.sleep(6)  # the widgets read what the app has worked out
+    place(dev, "Net worth", (540, 640), 190)
+    place(dev, "Account balances", (540, 980), 190,
+          accounts=("Assets:Bank:Checking", "Assets:Cash", "Expenses:Food:Groceries"))
+    dev.shell("input keyevent KEYCODE_HOME")  # lets go of the resize frame
+    time.sleep(5)
+    out = OUT / f"widget-home-{theme}.webp"
+    with tempfile.NamedTemporaryFile(suffix=".png") as handle:
+        handle.write(dev.png())
+        handle.flush()
+        subprocess.run(["magick", handle.name, "-strip", "-resize", "480x853!", "-quality", "82", str(out)], check=True)
+    print(f"wrote {out}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--serial", default=os.environ.get("ANDROID_SERIAL"))
@@ -99,30 +120,14 @@ def main():
     dev = cs.Device(args.serial)
     try:
         cs.prepare(dev, cs.PACKAGE)
-        cs.reset_app(dev, cs.PACKAGE, "light", dynamic=True)
-        dev.shell(f"am force-stop {LAUNCHER}; pm clear {LAUNCHER} >/dev/null")
-        cs.start(dev, cs.PACKAGE)
-        dev.wait_for("Home", timeout=40)
-        time.sleep(6)  # the widgets read what the app has worked out
-        place(dev, "Net worth", (540, 640), 190)
-        place(dev, "Account balances", (540, 980), 190,
-              accounts=("Assets:Bank:Checking", "Assets:Cash", "Expenses:Food:Groceries"))
-        dev.shell("input keyevent KEYCODE_HOME")  # lets go of the resize frame
-        time.sleep(5)
-        png = dev.png()
+        for theme in ("light", "dark"):
+            capture(dev, theme)
     except cs.Stop as stop:
         print(f"capture-widget: {stop}", file=sys.stderr)
         return 1
     finally:
         dev.shell("am broadcast -a com.android.systemui.demo -e command exit >/dev/null", check=False)
-        dev.shell("wm size reset; wm density reset", check=False)
-    with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as handle:
-        handle.write(png)
-    try:
-        subprocess.run(["magick", handle.name, "-strip", "-resize", "480x853!", "-quality", "82", str(OUT)], check=True)
-    finally:
-        os.unlink(handle.name)
-    print(f"wrote {OUT}")
+        dev.shell("wm size reset; wm density reset; cmd uimode night no", check=False)
     return 0
 
 
