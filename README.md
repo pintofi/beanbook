@@ -91,7 +91,7 @@ with or endorsed by them.
 <table>
 <tr>
 <td align="center" width="33%">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/entry-dark.webp"><img src="docs/assets/screenshots/entry-light.webp" width="240" alt="An entry: Corner grocer, Weekly shop, 2026-09-12, cleared. Postings Expenses:Food:Groceries 71.85 EUR and Assets:Bank:Checking -71.85 EUR, one receipt PDF with View and Share, and where it is: transactions.beancount line 62. A floating bar with Clone, Edit, a menu that holds Delete, and Close."></picture><br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/entry-dark.webp"><img src="docs/assets/screenshots/entry-light.webp" width="240" alt="An entry: Corner grocer, Weekly shop, 2026-09-12, cleared. Postings Expenses:Food:Groceries 71.85 EUR and Assets:Bank:Checking -71.85 EUR, one receipt PDF with View and Share, and where it is: transactions.beancount line 62. A floating bar with Clone, Edit, Delete and Close."></picture><br>
 <sub><b>An entry</b>: its postings, its receipt, and the file and line it lives on.</sub>
 </td>
 <td align="center" width="33%">
@@ -127,7 +127,7 @@ with or endorsed by them.
 <sub><b>Plugins</b>, with the warning said plainly (Expert edition shown).</sub>
 </td>
 <td align="center">
-<img src="docs/assets/screenshots/widget-home.webp" width="240" alt="An Android home screen with two Beanbook widgets: Net worth 6563.40 EUR, and Balance listing Checking 6568.65 EUR, Cash 13.25 EUR and Groceries 237.80 EUR, each with a Units, At cost and Market value switch and a plus button to add an entry."><br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/widget-home-dark.webp"><img src="docs/assets/screenshots/widget-home-light.webp" width="240" alt="An Android home screen with two Beanbook widgets: Net worth 6563.40 EUR, and Balance listing Checking 6568.65 EUR, Cash 13.25 EUR and Groceries 237.80 EUR, each with a Units, At cost and Market value switch and a plus button to add an entry."></picture><br>
 <sub><b>Widgets</b> for net worth and chosen balances, each with a + to add an entry.</sub>
 </td>
 </tr>

@@ -15,7 +15,7 @@ The same capture feeds three places, chosen with `--profile`:
           entry preview (form4), balances, journal, reports, documents, More (and scrolled down, more2) and
           plugins, in both themes, 480 x 853 WebP. Then run tools/build-tour.py, which draws the tour
           animation and the phones montage from them, and tools/capture-widget.py, which draws the widget
-          picture. Only the Balance Sheet comparison, which needs desktop Fava, is made by hand.
+          pictures. Only the Balance Sheet comparison, which needs desktop Fava, is made by hand.
   fdroid  the store listing's eight phone screenshots, 1.png to 8.png in fastlane/.../phoneScreenshots:
           Home, Journal, the entry preview, Balances, Reports, Documents, More, and Home in the dark theme.
 
