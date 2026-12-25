@@ -7,9 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-25
+
 ### Changed
 
-- An open entry has a Delete button beside Clone and Edit, in place of the menu. ([#727])
 - The setup language field has a help button that lists the codes, and field examples are plainer. ([#727])
 - Text fields, buttons, chips and progress bars have the Material 3 Expressive look, with fewer tick marks. ([#727])
 - The Back gesture shows the previous page under your finger as you pull. ([#727])
@@ -22,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wide screens show More beside the open page, Balances has its own search, and menus, breadcrumbs and Appearance are tidier. ([#711])
 - New entry keeps rarer extras under More details; reminders, share rules and account details open as sheets. ([#711])
 - The Journal's search row tucks away as you scroll, and an empty search offers a button to undo it. ([#711])
-- Wide screens get a labelled side rail and show a Journal entry beside the list; Back previews where Android supports it. ([#711])
+- Wide screens get a labelled side rail and show a Journal entry beside the list. ([#711])
 - Documents and the scanner: Attach a file is in the Scan button's menu, each document has its own menu, and the scanner has one toolbar. ([#710])
 - More and its pages show the open ledger, backup, mirror and sharing state first, with rarer actions in menus. ([#710])
 - First run, the import preview, loading, undo and the Home screen widgets have a new look. ([#710])
@@ -35,11 +36,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The ledger switcher is a tonal pill, and the scanner's marks follow your colour. ([#704])
 - In Balances, a line under each account shows its share of the account above it. ([#700])
 - The New entry button shrinks to its icon while you scroll instead of hiding, and switches show a check when on. ([#701])
-- An entry's page has a larger title and a floating bar with Clone and Edit, with Delete in its menu. ([#699])
+- An entry's page has a larger title and a floating bar with Clone, Edit and Delete. ([#699], [#727])
 - The startup screen is the app's paper with its mark, on Android 12 and later. ([#700])
 - Choice rows and switches give a light tick on Android 14 and later. ([#697])
 - Quiet actions such as Tag, Install and Create with defaults are tonal buttons. ([#698])
-- Home's search is an icon that opens a full-screen search. ([#699])
 - Filter and choice chips take Material's newer shape and are more compact. ([#696])
 - Buttons change shape while you press them, and are a little narrower. ([#695])
 - The Journal groups entries under month headings that stay in view as you scroll. ([#693])
@@ -59,7 +59,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A plugin installed from a file is no longer left out as changed after its first use. ([#718])
 - Mirroring no longer carries a trashed ledger's folder over to a new ledger, or overwrites an edit made while a sync was bringing a file in. ([#714])
 - Saving now checks the ledger with your installed plugins, so a plugin's accounts no longer block a save and its rules apply at once, whichever ledger you save to. ([#712], [#713])
-- Switches now give the tick; it had gone to checkboxes. ([#699])
 - The buttons after setting up a ledger no longer move when its summary appears. ([#697])
 - At large text sizes, the search box on Home and Journal keeps its width and Filters moves below it. ([#684])
 
@@ -430,7 +429,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A refused save names the errors it would add; accounts the ledger has not opened are refused.
 - Widgets keep each project's figures.
 
-[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/pintofi/beanbook/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/pintofi/beanbook/compare/v1.0.8...v1.1.0
 [1.0.8]: https://github.com/pintofi/beanbook/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/pintofi/beanbook/compare/v1.0.6...v1.0.7

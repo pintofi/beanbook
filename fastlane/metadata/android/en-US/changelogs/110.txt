@@ -1,0 +1,4 @@
+A redesigned app, with fixes.
+• New fields, buttons, Home, Journal and entry pages, and a side rail on wide screens.
+• The Back gesture shows the previous page as you pull.
+• Fixes for Mirror, saving with plugins and right-to-left layouts. Saving on a large ledger is faster.
