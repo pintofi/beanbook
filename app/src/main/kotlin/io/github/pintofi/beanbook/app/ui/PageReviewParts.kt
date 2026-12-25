@@ -170,6 +170,8 @@ internal fun StyleSection(
 }
 
 /** Turn and crop, on one floating toolbar. */
+// Not AutoMirrored: each arrow must turn the way the page does in any layout direction.
+@Suppress("DEPRECATION")
 @Composable
 internal fun PageTools(
     shown: Int,

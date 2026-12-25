@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
 import android.content.Context
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.core.domain.Valuation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -43,7 +44,7 @@ class ValuationPreference(private val context: Context) {
     fun write(basis: Valuation) {
         flow
         shared.value = basis
-        runCatching {
+        orLog("save the valuation choice") {
             file.parentFile?.mkdirs()
             file.writeText(basis.name)
         }

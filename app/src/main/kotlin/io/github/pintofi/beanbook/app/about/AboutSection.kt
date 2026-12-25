@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.loadLicences
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
@@ -117,7 +118,7 @@ internal fun AboutSection(
         }
 
         fun open(uri: String) {
-            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri))) }
+            orLog("open a link") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri))) }
         }
 
         Column(modifier = modifier.verticalScroll(rememberScrollState())) {

@@ -258,7 +258,7 @@ fun PageReviewScreen(
         if (cropOpen) {
             val index = cropping!!
             CropPageScreen(
-                file = fileFor(croppingPage!!.source),
+                file = fileFor(croppingPage.source),
                 initial = croppingPage.crop,
                 initialRotation = croppingPage.rotation,
                 onCropped = { quad, rotation ->

@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.core.data
 
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -278,7 +279,7 @@ class ProjectWriter(
             is WriteResult.RolledBack -> "RolledBack: ${result.reason}"
             is WriteResult.Refused -> "Refused: ${result.reason}"
         }
-        runCatching { observer("write ${file.name} op=$operation -> $outcome") }
+        bestEffort { observer("write ${file.name} op=$operation -> $outcome") }
     }
 
     private suspend fun write(
@@ -289,11 +290,11 @@ class ProjectWriter(
         operation: String,
         policy: ErrorPolicy,
     ): WriteResult = lock.withLock {
-        runCatching { onWriting(true) }
+        bestEffort { onWriting(true) }
         try {
             writeLocked(projectId, file, newContent, expectedSha, operation, policy)
         } finally {
-            runCatching { onWriting(false) }
+            bestEffort { onWriting(false) }
         }
     }
 
@@ -557,7 +558,7 @@ class ProjectWriter(
     /** Removes [file] and syncs the directory, so the removal is as durable as a rename is. */
     private fun deleteDurably(file: File) {
         if (!file.delete()) throw IOException("could not delete ${file.name}")
-        runCatching {
+        bestEffort {
             file.parentFile?.let { parent ->
                 FileChannel.open(parent.toPath(), StandardOpenOption.READ).use { it.force(true) }
             }
@@ -586,7 +587,7 @@ class ProjectWriter(
         // swallowed it -- the call had never once synced anything while the comment above it
         // claimed durability. Best-effort is still right (some filesystems refuse), but it
         // has to be able to succeed.
-        runCatching {
+        bestEffort {
             file.parentFile?.let { parent ->
                 FileChannel.open(parent.toPath(), StandardOpenOption.READ).use { it.force(true) }
             }

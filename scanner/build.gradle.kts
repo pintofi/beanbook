@@ -42,8 +42,8 @@ android {
     kotlin { jvmToolchain(21) }
 
     sourceSets {
-        getByName("main") { kotlin.srcDir("src/main/kotlin") }
-        getByName("androidTest") { kotlin.srcDir("src/androidTest/kotlin") }
+        getByName("main") { kotlin.directories.add("src/main/kotlin") }
+        getByName("androidTest") { kotlin.directories.add("src/androidTest/kotlin") }
     }
 }
 

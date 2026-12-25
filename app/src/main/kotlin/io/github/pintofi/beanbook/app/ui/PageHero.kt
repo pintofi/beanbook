@@ -16,15 +16,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.Measure
+import kotlinx.coroutines.launch
 
 /**
  * The one filled surface of a page, holding what the page is about: the open ledger, the last backup, the
@@ -63,7 +65,8 @@ fun HeroWords(title: String, detail: String, modifier: Modifier = Modifier) {
 /** An address as the subject of the page: large, selectable, with a button that copies it. */
 @Composable
 fun AddressHero(address: String, content: @Composable ColumnScope.() -> Unit = {}) {
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     var copied by remember(address) { mutableStateOf(false) }
     PageHero {
         SelectionContainer {
@@ -73,7 +76,7 @@ fun AddressHero(address: String, content: @Composable ColumnScope.() -> Unit = {
         // Filled: a tonal button is nearly the colour of the card it stands on.
         Button(
             onClick = {
-                clipboard.setText(AnnotatedString(address))
+                scope.launch { clipboard.setClipEntry(plainClip(address)) }
                 // Android 13 and later says so itself.
                 copied = Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2
             },

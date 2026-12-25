@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app
 
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.ui.EntryDraftHandle
 import io.github.pintofi.beanbook.core.data.EntryDraftStore
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +21,9 @@ internal fun MainActivity.entryDraftHandle(app: BeancountApplication, projectId:
         onChange = { draft ->
             entryDraftCache = projectId to draft
             withContext(Dispatchers.IO) {
-                runCatching { if (draft == null) store.clear(projectId) else store.save(projectId, draft) }
+                orLog("keep the unsaved entry") {
+                    if (draft == null) store.clear(projectId) else store.save(projectId, draft)
+                }
             }
         },
         onDiscard = { clearEntryDraft(app, projectId) },
@@ -30,5 +33,9 @@ internal fun MainActivity.entryDraftHandle(app: BeancountApplication, projectId:
 /** Forgets the kept entry: it was saved, or the person threw it away. */
 internal fun MainActivity.clearEntryDraft(app: BeancountApplication, projectId: String) {
     entryDraftCache = projectId to null
-    app.workScope.launch(Dispatchers.IO) { runCatching { EntryDraftStore(app.workspace).clear(projectId) } }
+    app.workScope.launch(Dispatchers.IO) {
+        orLog("clear the kept entry") {
+            EntryDraftStore(app.workspace).clear(projectId)
+        }
+    }
 }

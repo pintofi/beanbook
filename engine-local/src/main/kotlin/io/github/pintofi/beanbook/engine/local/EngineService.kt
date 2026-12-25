@@ -4,6 +4,7 @@ import android.app.Service
 import android.content.Intent
 import android.os.IBinder
 import android.util.Log
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 
 /** What the engine's Python calls when Fava writes a file; answers "ok" or "error: …". */
@@ -37,10 +38,12 @@ class EngineService : Service() {
 
     // A filter keeps the loaded ledger in memory so the next one is quick. Give it back when the
     // system is short of memory; the next filter loads again, which is only slower.
+    // Android 13 and earlier still send this level.
+    @Suppress("DEPRECATION")
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
         if (level >= TRIM_MEMORY_RUNNING_LOW) {
-            runCatching { python().getModule("ledger").callAttr("drop_entry_cache") }
+            bestEffort { python().getModule("ledger").callAttr("drop_entry_cache") }
         }
     }
 
@@ -94,7 +97,7 @@ class EngineService : Service() {
          * connection rebinds on the next call, which starts a fresh process.
          */
         override fun quitProcess() {
-            runCatching { python().getModule("engine").callAttr("stop") }
+            bestEffort { python().getModule("engine").callAttr("stop") }
             Log.i(TAG, "ending the engine process at the app's request")
             android.os.Process.killProcess(android.os.Process.myPid())
         }
@@ -221,7 +224,7 @@ class EngineService : Service() {
         }
 
         override fun cancelScript(handle: String) {
-            runCatching { python().getModule("plugins").callAttr("cancel_script", handle) }
+            bestEffort { python().getModule("plugins").callAttr("cancel_script", handle) }
         }
 
         override fun validate(mainFile: String, pluginDirs: String?, allowBridge: Boolean): String = guarded {

@@ -19,6 +19,7 @@ import io.github.pintofi.beanbook.app.MainActivity
 import io.github.pintofi.beanbook.app.OpenPage
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.diagnostics.Diagnostics
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import io.github.pintofi.beanbook.core.engine.EngineStatus
 import io.github.pintofi.beanbook.engine.local.LocalEngineClient
 import java.io.File
@@ -211,6 +212,8 @@ class SharingState(
     }
 
     /** This device's IPv4 address on Wi-Fi or Ethernet, or null when it has neither. */
+    // allNetworks has no synchronous replacement; the alternative is a standing network callback.
+    @Suppress("DEPRECATION")
     private fun wifiAddress(): String? {
         val manager = context.getSystemService(ConnectivityManager::class.java) ?: return null
         return manager.allNetworks.asSequence()
@@ -241,7 +244,7 @@ class SharingState(
 
     private fun unwatchNetwork() {
         val callback = network ?: return
-        runCatching { context.getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(callback) }
+        bestEffort { context.getSystemService(ConnectivityManager::class.java)?.unregisterNetworkCallback(callback) }
         network = null
     }
 

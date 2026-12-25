@@ -16,7 +16,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,7 +49,7 @@ internal fun FormSheet(
     cancel: String = stringResource(R.string.cancel),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheet = rememberFullSheetState()
     val scope = rememberCoroutineScope()
     var asking by rememberSaveable { mutableStateOf(false) }
     // The sheet may hold on to the first callback it was given, so it reads the latest value.

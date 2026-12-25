@@ -6,6 +6,7 @@ import android.util.Log
 import io.github.pintofi.beanbook.app.BuildConfig
 import io.github.pintofi.beanbook.core.data.DiagnosticLog
 import io.github.pintofi.beanbook.core.data.LogLevel
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 
 /**
@@ -132,7 +133,7 @@ object Diagnostics {
     private fun installCrashHandler() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
-            runCatching { write(LogLevel.ERROR, TAG, "crash on ${thread.name}: ${describe(error)}") }
+            bestEffort { write(LogLevel.ERROR, TAG, "crash on ${thread.name}: ${describe(error)}") }
             previous?.uncaughtException(thread, error)
         }
     }

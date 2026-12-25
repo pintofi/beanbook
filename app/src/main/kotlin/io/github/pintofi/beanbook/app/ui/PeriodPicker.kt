@@ -157,7 +157,7 @@ private fun YearStepper(year: Int, onYear: (Int) -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MonthChoice(year: Int, month: Int, onYear: (Int) -> Unit, onMonth: (Int) -> Unit) {
-    val locale = androidx.compose.ui.text.intl.Locale.current.platformLocale
+    val locale = androidx.compose.ui.platform.LocalLocale.current.platformLocale
     YearStepper(year, onYear)
     FlowRow(
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),

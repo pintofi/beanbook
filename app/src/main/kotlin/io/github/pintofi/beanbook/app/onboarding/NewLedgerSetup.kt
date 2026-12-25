@@ -1,7 +1,9 @@
 package io.github.pintofi.beanbook.app.onboarding
 
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.core.data.Json
 import io.github.pintofi.beanbook.core.domain.LedgerBlueprint
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import java.util.Currency
 import java.util.Locale
@@ -74,7 +76,7 @@ class NewLedgerSetup(private val file: File) {
     /** The ledger exists: the saved answers (opening balances among them) are deleted, the page stays. */
     fun finished(projectId: String, summary: String, imported: Boolean = false) {
         _creation.value = Creation.Done(projectId, summary, imported, factsPending = true)
-        runCatching { file.delete() }
+        bestEffort { file.delete() }
     }
 
     /** The background read finished (or failed: [facts] null). Ignored if the page has moved on. */
@@ -89,11 +91,11 @@ class NewLedgerSetup(private val file: File) {
     fun reset() {
         _creation.value = Creation.Idle
         _draft.value = fresh()
-        runCatching { file.delete() }
+        bestEffort { file.delete() }
     }
 
     private fun persist() {
-        runCatching {
+        orLog("keep the setup answers") {
             file.parentFile?.mkdirs()
             val tmp = File(file.parentFile, file.name + ".tmp")
             tmp.writeText(_draft.value.toJson().write())

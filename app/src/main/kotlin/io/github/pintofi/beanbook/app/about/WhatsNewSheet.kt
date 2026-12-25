@@ -40,7 +40,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,9 +72,11 @@ import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.BuildConfig
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.route
 import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.RollingFigure
+import io.github.pintofi.beanbook.app.ui.rememberFullSheetState
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.rememberAnimationsEnabled
@@ -110,7 +111,7 @@ internal fun WhatsNewSheet(onDismiss: () -> Unit, releases: List<WhatsNewRelease
     ModalBottomSheet(
         modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberFullSheetState(),
         shape = BeanbookShape.sheet,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
@@ -443,7 +444,7 @@ internal fun WhatsNewHost(
     if (stage == STAGE_DONE) return shown
     shown = true
     val finish = {
-        runCatching { whatsNewRecord.markSeen(current) }
+        orLog("record that What's new was shown") { whatsNewRecord.markSeen(current) }
         stage = STAGE_DONE
     }
     if (stage == STAGE_WHATS_NEW) {

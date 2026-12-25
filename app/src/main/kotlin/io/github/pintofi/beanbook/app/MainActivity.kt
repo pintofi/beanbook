@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
@@ -404,7 +405,7 @@ class MainActivity : ComponentActivity() {
         val app = application as BeancountApplication
 
         // A setup killed mid-creation leaves a staging folder; nothing else would ever remove it.
-        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { app.workspace.sweepStaleStaging() } }
+        lifecycleScope.launch(kotlinx.coroutines.Dispatchers.IO) { bestEffort { app.workspace.sweepStaleStaging() } }
         app.projectsState.refresh()
         hideWidgetAmounts = io.github.pintofi.beanbook.app.widget.WidgetPreferences(this).hideAmounts()
         backupFolder = app.backupSettings.folderUri()

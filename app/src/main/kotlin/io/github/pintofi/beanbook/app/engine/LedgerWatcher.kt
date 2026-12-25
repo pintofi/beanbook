@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app.engine
 
 import android.os.FileObserver
 import io.github.pintofi.beanbook.app.diagnostics.Diagnostics
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -77,7 +78,7 @@ class LedgerWatcher(
 
     /** Stops watching. Called when the app goes to the background or the project changes. */
     fun stop() {
-        runCatching { observer?.stopWatching() }
+        bestEffort { observer?.stopWatching() }
         observer = null
         pending?.cancel()
         pending = null

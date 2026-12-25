@@ -11,6 +11,7 @@ import io.github.pintofi.beanbook.app.plugins.CodeChanges
 import io.github.pintofi.beanbook.app.plugins.UpdateOutcome
 import io.github.pintofi.beanbook.app.plugins.probeFailure
 import io.github.pintofi.beanbook.core.domain.PluginPolicy
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -120,7 +121,7 @@ class PackagesState(
                 .onSuccess { found ->
                     _updates.value = found
                     val now = System.currentTimeMillis()
-                    runCatching { lastCheckedFile.writeText(now.toString()) }
+                    bestEffort { lastCheckedFile.writeText(now.toString()) }
                     _lastChecked.value = now
                     if (!background) {
                         _message.value = if (found.isEmpty()) {

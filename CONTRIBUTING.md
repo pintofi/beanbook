@@ -201,7 +201,7 @@ cases load a ledger that uses a Fava plugin:
 
 ```bash
 pip install "beancount==3.2.3" "fava==1.30.15"
-python -m unittest discover -s engine-local/src/test/python
+python -m unittest discover -b -s engine-local/src/test/python
 python tools/gen-link-cases.py --check
 ```
 

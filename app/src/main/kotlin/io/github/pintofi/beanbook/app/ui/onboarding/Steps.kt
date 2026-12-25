@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.ledgerBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -708,7 +709,9 @@ private fun BatteryRow() {
         detail = stringResource(R.string.battery_detail),
         icon = androidx.compose.material.icons.Icons.Outlined.Sync,
         onClick = {
-            runCatching { ask.launch(io.github.pintofi.beanbook.app.work.BatteryExemption.request(context)) }
+            orLog("ask about battery use") {
+                ask.launch(io.github.pintofi.beanbook.app.work.BatteryExemption.request(context))
+            }
         },
         enabled = !granted,
     )

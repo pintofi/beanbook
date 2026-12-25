@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui.theme
 
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -60,7 +61,7 @@ class ThemeSettings(stateDir: File) {
     private fun load() {
         // An unreadable or hand-edited file falls back to the defaults rather than failing
         // to start: nothing here is worth refusing to launch over.
-        runCatching {
+        orLog("read the appearance settings") {
             if (file.isFile) {
                 val lines = file.readLines()
                 if (lines.any { '=' in it }) readKeyed(lines) else readLegacy(lines)
@@ -125,7 +126,7 @@ class ThemeSettings(stateDir: File) {
     }
 
     private fun write() {
-        runCatching {
+        orLog("save the appearance settings") {
             file.parentFile?.mkdirs()
             val text = buildString {
                 appendLine("theme=${_choice.value.name}")

@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.core.data
 
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import java.util.Locale
 
@@ -80,7 +81,7 @@ class ProjectRegistry(
             val id = name.removePrefix("$kind-")
             if (id in owners) return@forEach
             // One file that cannot be moved must not stop the app starting.
-            runCatching {
+            bestEffort {
                 val live = File(stateDir, name)
                 val kept = trashed().firstOrNull { it.name.substringBeforeLast('-') == id }
                     ?.let { File(it.parentFile, "${it.name}.$kind") }

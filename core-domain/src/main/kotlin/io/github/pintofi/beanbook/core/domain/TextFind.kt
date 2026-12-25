@@ -71,7 +71,7 @@ object TextFind {
             val matcher = pattern(query, matchCase, wholeWord, true)?.matcher(text) ?: return null
             if (!matcher.find(range.first) || matcher.start() != range.first) return null
             val out = StringBuffer()
-            runCatching { matcher.appendReplacement(out, replacement) }.getOrElse { return null }
+            val _ = runCatching { matcher.appendReplacement(out, replacement) }.getOrElse { return null }
             out.substring(range.first)
         } else {
             replacement
@@ -92,7 +92,7 @@ object TextFind {
         val with = if (regex) replacement else Matcher.quoteReplacement(replacement)
         var count = 0
         val out = StringBuffer()
-        runCatching {
+        val _ = runCatching {
             while (matcher.find()) {
                 if (matcher.end() == matcher.start()) continue
                 count++

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.ProcessLifecycleOwner
 import io.github.pintofi.beanbook.app.backup.BackupController
 import io.github.pintofi.beanbook.app.backup.BackupSettings
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.engine.EngineManager
 import io.github.pintofi.beanbook.app.mirror.MirrorController
 import io.github.pintofi.beanbook.app.mirror.MirrorSettings
@@ -479,7 +480,9 @@ class BeancountApplication : Application() {
         )
         NewEntryShortcut.install(this)
         // A saved interval is scheduled again after an app update; off, or the Play edition, cancels it.
-        runCatching { io.github.pintofi.beanbook.app.plugins.UpdateWorker.apply(this, updateSettings) }
+        orLog("schedule update checks") {
+            io.github.pintofi.beanbook.app.plugins.UpdateWorker.apply(this, updateSettings)
+        }
         // Fava's file editor saves through the write protocol, not by writing the file itself.
         engine.favaWrites = { write -> commitFromFava(write) }
     }

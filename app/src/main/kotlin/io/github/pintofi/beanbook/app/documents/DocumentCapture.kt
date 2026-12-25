@@ -141,7 +141,7 @@ class DocumentCapture(
                 val before = _pages.value
                 val now = before.pages.getOrNull(index)
                 val unchanged = now != null && now.source == page.source && now.crop == page.crop && now.automaticStyle
-                if (!unchanged || now?.style == style) return@launch
+                if (!unchanged || now.style == style) return@launch
                 if (_pages.compareAndSet(before, before.restyleAutomatically(index, style))) return@launch
             }
         }

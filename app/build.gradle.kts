@@ -226,30 +226,30 @@ android {
 
     sourceSets {
         getByName("main") {
-            kotlin.srcDir("src/main/kotlin")
-            assets.srcDir(layout.buildDirectory.dir("generated/catalogueAssets").get().asFile)
+            kotlin.directories.add("src/main/kotlin")
+            assets.directories.add(layout.buildDirectory.dir("generated/catalogueAssets").get().asFile.path)
         }
         getByName("play") {
-            kotlin.srcDir("src/play/kotlin")
-            assets.srcDir(layout.buildDirectory.dir("generated/changelogAssets/play").get().asFile)
+            kotlin.directories.add("src/play/kotlin")
+            assets.directories.add(layout.buildDirectory.dir("generated/changelogAssets/play").get().asFile.path)
         }
         getByName("expert") {
-            kotlin.srcDir("src/expert/kotlin")
-            assets.srcDir(layout.buildDirectory.dir("generated/changelogAssets/expert").get().asFile)
+            kotlin.directories.add("src/expert/kotlin")
+            assets.directories.add(layout.buildDirectory.dir("generated/changelogAssets/expert").get().asFile.path)
         }
         // Flavor-specific instrumentation. Tests for the expert edition's self-update cannot
         // live in the shared androidTest source set: the classes they exercise do not exist
         // in the play build, by policy, so the shared set would not compile for it.
-        getByName("androidTestExpert") { kotlin.srcDir("src/androidTestExpert/kotlin") }
-        getByName("androidTestPlay") { kotlin.srcDir("src/androidTestPlay/kotlin") }
+        getByName("androidTestExpert") { kotlin.directories.add("src/androidTestExpert/kotlin") }
+        getByName("androidTestPlay") { kotlin.directories.add("src/androidTestPlay/kotlin") }
 
         getByName("androidTest") {
-            kotlin.srcDir("src/androidTest/kotlin")
+            kotlin.directories.add("src/androidTest/kotlin")
             // The golden corpus is shipped inside the test APK rather than duplicated:
             // the same files the desktop differential runner uses (tools/corpus). The
-            // copy keeps the "corpus/" prefix, which srcDir on the directory itself
+            // copy keeps the "corpus/" prefix, which adding the directory itself
             // would flatten away.
-            assets.srcDir(layout.buildDirectory.dir("generated/corpusAssets").get().asFile)
+            assets.directories.add(layout.buildDirectory.dir("generated/corpusAssets").get().asFile.path)
         }
     }
 }

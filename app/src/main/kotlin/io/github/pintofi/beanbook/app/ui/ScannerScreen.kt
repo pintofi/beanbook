@@ -103,6 +103,7 @@ import io.github.pintofi.beanbook.core.domain.CapturedPage
 import io.github.pintofi.beanbook.core.domain.CropQuad
 import io.github.pintofi.beanbook.core.domain.PageEdit
 import io.github.pintofi.beanbook.core.domain.apply
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import io.github.pintofi.beanbook.scanner.ScanStyle
 import io.github.pintofi.beanbook.scanner.Scanner
 import java.io.File
@@ -361,7 +362,7 @@ fun ScannerScreen(
             holdProgress = 0f
             // The lamp is for taking a photograph. It does not stay lit behind the review.
             torch = false
-            runCatching { camera?.cameraControl?.enableTorch(false) }
+            bestEffort { camera?.cameraControl?.enableTorch(false) }
         }
     }
 
@@ -411,8 +412,8 @@ fun ScannerScreen(
     // is what makes leaving the scanner mean leaving the camera.
     androidx.compose.runtime.DisposableEffect(Unit) {
         onDispose {
-            runCatching { camera?.cameraControl?.enableTorch(false) }
-            runCatching { provider?.unbindAll() }
+            bestEffort { camera?.cameraControl?.enableTorch(false) }
+            bestEffort { provider?.unbindAll() }
             analysis.clearAnalyzer()
             analysisExecutor.shutdown()
         }

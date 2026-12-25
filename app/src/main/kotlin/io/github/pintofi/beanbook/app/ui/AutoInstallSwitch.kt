@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.work.BatteryExemption
 
 /**
@@ -68,7 +69,11 @@ fun AutoInstallSwitch(
                         haptics.toggle(true)
                         onChange(true)
                         // Only after Turn on, and only where Android may still ask; a refusal changes nothing.
-                        if (needsBattery) runCatching { askBattery.launch(BatteryExemption.request(context)) }
+                        if (needsBattery) {
+                            orLog("ask about battery use") {
+                                askBattery.launch(BatteryExemption.request(context))
+                            }
+                        }
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.turn_on)) }

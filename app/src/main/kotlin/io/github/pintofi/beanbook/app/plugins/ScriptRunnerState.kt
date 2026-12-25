@@ -3,6 +3,7 @@ package io.github.pintofi.beanbook.app.plugins
 import android.content.Context
 import android.net.Uri
 import android.util.Log
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.core.domain.PluginPolicy
 import io.github.pintofi.beanbook.engine.local.PluginLoader
 import java.io.File
@@ -265,7 +266,7 @@ class ScriptRunnerState(
                 // and it can hold figures from the ledger.
                 liveFile.delete()
                 if (deleteAfterwards) file.delete()
-                runCatching { onFinished() }
+                orLog("finish after a script") { onFinished() }
                 // A script that fails on its first line finishes in milliseconds, and the
                 // progress bar appeared and vanished within one frame -- which reads as the
                 // screen glitching rather than as a script that ran. Held just long

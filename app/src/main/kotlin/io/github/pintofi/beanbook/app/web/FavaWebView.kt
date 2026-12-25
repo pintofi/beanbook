@@ -408,7 +408,7 @@ fun FavaWebView(
 
     // Called through the State, not read out of it here: the WebView is built once and keeps
     // what it was given, while `loaded` is a new state for every address.
-    val onLoaded = androidx.compose.runtime.rememberUpdatedState { at: String ->
+    val onLoaded = androidx.compose.runtime.rememberUpdatedState<(String) -> Unit> { at ->
         documentLoading = false
         loaded = true
         retained?.let {

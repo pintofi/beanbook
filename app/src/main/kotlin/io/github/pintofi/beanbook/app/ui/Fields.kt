@@ -511,6 +511,8 @@ fun NumberField(
  * and autocorrect so the keyboard does not learn the word. Several boxes asked only for the
  * hiding, and the keyboard was free to remember a backup passphrase.
  */
+// VisualTransformation goes with the TextFieldState API: moving to it rewrites these fields.
+@Suppress("DEPRECATION")
 @Composable
 fun PasswordField(
     value: String,

@@ -26,6 +26,7 @@ import io.github.pintofi.beanbook.core.domain.CapturedEntry
 import io.github.pintofi.beanbook.core.domain.PostingDraft
 import io.github.pintofi.beanbook.core.domain.SharedText
 import io.github.pintofi.beanbook.core.domain.TransactionDraft
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import io.github.pintofi.beanbook.core.engine.EngineStatus
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -55,7 +56,7 @@ internal fun sharedLinksOf(intent: Intent?): List<Uri> {
     val action = intent?.action
     if (action != Intent.ACTION_SEND && action != Intent.ACTION_SEND_MULTIPLE) return emptyList()
     val found = mutableListOf<Uri>()
-    runCatching {
+    bestEffort {
         IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { found += it }
         IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { found += it }
         intent.clipData?.let { clip -> (0 until clip.itemCount).mapNotNullTo(found) { clip.getItemAt(it).uri } }

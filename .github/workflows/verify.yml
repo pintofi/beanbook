@@ -92,7 +92,7 @@ jobs:
         # the new-ledger golden test loads a ledger that uses Fava's link_documents plugin.
         run: |
           pip install --quiet "beancount==3.2.3" "fava==1.30.15"
-          python -m unittest discover -s engine-local/src/test/python
+          python -m unittest discover -b -s engine-local/src/test/python
           # The import follows include globs and documents folders without running Beancount; the
           # fixture the Kotlin tests check those rules against is what real Python and Beancount say.
           python tools/gen-link-cases.py --check

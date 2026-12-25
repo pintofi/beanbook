@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.ledgerBack
 import android.content.Intent
 import android.net.Uri
@@ -330,7 +331,7 @@ private const val PLAIN_TEXT_URL = "https://plaintextaccounting.org/"
 private fun ReadMore(label: String, url: String) {
     val context = androidx.compose.ui.platform.LocalContext.current
     TonalButton(
-        onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } },
+        onClick = { orLog("open a link") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } },
         modifier = Modifier.semantics { contentDescription = label },
         shapes = ButtonDefaults.shapes(),
     ) { Text(label) }
