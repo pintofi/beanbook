@@ -253,6 +253,9 @@ class SharingState(
         scope.launch {
             shareLock.withLock {
                 if (!wanted || engineStatus.value !is EngineStatus.Serving) return@launch
+                // Still starting: the first share is on its way. Made here, it would be made twice, and the second
+                // one is read only, which would drop "Can edit" and sign everyone out.
+                if (_status.value == SharingStatus.Starting) return@launch
                 val host = wifiAddress()
                 if (host == sharedOn) return@launch
                 engine.stopSharing()
