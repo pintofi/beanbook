@@ -49,6 +49,23 @@ class EditorReplaceTest {
         compose.onNodeWithContentDescription("Find in file").performClick()
     }
 
+    @Test fun findBringsAMatchFarDownTheFileIntoViewAndBack() {
+        text = "needle\n" + "filler\n".repeat(200) + "needle"
+        show()
+        val editor = compose.onNodeWithContentDescription("Source of main.beancount")
+        fun top() = editor.getUnclippedBoundsInRoot().top
+        val atStart = top()
+
+        compose.onNodeWithText("Find in file").performTextInput("needle")
+        compose.onNodeWithContentDescription("Next match").performClick()
+        compose.waitForIdle()
+        assert(top() < atStart - 500.dp) { "not scrolled to the second match: ${top()} from $atStart" }
+
+        compose.onNodeWithContentDescription("Previous match").performClick()
+        compose.waitForIdle()
+        assert(top() > atStart - 100.dp) { "not scrolled back to the first match: ${top()} from $atStart" }
+    }
+
     @Test fun replaceAllChangesEveryMatchAndUndoBringsTheTextBack() {
         show()
         compose.onNodeWithText("Find in file").performTextInput("USD")

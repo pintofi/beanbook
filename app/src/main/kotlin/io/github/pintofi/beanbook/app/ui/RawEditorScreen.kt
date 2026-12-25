@@ -298,8 +298,11 @@ private fun Editor(
     val at = if (current in matches.indices) current else {
         TextFind.firstFrom(matches.map { it.first }, selection.start)
     }
+    // Counted up by whatever should bring the current match into view; typing in the file does not.
+    var seek by remember(field) { mutableStateOf(0) }
     fun goTo(i: Int) {
         current = i
+        seek++
         if (i in matches.indices) select(TextRange(matches[i].first, matches[i].last + 1))
     }
     fun apply(all: String, caret: Int): Boolean {
@@ -328,13 +331,20 @@ private fun Editor(
     }
     var confirmingSave by remember { mutableStateOf(false) }
     val newErrors = state.file.ledger && checks.lines > checks.atOpen
-    var showErrorScroll by remember { mutableStateOf<(Int) -> Unit>({}) }
+    var showOffset by remember { mutableStateOf<(Int) -> Unit>({}) }
+    fun showErrorScroll(line: Int) = showOffset(TextFind.offsetOfLine(field.text.toString(), line))
     LaunchedEffect(field, state.startLine) {
         val line = state.startLine ?: return@LaunchedEffect
         select(TextRange(TextFind.offsetOfLine(field.text.toString(), line)))
         // The text has not been laid out yet in the frame that opened it.
         kotlinx.coroutines.delay(150)
         showErrorScroll(line)
+    }
+    LaunchedEffect(seek, finding) {
+        if (!finding) return@LaunchedEffect
+        // A replacement is laid out in the next frame.
+        androidx.compose.runtime.withFrameNanos {}
+        matches.getOrNull(at)?.let { showOffset(it.first) }
     }
     fun showError() {
         val first = problems.firstOrNull()?.line ?: return
@@ -432,10 +442,10 @@ private fun Editor(
         val error = MaterialTheme.colorScheme.error
         val squiggle = with(androidx.compose.ui.platform.LocalDensity.current) { 1.5.dp.toPx() }
         val scope = rememberCoroutineScope()
-        showErrorScroll = { line ->
+        showOffset = { offset ->
             layout?.let { l ->
-                val index = TextFind.offsetOfLine(field.text.toString(), line)
-                scope.launch { scroll.animateScrollTo(l.getLineTop(l.getLineForOffset(index)).toInt()) }
+                val line = l.getLineForOffset(offset.coerceAtMost(l.layoutInput.text.length))
+                scope.launch { scroll.animateScrollTo(l.getLineTop(line).toInt()) }
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
@@ -566,18 +576,18 @@ private fun Editor(
         if (finding) {
             EditorFindBar(
                 query = query,
-                onQuery = { query = it; current = -1 },
+                onQuery = { query = it; current = -1; seek++ },
                 matchCase = matchCase,
-                onMatchCase = { matchCase = it; current = -1 },
+                onMatchCase = { matchCase = it; current = -1; seek++ },
                 count = matches.size,
                 current = at,
                 onPrevious = { goTo(TextFind.previous(matches.size, at)) },
                 onNext = { goTo(TextFind.next(matches.size, at)) },
                 onClose = { finding = false },
                 wholeWord = wholeWord,
-                onWholeWord = { wholeWord = it; current = -1 },
+                onWholeWord = { wholeWord = it; current = -1; seek++ },
                 regex = regex,
-                onRegex = { regex = it; current = -1 },
+                onRegex = { regex = it; current = -1; seek++ },
                 invalid = !TextFind.isValid(query, regex),
                 replacement = replacement,
                 onReplacement = { replacement = it },
@@ -591,6 +601,7 @@ private fun Editor(
                         if (replace(range.first, range.last + 1, done.substring(range.first, end), end)) {
                             beforeReplaceAll = null
                             current = -1
+                            seek++
                         }
                     }
                 },
