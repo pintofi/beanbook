@@ -17,8 +17,9 @@ are named that way.
 
 ## Shipped
 <details>
-<summary><b>Shipped 1.0.0 to 1.1.0:</b></summary>
+<summary><b>Shipped 1.0.0 to 1.1.1:</b></summary>
   
+- **1.1.1** (2026-12-25): the app redrawn in the Material 3 Expressive look, a side rail on wide screens, a Back gesture that shows the previous page, faster saving on a large ledger, and fixes to Mirror, saving with plugins and right-to-left layouts. See the [changelog](CHANGELOG.md).
 - **1.1.0** (2026-12-19): capture. Share a bank message and name its layout, and the next one like it arrives filled in under Ready to add (the Expert edition can read texts and banking-app notifications too); entry templates with reminders and rules that suggest the account; shared photos and PDFs; Files as an explorer for the whole ledger folder with a better editor; a tour, Help buttons and a page of what is new after an update. See the [changelog](CHANGELOG.md).
 - **1.0.8** (2026-12-10): add an entry from shared text, a Quick Settings tile or a launcher shortcut, each asking which project when there is more than one; an entry you are typing is kept; a Save to choice and an Entry files page; longer first-run pages with Read more links, a welcome page of three ways in, and a ready page that says what Beancount found. See the [changelog](CHANGELOG.md).
 - **1.0.7** (2026-12-05): an entry form you can finish from the keyboard (Next walks the boxes, a problem is said once its field is left, Save lists everything), a What's new sheet after each update, two short first-run pages on Beancount and Fava, and Undo for opening or closing an account

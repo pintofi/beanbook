@@ -8,7 +8,7 @@ The Journal lists every entry in your ledger, newest first, with its postings, u
 2. Type in **Search entries** to narrow the list. A comma means "or". The search row tucks away as you scroll down and comes back when you scroll up.
 3. Tap **Filters** for more ways to narrow it (below).
 4. Tap an entry to see it in full: its postings, tags, links, documents, and the file and line it is written at. On a wide screen, such as a tablet, it opens beside the list.
-5. From an entry you can **Clone** or **Edit** it. **Delete** is in the menu beside them. The last change can be undone from the bar that appears at the bottom.
+5. From an entry you can **Clone**, **Edit** or **Delete** it. The last change can be undone from the bar that appears at the bottom.
 6. Hold an entry to select it, then tap others. The bar at the bottom can **Select all** or delete them. Entries Beancount generated are left out of Select all.
 7. Tap **+** to add an entry. See [Entries](entries.md).
 
