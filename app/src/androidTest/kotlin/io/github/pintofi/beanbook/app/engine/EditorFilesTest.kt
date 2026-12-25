@@ -392,6 +392,8 @@ class EditorFilesTest {
         until("saving") { controller.message.value != null }
         controller.updateText(id, state.text)
         controller.close()
+        // Not [settled]: a save that answered before the close leaves no message behind.
+        until("the save answered") { controller.message.value?.endsWith("…") != true }
 
         until("written back as the draft") { app.drafts.load(id, "files/beangrow.pbtxt")?.text == state.text }
         assertTrue(file.readText().endsWith("added\n"))

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A new ledger can no longer take over a deleted ledger's mirror folder when the phone's storage is full. ([#734])
+- Closing a file just as its save finishes no longer loses what you typed during the save. ([#736])
 
 ## [1.1.1] - 2026-12-25
 
@@ -738,3 +739,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#727]: https://github.com/pintofi/beanbook/issues/727
 [#732]: https://github.com/pintofi/beanbook/issues/732
 [#734]: https://github.com/pintofi/beanbook/issues/734
+[#736]: https://github.com/pintofi/beanbook/issues/736

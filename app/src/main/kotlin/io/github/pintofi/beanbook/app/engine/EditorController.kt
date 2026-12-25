@@ -23,13 +23,17 @@ import io.github.pintofi.beanbook.core.data.WriteResult
 import java.io.File
 import io.github.pintofi.beanbook.core.domain.LedgerError
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** The syntax check of the open text: its [problems], and how many lines with an error the file had at [atOpen]. */
@@ -559,14 +563,20 @@ class EditorController(
     }
 
     private suspend fun keepDraft(projectId: String, file: EditableFile, text: String, baseSha: String) {
-        val clean = text == savedText
-        withContext(Dispatchers.IO) {
-            if (clean) drafts.clear(projectId, file.relativePath)
-            else drafts.save(projectId, file.relativePath, text, baseSha)
+        draftLock.withLock {
+            // Asked once the lock is held: a save this write waited for has changed what counts as saved.
+            val clean = text == savedText
+            withContext(Dispatchers.IO) {
+                if (clean) drafts.clear(projectId, file.relativePath)
+                else drafts.save(projectId, file.relativePath, text, baseSha)
+            }
         }
     }
 
     private var draftJob: Job? = null
+
+    /** Held for each write of the open file's draft, so that a save cannot put older text over newer. */
+    private val draftLock = Mutex()
 
     fun discardDraft(projectId: String) {
         val editing = _state.value as? EditorState.Editing ?: return
@@ -584,10 +594,13 @@ class EditorController(
             // While a save runs, what the file will hold is not yet [savedText], so nothing counts as clean.
             val clean = editing.text == savedText && _message.value != SAVING
             draftJob?.cancel()
-            scope.launch {
-                withContext(Dispatchers.IO) {
-                    if (clean) drafts.clear(projectId, editing.file.relativePath)
-                    else drafts.save(projectId, editing.file.relativePath, editing.text, editing.baseSha)
+            // Started here, so that it is in line for the lock before anything that comes after this call.
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                draftLock.withLock {
+                    withContext(Dispatchers.IO) {
+                        if (clean) drafts.clear(projectId, editing.file.relativePath)
+                        else drafts.save(projectId, editing.file.relativePath, editing.text, editing.baseSha)
+                    }
                 }
             }
         }
@@ -628,21 +641,15 @@ class EditorController(
                     onCommitted(projectId, result)
                     val newSha = withContext(Dispatchers.IO) { WriteJournal.sha256(File(editing.file.absolutePath)) }
                     // Read after the last wait above: what is typed, or closed, during it must not be undone.
-                    val open = (_state.value as? EditorState.Editing)?.takeIf { it.file == editing.file }
-                    if (open != null) {
+                    _state.update { now ->
+                        if (now !is EditorState.Editing || now.file != editing.file) return@update now
                         savedText = editing.text
-                        _state.value = open.copy(baseSha = newSha, restoredDraft = false, draftIsStale = false)
+                        now.copy(baseSha = newSha, restoredDraft = false, draftIsStale = false)
                     }
-                    // The text as it is now, not as it was when Save was tapped: a write and its
-                    // re-parse take seconds on a large ledger, and what was typed meanwhile is
-                    // not in the file. A file closed meanwhile left that typing in its draft.
-                    val latest = open?.text ?: withContext(Dispatchers.IO) {
-                        drafts.load(projectId, editing.file.relativePath)?.text
-                    } ?: editing.text
-                    withContext(Dispatchers.IO) { drafts.clear(projectId, editing.file.relativePath) }
-                    if (latest != editing.text) {
+                    draftLock.withLock {
                         withContext(Dispatchers.IO) {
-                            drafts.save(projectId, editing.file.relativePath, latest, newSha)
+                            val typed = (_state.value as? EditorState.Editing)?.takeIf { it.file == editing.file }?.text
+                            drafts.keepTypedDuringSave(projectId, editing, typed, newSha)
                         }
                     }
                     onSaved()
@@ -682,3 +689,15 @@ enum class FileProblem {
 }
 
 data class FileProblemNotice(val problem: FileProblem, val detail: String = "")
+
+/**
+ * Leaves the draft holding the text as it is now, not as it was when Save was tapped: a write and its re-parse take
+ * seconds on a large ledger, and what was typed meanwhile is not in the file. [typed] is the text of the editor if
+ * the file is still open; a file closed meanwhile has that typing in its draft, written under the same lock.
+ */
+private fun DraftStore.keepTypedDuringSave(projectId: String, saved: EditorState.Editing, typed: String?, sha: String) {
+    val path = saved.file.relativePath
+    val latest = typed ?: load(projectId, path)?.text ?: saved.text
+    clear(projectId, path)
+    if (latest != saved.text) save(projectId, path, latest, sha)
+}
