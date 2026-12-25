@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -22,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -511,8 +514,6 @@ fun NumberField(
  * and autocorrect so the keyboard does not learn the word. Several boxes asked only for the
  * hiding, and the keyboard was free to remember a backup passphrase.
  */
-// VisualTransformation goes with the TextFieldState API: moving to it rewrites these fields.
-@Suppress("DEPRECATION")
 @Composable
 fun PasswordField(
     value: String,
@@ -522,15 +523,23 @@ fun PasswordField(
     isError: Boolean = false,
     supportingText: String? = null,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
+    // Not rememberTextFieldState: that one is saveable, and a passphrase must not be written to saved state.
+    val field = remember { TextFieldState(value) }
+    val reporter = rememberTextReporter(field, onValueChange)
+    // The caller set another value, such as clearing it once it is used.
+    LaunchedEffect(value) {
+        if (value != reporter.told) {
+            reporter.adopt(value)
+            field.setTextAndPlaceCursorAtEnd(value)
+            field.undoState.clearHistory()
+        }
+    }
+    SecretTextField(
+        state = field,
+        inputTransformation = reporter,
         label = { Text(label) },
-        singleLine = true,
         isError = isError,
         supportingText = supportingText?.let { { Text(it) } },
-        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         modifier = modifier,
     )
 }

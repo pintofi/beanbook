@@ -41,8 +41,9 @@ class FieldStylesTest {
     @Test
     fun `a password box uses PasswordField`() {
         val found = sources().filter { (_, source) ->
-            "PasswordVisualTransformation" in source || "KeyboardType.Password" in source
-        }.map { it.first }
+            "PasswordVisualTransformation" in source || "KeyboardType.Password" in source ||
+                "SecureTextField(" in source || "SecretTextField(" in source
+        }.map { it.first }.filter { it != "ui/TextFields.kt" }
         assertEquals(
             "Use PasswordField (ui/Fields.kt): it hides the text and asks the keyboard not to learn it.",
             emptyList<String>(),

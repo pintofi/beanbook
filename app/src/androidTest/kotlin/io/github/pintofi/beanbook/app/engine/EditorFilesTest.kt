@@ -383,6 +383,20 @@ class EditorFilesTest {
         assertNull(app.drafts.load(id, "files/beangrow.pbtxt"))
     }
 
+    @Test fun discardingADraftOpensTheFileAfreshWithWhatIsOnDisk() = runBlocking {
+        val first = editing("files/beangrow.pbtxt")
+        controller.updateText(id, first.text + "typed")
+        assertEquals("typing is not a new opening", first.opening, (controller.state.value as EditorState.Editing).opening)
+
+        controller.discardDraft(id)
+        // The editor takes the text again only for a new opening.
+        val again = withTimeout(20_000) {
+            controller.state.first { it is EditorState.Editing && it.opening != first.opening }
+        } as EditorState.Editing
+
+        assertEquals(first.text, again.text)
+    }
+
     @Test fun typingPutBackWhileASaveRunsIsNotLost() = runBlocking {
         val state = editing("files/beangrow.pbtxt")
         val file = File(projectDir, "files/beangrow.pbtxt")
