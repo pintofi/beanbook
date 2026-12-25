@@ -1,4 +1,10 @@
 pluginManagement {
+    // Android Gradle plugin 9.2 bundles an R8 that cannot read Kotlin 2.5 metadata, and Chaquopy holds the plugin
+    // at 9.2. Drop this pin when the plugin's own R8 reads the Kotlin version in gradle/libs.versions.toml.
+    buildscript {
+        repositories { google() }
+        dependencies { classpath("com.android.tools:r8:9.4.38") }
+    }
     repositories {
         google {
             content {
