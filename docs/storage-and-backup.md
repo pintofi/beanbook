@@ -307,7 +307,8 @@ The folder, the switch, the last-pass time and the recent activity follow the pr
 are deleted with it. The sync record does not: a restored project compares both sides afresh. A pull is refused
 if the file here changed after the pass compared it, and a pass stops when the project's folder is gone.
 When the app starts, mirror settings left under
-an id with no project are moved to the trashed ledger they belong to, or dropped if there is none.
+an id with no project are moved to the trashed ledger they belong to, or dropped if there is none or the
+move fails (a full disk): left in place, a new ledger with that id would write over the old one's folder.
 
 ---
 

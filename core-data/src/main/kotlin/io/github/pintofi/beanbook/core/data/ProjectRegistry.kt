@@ -68,8 +68,8 @@ class ProjectRegistry(
     /**
      * Takes the mirror state away from ids that have no project folder, which the trash used to leave behind, so
      * that a ledger created or imported under such an id does not send its files to the old one's folder. The
-     * settings go to the newest trashed ledger of that id, or are deleted when there is none. Only the app's own
-     * records are touched, nothing in any folder.
+     * settings go to the newest trashed ledger of that id, or are deleted when there is none or they cannot be
+     * moved. Only the app's own records are touched, nothing in any folder.
      */
     private fun forgetOrphanedMirrors() {
         // Unreadable is not empty: with no listing, nothing is known to be an orphan. A restore cut off half way
@@ -85,8 +85,14 @@ class ProjectRegistry(
                 val live = File(stateDir, name)
                 val kept = trashed().firstOrNull { it.name.substringBeforeLast('-') == id }
                     ?.let { File(it.parentFile, "${it.name}.$kind") }
-                if (kept != null && !kept.exists()) moveFile(live, kept) else live.delete()
+                // Both go even when the move fails: left live, the next ledger with this id would overwrite and
+                // delete files in the old one's folder. The trashed ledger then has to choose its folder again.
                 MirrorState(workspace).clear(id)
+                try {
+                    if (kept != null && !kept.exists()) moveFile(live, kept)
+                } finally {
+                    live.delete()
+                }
             }
         }
     }
