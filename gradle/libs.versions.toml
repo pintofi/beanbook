@@ -2,14 +2,10 @@
 # (see CONTRIBUTING.md). Every pin below was checked against upstream when it was set.
 
 [versions]
-# AGP 9.2.0, not 9.4.x: Chaquopy 17.0.0 documents support for AGP 7.3-9.2,
-# and 17.0.0 is the newest Chaquopy. 9.4.0 was tried on 2026-09-03 and *works* -- it
-# configures, it assembles every Python task, and 31 engine tests including the on-device
-# golden corpus pass against it. It is still not taken: "builds and passes" is not the same
-# as "supported" for the component that packages CPython into the APK, and the failure mode
-# of an undocumented pairing is a subtle packaging bug in an accounting app rather than a
-# red build. Raise this when Chaquopy documents the wider range.
-agp = "9.2.0"
+# AGP is capped by Chaquopy, not by what is newest: Chaquopy 17.2 documents support for AGP 7.3-9.5
+# (chaquo.com/chaquopy/doc/current/versions.html). An undocumented pairing can build and still package
+# CPython wrongly, so raise this only when Chaquopy documents the wider range.
+agp = "9.5.3"
 kotlin = "2.5.0"
 # Current AndroidX and Compose require compileSdk 37.1. The SDK package is named
 # "platforms;android-37.1", not "platforms;android-37". targetSdk stays where it is.
