@@ -31,10 +31,10 @@ updates:
         patterns: ["*junit*", "*espresso*", "*test*"]
         dependency-type: development
     ignore:
-      # AGP is capped by Chaquopy, not by what is newest. Chaquopy 17.0.0 documents
-      # support for AGP 7.3-9.2; 9.4.0 was tried on 2026-09-03 and does build, but
-      # "builds" is not "supported" for the component that packages CPython into the
-      # APK. Raise this deliberately when Chaquopy documents a wider range.
+      # AGP is capped by Chaquopy, not by what is newest. Chaquopy 17.2 documents
+      # support for AGP 7.3-9.5. A newer one may build, but "builds" is not "supported"
+      # for the component that packages CPython into the APK. Raise this deliberately
+      # when Chaquopy documents a wider range.
       - dependency-name: "com.android.tools.build:gradle"
       - dependency-name: "com.android.application"
       - dependency-name: "com.android.library"
