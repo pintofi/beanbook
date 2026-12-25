@@ -112,6 +112,9 @@ class EditorController(
     /** The open file's text as it is on disk: text the same as this is nothing to keep a draft of. */
     private var savedText: String? = null
 
+    /** How many files have been opened, which tells the editor one opening from the next. */
+    private var openings = 0
+
     /** The ledger the open file belongs to. */
     var openedIn: String? = null
         private set
@@ -265,6 +268,7 @@ class EditorController(
                 // would revert whatever changed in between, so the UI says so.
                 draftIsStale = draft?.isStaleAgainst(currentSha) == true,
                 startLine = line,
+                opening = ++openings,
             )
             _checks.value = EditorChecks()
             scheduleCheck(projectId, file, draft?.text ?: diskText, 0L, atOpen = true)
@@ -551,7 +555,8 @@ class EditorController(
 
     fun updateText(projectId: String, text: String) {
         val editing = _state.value as? EditorState.Editing ?: return
-        _state.value = editing.copy(text = text)
+        // In one step, as a save's update is: the two can run at once, and neither may undo the other.
+        _state.update { if (it is EditorState.Editing && it.opening == editing.opening) it.copy(text = text) else it }
         // One save a moment after the last keystroke, not one per key: the writes shared a temp file and could
         // land out of order, and a big file was rewritten for every character.
         scheduleCheck(projectId, editing.file, text, CHECK_DELAY_MS, atOpen = false)

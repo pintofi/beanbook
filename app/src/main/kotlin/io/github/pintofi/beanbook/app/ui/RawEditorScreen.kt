@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -24,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,7 +34,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,12 +54,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.input.OffsetMapping
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.input.TransformedText
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -92,6 +89,8 @@ sealed interface EditorState {
         val draftIsStale: Boolean,
         /** A line to put the caret on and scroll to when the file opens (from a search result). */
         val startLine: Int? = null,
+        /** Another number each time a file is opened: the editor takes [text] afresh then, and at no other time. */
+        val opening: Int = 0,
     ) : EditorState
 
     /** A file that is not opened for editing, with the reason, so the screen can say what it is. */
@@ -246,8 +245,6 @@ fun RawEditorScreen(
     }
 }
 
-// VisualTransformation goes with the TextFieldState API: moving to it rewrites this editor.
-@Suppress("DEPRECATION")
 @Composable
 private fun Editor(
     state: EditorState.Editing,
@@ -261,22 +258,28 @@ private fun Editor(
     checks: EditorChecks,
     modifier: Modifier,
 ) {
-    // The draft is written when the editor leaves the screen — including when the process
-    // is about to be killed, which is the case that matters.
-    val latest by rememberUpdatedState(state.text)
-    DisposableEffect(state.file.absolutePath) {
-        onDispose { onTextChanged(latest) }
-    }
-
-    // The field's selection is held here, so the find bar can select a match; the text itself stays the
-    // state's, which is what is saved and hashed.
-    var field by remember(state.file.absolutePath) { mutableStateOf(TextFieldValue(state.text)) }
-    val value = if (field.text == state.text) {
-        field
-    } else {
-        val end = state.text.length
-        val sel = TextRange(field.selection.start.coerceAtMost(end), field.selection.end.coerceAtMost(end))
-        TextFieldValue(state.text, sel)
+    // The field owns the text while the file is open. Every change is told to the caller at once, which keeps the
+    // draft and is what is saved; the caller's copy is not read back, because one that lags would undo typing.
+    // Not rememberTextFieldState: that one is saveable, and a ledger does not fit in saved state.
+    val field = remember(state.file.absolutePath, state.opening) { TextFieldState(state.text, TextRange.Zero) }
+    val reporter = rememberTextReporter(field, onTextChanged)
+    val text = field.text.toString()
+    val selection = field.selection
+    fun select(range: TextRange) = field.edit { this.selection = range }
+    // Undo and redo are told a moment later; what follows a tap must not run before that.
+    fun tellNow() = reporter.tell(field.text.toString())
+    /**
+     * Replaces [start] to [end] with [with] and leaves the caret at [caret]. False, and nothing changed, when a key
+     * landed after this was drawn: the offsets are for the text as it was then.
+     */
+    fun replace(start: Int, end: Int, with: String, caret: Int): Boolean {
+        if (field.text.toString() != text) return false
+        field.edit {
+            replace(start, end, with)
+            this.selection = TextRange(caret)
+        }
+        tellNow()
+        return true
     }
     var finding by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -286,31 +289,30 @@ private fun Editor(
     var replacement by rememberSaveable { mutableStateOf("") }
     var current by rememberSaveable { mutableStateOf(-1) }
     // The text before the last Replace all, for one Undo.
-    var beforeReplaceAll by remember(state.file.absolutePath) { mutableStateOf<String?>(null) }
+    var beforeReplaceAll by remember(field) { mutableStateOf<String?>(null) }
     var replacedCount by remember { mutableStateOf(0) }
     var goingToLine by remember { mutableStateOf(false) }
-    val matches = remember(state.text, query, matchCase, wholeWord, regex, finding) {
-        if (finding) TextFind.findRanges(state.text, query, matchCase, wholeWord, regex) else emptyList()
+    val matches = remember(text, query, matchCase, wholeWord, regex, finding) {
+        if (finding) TextFind.findRanges(text, query, matchCase, wholeWord, regex) else emptyList()
     }
     val at = if (current in matches.indices) current else {
-        TextFind.firstFrom(matches.map { it.first }, value.selection.start)
+        TextFind.firstFrom(matches.map { it.first }, selection.start)
     }
     fun goTo(i: Int) {
         current = i
-        if (i in matches.indices) field = value.copy(selection = TextRange(matches[i].first, matches[i].last + 1))
+        if (i in matches.indices) select(TextRange(matches[i].first, matches[i].last + 1))
     }
-    fun apply(text: String, caret: Int) {
-        field = TextFieldValue(text, TextRange(caret))
+    fun apply(all: String, caret: Int): Boolean {
         current = -1
-        onTextChanged(text)
+        return replace(0, text.length, all, caret)
     }
 
     // Errors to mark: the live syntax check of this text, and what the last load found in this file while the
     // text is still the one that was loaded (after that their line numbers no longer match).
-    val loadedText = remember(state.file.absolutePath) { state.text }
-    val problems = remember(checks, errors, state.text, state.file) {
+    val loadedText = remember(field) { text }
+    val problems = remember(checks, errors, text, state.file) {
         if (!state.file.ledger) return@remember emptyList<LedgerError>()
-        val fromLoad = if (state.text == loadedText) {
+        val fromLoad = if (text == loadedText) {
             errors.filter { it.line != null && it.file == state.file.absolutePath }
         } else {
             emptyList()
@@ -321,33 +323,33 @@ private fun Editor(
             .sortedBy { it.line }
     }
     val errorLines = remember(problems) { problems.mapNotNull { it.line }.toSet() }
-    val caretLine = remember(value.text, value.selection.start) {
-        1 + value.text.take(value.selection.start.coerceAtMost(value.text.length)).count { it == '\n' }
+    val caretLine = remember(text, selection.start) {
+        1 + text.take(selection.start).count { it == '\n' }
     }
     var confirmingSave by remember { mutableStateOf(false) }
     val newErrors = state.file.ledger && checks.lines > checks.atOpen
     var showErrorScroll by remember { mutableStateOf<(Int) -> Unit>({}) }
-    LaunchedEffect(state.file.absolutePath, state.startLine) {
+    LaunchedEffect(field, state.startLine) {
         val line = state.startLine ?: return@LaunchedEffect
-        field = TextFieldValue(state.text, TextRange(TextFind.offsetOfLine(state.text, line)))
+        select(TextRange(TextFind.offsetOfLine(field.text.toString(), line)))
         // The text has not been laid out yet in the frame that opened it.
         kotlinx.coroutines.delay(150)
         showErrorScroll(line)
     }
     fun showError() {
         val first = problems.firstOrNull()?.line ?: return
-        field = value.copy(selection = TextRange(TextFind.offsetOfLine(value.text, first)))
+        select(TextRange(TextFind.offsetOfLine(text, first)))
         showErrorScroll(first)
     }
 
     // What the caret is completing, from the line before it. Hidden after a pick until the text changes again.
-    var picked by remember(state.file.absolutePath) { mutableStateOf<String?>(null) }
+    var picked by remember(field) { mutableStateOf<String?>(null) }
     val suggestions = vocabulary.takeIf { state.file.ledger }
-    val completion = remember(value.text, value.selection, suggestions, picked) {
-        if (suggestions == null || !value.selection.collapsed || picked == value.text) {
+    val completion = remember(text, selection, suggestions, picked) {
+        if (suggestions == null || !selection.collapsed || picked == text) {
             null
         } else {
-            EditorCompletion.at(value.text, value.selection.start)?.let { context ->
+            EditorCompletion.at(text, selection.start)?.let { context ->
                 EditorCompletion.suggestions(context, suggestions).takeIf { it.isNotEmpty() }?.let { context to it }
             }
         }
@@ -366,7 +368,7 @@ private fun Editor(
             // where it goes: "Back" alone does not, when a file is open inside a section
             // that is itself inside More.
             IconButton(
-                onClick = onClose,
+                onClick = { tellNow(); onClose() },
                 modifier = Modifier.semantics { contentDescription = "Back to the file list" },
                 shapes = IconButtonDefaults.shapes(),
             ) {
@@ -393,7 +395,7 @@ private fun Editor(
                     shapes = IconButtonDefaults.shapes(),
                 ) { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) }
                 Button(
-                    onClick = { if (newErrors) confirmingSave = true else onSave() },
+                    onClick = { tellNow(); if (newErrors) confirmingSave = true else onSave() },
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(R.string.save), maxLines = 1, softWrap = false)
@@ -432,26 +434,23 @@ private fun Editor(
         val scope = rememberCoroutineScope()
         showErrorScroll = { line ->
             layout?.let { l ->
-                val index = TextFind.offsetOfLine(value.text, line)
+                val index = TextFind.offsetOfLine(field.text.toString(), line)
                 scope.launch { scroll.animateScrollTo(l.getLineTop(l.getLineForOffset(index)).toInt()) }
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
             BasicTextField(
-                value = value,
-                onValueChange = {
-                    field = it
-                    if (it.text != state.text) onTextChanged(it.text)
-                },
-                onTextLayout = { layout = it },
+                state = field,
+                inputTransformation = reporter,
+                onTextLayout = { result -> layout = result() },
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 240.dp)
                     .padding(12.dp)
                     .drawBehind {
                         val l = layout ?: return@drawBehind
-                        if (errorLines.isEmpty() || l.layoutInput.text.length != value.text.length) return@drawBehind
-                        drawSquiggles(l, TextFind.lineRanges(value.text, errorLines), error, squiggle)
+                        if (errorLines.isEmpty() || l.layoutInput.text.length != text.length) return@drawBehind
+                        drawSquiggles(l, TextFind.lineRanges(text, errorLines), error, squiggle)
                     }
                     .semantics { contentDescription = "Source of ${state.file.relativePath}" },
                 textStyle = TextStyle(
@@ -460,7 +459,7 @@ private fun Editor(
                     color = MaterialTheme.colorScheme.onSurface,
                 ),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                visualTransformation = beancountHighlighting(
+                outputTransformation = beancountHighlighting(
                     matches = if (finding) matches else emptyList(),
                     current = at,
                     syntax = state.file.ledger,
@@ -512,10 +511,9 @@ private fun Editor(
         completion?.let { (context, options) ->
             CompletionRow(options) { choice ->
                 val insert = EditorCompletion.insertion(context, choice)
-                val text = value.text.substring(0, context.from) + insert + value.text.substring(value.selection.start)
-                field = TextFieldValue(text, TextRange(context.from + insert.length))
-                picked = text
-                onTextChanged(text)
+                if (replace(context.from, selection.start, insert, context.from + insert.length)) {
+                    picked = field.text.toString()
+                }
             }
         }
         beforeReplaceAll?.let { before ->
@@ -531,8 +529,7 @@ private fun Editor(
                 )
                 TonalButton(
                     onClick = {
-                        beforeReplaceAll = null
-                        apply(before, minOf(value.selection.start, before.length))
+                        if (apply(before, minOf(selection.start, before.length))) beforeReplaceAll = null
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -558,7 +555,7 @@ private fun Editor(
                     Button(
                         onClick = {
                             goingToLine = false
-                            field = value.copy(selection = TextRange(TextFind.offsetOfLine(value.text, number)))
+                            select(TextRange(TextFind.offsetOfLine(text, number)))
                             showErrorScroll(number)
                         },
                         shapes = ButtonDefaults.shapes(),
@@ -587,18 +584,22 @@ private fun Editor(
                 onReplace = {
                     val range = matches.getOrNull(at)
                     val done = range?.let {
-                        TextFind.replaceOne(state.text, it, query, replacement, matchCase, wholeWord, regex)
+                        TextFind.replaceOne(text, it, query, replacement, matchCase, wholeWord, regex)
                     }
                     if (range != null && done != null) {
-                        beforeReplaceAll = null
-                        apply(done, range.first + (done.length - state.text.length + range.last + 1 - range.first))
+                        val end = range.last + 1 + done.length - text.length
+                        if (replace(range.first, range.last + 1, done.substring(range.first, end), end)) {
+                            beforeReplaceAll = null
+                            current = -1
+                        }
                     }
                 },
                 onReplaceAll = {
-                    TextFind.replaceAll(state.text, query, replacement, matchCase, wholeWord, regex)?.let { (done, n) ->
-                        beforeReplaceAll = state.text
-                        replacedCount = n
-                        apply(done, minOf(value.selection.start, done.length))
+                    TextFind.replaceAll(text, query, replacement, matchCase, wholeWord, regex)?.let { (done, n) ->
+                        if (apply(done, minOf(selection.start, done.length))) {
+                            beforeReplaceAll = text
+                            replacedCount = n
+                        }
                     }
                 },
             )
@@ -665,63 +666,67 @@ private fun CompletionRow(options: List<String>, onPick: (String) -> Unit) {
 /**
  * Colours Beancount source in the editor without touching a character of it.
  *
- * A `VisualTransformation` rather than a styled value, because the field's text stays a plain
- * `String` the write protocol can hash and compare. `OffsetMapping.Identity` is correct here
- * for the same reason: no character is added, removed or reordered, so a cursor at offset *n*
- * is still at offset *n*. Any transformation that changed length would need a real mapping,
- * and getting that wrong puts the caret in the wrong place on every keystroke.
+ * An `OutputTransformation` that only adds styles, so the field's text stays the plain text that is saved and
+ * hashed. No character is added, removed or reordered, so a caret at offset *n* is still at offset *n*.
  *
  * Colours come from the theme rather than being fixed, so the editor stays readable in dark
  * mode and under a dynamic palette.
  */
-// VisualTransformation goes with the TextFieldState API: moving to it rewrites these fields.
-@Suppress("DEPRECATION")
 @Composable
 internal fun beancountHighlighting(
     matches: List<IntRange> = emptyList(),
     current: Int = -1,
     /** False for a file that is not Beancount: only the find matches are marked. */
     syntax: Boolean = true,
-): VisualTransformation {
+): OutputTransformation {
     val scheme = MaterialTheme.colorScheme
-    val palette = mapOf(
-        BeancountText.TokenKind.COMMENT to scheme.onSurfaceVariant,
-        BeancountText.TokenKind.STRING to scheme.tertiary,
-        BeancountText.TokenKind.DATE to scheme.primary,
-        BeancountText.TokenKind.KEYWORD to scheme.primary,
-        BeancountText.TokenKind.ACCOUNT to scheme.secondary,
-        BeancountText.TokenKind.NUMBER to scheme.onSurface,
-        BeancountText.TokenKind.CURRENCY to scheme.onSurfaceVariant,
-        BeancountText.TokenKind.TAG to scheme.tertiary,
-    )
-
-    // The colour runs of the text last seen: moving the caret or stepping through find matches asks for the
-    // same text again, and colouring a big ledger is the one expensive part.
-    val cache = remember { arrayOfNulls<Pair<String, List<BeancountText.Token>>>(1) }
-
-    return VisualTransformation { text ->
-        val tokens = if (!syntax) emptyList() else cache[0]?.takeIf { it.first == text.text }?.second
-            ?: BeancountText.highlight(text.text).also { cache[0] = text.text to it }
-        val annotated = buildAnnotatedString {
-            append(text.text)
-            tokens.forEach { token ->
-                // Defensive: a span past the end would throw inside the renderer, where the
-                // stack trace says nothing about the highlighter.
-                if (token.end <= text.text.length) {
-                    palette[token.kind]?.let { colour ->
-                        addStyle(SpanStyle(color = colour), token.start, token.end)
+    val marks = rememberUpdatedState(Marks(matches, current, syntax, scheme))
+    // One object for as long as the field is shown: another one makes the field start its keyboard session again.
+    return remember {
+        // The colour runs of the text last seen: moving the caret or stepping through find matches asks for the
+        // same text again, and colouring a big ledger is the one expensive part.
+        var seen: Pair<String, List<BeancountText.Token>>? = null
+        OutputTransformation {
+            if (length == 0) return@OutputTransformation
+            val shown = marks.value
+            val text = asCharSequence().toString()
+            // One style over everything first: the field compares each new style with every separate stretch styled
+            // before it, which adds up on a large ledger. This joins them into one stretch.
+            addStyle(SpanStyle(), 0, length)
+            if (shown.syntax) {
+                val tokens = seen?.takeIf { it.first == text }?.second
+                    ?: BeancountText.highlight(text).also { seen = text to it }
+                tokens.forEach { token ->
+                    // Defensive: a span past the end would throw inside the renderer, where the
+                    // stack trace says nothing about the highlighter.
+                    if (token.end <= length) {
+                        addStyle(SpanStyle(color = shown.colour(token.kind)), token.start, token.end)
                     }
                 }
             }
             // Matches over the colours, the current one stronger; only a background, so no offset moves.
-            matches.forEachIndexed { i, range ->
-                if (range.last < text.text.length) {
-                    val tint = if (i == current) scheme.tertiaryContainer else scheme.secondaryContainer
+            shown.matches.forEachIndexed { i, range ->
+                if (range.last < length) {
+                    val tint = if (i == shown.current) {
+                        shown.scheme.tertiaryContainer
+                    } else {
+                        shown.scheme.secondaryContainer
+                    }
                     addStyle(SpanStyle(background = tint), range.first, range.last + 1)
                 }
             }
         }
-        TransformedText(annotated, OffsetMapping.Identity)
+    }
+}
+
+/** What [beancountHighlighting] marks, as last composed. */
+private data class Marks(val matches: List<IntRange>, val current: Int, val syntax: Boolean, val scheme: ColorScheme) {
+    fun colour(kind: BeancountText.TokenKind) = when (kind) {
+        BeancountText.TokenKind.STRING, BeancountText.TokenKind.TAG -> scheme.tertiary
+        BeancountText.TokenKind.DATE, BeancountText.TokenKind.KEYWORD -> scheme.primary
+        BeancountText.TokenKind.ACCOUNT -> scheme.secondary
+        BeancountText.TokenKind.NUMBER -> scheme.onSurface
+        BeancountText.TokenKind.COMMENT, BeancountText.TokenKind.CURRENCY -> scheme.onSurfaceVariant
     }
 }
 
