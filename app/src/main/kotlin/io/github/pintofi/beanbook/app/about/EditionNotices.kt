@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.ui.Notice
 import io.github.pintofi.beanbook.app.ui.NoticeTone
 import io.github.pintofi.beanbook.app.ui.TonalButton
@@ -47,7 +48,11 @@ internal fun EditionNotice(
             Text("•  $difference", style = MaterialTheme.typography.bodyMedium)
         }
         TonalButton(
-            onClick = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(edition.url))) } },
+            onClick = {
+                orLog("open a link") {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(edition.url)))
+                }
+            },
             modifier = Modifier.semantics {
                 contentDescription = "Read how the ${edition.name} edition differs, opens in your browser"
             },
@@ -83,7 +88,7 @@ internal fun SupportNotice(
             TonalButton(
                 onClick = {
                     onAnswered()
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) }
+                    orLog("open a link") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link))) }
                 },
                 modifier = Modifier.semantics {
                     contentDescription = "Support Beanbook on Ko-fi, opens in your browser"

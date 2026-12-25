@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.packages.PackagesStatus
 import io.github.pintofi.beanbook.app.packages.PackagesUi
 import io.github.pintofi.beanbook.app.plugins.PluginRow
@@ -991,7 +992,7 @@ internal fun AutomaticChecks(pluginSwitch: Boolean, notificationsOn: Boolean? = 
             options = io.github.pintofi.beanbook.app.plugins.UpdateInterval.entries,
             selected = interval,
             onSelect = { choice ->
-                runCatching { settings.saveInterval(choice) }
+                orLog("save the check interval") { settings.saveInterval(choice) }
                 io.github.pintofi.beanbook.app.plugins.UpdateWorker.apply(context, settings)
                 val off = !io.github.pintofi.beanbook.app.reminders.ReminderNotice.notificationsOn(context)
                 if (choice != io.github.pintofi.beanbook.app.plugins.UpdateInterval.OFF && off &&
@@ -1026,7 +1027,7 @@ internal fun AutomaticChecks(pluginSwitch: Boolean, notificationsOn: Boolean? = 
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             TonalButton(onClick = {
-                runCatching {
+                orLog("open notification settings") {
                     context.startActivity(
                         android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                             .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, context.packageName),
@@ -1045,7 +1046,10 @@ internal fun AutomaticChecks(pluginSwitch: Boolean, notificationsOn: Boolean? = 
             detail = stringResource(R.string.auto_install_plugins_detail),
             confirmText = stringResource(R.string.auto_install_plugins_confirm),
             checked = settings.autoPlugins,
-            onChange = { runCatching { settings.saveAutoPlugins(it) }; applyUpdateWork(context, settings) },
+            onChange = {
+                orLog("save the plugin update choice") { settings.saveAutoPlugins(it) }
+                applyUpdateWork(context, settings)
+            },
         )
     }
 }
@@ -1078,6 +1082,9 @@ private fun PackageAutoInstall() {
         detail = stringResource(R.string.auto_install_packages_detail),
         confirmText = stringResource(R.string.auto_install_packages_confirm),
         checked = settings.autoPackages,
-        onChange = { runCatching { settings.saveAutoPackages(it) }; applyUpdateWork(context, settings) },
+        onChange = {
+            orLog("save the package update choice") { settings.saveAutoPackages(it) }
+            applyUpdateWork(context, settings)
+        },
     )
 }

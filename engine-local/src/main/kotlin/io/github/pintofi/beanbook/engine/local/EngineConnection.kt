@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.os.IBinder
 import android.util.Log
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -93,7 +94,7 @@ class EngineConnection(private val context: Context) {
     }
 
     fun release() {
-        runCatching { context.unbindService(connection) }
+        bestEffort { context.unbindService(connection) }
         service = null
     }
 

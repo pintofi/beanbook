@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- On right-to-left devices the help, list and new note icons are mirrored. ([#732])
+
 ## [1.1.1] - 2026-12-25
 
 ### Changed
@@ -728,3 +732,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#723]: https://github.com/pintofi/beanbook/issues/723
 [#725]: https://github.com/pintofi/beanbook/issues/725
 [#727]: https://github.com/pintofi/beanbook/issues/727
+[#732]: https://github.com/pintofi/beanbook/issues/732

@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
 import android.content.Context
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.core.domain.HomeInsights
 import io.github.pintofi.beanbook.core.domain.SpendingPeriod
 
@@ -61,7 +62,7 @@ class HomePreferences(private val context: Context) {
     }.getOrDefault(Layout())
 
     fun write(layout: Layout) {
-        runCatching {
+        orLog("save the Home layout") {
             file.parentFile?.mkdirs()
             file.writeText(
                 buildString {

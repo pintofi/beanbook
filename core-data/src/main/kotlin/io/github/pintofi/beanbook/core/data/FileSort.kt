@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.core.data
 
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 
 /** How the Files list is ordered: by what, which way, and whether folders stay above the files. */
@@ -35,7 +36,7 @@ data class FileSort(
         }.getOrDefault(FileSort())
 
         fun write(sort: FileSort) {
-            runCatching {
+            bestEffort {
                 file.parentFile?.mkdirs()
                 file.writeText("key=${sort.key.name}\nreverse=${sort.reverse}\nfoldersFirst=${sort.foldersFirst}\n")
             }

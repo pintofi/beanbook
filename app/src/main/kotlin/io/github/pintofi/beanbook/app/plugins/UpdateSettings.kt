@@ -3,6 +3,7 @@ package io.github.pintofi.beanbook.app.plugins
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import java.io.File
 
 /** How often the app may look for newer plugins and packages on its own. Off until the person picks one. */
@@ -79,7 +80,7 @@ class UpdateSettings(private val stateDir: File) {
 
     fun recordFailed(key: String) {
         stateDir.mkdirs()
-        runCatching { failedFile.writeText((failed() + key).sorted().joinToString("\n")) }
+        orLog("record a failed update") { failedFile.writeText((failed() + key).sorted().joinToString("\n")) }
     }
 
     /** The updates already announced, as `id@version` keys. */
@@ -90,6 +91,6 @@ class UpdateSettings(private val stateDir: File) {
     /** Replaces what is announced with [keys], so an update that has gone is forgotten and a newer one is news. */
     fun recordNotified(keys: Set<String>) {
         stateDir.mkdirs()
-        runCatching { notifiedFile.writeText(keys.sorted().joinToString("\n")) }
+        orLog("record a notified update") { notifiedFile.writeText(keys.sorted().joinToString("\n")) }
     }
 }

@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app
 
 import androidx.lifecycle.lifecycleScope
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.onboarding.Creation
 import io.github.pintofi.beanbook.app.onboarding.LedgerFacts
 import io.github.pintofi.beanbook.app.onboarding.NewLedgerSetup
@@ -64,7 +65,7 @@ internal fun MainActivity.setupActions(app: BeancountApplication): SetupActions 
         },
         onFinish = { id, addEntry ->
             setup.reset()
-            runCatching { app.tourRecord.markDue() }
+            orLog("mark the tour due") { app.tourRecord.markDue() }
             openProject(app, id)
             if (addEntry) route(OpenPage.ADD)
         },

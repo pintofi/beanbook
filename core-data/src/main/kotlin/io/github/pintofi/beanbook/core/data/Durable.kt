@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.core.data
 
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -47,7 +48,7 @@ internal object Durable {
      */
     fun syncDirectory(directory: File?) {
         if (directory == null) return
-        runCatching {
+        bestEffort {
             FileChannel.open(directory.toPath(), StandardOpenOption.READ).use { it.force(true) }
         }
     }

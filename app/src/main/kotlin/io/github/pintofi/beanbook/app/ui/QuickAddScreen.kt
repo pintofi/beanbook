@@ -1406,7 +1406,7 @@ private fun TemplateDialog(
                 if (replaces) {
                     Text(
                         "Replaces the template already called \"${name.trim()}\"." +
-                            if (replaced?.repeat != null) " ${stringResource(R.string.reminder_kept_note)}" else "",
+                            if (replaced.repeat != null) " ${stringResource(R.string.reminder_kept_note)}" else "",
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }

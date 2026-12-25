@@ -15,6 +15,8 @@ import androidx.compose.ui.text.input.VisualTransformation
  * The app's typing field: Material's Expressive tinted fill and rounded shape. Its label rests inside, moves to the top
  * edge when the field is used, and the placeholder's example takes its place. Use it in place of Material's.
  */
+// VisualTransformation goes with the TextFieldState API: moving to it rewrites these fields.
+@Suppress("DEPRECATION")
 @Composable
 internal fun OutlinedTextField(
     value: String,
@@ -68,6 +70,8 @@ internal fun OutlinedTextField(
  * The app's typing field: Material's Expressive tinted fill and rounded shape. Its label rests inside, moves to the top
  * edge when the field is used, and the placeholder's example takes its place. Use it in place of Material's.
  */
+// VisualTransformation goes with the TextFieldState API: moving to it rewrites these fields.
+@Suppress("DEPRECATION")
 @Composable
 internal fun OutlinedTextField(
     value: TextFieldValue,

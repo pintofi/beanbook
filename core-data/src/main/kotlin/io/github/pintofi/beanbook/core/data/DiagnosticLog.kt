@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.core.data
 
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
@@ -56,7 +57,7 @@ class DiagnosticLog(
     fun append(level: LogLevel, tag: String, message: String, atEpochMs: Long = System.currentTimeMillis()) {
         val line = LogEntry(atEpochMs, level, tag, redact(message)).render()
         synchronized(lock) {
-            runCatching {
+            bestEffort {
                 directory.mkdirs()
                 if (file.length() > maxBytes) rotate()
                 file.appendText(line + "\n")
@@ -84,7 +85,7 @@ class DiagnosticLog(
     /** Empties the record. The user's own decision: this is their file, on their device. */
     fun clear() {
         synchronized(lock) {
-            runCatching {
+            bestEffort {
                 file.delete()
                 previous.delete()
             }

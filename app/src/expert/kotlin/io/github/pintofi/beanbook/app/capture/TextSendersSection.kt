@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.ui.FolioBody
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioHeading
@@ -167,7 +168,7 @@ internal fun TextSendersSection() {
 
 /** Opens this app's page in Android's settings, where Allow restricted settings and Permissions are. */
 internal fun openAppInfo(context: Context) {
-    runCatching {
+    orLog("open app settings") {
         context.startActivity(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)),
         )

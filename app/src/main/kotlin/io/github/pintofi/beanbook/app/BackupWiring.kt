@@ -15,12 +15,12 @@ internal fun MainActivity.backupUi(
 ) = BackupUi(
     pendingRestore = pendingRestore,
     passphraseNeeded = passphraseNeeded,
-    onUnlockRestore = { typed -> app.backupController.retryRestoreWithPassphrase(activeId!!, typed) },
+    onUnlockRestore = { typed -> app.backupController.retryRestoreWithPassphrase(activeId, typed) },
     onBackUpNow = { typed, appDataKeys ->
         app.backupController.appDataForNextBackup = appDataKeys
         // Held only until the save-file picker comes back with a target.
         pendingBackupPassphrase = typed
-        backupWriter.launch(app.backupController.suggestedName(activeId!!))
+        backupWriter.launch(app.backupController.suggestedName(activeId))
     },
     message = message,
     scheduleEnabled = scheduleEnabled,
@@ -29,10 +29,10 @@ internal fun MainActivity.backupUi(
     rollbackPoints = app.backupController.rollbackPoints(activeId!!),
     onChooseRestoreFile = { backupReader.launch(arrayOf("application/octet-stream", "*/*")) },
     onAcceptRestore = { keys, clash ->
-        app.backupController.acceptRestore(activeId!!, keys, clash) { openProject(app, activeId) }
+        app.backupController.acceptRestore(activeId, keys, clash) { openProject(app, activeId) }
     },
     loadAppData = { app.backupController.appDataUi(activeId) },
-    onDiscardRestore = { app.backupController.discardRestore(activeId!!) },
+    onDiscardRestore = { app.backupController.discardRestore(activeId) },
     onChooseScheduleFolder = { backupFolderPicker.launch(null) },
     onScheduleChanged = { enabled ->
         scheduleEnabled = enabled

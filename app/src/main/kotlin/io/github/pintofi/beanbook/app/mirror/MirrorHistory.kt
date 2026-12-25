@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.mirror
 
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -47,7 +48,7 @@ class MirrorHistory(private val stateDir: File) {
         if (fresh.isEmpty()) return
         val all = (fresh.sortedByDescending { it.atEpochMs } + _entries.value).take(LIMIT)
         _entries.value = all
-        runCatching {
+        orLog("save the mirror history") {
             stateDir.mkdirs()
             file()?.writeText(
                 all.joinToString("\n") {

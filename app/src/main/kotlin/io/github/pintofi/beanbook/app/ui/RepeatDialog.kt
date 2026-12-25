@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.reminders.ReminderNotice
 import io.github.pintofi.beanbook.app.reminders.ReminderWorker
 import io.github.pintofi.beanbook.core.domain.ReminderWindow
@@ -182,7 +183,7 @@ internal fun RepeatDialog(
             TonalButton(onClick = {
                 val open = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                     .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                runCatching { context.startActivity(open) }
+                orLog("open the calendar") { context.startActivity(open) }
             },
                 shapes = ButtonDefaults.shapes(),
             ) {

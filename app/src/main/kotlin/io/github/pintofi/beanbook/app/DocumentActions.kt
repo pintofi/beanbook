@@ -9,8 +9,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.documents.reviewActions
 import io.github.pintofi.beanbook.app.ui.TonalButton
+import io.github.pintofi.beanbook.app.ui.plainClip
 import io.github.pintofi.beanbook.core.domain.DirectiveDraft
 import java.io.File
 import java.time.LocalDate
@@ -427,7 +429,7 @@ internal fun MainActivity.shareDocument(app: BeancountApplication, projectId: St
         putExtra(Intent.EXTRA_STREAM, uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
-    runCatching { startActivity(Intent.createChooser(send, "Share document")) }
+    orLog("share a document") { startActivity(Intent.createChooser(send, "Share document")) }
 }
 
 
@@ -1032,7 +1034,7 @@ internal fun MainActivity.captureHandle(
 @androidx.compose.runtime.Composable
 internal fun MainActivity.diagnosticsUi(): io.github.pintofi.beanbook.app.ui.DiagnosticsUi {
     val diagnostics = io.github.pintofi.beanbook.app.diagnostics.Diagnostics
-    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboard.current
     return io.github.pintofi.beanbook.app.ui.DiagnosticsUi(
         // Read when the screen asks, not here: this is built at start-up, and the log grows
         // for as long as the app runs.
@@ -1043,7 +1045,9 @@ internal fun MainActivity.diagnosticsUi(): io.github.pintofi.beanbook.app.ui.Dia
             )
         },
         onCopy = {
-            clipboard.setText(androidx.compose.ui.text.AnnotatedString(diagnostics.report()))
+            lifecycleScope.launch {
+                clipboard.setClipEntry(plainClip(diagnostics.report()))
+            }
             // Android 13 and later shows its own "Copied" confirmation, so the app's would say it twice.
             if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.S_V2) {
                 saveMessage = getString(R.string.diagnostics_report_copied)
@@ -1055,13 +1059,17 @@ internal fun MainActivity.diagnosticsUi(): io.github.pintofi.beanbook.app.ui.Dia
         message = saveMessage,
         readSystem = { diagnostics.systemLines() },
         onCopyLine = { line ->
-            clipboard.setText(androidx.compose.ui.text.AnnotatedString(line))
+            lifecycleScope.launch {
+                clipboard.setClipEntry(plainClip(line))
+            }
             if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.S_V2) {
                 saveMessage = getString(R.string.diagnostics_line_copied)
             }
         },
         onCopyLines = { text ->
-            clipboard.setText(androidx.compose.ui.text.AnnotatedString(text))
+            lifecycleScope.launch {
+                clipboard.setClipEntry(plainClip(text))
+            }
             if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.S_V2) {
                 saveMessage = getString(R.string.diagnostics_lines_copied)
             }

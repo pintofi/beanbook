@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app.remote
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import java.security.KeyStore
 import javax.crypto.Cipher
@@ -59,7 +60,7 @@ class KeystoreSecret(private val file: File, private val alias: String = DEFAULT
         Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, keyFor(alias)) }
     } catch (invalid: java.security.GeneralSecurityException) {
         android.util.Log.w("KeystoreSecret", "the key was unusable and is being replaced", invalid)
-        runCatching { keystore().deleteEntry(alias) }
+        bestEffort { keystore().deleteEntry(alias) }
         Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, generate(alias)) }
     }
 
@@ -93,7 +94,7 @@ class KeystoreSecret(private val file: File, private val alias: String = DEFAULT
 
     /** Forgets the key itself, so anything already written becomes unreadable for good. */
     fun destroyKey() {
-        runCatching { keystore().deleteEntry(alias) }
+        bestEffort { keystore().deleteEntry(alias) }
         clear()
     }
 

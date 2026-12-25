@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 
@@ -52,7 +53,7 @@ internal fun MainActivity.ExternalLinkDialog() {
             androidx.compose.material3.Button(
                 onClick = {
                     pendingExternalLink = null
-                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, link)) }
+                    orLog("open a link") { startActivity(Intent(Intent.ACTION_VIEW, link)) }
                 },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.open)) }

@@ -738,7 +738,7 @@ private fun CustomiseHomeSheet(
     androidx.compose.material3.ModalBottomSheet(
         modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = onDismiss,
-        sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberFullSheetState(),
         shape = io.github.pintofi.beanbook.app.ui.theme.BeanbookShape.sheet,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {

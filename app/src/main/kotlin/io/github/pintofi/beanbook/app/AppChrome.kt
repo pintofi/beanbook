@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.BugReport
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PhotoLibrary
@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.ui.Notice
 import io.github.pintofi.beanbook.app.ui.NoticeTone
 import io.github.pintofi.beanbook.app.ui.TonalButton
@@ -324,7 +325,7 @@ internal fun HelpAction(
     val context = androidx.compose.ui.platform.LocalContext.current
     IconButton(
         onClick = {
-            runCatching {
+            orLog("open the help page") {
                 context.startActivity(
                     android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(help.url)),
                 )
@@ -333,7 +334,7 @@ internal fun HelpAction(
         modifier = Modifier.semantics { contentDescription = description },
         shapes = IconButtonDefaults.shapes(),
     ) {
-        Icon(Icons.Filled.HelpOutline, contentDescription = null)
+        Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null)
     }
 }
 
@@ -499,10 +500,10 @@ internal fun MoreMenu(
                             io.github.pintofi.beanbook.app.ui.FolioRow(
                                 title = stringResource(R.string.help),
                                 detail = stringResource(R.string.help_detail),
-                                icon = Icons.Filled.HelpOutline,
+                                icon = Icons.AutoMirrored.Filled.HelpOutline,
                                 badgeShape = badge,
                                 onClick = {
-                                    runCatching {
+                                    orLog("open the help page") {
                                         context.startActivity(
                                             android.content.Intent(
                                                 android.content.Intent.ACTION_VIEW,
@@ -520,7 +521,7 @@ internal fun MoreMenu(
                             io.github.pintofi.beanbook.app.ui.FolioRow(
                                 title = stringResource(R.string.tour_row),
                                 detail = stringResource(R.string.tour_row_detail),
-                                icon = Icons.Filled.HelpOutline,
+                                icon = Icons.AutoMirrored.Filled.HelpOutline,
                                 badgeShape = badge,
                                 onClick = { touring = true },
                             )

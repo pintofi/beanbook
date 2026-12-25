@@ -246,6 +246,8 @@ fun RawEditorScreen(
     }
 }
 
+// VisualTransformation goes with the TextFieldState API: moving to it rewrites this editor.
+@Suppress("DEPRECATION")
 @Composable
 private fun Editor(
     state: EditorState.Editing,
@@ -672,6 +674,8 @@ private fun CompletionRow(options: List<String>, onPick: (String) -> Unit) {
  * Colours come from the theme rather than being fixed, so the editor stays readable in dark
  * mode and under a dynamic palette.
  */
+// VisualTransformation goes with the TextFieldState API: moving to it rewrites these fields.
+@Suppress("DEPRECATION")
 @Composable
 internal fun beancountHighlighting(
     matches: List<IntRange> = emptyList(),

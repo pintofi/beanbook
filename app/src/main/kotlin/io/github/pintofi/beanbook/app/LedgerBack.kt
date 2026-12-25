@@ -213,7 +213,7 @@ internal fun <T> BackContent(
     // Each page keeps the z-index it entered with, so every gesture has to go lower than the last.
     var under by remember { mutableFloatStateOf(0f) }
     val held = drag.held && back != null
-    val toward = if (held) back!!.to else targetState
+    val toward = if (held) back.to else targetState
     LaunchedEffect(held, toward) {
         when {
             held -> {

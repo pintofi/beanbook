@@ -17,11 +17,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.NoteAdd
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.CreateNewFolder
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.SwapVert
 import androidx.compose.material3.AlertDialog
@@ -151,7 +151,7 @@ internal fun NewInFolderMenu(path: String, actions: FilesActions, modifier: Modi
         },
     ) {
         listOf(
-            Triple(NameFor.FILE, R.string.files_new_file, Icons.Outlined.NoteAdd),
+            Triple(NameFor.FILE, R.string.files_new_file, Icons.AutoMirrored.Outlined.NoteAdd),
             Triple(NameFor.FOLDER, R.string.files_new_folder, Icons.Outlined.CreateNewFolder),
         ).forEach { (kind, label, icon) ->
             FloatingActionButtonMenuItem(

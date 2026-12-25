@@ -13,6 +13,8 @@ import android.os.PowerManager
 import io.github.pintofi.beanbook.app.OpenPage
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.diagnostics.Diagnostics
+import io.github.pintofi.beanbook.app.diagnostics.orLog
+import io.github.pintofi.beanbook.core.domain.bestEffort
 
 /**
  * Keeps the app running while it finishes something the user started.
@@ -119,11 +121,11 @@ object KeepWorking {
             running.remove(id)
             remaining = running.values.lastOrNull()
             if (remaining == null) {
-                runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
+                bestEffort { wakeLock?.takeIf { it.isHeld }?.release() }
                 wakeLock = null
             }
         }
-        runCatching {
+        orLog("keep work running") {
             if (remaining == null) {
                 // Stopped now only if it is up; otherwise it stops itself the moment it has
                 // started, which is the only order Android accepts.

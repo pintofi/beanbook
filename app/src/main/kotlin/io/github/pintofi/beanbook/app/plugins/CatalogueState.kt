@@ -17,6 +17,7 @@ import io.github.pintofi.beanbook.core.data.PluginCatalogue
 import io.github.pintofi.beanbook.core.data.UpstreamRelease
 import io.github.pintofi.beanbook.core.data.UpstreamReleases
 import io.github.pintofi.beanbook.core.domain.PluginPolicy
+import io.github.pintofi.beanbook.core.domain.bestEffort
 import io.github.pintofi.beanbook.engine.local.PluginLoader
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -166,7 +167,7 @@ class CatalogueState(
             _updates.value = answer.found
             if (answer.asked > 0) {
                 val now = System.currentTimeMillis()
-                runCatching { lastCheckedFile.writeText(now.toString()) }
+                bestEffort { lastCheckedFile.writeText(now.toString()) }
                 _lastChecked.value = now
             }
             if (!background) _message.value = answer.summary()
