@@ -71,14 +71,14 @@ class CatalogueInstallerTest {
     fun `a single-file plugin and a root-level extension`() {
         val single = zip("m-1/mortgage.py" to "def f(): pass")
         val mortgage = entry("beancount-mortgage", single, listOf("mortgage.py"), strip = "m-1/")
-        installer.installCode(mortgage, single).getOrThrow()
+        val _ = installer.installCode(mortgage, single).getOrThrow()
         assertTrue(File(installer.siteFor("beancount-mortgage"), "mortgage.py").isFile)
 
         val rootLevel = zip("s-1/__init__.py" to "", "s-1/templates/Summary.html" to "")
         val summary = entry(
             "fava-portfolio-summary", rootLevel, listOf(""), strip = "s-1/", importName = "fava_portfolio_summary",
         )
-        installer.installCode(summary, rootLevel).getOrThrow()
+        val _ = installer.installCode(summary, rootLevel).getOrThrow()
         val template = File(
             installer.siteFor("fava-portfolio-summary"),
             "fava_portfolio_summary/templates/Summary.html",
@@ -109,8 +109,8 @@ class CatalogueInstallerTest {
     fun `removing one plugin leaves the other, and an unfinished install is not reported`() {
         val a = zip("a/__init__.py" to ""); val b = zip("b/__init__.py" to "")
         val first = entry("a", a, listOf("a")); val second = entry("b", b, listOf("b"))
-        installer.installCode(first, a).getOrThrow(); installer.markInstalled(first)
-        installer.installCode(second, b).getOrThrow()
+        val _ = installer.installCode(first, a).getOrThrow(); installer.markInstalled(first)
+        val _ = installer.installCode(second, b).getOrThrow()
 
         assertEquals(setOf("a"), installer.installed().keys, "b's packages never finished, so b is not installed")
         installer.remove("a")
@@ -125,9 +125,9 @@ class CatalogueInstallerTest {
     fun `an update keeps the version it replaces, and rollback brings it back`() {
         val v1 = zip("p/__init__.py" to "VERSION = 1"); val v2 = zip("p/__init__.py" to "VERSION = 2")
         val one = versioned("p", v1, "v1", listOf("p")); val two = versioned("p", v2, "v2", listOf("p"))
-        installer.installCode(one, v1).getOrThrow(); installer.markInstalled(one)
+        val _ = installer.installCode(one, v1).getOrThrow(); installer.markInstalled(one)
 
-        installer.upgradeCode(two, v2).getOrThrow(); installer.markInstalled(two); installer.proven("p")
+        val _ = installer.upgradeCode(two, v2).getOrThrow(); installer.markInstalled(two); installer.proven("p")
 
         assertEquals("VERSION = 2", File(installer.siteFor("p"), "p/__init__.py").readText())
         assertEquals(mapOf("p" to "v2"), installer.installed())
@@ -145,8 +145,8 @@ class CatalogueInstallerTest {
     fun `an update killed while it is still being tried is undone at the next start`() {
         val v1 = zip("p/__init__.py" to "VERSION = 1"); val v2 = zip("p/__init__.py" to "VERSION = 2")
         val one = versioned("p", v1, "v1", listOf("p")); val two = versioned("p", v2, "v2", listOf("p"))
-        installer.installCode(one, v1).getOrThrow(); installer.markInstalled(one)
-        installer.upgradeCode(two, v2).getOrThrow(); installer.markInstalled(two)
+        val _ = installer.installCode(one, v1).getOrThrow(); installer.markInstalled(one)
+        val _ = installer.upgradeCode(two, v2).getOrThrow(); installer.markInstalled(two)
         // The process ends here: the update is installed in full but was never shown to load.
 
         val restarted = CatalogueInstaller(root)
@@ -160,8 +160,8 @@ class CatalogueInstallerTest {
     fun `an update shown to work is kept across a restart and keeps its earlier version`() {
         val v1 = zip("p/__init__.py" to "VERSION = 1"); val v2 = zip("p/__init__.py" to "VERSION = 2")
         val one = versioned("p", v1, "v1", listOf("p")); val two = versioned("p", v2, "v2", listOf("p"))
-        installer.installCode(one, v1).getOrThrow(); installer.markInstalled(one)
-        installer.upgradeCode(two, v2).getOrThrow(); installer.markInstalled(two); installer.proven("p")
+        val _ = installer.installCode(one, v1).getOrThrow(); installer.markInstalled(one)
+        val _ = installer.upgradeCode(two, v2).getOrThrow(); installer.markInstalled(two); installer.proven("p")
 
         val restarted = CatalogueInstaller(root)
 
@@ -174,7 +174,7 @@ class CatalogueInstallerTest {
     fun `an update that fails the checks leaves the installed version exactly as it was`() {
         val v1 = zip("p/__init__.py" to "VERSION = 1"); val bad = zip("p/__init__.py" to "evil")
         val one = versioned("p", v1, "v1", listOf("p"))
-        installer.installCode(one, v1).getOrThrow(); installer.markInstalled(one)
+        val _ = installer.installCode(one, v1).getOrThrow(); installer.markInstalled(one)
         // The catalogue pins v2's hash; what arrives is something else.
         val two = versioned("p", zip("p/__init__.py" to "VERSION = 2"), "v2", listOf("p"))
 
@@ -192,9 +192,9 @@ class CatalogueInstallerTest {
         val v1 = zip("p/__init__.py" to "1"); val v2 = zip("p/__init__.py" to "2"); val v3 = zip("p/__init__.py" to "3")
         val e1 = versioned("p", v1, "v1", listOf("p")); val e2 = versioned("p", v2, "v2", listOf("p"))
         val e3 = versioned("p", v3, "v3", listOf("p"))
-        installer.installCode(e1, v1).getOrThrow(); installer.markInstalled(e1)
-        installer.upgradeCode(e2, v2).getOrThrow(); installer.markInstalled(e2)
-        installer.upgradeCode(e3, v3).getOrThrow(); installer.markInstalled(e3); installer.proven("p")
+        val _ = installer.installCode(e1, v1).getOrThrow(); installer.markInstalled(e1)
+        val _ = installer.upgradeCode(e2, v2).getOrThrow(); installer.markInstalled(e2)
+        val _ = installer.upgradeCode(e3, v3).getOrThrow(); installer.markInstalled(e3); installer.proven("p")
 
         assertEquals("v2", installer.previousVersion("p"))
     }
@@ -203,8 +203,8 @@ class CatalogueInstallerTest {
     fun `the version kept is not installed, not on the path, and goes when the plugin is removed`() {
         val v1 = zip("p/__init__.py" to "1"); val v2 = zip("p/__init__.py" to "2")
         val e1 = versioned("p", v1, "v1", listOf("p")); val e2 = versioned("p", v2, "v2", listOf("p"))
-        installer.installCode(e1, v1).getOrThrow(); installer.markInstalled(e1)
-        installer.upgradeCode(e2, v2).getOrThrow(); installer.markInstalled(e2); installer.proven("p")
+        val _ = installer.installCode(e1, v1).getOrThrow(); installer.markInstalled(e1)
+        val _ = installer.upgradeCode(e2, v2).getOrThrow(); installer.markInstalled(e2); installer.proven("p")
 
         assertEquals(setOf("p"), installer.installed().keys, "the dot folder is not a plugin")
         assertTrue(File(root, ".p-previous").isDirectory)
@@ -218,7 +218,7 @@ class CatalogueInstallerTest {
     fun `rollback with nothing kept is refused and changes nothing`() {
         val v1 = zip("p/__init__.py" to "1")
         val e1 = versioned("p", v1, "v1", listOf("p"))
-        installer.installCode(e1, v1).getOrThrow(); installer.markInstalled(e1)
+        val _ = installer.installCode(e1, v1).getOrThrow(); installer.markInstalled(e1)
 
         assertTrue(installer.rollback("p").isFailure)
         assertEquals(mapOf("p" to "v1"), installer.installed())
@@ -247,7 +247,7 @@ class CatalogueInstallerTest {
         catalogue.entries.forEach { item ->
             val install = item.install
             assertTrue(install != null, "${item.id} has no install pin")
-            assertTrue(install!!.paths.isNotEmpty(), "${item.id} names no code")
+            assertTrue(install.paths.isNotEmpty(), "${item.id} names no code")
             // An importer is run by an import workflow, not named in a ledger.
             if (item.kind != "beancount-importer") {
                 assertTrue(install.modules.isNotEmpty(), "${item.id} names nothing a ledger could use")
@@ -338,7 +338,7 @@ class CatalogueInstallerTest {
     fun `marking a plugin installed leaves no temporary file`() {
         val archive = zip("src/lazy/__init__.py" to "")
         val lazy = entry("lazy.valuation", archive, listOf("src/lazy"))
-        installer.installCode(lazy, archive).getOrThrow()
+        val _ = installer.installCode(lazy, archive).getOrThrow()
 
         installer.markInstalled(lazy)
 

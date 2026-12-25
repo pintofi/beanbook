@@ -46,7 +46,7 @@ class MultiCurrencyWidgetTest {
         val netWorth = snapshot.netWorth
         assertTrue(netWorth != null, "no net worth was computed")
         assertTrue(
-            netWorth!!.contains("\n"),
+            netWorth.contains("\n"),
             "currencies are run together on one line: \"$netWorth\"",
         )
         assertEquals(2, netWorth.lines().size, "expected one line per currency: \"$netWorth\"")
@@ -106,7 +106,7 @@ class PrimaryBalanceTest {
 
         val primary = snapshot.primaryBalance
         assertTrue(primary != null, "no balance was chosen")
-        assertEquals("Assets:Bank:Checking", primary!!.first)
+        assertEquals("Assets:Bank:Checking", primary.first)
     }
 
     @Test

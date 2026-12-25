@@ -21,7 +21,7 @@ class AccountsLedgerTest {
     }
 
     @Test fun `a file the engine read last time is included`() {
-        target.parentFile.mkdirs()
+        target.parentFile!!.mkdirs()
         target.writeText(ACCOUNTS_FILE_HEADER)
         assertTrue(isIncluded(target, "files/accounts.beancount", listOf(target.path), mainText = ""))
     }

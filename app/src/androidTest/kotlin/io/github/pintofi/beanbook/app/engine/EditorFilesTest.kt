@@ -42,12 +42,12 @@ class EditorFilesTest {
         app.workspace.createProject(id, title = "Editor files test")
         put("files/beangrow.pbtxt", "group { name: \"x\" }\n")
         put("notes/readme.txt", "hello\r\nworld\r\n")
-        File(projectDir, "files/scan.pdf").apply { parentFile.mkdirs() }.writeBytes(byteArrayOf(0x25, 0x50, 0x00, 0x46))
+        File(projectDir, "files/scan.pdf").apply { parentFile!!.mkdirs() }.writeBytes(byteArrayOf(0x25, 0x50, 0x00, 0x46))
         File(projectDir, "latin1.txt").writeBytes(byteArrayOf(0x63, 0x61, 0x66, 0xE9.toByte()))
     }
 
     private fun put(path: String, text: String) = File(projectDir, path).apply {
-        parentFile.mkdirs()
+        parentFile!!.mkdirs()
         writeBytes(text.toByteArray())
     }
 

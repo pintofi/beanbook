@@ -51,7 +51,7 @@ class ConnectedChoiceRowTest {
     private fun lines(label: String): List<String> {
         val node = compose.onNodeWithText(label).fetchSemanticsNode()
         val results = mutableListOf<TextLayoutResult>()
-        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+        val _ = node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
         val layout = results.single()
         return (0 until layout.lineCount).map {
             layout.layoutInput.text.text.substring(layout.getLineStart(it), layout.getLineEnd(it)).trim()

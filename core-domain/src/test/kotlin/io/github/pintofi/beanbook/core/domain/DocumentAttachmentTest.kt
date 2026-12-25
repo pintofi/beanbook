@@ -29,7 +29,7 @@ class DocumentAttachmentTest {
             "documents/Expenses/Food/2026-09-07.abc123.pdf",
         )
         assertTrue(out != null, "nothing was removed")
-        assertTrue(!out!!.contains("document:"), "the metadata line survived: $out")
+        assertTrue(!out.contains("document:"), "the metadata line survived: $out")
         assertTrue(out.contains("Expenses:Food"), "the entry itself was damaged: $out")
     }
 

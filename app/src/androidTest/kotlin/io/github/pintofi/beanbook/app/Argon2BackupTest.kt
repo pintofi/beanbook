@@ -186,7 +186,6 @@ class Argon2BackupTest {
             archives.verify(destination, "the real passphrase".toCharArray(), derivation),
         )
         directory.deleteRecursively()
-        Unit
     }
 
     private fun assertArrayEqualsBytes(expected: File, actual: File) {

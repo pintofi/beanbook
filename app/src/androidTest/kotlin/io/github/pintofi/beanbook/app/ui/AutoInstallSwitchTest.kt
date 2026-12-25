@@ -34,7 +34,7 @@ class AutoInstallSwitchTest {
         val id = InstrumentationRegistry.getInstrumentation()
         val app = id.targetContext.packageName
         val shell = id.uiAutomation.executeShellCommand("dumpsys deviceidle whitelist $change$app")
-        java.io.FileInputStream(shell.fileDescriptor).use { it.readBytes() }
+        java.io.FileInputStream(shell.fileDescriptor).use { val _ = it.readBytes() }
     }
 
     @Before fun grantTheBatteryExemption() = deviceIdle("+")

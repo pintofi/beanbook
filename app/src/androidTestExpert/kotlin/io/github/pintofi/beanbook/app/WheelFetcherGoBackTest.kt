@@ -23,7 +23,7 @@ class WheelFetcherGoBackTest {
 
     /** A package with one module file, listed in its RECORD, at [version]. */
     private fun pkg(into: File, name: String, version: String, vararg requires: String) {
-        File(into, "$name/__init__.py").apply { parentFile.mkdirs() }.writeText("VERSION = '$version'\n")
+        File(into, "$name/__init__.py").apply { parentFile!!.mkdirs() }.writeText("VERSION = '$version'\n")
         val dist = File(into, "$name-$version.dist-info").apply { mkdirs() }
         File(dist, "METADATA").writeText(
             "Metadata-Version: 2.1\nName: $name\nVersion: $version\n" +

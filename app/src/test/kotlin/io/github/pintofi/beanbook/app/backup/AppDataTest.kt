@@ -35,7 +35,7 @@ class AppDataTest {
     private fun staged(project: String, keys: Set<String>): File {
         val dir = File(base, "staged-${System.nanoTime()}")
         source.payloads(project, keys).forEach {
-            File(dir, it.path).apply { parentFile.mkdirs() }.writeBytes(it.bytes)
+            File(dir, it.path).apply { parentFile!!.mkdirs() }.writeBytes(it.bytes)
         }
         return dir
     }

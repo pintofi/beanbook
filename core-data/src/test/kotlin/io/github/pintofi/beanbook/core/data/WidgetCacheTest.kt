@@ -119,8 +119,8 @@ class WidgetCacheTest {
         // headed "Income" showing "-3000.00" would be correct and useless.
         val snapshot = WidgetCache.from("my-ledger", ledger(), nowEpochMs = 0)
 
-        assertTrue(snapshot.periodIncome!!.startsWith("3000.00"), snapshot.periodIncome!!)
-        assertTrue(snapshot.periodExpense!!.startsWith("262.00"), snapshot.periodExpense!!)
+        assertTrue(snapshot.periodIncome!!.startsWith("3000.00"), snapshot.periodIncome)
+        assertTrue(snapshot.periodExpense!!.startsWith("262.00"), snapshot.periodExpense)
     }
 
     @Test

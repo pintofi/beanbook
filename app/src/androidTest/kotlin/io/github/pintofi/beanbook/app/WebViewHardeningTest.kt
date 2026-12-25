@@ -63,6 +63,7 @@ class WebViewHardeningTest {
                 settings.mixedContentMode,
             )
             assertFalse(settings.javaScriptCanOpenWindowsAutomatically)
+            @Suppress("DEPRECATION")
             assertFalse(settings.saveFormData)
             webView.destroy()
         }

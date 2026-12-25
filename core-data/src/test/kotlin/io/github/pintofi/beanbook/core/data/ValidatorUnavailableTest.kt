@@ -82,7 +82,7 @@ class ValidatorUnavailableTest {
 
         assertTrue(result is WriteResult.RolledBack, "unexpected: $result")
         assertTrue(
-            (result as WriteResult.RolledBack).reason.contains("could not read the ledger"),
+            result.reason.contains("could not read the ledger"),
             "the real parse failure lost its diagnosis: ${result.reason}",
         )
         assertEquals(before, file.readText(), "the rollback did not restore the file")

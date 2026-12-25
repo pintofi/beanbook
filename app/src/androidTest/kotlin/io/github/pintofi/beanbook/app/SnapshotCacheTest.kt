@@ -134,7 +134,7 @@ class SnapshotCacheTest {
     /** A ledger that grew an `include` must be re-read, and then tracked by the wider set. */
     @Test fun addingAnIncludeInvalidatesTheCache() {
         val main = ledger(base + "\n")
-        runBlocking { reader.read(main.absolutePath) }.getOrThrow()
+        val _ = runBlocking { reader.read(main.absolutePath) }.getOrThrow()
 
         File(dir, "more.beancount").writeText(
             "2024-01-04 * \"Grocer\" \"Three\"\n" +
