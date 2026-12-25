@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- On right-to-left devices the help, list and new note icons are mirrored, and failures to save a setting are written to Diagnostics. ([#732])
+- On right-to-left devices the help, list and new note icons are mirrored. ([#732])
 
 ## [1.1.1] - 2026-12-25
 
