@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A new ledger can no longer take over a deleted ledger's mirror folder when the phone's storage is full. ([#734])
 - Closing a file just as its save finishes no longer loses what you typed during the save. ([#736])
 - Share on Wi-Fi with “Can edit” no longer sometimes turns read only and signs everyone out as it starts. ([#740])
+- Find in file scrolls to the match. ([#741])
 
 ## [1.1.1] - 2026-12-25
 
@@ -742,3 +743,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#734]: https://github.com/pintofi/beanbook/issues/734
 [#736]: https://github.com/pintofi/beanbook/issues/736
 [#740]: https://github.com/pintofi/beanbook/issues/740
+[#741]: https://github.com/pintofi/beanbook/issues/741
