@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - On right-to-left devices the help, list and new note icons are mirrored. ([#732])
 
+### Fixed
+
+- A new ledger can no longer take over a deleted ledger's mirror folder when the phone's storage is full. ([#734])
+
 ## [1.1.1] - 2026-12-25
 
 ### Changed
@@ -733,3 +737,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#725]: https://github.com/pintofi/beanbook/issues/725
 [#727]: https://github.com/pintofi/beanbook/issues/727
 [#732]: https://github.com/pintofi/beanbook/issues/732
+[#734]: https://github.com/pintofi/beanbook/issues/734

@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app.mirror
 
+import io.github.pintofi.beanbook.core.data.MirrorAction
+import io.github.pintofi.beanbook.core.data.MirrorPlan
 import io.github.pintofi.beanbook.core.data.MirrorState
 import io.github.pintofi.beanbook.core.data.ProjectRegistry
 import io.github.pintofi.beanbook.core.data.ProjectWorkspace
@@ -9,6 +11,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -129,6 +132,38 @@ class MirrorTrashTest {
         assertEquals("content://tree/books", settings("books").folderUri())
         assertTrue(settings("books").enabled())
         assertTrue(MirrorState(workspace).read("books").isEmpty())
+    }
+
+    /** Runs [block] with a trash nothing can be moved into, as on a full or failing disk. */
+    private fun withTrashThatTakesNothing(block: () -> Unit) {
+        val trash = File(stateDir, "trash")
+        assertTrue(trash.setWritable(false))
+        try {
+            assertThrows(java.io.IOException::class.java) { File(trash, "probe").createNewFile() }
+            block()
+        } finally {
+            trash.setWritable(true)
+        }
+    }
+
+    @Test
+    fun `settings that cannot be moved to the trash do not pass to a new ledger`() {
+        mirrored("books")
+        val trashed = registry.moveToTrash("books")
+        listOf("mirror-folder", "mirror-enabled", "mirror-last-pass", "mirror-history").forEach {
+            assertTrue(File(trashed.parentFile, "${trashed.name}.$it").renameTo(File(stateDir, "$it-books")))
+        }
+        val old = mapOf("main.beancount" to "abc", "old.beancount" to "def")
+        MirrorState(workspace).write("books", old)
+
+        withTrashThatTakesNothing { ProjectRegistry(workspace, stateDir) }
+        workspace.createProject("books", title = "New books")
+
+        // With the old record, the first pass would overwrite and delete the old ledger's files in its folder.
+        val plan = MirrorPlan.plan(mapOf("main.beancount" to "new"), old, MirrorState(workspace).read("books"))
+        assertEquals(emptyList<MirrorAction>(), plan.pushes + plan.deletions)
+        assertNoMirror("books")
+        assertTrue(File(trashed, "main.beancount").isFile)
     }
 
     @Test
