@@ -525,7 +525,7 @@ What is planned, as a checklist. Each item is an issue; [ROADMAP.md](ROADMAP.md)
 and the status of every item, and the [changelog](CHANGELOG.md) lists what each release changed.
 
 <details>
-<summary><b>Shipped: 1.0 to 1.1.1</b></summary>
+<summary><b>Shipped: 1.0 to 1.1.0</b></summary>
 
 - [x] **1.0**: local Beancount and Fava on the phone, entry forms, documents and scanning, backup,
 - [x] **1.0.1**: one APK per processor type, Trash for deleted projects, and fixes from the repository review
@@ -537,7 +537,6 @@ and the status of every item, and the [changelog](CHANGELOG.md) lists what each 
 - [x] **1.0.7 Trust and polish, continued**: an entry form you can finish from the keyboard, a What's new sheet, and Undo for account changes
 - [x] **1.0.8 Trust and polish, continued**: add an entry from shared text, a Quick Settings tile or a launcher shortcut, a Save to choice, and longer first-run pages
 - [x] **1.1.0 Capture**: bank-message layouts and the Ready to add inbox (texts and banking-app notifications in the Expert edition), templates with reminders, rules for shared messages, photos and PDFs, and Files as a ledger-folder explorer
-- [x] **1.1.1**: a redesigned app, faster saving on a large ledger, and fixes
 
 </details>
 
