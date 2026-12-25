@@ -38,7 +38,7 @@ class FavaThemeTest {
     private var server: ServerSocket? = null
 
     @After fun stop() {
-        runCatching { server?.close() }
+        val _ = runCatching { server?.close() }
     }
 
     /** A stand-in for a Fava page: same variable names, same dark-mode attribute. */
@@ -59,7 +59,7 @@ class FavaThemeTest {
                     // A WebView may close the connection as soon as it has what it needs —
                     // for a favicon it never asked for, say — and the write then fails with
                     // a broken pipe. That is the client's prerogative, not a test failure.
-                    runCatching {
+                    val _ = runCatching {
                         client.use {
                             val reader = BufferedReader(InputStreamReader(it.getInputStream()))
                             var line = reader.readLine()

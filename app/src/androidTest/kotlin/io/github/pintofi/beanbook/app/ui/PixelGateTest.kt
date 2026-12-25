@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
@@ -105,7 +105,7 @@ class PixelGateTest {
         // 30px wide, in the top-left corner. That was the clock.
         val image = compose.onNodeWithTag(SURFACE).captureToImage()
         // Saved so a failure can be looked at rather than guessed about.
-        runCatching {
+        val _ = runCatching {
             val ctx = androidx.test.platform.app.InstrumentationRegistry
                 .getInstrumentation().targetContext
             java.io.File(ctx.externalCacheDir, "$name.png").outputStream().use { out ->

@@ -137,8 +137,8 @@ class SetupDraftTest {
     }
 
     @Test fun `the device language becomes the form Fava wants`() {
-        assertEquals("en_IE", SetupDraft.deviceLocale(Locale("en", "IE")))
-        assertEquals("de", SetupDraft.deviceLocale(Locale("de")))
+        assertEquals("en_IE", SetupDraft.deviceLocale(Locale.forLanguageTag("en-IE")))
+        assertEquals("de", SetupDraft.deviceLocale(Locale.forLanguageTag("de")))
         assertEquals("en", SetupDraft.deviceLocale(Locale.ROOT))
     }
 

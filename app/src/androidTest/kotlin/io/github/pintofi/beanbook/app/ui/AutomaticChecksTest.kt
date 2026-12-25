@@ -67,7 +67,7 @@ class AutomaticChecksTest {
     private fun cut(label: String): Boolean {
         val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
         val node = compose.onNodeWithText(label).fetchSemanticsNode()
-        node.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)
+        val _ = node.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)
             ?.action?.invoke(layouts)
         return layouts.any { (0 until it.lineCount).any { line -> it.isLineEllipsized(line) } }
     }

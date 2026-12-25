@@ -89,7 +89,7 @@ class FolderListingTest {
     @Test fun `a link that points outside the ledger is left out`() {
         val outside = File(base, "outside.txt").apply { writeText("no") }
         put("main.beancount")
-        runCatching { Files.createSymbolicLink(File(project, "link.txt").toPath(), outside.toPath()) }
+        val _ = runCatching { Files.createSymbolicLink(File(project, "link.txt").toPath(), outside.toPath()) }
 
         assertEquals(listOf("main.beancount"), FolderListing.list(project, "")!!.map { it.name })
     }

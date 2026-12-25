@@ -77,7 +77,7 @@ class LostResponseTest {
         https.createContext("/") { exchange ->
             // Read the body, so this is a request that genuinely arrived and would have
             // been acted on, then vanish without a response.
-            exchange.requestBody.readBytes()
+            val _ = exchange.requestBody.readBytes()
             received.incrementAndGet()
             exchange.close()
         }

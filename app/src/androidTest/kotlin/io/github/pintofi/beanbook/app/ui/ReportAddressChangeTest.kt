@@ -4,7 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.app.web.FavaWebView
@@ -32,7 +32,7 @@ class ReportAddressChangeTest {
                 thread(isDaemon = true) {
                     client.use {
                         val reader = it.getInputStream().bufferedReader()
-                        while (!reader.readLine().isNullOrBlank()) Unit
+                        while (!reader.readLine().isNullOrBlank()) { /* the request headers */ }
                         it.getOutputStream().write(
                             "HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nConnection: close\r\n\r\n<p>report</p>"
                                 .toByteArray(),

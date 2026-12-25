@@ -28,7 +28,7 @@ class HeldWriteControllerTest {
     private val root: File = Files.createTempDirectory("held-controller").toFile()
     private val workspace = ProjectWorkspace(root)
     private val validator = LedgerValidator { path ->
-        val bad = File(path).parentFile.walkTopDown().filter { it.isFile && it.extension == "beancount" }
+        val bad = File(path).parentFile!!.walkTopDown().filter { it.isFile && it.extension == "beancount" }
             .flatMap { f -> f.readLines().filter { "BAD" in it }.map { "${f.name}: boom" } }.toList()
         Result.success(bad)
     }

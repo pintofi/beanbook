@@ -28,7 +28,7 @@ class DocumentDirectiveTest {
         val result = BeancountText.removeDocumentDirective(source, "documents/receipt.pdf")
 
         assertTrue(result != null && !result.contains("receipt.pdf"), "the directive survived")
-        assertTrue(result!!.contains("open Assets:Bank"), "an unrelated line was removed")
+        assertTrue(result.contains("open Assets:Bank"), "an unrelated line was removed")
         assertTrue(result.contains("open Expenses:Food"), "an unrelated line was removed")
     }
 
