@@ -95,7 +95,6 @@ internal fun AboutSection(
             },
         )
     }
-    // The introduction lies over this page, which is composed beneath it only while Back is drawing it away.
     val aboutPage: @Composable () -> Unit = {
         val version = remember {
             runCatching {
