@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -138,5 +140,36 @@ class PageStackTest {
 
         assertEquals(1, insideBacks)
         assertEquals(emptyList<String>(), closed)
+    }
+
+    /** A suggestion menu is its own window and hangs behind a moving page unless its field lets go. */
+    @Test fun aFieldLetsGoWhenTheSwipeStarts() {
+        var focused = false
+        compose.setContent {
+            CompositionLocalProvider(LocalMotionEnabled provides true) {
+                MaterialTheme {
+                    PageStack(pages = pages, onBack = {}, preview = { true }, base = {}) {
+                        val focus = remember { androidx.compose.ui.focus.FocusRequester() }
+                        androidx.compose.runtime.LaunchedEffect(Unit) {
+                            androidx.compose.runtime.withFrameNanos {}
+                            focus.requestFocus()
+                        }
+                        androidx.compose.foundation.text.BasicTextField(
+                            "",
+                            {},
+                            androidx.compose.ui.Modifier
+                                .focusRequester(focus)
+                                .onFocusChanged { focused = it.isFocused },
+                        )
+                    }
+                }
+            }
+        }
+        open("one")
+        compose.waitUntil { focused }
+
+        swipe(0.2f)
+
+        assertEquals(false, focused)
     }
 }

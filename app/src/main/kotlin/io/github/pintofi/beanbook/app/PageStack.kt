@@ -178,10 +178,13 @@ private fun <P : Any> PageBack(layer: PageLayer<P>, enabled: Boolean, preview: (
     val back by rememberUpdatedState(onBack)
     val shows by rememberUpdatedState(motion && preview(layer.page))
     val width = LocalWindowInfo.current.containerSize.width
+    val focus = LocalFocusManager.current
     PredictiveBackHandler(enabled && !LocalPeeked.current) { events ->
         try {
             events.collect {
                 if (shows) {
+                    // A field's suggestions are a window of their own and would not move with the page.
+                    if (!layer.pulled) focus.clearFocus(force = true)
                     layer.pulled = true
                     layer.open.snapTo(1f - it.across(width))
                 }
