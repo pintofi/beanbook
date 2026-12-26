@@ -70,6 +70,11 @@ class WhatsNewTest {
         assertEquals(listOf("1.0.1"), WhatsNew.parse(sample, upTo = "1.0.1", expert = true).map { it.version })
     }
 
+    @Test fun `a prerelease lists the releases before it`() {
+        val releases = WhatsNew.parse(sample, upTo = "1.0.3-beta1", expert = true)
+        assertEquals(listOf("1.0.2", "1.0.1"), releases.map { it.version })
+    }
+
     @Test fun `expert only entries stay in for expert and go for play`() {
         val expert = WhatsNew.parse(sample, "1.0.2", expert = true).first().groups.first().entries
         val play = WhatsNew.parse(sample, "1.0.2", expert = false).first().groups.first().entries
@@ -142,6 +147,16 @@ class WhatsNewRecordTest {
 
         assertFalse(record.isDue("1.0.6", freshInstall = false))
         assertEquals("1.0.6", record.seen())
+    }
+
+    @Test fun `a prerelease shows nothing, records nothing, and its release is still due`() {
+        assertFalse(record.isDue("1.1.2-beta1", freshInstall = true))
+        assertNull(record.seen())
+
+        record.markSeen("1.1.1")
+        assertFalse(record.isDue("1.1.2-beta1", freshInstall = false))
+        assertEquals("1.1.1", record.seen())
+        assertTrue(record.isDue("1.1.2", freshInstall = false))
     }
 
     @Test fun `the record is a single small line`() {

@@ -33,10 +33,10 @@ object WhatsNew {
     /** Whether [text] is a version number of the form `major.minor.patch`. */
     fun isVersion(text: String) = VERSION.matches(text)
 
-    /** Compares two `major.minor.patch` versions numerically. */
+    /** Compares two `major.minor.patch` versions numerically. A prerelease (`1.1.2-beta1`) counts as its version. */
     fun compare(a: String, b: String): Int {
-        val x = a.split('.').map { it.toIntOrNull() ?: 0 }
-        val y = b.split('.').map { it.toIntOrNull() ?: 0 }
+        val x = a.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
+        val y = b.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
         for (i in 0 until maxOf(x.size, y.size)) {
             val c = x.getOrElse(i) { 0 }.compareTo(y.getOrElse(i) { 0 })
             if (c != 0) return c
@@ -138,8 +138,12 @@ class WhatsNewRecord(private val stateDir: File) {
     fun seen(): String? =
         runCatching { file.takeIf { it.isFile }?.readText()?.trim() }.getOrNull()?.takeIf(WhatsNew::isVersion)
 
-    /** Whether to show what is new for [current]. [freshInstall] is true for a first install or cleared data. */
+    /**
+     * Whether to show what is new for [current]. [freshInstall] is true for a first install or cleared data.
+     * Never for a prerelease, which has no section in the changelog and leaves the record as it is.
+     */
     fun isDue(current: String, freshInstall: Boolean): Boolean {
+        if (!WhatsNew.isVersion(current)) return false
         val seen = seen()
         if (seen == null) {
             if (freshInstall || file.isFile) {
