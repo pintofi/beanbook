@@ -1131,4 +1131,10 @@
     <string name="journal_select_to_here">Select up to here</string>
     <string name="hint_date">YYYY-MM-DD</string>
     <string name="hint_amount">0.00</string>
+    <!-- Title of the screen that asks which accounts a new home screen widget shows. -->
+    <string name="widget_choose_title">Which balances?</string>
+    <!-- Name of a home screen widget in the launcher's widget list. -->
+    <string name="widget_balances_label">Account balances</string>
+    <!-- Name of a home screen widget in the launcher's widget list. -->
+    <string name="widget_net_worth_label">Net worth</string>
 </resources>

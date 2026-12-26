@@ -106,7 +106,7 @@
         <activity
             android:name=".widget.BalanceWidgetConfigureActivity"
             android:exported="true"
-            android:label="Which balances?"
+            android:label="@string/widget_choose_title"
             android:theme="@style/Theme.Beancount">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
@@ -115,7 +115,7 @@
 
         <receiver
             android:name=".widget.BalanceWidget"
-            android:label="Account balances"
+            android:label="@string/widget_balances_label"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -127,7 +127,7 @@
 
         <receiver
             android:name=".widget.NetWorthWidget"
-            android:label="Net worth"
+            android:label="@string/widget_net_worth_label"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

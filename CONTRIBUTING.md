@@ -38,8 +38,21 @@ without it; see the quick start.
   can fail CI for a reason that is not obvious; [what CI runs](#what-ci-runs-and-how-to-run-it-yourself)
   lists them.
 - **Write code.** Everything below.
-- **Translate.** Translations are not open yet. They need a translation platform first, and that is not set
-  up. Please do not send translated `strings.xml` files until it is.
+- **Translate.** Translations are being set up on [Hosted Weblate](https://hosted.weblate.org/) and are not
+  open yet. Please do not send translated `strings.xml` files. See [Translations](#translations).
+
+## Translations
+
+- English is the source: add or change text only in `values/strings.xml`. Weblate writes the `values-*` folders,
+  so do not edit them by hand.
+- Screen text goes in string resources, with `<plurals>` for counts and a comment where the meaning is not
+  obvious. Much older text is still written in the code, so a translated app is part English for now.
+- Translations are GPL-2.0-only, like the app. The name and e-mail a translator sets in Weblate become part of
+  the public git history.
+- Weblate's pull requests are merged with a merge commit, not squashed, so that Weblate recognises its own
+  changes.
+- Before renaming or removing a translated string, commit and push from Weblate, merge that, then lock the
+  component until the change is in.
 
 ## Licence, before anything else
 
