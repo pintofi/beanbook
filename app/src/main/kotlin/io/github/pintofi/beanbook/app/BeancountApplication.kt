@@ -135,7 +135,10 @@ class BeancountApplication : Application() {
 
     /** Offers to take back the last save, delete or file edit. */
     val undo: io.github.pintofi.beanbook.app.undo.UndoController by lazy {
-        io.github.pintofi.beanbook.app.undo.UndoController(writer, workScope) { id -> mirror.syncAfterCommit(id) }
+        io.github.pintofi.beanbook.app.undo.UndoController(writer, workScope) { id ->
+            mirror.syncAfterCommit(id)
+            editorController.followUndo(id)
+        }
     }
 
     /** Importing a ledger from the file the person selects, and the files it links to. */
