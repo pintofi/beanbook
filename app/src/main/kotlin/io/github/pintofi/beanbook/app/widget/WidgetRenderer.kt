@@ -133,10 +133,9 @@ object WidgetRenderer {
         val views = RemoteViews(context.packageName, R.layout.widget_balances)
         val palette = WidgetPalette.of(context)
         views.paint(palette)
-        views.bindBasis(
-            context, WidgetMetric.BALANCE.provider, widgetId, effectiveBasis(option, snapshot), palette,
-            shapeOf(context, widgetId, sizes),
-        )
+        val shape = shapeOf(context, widgetId, sizes)
+        val basis = effectiveBasis(option, snapshot)
+        views.bindBasis(context, WidgetMetric.BALANCE.provider, widgetId, basis, palette, shape)
         views.setTextViewText(R.id.widget_label, WidgetMetric.BALANCE.label)
         views.setOnClickPendingIntent(
             R.id.widget_root,
@@ -162,6 +161,8 @@ object WidgetRenderer {
             views.setRemoteAdapter(R.id.widget_list, rows)
         }
         views.setEmptyView(R.id.widget_list, R.id.widget_list_empty)
+        val height = listHeightDp(context, widgetId, sizes, shape)
+        views.fillStillRows(context, accounts, snapshot, redacted, palette, option, height)
         // A row is part of the widget, so tapping one opens the journal like the rest of it.
         views.setPendingIntentTemplate(
             R.id.widget_list,
@@ -184,6 +185,71 @@ object WidgetRenderer {
         )
         return views
     }
+
+    /**
+     * The rows drawn into the list's empty view, which is what shows where Android will not fill the list: inside
+     * another app's widget. They cannot scroll, so those that do not fit are counted on the last line.
+     */
+    private fun RemoteViews.fillStillRows(
+        context: Context,
+        accounts: List<String>,
+        snapshot: WidgetSnapshot?,
+        redacted: Boolean,
+        palette: WidgetPalette,
+        option: WidgetOption,
+        heightDp: Int,
+    ) {
+        removeAllViews(R.id.widget_list_empty)
+        val rows = accounts.map { row(context, it, snapshot, redacted, palette, option, inList = false) }
+        val lines = accounts.map { account ->
+            snapshot?.let { figureFor(it, account, option) }?.let { widgetFigure(it).lines().size } ?: 1
+        }
+        val fit = stillRowsThatFit(lines, heightDp)
+        rows.take(fit).forEach { addView(R.id.widget_list_empty, it) }
+        if (fit < rows.size) {
+            val more = RemoteViews(context.packageName, R.layout.widget_balance_row)
+            more.setTextTint(R.id.row_account, palette) { it.label }
+            val left = (rows.size - fit).toString()
+            more.setTextViewText(R.id.row_account, context.getString(R.string.widget_more_in_app, left))
+            addView(R.id.widget_list_empty, more)
+        }
+    }
+
+    /**
+     * What is left for the rows under the header and footnote, or 0 where the launcher gives no height.
+     *
+     * shortcut: worked out when the widget is drawn, and a resize redraws only when its shape changes; draw
+     * again for every height step if a place that shows these rows is found to resize them.
+     */
+    private fun listHeightDp(context: Context, widgetId: Int, sizes: Bundle?, shape: WidgetShape): Int {
+        val options = sizes ?: runCatching {
+            AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId)
+        }.getOrNull() ?: return 0
+        val landscape = context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        // Upright, a widget has the larger of the two heights reported.
+        val height = options.getInt(
+            if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
+            else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT,
+            0,
+        )
+        val around = if (shape.basisRow) AROUND_ROWS_WITH_BASIS_DP else AROUND_ROWS_DP
+        return if (height == 0) 0 else height - around
+    }
+
+    /** How many rows, of [lines] text lines each, to draw in [heightDp]; one line is kept for "N more". */
+    internal fun stillRowsThatFit(lines: List<Int>, heightDp: Int): Int {
+        if (heightDp == 0) return minOf(lines.size, ROWS_WHEN_UNKNOWN)
+        val heights = lines.map { ROW_DP + (it - 1) * LINE_DP }
+        if (heights.sum() <= heightDp) return lines.size
+        var used = ROW_DP
+        return heights.takeWhile { used += it; used <= heightDp }.size
+    }
+
+    private const val AROUND_ROWS_WITH_BASIS_DP = 110
+    private const val AROUND_ROWS_DP = 76
+    private const val ROW_DP = 24
+    private const val LINE_DP = 18
+    private const val ROWS_WHEN_UNKNOWN = 2
 
     /** The rows as items carried in the update itself (API 31), the same rows [WidgetRowsService] gives. */
     @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.S)
@@ -216,6 +282,7 @@ object WidgetRenderer {
         redacted: Boolean,
         palette: WidgetPalette,
         option: WidgetOption = WidgetOption(),
+        inList: Boolean = true,
     ): RemoteViews {
         val row = RemoteViews(context.packageName, R.layout.widget_balance_row)
         row.setTextTint(R.id.row_account, palette) { it.label }
@@ -230,7 +297,8 @@ object WidgetRenderer {
                 else -> widgetFigure(value)
             },
         )
-        row.setOnClickFillInIntent(R.id.row_root, Intent())
+        // Only a row of a list may have a fill-in intent.
+        if (inList) row.setOnClickFillInIntent(R.id.row_root, Intent())
         return row
     }
 
