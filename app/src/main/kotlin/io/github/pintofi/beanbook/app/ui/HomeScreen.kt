@@ -253,6 +253,7 @@ private fun FiguresCard(
     onOpenBalances: () -> Unit,
     onValuation: (Valuation) -> Unit,
 ) {
+    val resources = LocalResources.current
     val summary = remember(ledger, valuation) { LedgerSummary.of(ledger, valuation) }
     val totals = remember(ledger, valuation) { LedgerSummary.totals(ledger, valuation) }
     // The cover of the book: the one filled surface on Home, holding the figure the page is about, still
@@ -316,8 +317,10 @@ private fun FiguresCard(
                     options = Valuation.entries,
                     selected = valuation,
                     onSelect = onValuation,
-                    label = { it.label },
-                    describe = { "Show figures ${it.label}" },
+                    label = valuationLabel(),
+                    describe = {
+                        resources.getString(R.string.valuation_show_figures, resources.getString(it.labelRes)
+                    ) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -378,7 +381,8 @@ private fun shownHeadline(
     if (capped.shown.isEmpty()) return "—"
     if (hideAmounts) return "•••"
     val lines = capped.shown.map { ledger.format.format(it) }
-    return (lines + listOfNotNull(capped.more.takeIf { it > 0 }?.let { resources.getString(R.string.home_plus_more, it) })).joinToString("\n")
+    val more = capped.more.takeIf { it > 0 }?.let { resources.getString(R.string.home_plus_more, it.toString()) }
+    return (lines + listOfNotNull(more)).joinToString("\n")
 }
 
 /** How many commodities a supporting tile names before "+N more". */
@@ -448,7 +452,7 @@ private fun SpendingCard(
     RuledColumn {
         LedgerHeading(stringResource(R.string.home_where_the_money_went)) {
             Text(
-                layout.period.label,
+                stringResource(layout.period.labelRes),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -495,7 +499,7 @@ private fun SpendingCard(
             // A caveat on the total, so it is a box of its own and not a line of small grey text.
             Notice(NoticeTone.QUIET, modifier = Modifier.padding(top = Measure.snug)) {
                 Text(
-                    "Not counted: spending in ${report.ignoredCurrencies.joinToString(", ")}.",
+                    stringResource(R.string.home_not_counted, report.ignoredCurrencies.joinToString(", ")),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
@@ -743,6 +747,7 @@ private fun CustomiseHomeSheet(
     onApply: (HomePreferences.Layout) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val resources = LocalResources.current
     var cards by remember(layout) { mutableStateOf(layout.cards) }
     var period by remember(layout) { mutableStateOf(layout.period) }
     var categories by remember(layout) { mutableStateOf(layout.categories) }
@@ -779,26 +784,30 @@ private fun CustomiseHomeSheet(
                     item {
                         val on = card in cards
                         FolioCheckRow(
-                            title = card.label,
-                            detail = card.description,
+                            title = stringResource(card.label),
+                            detail = stringResource(card.description),
                             checked = on,
                             onCheckedChange = { checked ->
                                 cards = if (checked) cards + card else cards - card
                             },
-                            describe = stringResource(R.string.home_show, card.label),
+                            describe = stringResource(R.string.home_show, stringResource(card.label)),
                             trailing = if (on) {
                                 {
                                     val at = cards.indexOf(card)
                                     IconButton(
                                         onClick = { cards = cards.swap(at, at - 1) },
                                         enabled = at > 0,
-                                        modifier = Modifier.describedAs(stringResource(R.string.home_move_up, card.label)),
+                                        modifier = Modifier.describedAs(
+                                            stringResource(R.string.home_move_up, stringResource(card.label))
+                                        ),
                                         shapes = IconButtonDefaults.shapes(),
                                     ) { Icon(Icons.Filled.ArrowUpward, contentDescription = null) }
                                     IconButton(
                                         onClick = { cards = cards.swap(at, at + 1) },
                                         enabled = at < cards.lastIndex,
-                                        modifier = Modifier.describedAs(stringResource(R.string.home_move_down, card.label)),
+                                        modifier = Modifier.describedAs(
+                                            stringResource(R.string.home_move_down, stringResource(card.label))
+                                        ),
                                         shapes = IconButtonDefaults.shapes(),
                                     ) { Icon(Icons.Filled.ArrowDownward, contentDescription = null) }
                                 }
@@ -823,8 +832,8 @@ private fun CustomiseHomeSheet(
                                 options = SpendingPeriod.entries,
                                 selected = period,
                                 onSelect = { period = it },
-                                label = { it.shortLabel },
-                                describe = { it.label },
+                                label = { resources.getString(it.shortLabelRes) },
+                                describe = { resources.getString(it.labelRes) },
                                 maxLines = 1,
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -856,7 +865,9 @@ private fun CustomiseHomeSheet(
                             Text(
                                 "$categories",
                                 style = LedgerType.row,
-                                modifier = Modifier.describedAs(stringResource(R.string.home_categories_shown_2, categories)),
+                                modifier = Modifier.describedAs(
+                                    stringResource(R.string.home_categories_shown_2, categories)
+                                ),
                             )
                             FilledTonalIconButton(
                                 onClick = {
