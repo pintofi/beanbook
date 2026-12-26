@@ -259,6 +259,8 @@ class SharingState(
                 val host = wifiAddress()
                 if (host == sharedOn) return@launch
                 engine.stopSharing()
+                // Nothing is shared now. Kept, the old address coming back would look like no change.
+                sharedOn = null
                 doShare()
             }
         }
