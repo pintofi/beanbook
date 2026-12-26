@@ -151,6 +151,8 @@ jobs:
         # The changes come from the version's section in CHANGELOG.md, and the rest from
         # .github/release-notes-template.md. The step fails if the section is missing or empty, so a
         # release is never drafted with nothing but checksums.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 -I tools/release-notes.py "${GITHUB_REF_NAME#v}" checksums.txt > release-notes.md
 
       - name: Publish
