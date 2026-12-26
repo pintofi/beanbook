@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Share on Wi-Fi with “Can edit” no longer sometimes turns read only and signs everyone out as it starts. ([#740])
 - Find in file scrolls to the match. ([#741])
 - Sharing on Wi-Fi starts again when the network comes back with the same address. ([#742])
+- After Undo, an open file shows the restored text. ([#743])
 
 ## [1.1.1] - 2026-12-25
 
@@ -746,3 +747,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#740]: https://github.com/pintofi/beanbook/issues/740
 [#741]: https://github.com/pintofi/beanbook/issues/741
 [#742]: https://github.com/pintofi/beanbook/issues/742
+[#743]: https://github.com/pintofi/beanbook/issues/743
