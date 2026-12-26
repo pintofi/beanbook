@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Find in file scrolls to the match. ([#741])
 - Sharing on Wi-Fi starts again when the network comes back with the same address. ([#742])
 - After Undo, an open file shows the restored text. ([#743])
+- Groups open smoothly from their heading, and Balances branches now animate. ([#747])
 - The balance widget shows its accounts when another app draws it inside its own widget. ([#746])
 
 ## [1.1.1] - 2026-12-25
@@ -750,3 +751,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#742]: https://github.com/pintofi/beanbook/issues/742
 [#743]: https://github.com/pintofi/beanbook/issues/743
 [#746]: https://github.com/pintofi/beanbook/issues/746
+[#747]: https://github.com/pintofi/beanbook/issues/747

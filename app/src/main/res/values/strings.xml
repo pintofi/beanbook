@@ -204,7 +204,6 @@
     <string name="disconnect">Disconnect</string>
     <string name="dismiss">Dismiss</string>
     <string name="documentchevron" translatable="false">documentChevron</string>
-    <string name="documentdetail" translatable="false">documentDetail</string>
     <string name="don_t_save">Don\'t save</string>
     <string name="done">Done</string>
     <string name="download">Download</string>
@@ -218,7 +217,6 @@
     <string name="encrypt_scheduled_backups">Encrypt scheduled backups</string>
     <string name="encrypt_with_a_passphrase">Encrypt with a passphrase</string>
     <string name="entries_you_have_already_saved_are_not_c">Entries you have already saved are not changed.</string>
-    <string name="errordetail" translatable="false">errorDetail</string>
     <string name="errors">Errors</string>
     <string name="expenses_food">Expenses:Food</string>
     <string name="export_a_copy">Export a copy</string>

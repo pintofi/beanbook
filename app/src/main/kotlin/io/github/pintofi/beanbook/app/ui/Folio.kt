@@ -120,7 +120,9 @@ fun FolioToggleHeading(
 ) {
     val turn by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
-        animationSpec = androidx.compose.animation.core.tween(if (LocalMotionEnabled.current) 200 else 0),
+        animationSpec = io.github.pintofi.beanbook.app.ui.theme.motionSpec {
+            io.github.pintofi.beanbook.app.ui.theme.MotionRole.replaceHeight()
+        },
         label = stringResource(R.string.group_arrow),
     )
     Row(

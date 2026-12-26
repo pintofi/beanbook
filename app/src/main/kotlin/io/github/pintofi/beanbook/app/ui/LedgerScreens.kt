@@ -986,7 +986,7 @@ fun ErrorBanner(errors: List<LedgerError>, modifier: Modifier = Modifier) {
         }
         // The messages push the banner open rather than appearing inside a box that was
         // already the right size: what a tap did is then visible as the page making room.
-        LedgerReveal(visible = expanded, label = stringResource(R.string.errordetail)) {
+        Unfold(expanded) {
             Column {
             errors.take(5).forEach { error ->
                 Text(
@@ -1026,7 +1026,7 @@ internal fun DisclosureChevron(
     val turn by androidx.compose.animation.core.animateFloatAsState(
         targetValue = if (expanded) 180f else 0f,
         animationSpec = if (animate) {
-            io.github.pintofi.beanbook.app.ui.theme.MotionRole.local()
+            io.github.pintofi.beanbook.app.ui.theme.MotionRole.replaceHeight()
         } else {
             androidx.compose.animation.core.snap()
         },

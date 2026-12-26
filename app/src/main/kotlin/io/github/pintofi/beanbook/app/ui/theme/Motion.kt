@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app.ui.theme
 
 import android.provider.Settings
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.Spring
@@ -180,6 +181,10 @@ object MotionRole {
         dampingRatio = Spring.DampingRatioNoBouncy,
         stiffness = ExpressiveStiffness.FAST_SPATIAL,
     )
+
+    /** A group's height: a long list covers most of a screen, so it starts gently rather than leaping. */
+    fun <T> replaceHeight(): FiniteAnimationSpec<T> =
+        tween(durationMillis = Motion.EMPHASIS_MS, easing = FastOutSlowInEasing)
 
     /** One set of content replacing another in the same frame: a section, a report, a state. */
     fun <T> replace(): FiniteAnimationSpec<T> =

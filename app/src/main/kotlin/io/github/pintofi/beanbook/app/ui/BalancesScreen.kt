@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -134,6 +135,11 @@ fun BalancesScreen(
             ),
         ) { roots.toMutableStateList() }
 
+        val folding = remember(expanded) { Folding(expanded) }
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        val motion = io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled.current
+        val toggle: (String) -> Unit = { scope.launch { folding.toggle(it, motion) } }
+
         // Room at the end for the floating action button, which draws over the list rather
         // than beside it. Without this the last row's figures sit under the FAB — the cost a
         // FAB always carries, and one the surfaces it appears on have to pay.
@@ -171,14 +177,10 @@ fun BalancesScreen(
                     // A filter is a search, and a search that hides its own results behind a
                     // fold has not answered anything: while one is typed every branch is open.
                     val open = needle.isNotEmpty() || shared.filter.isActive
-                    val rows = mutableListOf<AccountNode>()
-                    fun collect(nodes: List<AccountNode>) {
-                        nodes.forEach { node ->
-                            rows += node
-                            if (open || node.name in expanded) collect(node.children)
-                        }
+                    fun collect(nodes: List<AccountNode>): List<AccountNode> = nodes.flatMap { node ->
+                        listOf(node) + if (open || node.name in expanded) collect(node.children) else emptyList()
                     }
-                    collect(tree)
+                    val rows = collect(tree)
                     // What each row is a part of: its parent's branch, or the whole tree for a first level.
                     val byName = rows.associateBy { it.name }
                     val rootTotals = LedgerSummary.sumByCurrency(accounts.flatMap { basis.of(it) })
@@ -194,33 +196,41 @@ fun BalancesScreen(
                             } else {
                                 LedgerSummary.sumByCurrency(accounts.flatMap { basis.of(it) })
                             },
-                            expanded = open || root in expanded,
-                            onToggle = { if (root in expanded) expanded.remove(root) else expanded.add(root) },
+                            expanded = open || folding.isOpen(root),
+                            onToggle = { toggle(root) },
                             format = snapshot.format,
                             operating = snapshot.operatingCurrencies,
                         )
                     }
                     if (open || root in expanded) {
-                        items(rows, key = { it.name }) { node ->
+                        val row = @Composable { node: AccountNode ->
                             AccountRow(
                                 // No placement animation: opening a branch slid the rows
                                 // below it down while the new rows appeared at once in the space
                                 // they were still leaving, so the two overlapped mid-move.
                                 node = node,
                                 basis = basis,
-                                expanded = open || node.name in expanded,
-                                onToggle = {
-                                    if (node.name in expanded) {
-                                        expanded.remove(node.name)
-                                    } else {
-                                        expanded.add(node.name)
-                                    }
-                                },
+                                expanded = open || folding.isOpen(node.name),
+                                onToggle = { toggle(node.name) },
                                 format = snapshot.format,
                                 operating = snapshot.operatingCurrencies,
                                 parent = byName[node.name.substringBeforeLast(':')]?.subtotal(basis::of) ?: rootTotals,
                             )
                         }
+                        // The branch that is moving is one block, clipped as it opens; everything else stays lazy.
+                        // A filter holds every branch open, so nothing moves while there is one.
+                        val moving = folding.name?.takeIf { !open && (it == root || it.startsWith("$root:")) }
+                        val inside = if (moving == null) emptyList() else rows.filter { it.name.startsWith("$moving:") }
+                        val at = rows.indexOf(inside.firstOrNull()).takeIf { it >= 0 } ?: rows.size
+                        items(rows.take(at), key = { it.name }) { row(it) }
+                        if (inside.isNotEmpty()) {
+                            item(key = "moving") {
+                                Column(Modifier.unfolded { folding.open.value }) {
+                                    inside.take(FOLDING_ROWS).forEach { row(it) }
+                                }
+                            }
+                        }
+                        items(rows.drop(at + inside.size), key = { it.name }) { row(it) }
                     }
                 }
             }
