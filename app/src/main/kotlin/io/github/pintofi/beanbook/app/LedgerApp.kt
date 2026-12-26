@@ -289,6 +289,25 @@ internal fun LedgerApp(
         if (adding && addDirty) confirmingLeave = then else then()
     }
 
+    // Where the user stands inside More: empty is the list of sections, and each further
+    // entry is a section opened from the one before it -- About, then Licences from About.
+    // A stack rather than one section, so Back goes up one page instead of all the way out,
+    // and so tapping the More tab can put the user back at its list.
+    var moreStack by remember(openOn) {
+        val named = request?.substringAfter(':', "")
+        mutableStateOf(listOfNotNull(MoreSection.entries.firstOrNull { it.name == named }))
+    }
+    // The Journal entry being read, by [entryId]. Saved, so turning the phone keeps the page open.
+    var openEntry by rememberSaveable(openOn) { mutableStateOf<String?>(null) }
+    val moreSection = moreStack.lastOrNull()
+    // Opening the section already open would stack it twice; `null` closes the top one.
+    fun openSection(section: MoreSection?) {
+        moreStack = when {
+            section == null -> moreStack.dropLast(1)
+            moreStack.lastOrNull() == section -> moreStack
+            else -> moreStack + section
+        }
+    }
     // A save that committed closes the form and shows the entry where it now lives. The
     // form stayed open after every save and still counted as holding something, so closing
     // it asked whether to discard an entry that was already in the file.
@@ -310,6 +329,7 @@ internal fun LedgerApp(
         addDirty = false
         confirmingLeave = null
         adding = false
+        moreStack = emptyList()
         selected = Surface.JOURNAL
     }
 
@@ -348,25 +368,6 @@ internal fun LedgerApp(
         }
     }
 
-    // Where the user stands inside More: empty is the list of sections, and each further
-    // entry is a section opened from the one before it -- About, then Licences from About.
-    // A stack rather than one section, so Back goes up one page instead of all the way out,
-    // and so tapping the More tab can put the user back at its list.
-    var moreStack by remember(openOn) {
-        val named = request?.substringAfter(':', "")
-        mutableStateOf(listOfNotNull(MoreSection.entries.firstOrNull { it.name == named }))
-    }
-    // The Journal entry being read, by [entryId]. Saved, so turning the phone keeps the page open.
-    var openEntry by rememberSaveable(openOn) { mutableStateOf<String?>(null) }
-    val moreSection = moreStack.lastOrNull()
-    // Opening the section already open would stack it twice; `null` closes the top one.
-    fun openSection(section: MoreSection?) {
-        moreStack = when {
-            section == null -> moreStack.dropLast(1)
-            moreStack.lastOrNull() == section -> moreStack
-            else -> moreStack + section
-        }
-    }
     // A destination tap goes to that destination's own root. Leaving More and coming back to
     // a section opened minutes ago is not where anybody means to arrive.
     fun goTo(surface: Surface) {
@@ -397,9 +398,54 @@ internal fun LedgerApp(
             if (adding) add(Overlay.AddEntry)
         },
     )
+    // Breakpoints from docs/ux.md §7. Measured from the window, not the device: a phone in
+    // landscape, a foldable half-open and a freeform window are all "how wide is the window
+    // right now", and asking the device instead gets every one of them wrong.
+    val windowWidth = LocalConfiguration.current.screenWidthDp
+    val layout = when {
+        windowWidth < 600 -> PaneLayout.COMPACT
+        windowWidth < 840 -> PaneLayout.MEDIUM
+        else -> PaneLayout.EXPANDED
+    }
+    // With two panes, More's pages and an open entry stay beside their list; narrower, each is a page over the app.
+    val panes = layout == PaneLayout.EXPANDED
+    /** Opens a page of More from anywhere; with two panes it is shown inside the More destination. */
+    fun showSection(section: MoreSection?) {
+        if (section != null && panes) selected = Surface.MORE
+        openSection(section)
+    }
+    androidx.compose.runtime.LaunchedEffect(panes) {
+        if (panes && moreStack.isNotEmpty()) selected = Surface.MORE
+    }
+    // Accounts, opened from the entry form and back to it.
+    var overForm by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(adding) { if (!adding) overForm = false }
+    val formCount = remember { intArrayOf(0) }
+    val formSerial = remember(adding) { if (adding) ++formCount[0] else formCount[0] }
+    // An entry that is no longer in the ledger has no page. Not while the ledger is being read again.
+    androidx.compose.runtime.LaunchedEffect(ledger, openEntry) {
+        if (ledger != null && openEntry != null && ledger.journal.none { entryId(it) == openEntry }) openEntry = null
+    }
+    val openPages = buildList {
+        if (!panes) {
+            moreStack.forEach { add(Shown.Section(it)) }
+            openEntry?.takeIf { selected == Surface.JOURNAL }?.let { add(Shown.Entry(it)) }
+        }
+        if (adding) add(Shown.Form(formSerial))
+        if (adding && overForm) add(Shown.Section(MoreSection.ACCOUNTS, overForm = true))
+    }
+    fun closePage(shown: Shown) {
+        when (shown) {
+            is Shown.Form -> leavingAdd { adding = false }
+            is Shown.Entry -> openEntry = null
+            is Shown.Section -> if (shown.overForm) overForm = false else openSection(null)
+        }
+    }
+
+    // Pages handle their own Back; this is for what has no page: another tab, and the panes of a wide window.
     val backProgress = ledgerBack(
-        enabled = stack.back() != null,
-        preview = !(adding && addDirty) && selected != Surface.REPORTS,
+        enabled = openPages.isEmpty() && stack.back() != null,
+        preview = selected != Surface.REPORTS,
     ) {
         leavingAdd {
             stack.back()?.let { previous ->
@@ -409,16 +455,6 @@ internal fun LedgerApp(
                 selected = previous.tab
             }
         }
-    }
-
-    // Breakpoints from docs/ux.md §7. Measured from the window, not the device: a phone in
-    // landscape, a foldable half-open and a freeform window are all "how wide is the window
-    // right now", and asking the device instead gets every one of them wrong.
-    val windowWidth = LocalConfiguration.current.screenWidthDp
-    val layout = when {
-        windowWidth < 600 -> PaneLayout.COMPACT
-        windowWidth < 840 -> PaneLayout.MEDIUM
-        else -> PaneLayout.EXPANDED
     }
 
     // Scanning takes the whole window, above the rail, the bars and the navigation. It is a
@@ -436,11 +472,12 @@ internal fun LedgerApp(
     // on every move, so a destination always opens with its button in view.
     val actionScroll = remember { ActionScroll() }
     var actionHeld by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(selected, adding, moreSection, ledger) { actionScroll.reset() }
+    androidx.compose.runtime.LaunchedEffect(selected, ledger) { actionScroll.reset() }
     // Beside the list, an open entry leaves the rail's add button where it is.
     val addBesideEntry = layout == PaneLayout.EXPANDED && railHoldsAdd()
-    val reading = openEntry != null && selected == Surface.JOURNAL && !addBesideEntry
-    val addable = showsAddAction(selected, adding, hasLedger = ledger != null, reading = reading)
+    val reading = panes && openEntry != null && selected == Surface.JOURNAL && !addBesideEntry
+    // Pages cover the whole window, so what is under them does not change when one opens.
+    val addable = showsAddAction(selected, adding = false, hasLedger = ledger != null, reading = reading)
     // What the form's save bar says: only what happened since this form opened. The
     // message is shared with deletes and document filing, and a refused delete from the
     // Journal used to greet the next new entry in red on its sticky bar.
@@ -449,23 +486,6 @@ internal fun LedgerApp(
     // A tap on empty page lets go of the field being typed in, as platform text fields
     // do: the keyboard and the suggestions under the field go with it. It sees only taps no
     // control took -- a button, a field or a row consumes its own -- so it never steals one.
-    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
-    Box(modifier = modifier.releaseFocusOnBlankTap { focusManager.clearFocus() }) {
-    Row(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(if (scanning) Modifier.clearAndSetSemantics {} else Modifier),
-    ) {
-        if (layout != PaneLayout.COMPACT) {
-            LedgerNavigationRail(
-                selected = selected,
-                adding = adding,
-                showAdd = addable && railHoldsAdd(),
-                onAdd = { adding = true },
-                onSelect = { leavingAdd { goTo(it) } },
-            )
-        }
-
     // Whether the open ledger went from errors to none while the app was running, for
     // the stamp in the top bar. Watched here, above the destinations,, because the last error is usually fixed
     // somewhere else -- the file editor, a plugin install -- and Home is not on screen then.
@@ -495,208 +515,41 @@ internal fun LedgerApp(
     // Shown on Home, in the line that says nothing needs attention: it takes no row of its
     // own and covers no figure. Leaving Home, opening the form or a new error takes it away.
     var stampShowing by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(balancedAgain, selected, adding, errorCount) {
-        val onHome = selected == Surface.HOME && !adding
+    androidx.compose.runtime.LaunchedEffect(balancedAgain, selected, adding, moreStack, errorCount) {
+        val onHome = selected == Surface.HOME && !adding && moreStack.isEmpty()
         if (balancedAgain && onHome && errorCount == 0) {
             stampShowing = true
             balancedAgain = false
         }
         if (!onHome || (errorCount ?: 0) > 0) stampShowing = false
     }
-    val largeTitle = if (hasLargeTitle(selected, adding, moreSection)) {
-        // Keyed by page, so a page opens with its title at full size.
-        androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
-            androidx.compose.runtime.key(moreSection) { androidx.compose.material3.rememberTopAppBarState() },
-        )
-    } else {
-        null
+    val reportsPage = androidx.compose.runtime.remember { io.github.pintofi.beanbook.app.web.RetainedWebView() }
+    // Each page keeps where it was while it is on the stack: back from a More
+    // section lands on More scrolled where it was left, and a destination keeps its
+    // place between tab switches. A section's state goes when the section leaves the
+    // stack, so opening it again starts at its top, as a fresh page does; the entry
+    // form keeps none, so a closed form never comes back with its old words in it.
+    val pages = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    var stackBefore by remember { mutableStateOf(moreStack) }
+    androidx.compose.runtime.LaunchedEffect(moreStack) {
+        (stackBefore - moreStack.toSet()).forEach {
+            pages.removeState(pageKey(Surface.MORE, it))
+            val app = context.applicationContext as? BeancountApplication
+            app?.endVisit(it)
+            if (it == MoreSection.ACCOUNTS || it == MoreSection.DIAGNOSTICS) app?.dropActivityMessage?.invoke()
+        }
+        stackBefore = moreStack
     }
-    Scaffold(
-        // The keyboard is handled once, here, for every screen inside. Each form used
-        // to apply `imePadding()` itself while the Scaffold went on reserving space for a
-        // bottom bar the keyboard had covered, so the inset was counted twice: a band of
-        // empty screen the height of the navigation bar sat above the keyboard, and the last
-        // field of a form could not be scrolled into it. Insetting the whole Scaffold lifts
-        // the bar and the content together, which is what Material describes.
-        modifier = Modifier.weight(1f).keyboardPadding(),
-        // The keyboard's height is applied once, by `imePadding` above. `Scaffold`'s
-        // default content insets are `safeDrawing`, which *includes* the IME, so the content
-        // was being pushed up by the keyboard twice: once by the modifier and again by the
-        // padding the Scaffold handed its content. The second copy is the blank band that
-        // appeared under the form -- roughly the height of the keyboard, left behind when the
-        // keyboard went away and the animation settled.
-        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.ime),
-        // Undo, over any screen, above the bar and under the lifted add button.
-        // Not while the entry form is open: it says "Saved." beside its own button, and the bar would say it
-        // twice. The offer waits in the controller and shows when the form closes.
-        snackbarHost = { if (!adding) UndoBar() },
-        topBar = {
-            LedgerTopBar(
-                projectName = projects.firstOrNull { it.id == activeProjectId }?.title
-                    ?: ledger?.title
-                    ?: "Beanbook",
-                health = ledgerHealth(engineStatus, ledger),
-                healthy = ledgerHealthy(ledger),
-                sectionTitle = if (selected == Surface.MORE) moreSection?.label else null,
-                adding = adding,
-                editing = adding && editSession != null,
-                help = helpLink(selected, moreSection.takeIf { selected == Surface.MORE }, adding),
-                largeTitle = largeTitle,
-                onBack = { if (adding) leavingAdd { adding = false } else openSection(null) },
-                onSwitchProject = {
-                    goTo(Surface.MORE)
-                    openSection(MoreSection.PROJECTS)
-                },
-            )
-        },
-        floatingActionButton = {
-            // The button grows in and shrinks back out rather than blinking: it disappears
-            // whenever the form opens, and a control that vanishes between frames reads as a
-            // glitch rather than as the thing that became the page in front of you.
-            // On the rail layout it lives in the rail's header instead;
-            // here it also steps aside while the keyboard is up, where it sat between the list and the
-            // keys covering rows.
-            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-            val keyboard = WindowInsets.isImeVisible
-            io.github.pintofi.beanbook.app.ui.LedgerAction(
-                visible = addable &&
-                    (layout == PaneLayout.COMPACT || !railHoldsAdd()) &&
-                    !keyboard &&
-                    !actionHeld,
-            ) {
-                AddEntryButton(onClick = { adding = true }, collapsed = actionScroll.readingOn)
-            }
-        },
-        bottomBar = {
-            if (layout != PaneLayout.COMPACT) return@Scaffold
-            // Gone while the keyboard is up. A destination bar above an open keyboard
-            // is a row nobody can reach without dismissing the keyboard first, and it costs
-            // a form the one thing it is short of on a phone: height.
-            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-            if (androidx.compose.foundation.layout.WindowInsets.isImeVisible) return@Scaffold
-            // One bar at every text size. At 200% it used to become a
-            // scrolling row of words with the icons gone and "More" cut to "M"; the labels now
-            // stop growing at 150% and shrink to fit their item, and every icon stays.
-            //
-            // Five destinations is still load-bearing: a sixth leaves each item too narrow for
-            // "Balances" even shrunk. Adding one means moving another into More.
-            LedgerBottomBar(
-                selected = selected,
-                adding = adding,
-                onSelect = { surface -> leavingAdd { goTo(surface) } },
-            )
-        },
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .nestedScroll(actionScroll)
-                .then(largeTitle?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
-        ) {
-            // The banner makes room for itself rather than appearing in place, so the page
-            // under it is pushed down by something arriving instead of being covered by
-            // something that was always there.
-            io.github.pintofi.beanbook.app.ui.LedgerReveal(
-                visible = recoveryNotice != null,
-                label = stringResource(R.string.recovery),
-            ) {
-                // Held while it collapses, so the text does not vanish a frame before the
-                // space it occupied does.
-                val shown = androidx.compose.runtime.remember(recoveryNotice) { recoveryNotice }
-                shown?.let { notice -> RecoveryBanner(notice, onDismiss = onDismissRecovery) }
-            }
-            // Where the app is: the destination, whether the form is over it, and which More
-            // section is open. Peer destinations slide along the horizontal axis in the
-            // direction of travel; the form and a More section rise from the page and sink
-            // back into it. The pair being animated between is what decides that, so an
-            // interrupted transition is still going the right way.
-            val reportsPage = androidx.compose.runtime.remember { io.github.pintofi.beanbook.app.web.RetainedWebView() }
-            // Reports is not reloaded when a file changes on disk. Fava watches the
-            // ledger itself and redraws the open report when it changes; reloading the page
-            // from here as well threw the editor's "Leave this page?" guard every time its own
-            // Save wrote the file, because the save is itself a change on disk.
-            androidx.compose.runtime.CompositionLocalProvider(
-                io.github.pintofi.beanbook.app.web.LocalReportsPage provides reportsPage,
-                io.github.pintofi.beanbook.app.ui.LocalHoldAction provides { actionHeld = it },
-            ) {
-            // Each page keeps where it was while it is on the stack: back from a More
-            // section lands on More scrolled where it was left, and a destination keeps its
-            // place between tab switches. A section's state goes when the section leaves the
-            // stack, so opening it again starts at its top, as a fresh page does; the entry
-            // form keeps none, so a closed form never comes back with its old words in it.
-            val pages = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-            var stackBefore by remember { mutableStateOf(moreStack) }
-            androidx.compose.runtime.LaunchedEffect(moreStack) {
-                (stackBefore - moreStack.toSet()).forEach {
-                    pages.removeState(pageKey(Surface.MORE, it))
-                    val app = context.applicationContext as? BeancountApplication
-                    app?.endVisit(it)
-                    if (it == MoreSection.ACCOUNTS || it == MoreSection.DIAGNOSTICS) app?.dropActivityMessage?.invoke()
-                }
-                stackBefore = moreStack
-            }
-            // Wide windows keep More's menu beside the page it opened. Outside the page's own transition, so
-            // a page keeps its place and what is typed in it when the window crosses the width. Files has two
-            // panes of its own and takes the whole width.
-            val menuBeside = layout == PaneLayout.EXPANDED && selected == Surface.MORE && !adding &&
-                moreSection != MoreSection.FILES
-            Row {
-            if (menuBeside) {
-                Box(Modifier.weight(MENU_PANE).background(MaterialTheme.colorScheme.background)) {
-                    MoreMenu(
-                        // Picking from the menu replaces the page beside it; Back returns to the menu alone.
-                        onOpen = { moreStack = listOf(it) },
-                        onRestartApp = onRestartApp,
-                        open = moreSection,
-                    )
-                }
-                androidx.compose.material3.VerticalDivider()
-            }
-            // What Back would show, drawn beneath while the gesture lasts. Not when the pane would change width.
-            val behind = stack.back()?.let { previous ->
-                Triple(
-                    previous.tab,
-                    previous.isAdding,
-                    previous.overlays.filterIsInstance<Overlay.Section>().lastOrNull()?.section,
-                )
-            }?.takeIf { it != Triple(selected, adding, moreSection) }?.takeIf { (tab, isAdding, section) ->
-                menuBeside == (layout == PaneLayout.EXPANDED && tab == Surface.MORE && !isAdding &&
-                    section != MoreSection.FILES)
-            }
-            BackContent(
-                drag = backProgress,
-                back = behind?.let { Back(it) },
-                targetState = Triple(selected, adding, moreSection),
-                label = stringResource(R.string.destination),
-                modifier = Modifier.weight(SECTION_PANE),
-                move = { from, to -> surfaceMove(from, to) },
-            ) { (shownSurface, shownAdding, shownSection) ->
-            // Painted on the app's own paper. Without a background the page being left shows
-            // through the page arriving for the length of the transition, which on a screen
-            // of figures reads as two ledgers at once.
-            androidx.compose.foundation.layout.Box(
-                Modifier.background(MaterialTheme.colorScheme.background),
-            ) {
-            // Beside the menu, More itself is only the invitation to pick from it.
-            val pickASection = layout == PaneLayout.EXPANDED && shownSurface == Surface.MORE && !shownAdding &&
-                shownSection == null
-            if (pickASection) {
-                PickFromMenu()
-            } else {
-            KeptPage(pages, key = if (shownAdding) null else pageKey(shownSurface, shownSection)) {
+    val surface: @Composable (Surface, Boolean, MoreSection?, PageNavigation, EntryEditSession?) -> Unit =
+        { shownSurface, shownAdding, shownSection, navigation, session ->
             SurfaceContent(
                 stamped = stampShowing,
                 selected = shownSurface,
                 adding = shownAdding,
                 moreSection = shownSection,
-                onMoreSection = { openSection(it) },
-                navigation = PageNavigation(
-                    onSelectSurface = { leavingAdd { goTo(it) } },
-                    openEntry = openEntry,
-                    onOpenEntry = { openEntry = it },
-                    onAdd = { adding = true },
-                ),
-                twoPane = layout == PaneLayout.EXPANDED,
+                onMoreSection = { showSection(it) },
+                navigation = navigation,
+                twoPane = panes,
                 documentCapture = documentCapture,
                 documents = documents,
                 diagnostics = diagnostics,
@@ -758,7 +611,7 @@ internal fun LedgerApp(
                 onEditAccountDetails = onEditAccountDetails,
                 saveState = formMessage,
                 entryCommits = entryCommits,
-                editSession = editSession,
+                editSession = session,
                 projects = projects,
                 projectsUi = projectsUi,
                 editor = editor,
@@ -777,14 +630,254 @@ internal fun LedgerApp(
                 onDeleteEntries = onDeleteEntries,
                 onEngineUnreachable = onEngineUnreachable,
             )
-            }
-            }
-            }
-            }
-            }
-            }
         }
-    }
+    fun navigation(entryPage: Boolean = false, entry: String? = openEntry) = PageNavigation(
+        onSelectSurface = { leavingAdd { goTo(it) } },
+        openEntry = entry,
+        onOpenEntry = { openEntry = it },
+        onAdd = { adding = true },
+        entryPage = entryPage,
+    )
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    Box(modifier = modifier.releaseFocusOnBlankTap { focusManager.clearFocus() }) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalPageSource provides remember { PageSource() },
+        io.github.pintofi.beanbook.app.web.LocalReportsPage provides reportsPage,
+        io.github.pintofi.beanbook.app.ui.LocalHoldAction provides { actionHeld = it },
+    ) {
+        Box(if (scanning) Modifier.clearAndSetSemantics {} else Modifier) {
+            PageStack(
+                pages = openPages,
+                onBack = ::closePage,
+                // A changed form holds still and asks.
+                preview = { !(it is Shown.Form && addDirty) },
+                base = {
+                    val rootSection = moreSection.takeIf { panes }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(if (scanning) Modifier.clearAndSetSemantics {} else Modifier),
+                    ) {
+                        if (layout != PaneLayout.COMPACT) {
+                            LedgerNavigationRail(
+                                selected = selected,
+                                adding = false,
+                                showAdd = addable && railHoldsAdd(),
+                                onAdd = { adding = true },
+                                onSelect = { leavingAdd { goTo(it) } },
+                            )
+                        }
+
+                    val largeTitle = if (hasLargeTitle(selected, false, rootSection)) {
+                        // Keyed by page, so a page opens with its title at full size.
+                        androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+                            androidx.compose.runtime.key(rootSection) {
+                                androidx.compose.material3.rememberTopAppBarState()
+                            },
+                        )
+                    } else {
+                        null
+                    }
+                    Scaffold(
+                        // The keyboard is handled once, here, for every screen inside. Each form used
+                        // to apply `imePadding()` itself while the Scaffold went on reserving space for a
+                        // bottom bar the keyboard had covered, so the inset was counted twice: a band of
+                        // empty screen the height of the navigation bar sat above the keyboard, and the last
+                        // field of a form could not be scrolled into it. Insetting the whole Scaffold lifts
+                        // the bar and the content together, which is what Material describes.
+                        // Not resized while covered: the page over it takes the keyboard.
+                        modifier = Modifier
+                            .weight(1f)
+                            .then(if (openPages.isEmpty()) Modifier.keyboardPadding() else Modifier),
+                        // The keyboard's height is applied once, by `imePadding` above. `Scaffold`'s
+                        // default content insets are `safeDrawing`, which *includes* the IME, so the content
+                        // was being pushed up by the keyboard twice: once by the modifier and again by the
+                        // padding the Scaffold handed its content. The second copy is the blank band that
+                        // appeared under the form -- roughly the height of the keyboard, left behind when the
+                        // keyboard went away and the animation settled.
+                        contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.ime),
+                        // Undo, over any screen, above the bar and under the lifted add button. Not while the entry
+                        // form is open: it says "Saved." beside its own button, and the bar would say it twice. The
+                        // offer waits in the controller and shows when the form closes.
+                        snackbarHost = { if (openPages.isEmpty()) UndoBar() },
+                        topBar = {
+                            LedgerTopBar(
+                                projectName = projects.firstOrNull { it.id == activeProjectId }?.title
+                                    ?: ledger?.title
+                                    ?: "Beanbook",
+                                health = ledgerHealth(engineStatus, ledger),
+                                healthy = ledgerHealthy(ledger),
+                                sectionTitle = if (selected == Surface.MORE) rootSection?.label else null,
+                                help = helpLink(selected, rootSection.takeIf { selected == Surface.MORE }, false),
+                                largeTitle = largeTitle,
+                                onBack = { openSection(null) },
+                                onSwitchProject = { showSection(MoreSection.PROJECTS) },
+                            )
+                        },
+                        floatingActionButton = {
+                            // The button grows in and shrinks back out rather than blinking: it disappears
+                            // whenever the form opens, and a control that vanishes between frames reads as a
+                            // glitch rather than as the thing that became the page in front of you.
+                            // On the rail layout it lives in the rail's header instead;
+                            // here it also steps aside while the keyboard is up, where it sat between the list and the
+                            // keys covering rows.
+                            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                            val keyboard = WindowInsets.isImeVisible
+                            io.github.pintofi.beanbook.app.ui.LedgerAction(
+                                visible = addable &&
+                                    (layout == PaneLayout.COMPACT || !railHoldsAdd()) &&
+                                    !keyboard &&
+                                    !actionHeld,
+                            ) {
+                                Box(Modifier.opensPage()) {
+                                    AddEntryButton(onClick = { adding = true }, collapsed = actionScroll.readingOn)
+                                }
+                            }
+                        },
+                        bottomBar = {
+                            if (layout != PaneLayout.COMPACT) return@Scaffold
+                            // Gone while the keyboard is up. A destination bar above an open keyboard
+                            // is a row nobody can reach without dismissing the keyboard first, and it costs
+                            // a form the one thing it is short of on a phone: height.
+                            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                            if (androidx.compose.foundation.layout.WindowInsets.isImeVisible) return@Scaffold
+                            // One bar at every text size. At 200% it used to become a
+                            // scrolling row of words with the icons gone and "More" cut to "M"; the labels now
+                            // stop growing at 150% and shrink to fit their item, and every icon stays.
+                            //
+                            // Five destinations is still load-bearing: a sixth leaves each item too narrow for
+                            // "Balances" even shrunk. Adding one means moving another into More.
+                            LedgerBottomBar(
+                                selected = selected,
+                                adding = false,
+                                onSelect = { surface -> leavingAdd { goTo(surface) } },
+                            )
+                        },
+                    ) { padding ->
+                        Column(
+                            modifier = Modifier
+                                .padding(padding)
+                                .nestedScroll(actionScroll)
+                                .then(largeTitle?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
+                        ) {
+                            // The banner makes room for itself rather than appearing in place, so the page
+                            // under it is pushed down by something arriving instead of being covered by
+                            // something that was always there.
+                            io.github.pintofi.beanbook.app.ui.LedgerReveal(
+                                visible = recoveryNotice != null,
+                                label = stringResource(R.string.recovery),
+                            ) {
+                                // Held while it collapses, so the text does not vanish a frame before the
+                                // space it occupied does.
+                                val shown = androidx.compose.runtime.remember(recoveryNotice) { recoveryNotice }
+                                shown?.let { notice -> RecoveryBanner(notice, onDismiss = onDismissRecovery) }
+                            }
+                            // Where the app is: the destination, whether the form is over it, and which More
+                            // section is open. Peer destinations slide along the horizontal axis in the
+                            // direction of travel; the form and a More section rise from the page and sink
+                            // back into it. The pair being animated between is what decides that, so an
+                            // interrupted transition is still going the right way.
+                            // Reports is not reloaded when a file changes on disk. Fava watches the
+                            // ledger itself and redraws the open report when it changes; reloading the page
+                            // from here as well threw the editor's "Leave this page?" guard every time its own
+                            // Save wrote the file, because the save is itself a change on disk.
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                io.github.pintofi.beanbook.app.web.LocalReportsPage provides reportsPage,
+                                io.github.pintofi.beanbook.app.ui.LocalHoldAction provides { actionHeld = it },
+                            ) {
+                            // Wide windows keep More's menu beside the page it opened. Outside the page's own
+                            // transition, so a page keeps its place and what is typed in it when the window crosses
+                            // the width. Files has two panes of its own and takes the whole width.
+                            val menuBeside = panes && selected == Surface.MORE && rootSection != MoreSection.FILES
+                            Row {
+                            if (menuBeside) {
+                                Box(Modifier.weight(MENU_PANE).background(MaterialTheme.colorScheme.background)) {
+                                    MoreMenu(
+                                        // Picking from the menu replaces the page beside it;
+                                        // Back returns to the menu alone.
+                                        onOpen = { moreStack = listOf(it) },
+                                        onRestartApp = onRestartApp,
+                                        open = rootSection,
+                                    )
+                                }
+                                androidx.compose.material3.VerticalDivider()
+                            }
+                            // What Back would show, drawn beneath while the gesture lasts. Not when the pane would
+                            // change width.
+                            val behind = stack.back()?.let { previous ->
+                                val under = previous.overlays.filterIsInstance<Overlay.Section>().lastOrNull()
+                                previous.tab to under?.section
+                                    ?.takeIf { panes }
+                            }?.takeIf { it != selected to rootSection }?.takeIf { (tab, section) ->
+                                openPages.isEmpty() &&
+                                    menuBeside == (panes && tab == Surface.MORE && section != MoreSection.FILES)
+                            }
+                            BackContent(
+                                drag = backProgress,
+                                back = behind?.let { Back(it) },
+                                // With one pane only the tab changes here, so the gesture draws that change itself.
+                                asTravelled = !panes,
+                                targetState = selected to rootSection,
+                                label = stringResource(R.string.destination),
+                                modifier = Modifier.weight(SECTION_PANE),
+                                move = { from, to ->
+                                    surfaceMove(
+                                        Triple(from.first, false, from.second),
+                                        Triple(to.first, false, to.second),
+                                    )
+                                },
+                            ) { (shownSurface, shownSection) ->
+                            // Painted on the app's own paper. Without a background the page being left shows
+                            // through the page arriving for the length of the transition, which on a screen
+                            // of figures reads as two ledgers at once.
+                            androidx.compose.foundation.layout.Box(
+                                Modifier.background(MaterialTheme.colorScheme.background),
+                            ) {
+                            // Beside the menu, More itself is only the invitation to pick from it.
+                            val pickASection = panes && shownSurface == Surface.MORE && shownSection == null
+                            if (pickASection) {
+                                PickFromMenu()
+                            } else {
+                            KeptPage(pages, key = pageKey(shownSurface, shownSection)) {
+                            surface(
+                                shownSurface,
+                                false,
+                                shownSection,
+                                // With one pane an open entry is a page over the list, which stays as it was.
+                                navigation(entry = openEntry.takeIf { panes }),
+                                null,
+                            )
+                            }
+                            }
+                            }
+                            }
+                            }
+                        }
+                    }
+                    }
+                    }
+                },
+                page = { shown ->
+                    ShellPage(
+                        shown = shown,
+                        current = shown is Shown.Form && adding && shown.serial == formSerial,
+                        editSession = editSession.takeUnless { it == null && editOpen },
+                        ledger = ledger,
+                        onClose = { closePage(shown) },
+                    ) { session ->
+                        when (shown) {
+                            is Shown.Form -> surface(selected, true, null, navigation(), session)
+                            is Shown.Entry -> surface(
+                                Surface.JOURNAL, false, null, navigation(entryPage = true, entry = shown.id), null,
+                            )
+                            is Shown.Section -> KeptPage(pages, key = pageKey(Surface.MORE, shown.section)) {
+                                surface(Surface.MORE, false, shown.section, navigation(), null)
+                            }
+                        }
+                    }
+                },
+            )
+        }
     }
     if (scanning) {
         ScannerScreen(
@@ -880,7 +973,7 @@ private fun PickFromMenu() {
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun Modifier.keyboardPadding(): Modifier =
+internal fun Modifier.keyboardPadding(): Modifier =
     if (WindowInsets.isImeVisible) this.imePadding() else this
 
 /**

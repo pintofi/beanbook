@@ -54,6 +54,8 @@ internal class PageNavigation(
     val openEntry: String? = null,
     val onOpenEntry: (String?) -> Unit = {},
     val onAdd: () -> Unit = {},
+    /** This is the page of [openEntry] over the Journal, rather than the Journal. */
+    val entryPage: Boolean = false,
 )
 
 // What each destination renders. Split out of MainActivity.kt; see LedgerApp.kt.
@@ -188,22 +190,18 @@ internal fun SurfaceContent(
                         navigation.onOpenEntry(entryId(it))
                     },
                     onOpenLedgers = {
-                        navigation.onSelectSurface(Surface.MORE)
                         onMoreSection(MoreSection.PROJECTS)
                     },
                     onOpenDocuments = {
                         // Home only offers this for a document with a problem to fix (not
                         // linked, or its file gone), and that is done in Organize.
                         documentsTabState.tab = io.github.pintofi.beanbook.app.ui.DocumentsMode.ORGANIZE
-                        navigation.onSelectSurface(Surface.MORE)
                         onMoreSection(MoreSection.DOCUMENTS)
                     },
                     onOpenPlugins = {
-                        navigation.onSelectSurface(Surface.MORE)
                         onMoreSection(MoreSection.PLUGINS)
                     },
                     onOpenMirror = {
-                        navigation.onSelectSurface(Surface.MORE)
                         onMoreSection(MoreSection.MIRROR)
                     },
                 )
@@ -535,11 +533,36 @@ QuickAddScreen(
                     val entry = remember(ledger.journal, navigation.openEntry) {
                         navigation.openEntry?.let { id -> ledger.journal.firstOrNull { entryId(it) == id } }
                     }
+                    val detail: @Composable (JournalEntry, Modifier) -> Unit = { entry, modifier ->
+                        EntryDetailScreen(
+                            entry = entry,
+                            onClone = { onEnterAgain(entry); navigation.onOpenEntry(null) },
+                            onClose = { navigation.onOpenEntry(null) },
+                            onEdit = { onEditEntry(entry); navigation.onOpenEntry(null) },
+                            onDelete = { onDeleteEntry(entry); navigation.onOpenEntry(null) },
+                            onOpenDocument = documentsUi.onShare,
+                            fileForDocument = documentsUi.fileFor,
+                            format = ledger.format,
+                            // What Beancount said about this entry, so the message is where
+                            // the entry is rather than only in the list at the top.
+                            errors = io.github.pintofi.beanbook.core.domain.JournalErrors
+                                .attach(ledger.journal, ledger.errors)[
+                                io.github.pintofi.beanbook.core.domain.JournalErrors.keyOf(entry)
+                            ].orEmpty(),
+                            modifier = modifier,
+                        )
+                    }
+                    if (navigation.entryPage) {
+                        // Kept while the page leaves, when the entry may already be gone.
+                        val kept = remember { arrayOfNulls<JournalEntry>(1) }
+                        if (entry != null) kept[0] = entry
+                        kept[0]?.let { detail(it, Modifier) }
+                    } else {
                     // The list keeps its place while an entry is open over it.
                     val list = rememberSaveableStateHolder()
                     io.github.pintofi.beanbook.app.ui.ListAndPage(
                         twoPane = twoPane,
-                        open = entry,
+                        open = entry.takeIf { twoPane },
                         onBack = { navigation.onOpenEntry(null) },
                         key = { entryId(it) },
                         list = {
@@ -556,24 +579,7 @@ QuickAddScreen(
                                 }
                             }
                         },
-                    ) { entry ->
-                        EntryDetailScreen(
-                            entry = entry,
-                            onClone = { onEnterAgain(entry); navigation.onOpenEntry(null) },
-                            onClose = { navigation.onOpenEntry(null) },
-                            onEdit = { onEditEntry(entry); navigation.onOpenEntry(null) },
-                            onDelete = { onDeleteEntry(entry); navigation.onOpenEntry(null) },
-                            onOpenDocument = documentsUi.onShare,
-                            fileForDocument = documentsUi.fileFor,
-                            format = ledger.format,
-                            // What Beancount said about this entry, so the message is where
-                            // the entry is rather than only in the list at the top.
-                            errors = io.github.pintofi.beanbook.core.domain.JournalErrors
-                                .attach(ledger.journal, ledger.errors)[
-                                io.github.pintofi.beanbook.core.domain.JournalErrors.keyOf(entry)
-                            ].orEmpty(),
-                            modifier = Modifier.padding(padding),
-                        )
+                    ) { entry -> detail(entry, Modifier.padding(padding)) }
                     }
                 } else {
                     Refreshable(refreshing, onRefresh) {
@@ -624,7 +630,7 @@ QuickAddScreen(
                     // rather than starting Fava again. Back first returns to the page the
                     // ledger opens on -- its `default-page` Fava option -- then leaves Reports.
                     val page = io.github.pintofi.beanbook.app.web.LocalReportsPage.current
-                    BackHandler(enabled = page?.awayFromLanding == true) {
+                    BackHandler(enabled = page?.awayFromLanding == true && !LocalPeeked.current) {
                         page?.landing?.let { page.load(it) }
                     }
                     // The ledger's own index, which Fava answers with the file's `default-page`. Its
