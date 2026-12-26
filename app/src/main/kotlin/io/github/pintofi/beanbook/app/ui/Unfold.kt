@@ -18,6 +18,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalWindowInfo
+import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import io.github.pintofi.beanbook.app.ui.theme.MotionRole
 import io.github.pintofi.beanbook.app.ui.theme.motionSpec
 
@@ -26,10 +27,11 @@ import io.github.pintofi.beanbook.app.ui.theme.motionSpec
 internal fun Unfold(visible: Boolean, content: @Composable () -> Unit) {
     val open = remember { Animatable(if (visible) 1f else 0f) }
     val spec = motionSpec<Float> { MotionRole.replaceHeight() }
+    val motion = LocalMotionEnabled.current
     LaunchedEffect(visible) {
         val target = if (visible) 1f else 0f
         if (open.value == target) return@LaunchedEffect
-        if (open.value == 0f) awaitRows()
+        if (motion && open.value == 0f) awaitRows()
         open.animateTo(target, spec)
     }
     val there by remember { derivedStateOf { open.value > 0f } }

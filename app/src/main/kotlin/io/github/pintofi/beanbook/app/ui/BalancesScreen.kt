@@ -218,7 +218,8 @@ fun BalancesScreen(
                             )
                         }
                         // The branch that is moving is one block, clipped as it opens; everything else stays lazy.
-                        val moving = folding.name?.takeIf { it == root || it.startsWith("$root:") }
+                        // A filter holds every branch open, so nothing moves while there is one.
+                        val moving = folding.name?.takeIf { !open && (it == root || it.startsWith("$root:")) }
                         val inside = if (moving == null) emptyList() else rows.filter { it.name.startsWith("$moving:") }
                         val at = rows.indexOf(inside.firstOrNull()).takeIf { it >= 0 } ?: rows.size
                         items(rows.take(at), key = { it.name }) { row(it) }
