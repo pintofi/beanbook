@@ -204,7 +204,7 @@ object WidgetRenderer {
         val lines = accounts.map { account ->
             snapshot?.let { figureFor(it, account, option) }?.let { widgetFigure(it).lines().size } ?: 1
         }
-        val fit = stillRowsThatFit(lines, heightDp)
+        val fit = stillRowsThatFit(lines, heightDp, context.resources.configuration.fontScale)
         rows.take(fit).forEach { addView(R.id.widget_list_empty, it) }
         if (fit < rows.size) {
             val more = RemoteViews(context.packageName, R.layout.widget_balance_row)
@@ -233,21 +233,26 @@ object WidgetRenderer {
             0,
         )
         val around = if (shape.basisRow) AROUND_ROWS_WITH_BASIS_DP else AROUND_ROWS_DP
-        return if (height == 0) 0 else height - around
+        // The title and footnote grow with the font too.
+        val grown = (AROUND_TEXT_DP * (context.resources.configuration.fontScale - 1)).toInt().coerceAtLeast(0)
+        return if (height == 0) 0 else (height - around - grown).coerceAtLeast(1)
     }
 
     /** How many rows, of [lines] text lines each, to draw in [heightDp]; one line is kept for "N more". */
-    internal fun stillRowsThatFit(lines: List<Int>, heightDp: Int): Int {
+    internal fun stillRowsThatFit(lines: List<Int>, heightDp: Int, fontScale: Float = 1f): Int {
         if (heightDp == 0) return minOf(lines.size, ROWS_WHEN_UNKNOWN)
-        val heights = lines.map { ROW_DP + (it - 1) * LINE_DP }
+        val line = kotlin.math.ceil(LINE_DP * fontScale).toInt()
+        val row = ROW_PADDING_DP + line
+        val heights = lines.map { row + (it - 1) * line }
         if (heights.sum() <= heightDp) return lines.size
-        var used = ROW_DP
+        var used = row
         return heights.takeWhile { used += it; used <= heightDp }.size
     }
 
     private const val AROUND_ROWS_WITH_BASIS_DP = 110
     private const val AROUND_ROWS_DP = 76
-    private const val ROW_DP = 24
+    private const val AROUND_TEXT_DP = 40
+    private const val ROW_PADDING_DP = 6
     private const val LINE_DP = 18
     private const val ROWS_WHEN_UNKNOWN = 2
 

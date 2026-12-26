@@ -3,10 +3,12 @@ package io.github.pintofi.beanbook.app
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.res.Configuration
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.RemoteViews
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -108,4 +110,40 @@ class NestedWidgetTest {
         assertEquals(texts.toString(), true, "Invented0" in texts)
         assertEquals(texts.toString(), false, texts.any { "7.00" in it })
     }
+
+    /** Drawn at the height it reports: every line that is added is wholly inside the space for the rows. */
+    @Test fun whatIsDrawnFitsAtTheReportedHeight() {
+        val many = List(30) { "Assets:Bank:Invented$it" }
+        for (scale in listOf(1f, 1.5f, 2f)) {
+            for (height in listOf(180, 250, 400)) {
+                val config = Configuration(context.resources.configuration).apply { fontScale = scale }
+                val scaled = context.createConfigurationContext(config)
+                val sizes = Bundle().apply {
+                    putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, height)
+                    putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, height)
+                }
+                val views = WidgetRenderer.render(
+                    scaled, WidgetMetric.BALANCE, snapshot, false, chosenAccounts = many, sizes = sizes,
+                )
+                inst.runOnMainSync {
+                    val root = views.apply(scaled, FrameLayout(scaled))
+                    val dp = scaled.resources.displayMetrics.density
+                    root.measure(exactly((300 * dp).toInt()), exactly((height * dp).toInt()))
+                    root.layout(0, 0, root.measuredWidth, root.measuredHeight)
+                    val box = root.findViewById<ViewGroup>(R.id.widget_list_empty)
+                    val bottoms = (0 until box.childCount).map { box.getChildAt(it).bottom }
+                    val where = "height $height, font $scale: $bottoms in ${box.height}"
+                    assertEquals(where, true, bottoms.all { it <= box.height })
+                    // A row cut off by the box is measured shorter than it wants to be rather than ending below it.
+                    for (i in 0 until box.childCount) {
+                        val row = box.getChildAt(i) as ViewGroup
+                        val text = row.getChildAt(0) as TextView
+                        assertEquals(where, true, text.height >= text.layout.height)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun exactly(px: Int) = View.MeasureSpec.makeMeasureSpec(px, View.MeasureSpec.EXACTLY)
 }
