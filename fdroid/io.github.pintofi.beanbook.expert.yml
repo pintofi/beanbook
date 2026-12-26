@@ -62,7 +62,7 @@ MaintainerNotes: |
   described in docs/fdroid.md and CONTRIBUTING.md in the source repository.
 
 AutoUpdateMode: Version
-UpdateCheckMode: Tags
+UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
 VercodeOperation:
   - 10 * %c + 1
   - 10 * %c + 2

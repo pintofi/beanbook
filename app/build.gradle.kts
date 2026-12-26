@@ -111,8 +111,9 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         // The release number. Each APK adds a one-digit ABI suffix to it (see androidComponents
-        // below), so 10 produces 100 (universal), 101 (arm64-v8a) and 102 (x86_64). Raise this by one for every release, and
-        // versionName with it.
+        // below), so 10 produces 100 (universal), 101 (arm64-v8a) and 102 (x86_64). Raise this to the next multiple of 100
+        // for every release (100, 200 and so on), and versionName with it: the numbers between are for the prereleases
+        // of the next release (tools/prerelease.py).
         versionCode = 11
         versionName = "1.1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
