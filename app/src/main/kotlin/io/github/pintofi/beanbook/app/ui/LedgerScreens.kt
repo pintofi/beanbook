@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.opensPage
 import io.github.pintofi.beanbook.app.LocalPeeked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -577,7 +578,7 @@ fun JournalScreen(
                 JournalRow(
                     entry = entry,
                     // A second row at the same place keeps out of it: two cannot shrink into one page.
-                    modifier = Modifier.sharedEntry(
+                    modifier = Modifier.opensPage().sharedEntry(
                         id.takeIf { it == opened && rowKeys[entry]?.contains('#') == false },
                     ),
                     // While picking, only what is picked may look it.

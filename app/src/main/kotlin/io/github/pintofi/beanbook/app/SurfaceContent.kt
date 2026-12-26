@@ -536,9 +536,16 @@ QuickAddScreen(
                     val detail: @Composable (JournalEntry, Modifier) -> Unit = { entry, modifier ->
                         EntryDetailScreen(
                             entry = entry,
-                            onClone = { onEnterAgain(entry); navigation.onOpenEntry(null) },
+                            // A page stays under the form, so Back from the form returns to the entry.
+                            onClone = {
+                                onEnterAgain(entry)
+                                if (!navigation.entryPage) navigation.onOpenEntry(null)
+                            },
                             onClose = { navigation.onOpenEntry(null) },
-                            onEdit = { onEditEntry(entry); navigation.onOpenEntry(null) },
+                            onEdit = {
+                                onEditEntry(entry)
+                                if (!navigation.entryPage) navigation.onOpenEntry(null)
+                            },
                             onDelete = { onDeleteEntry(entry); navigation.onOpenEntry(null) },
                             onOpenDocument = documentsUi.onShare,
                             fileForDocument = documentsUi.fileFor,

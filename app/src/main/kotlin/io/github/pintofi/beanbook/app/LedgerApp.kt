@@ -330,6 +330,7 @@ internal fun LedgerApp(
         confirmingLeave = null
         adding = false
         moreStack = emptyList()
+        openEntry = null
         selected = Surface.JOURNAL
     }
 
