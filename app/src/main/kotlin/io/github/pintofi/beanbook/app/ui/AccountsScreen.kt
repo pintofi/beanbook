@@ -109,7 +109,7 @@ fun AccountsScreen(
                     expanded = formShown,
                     onToggle = { formChoice = !formShown },
                 )
-                LedgerReveal(visible = formShown, label = "open an account") {
+                Unfold(formShown) {
                     formState.SaveableStateProvider("form") {
                         FolioGroup {
                             item {
@@ -157,7 +157,7 @@ fun AccountsScreen(
                     expanded = shown,
                     onToggle = { toggle(root) },
                 )
-                LedgerReveal(visible = shown, label = "group $root") {
+                Unfold(shown) {
                     FolioGroup {
                         rows.forEach { account ->
                             item {
@@ -190,7 +190,7 @@ fun AccountsScreen(
                     expanded = shown,
                     onToggle = { toggle(CLOSED_GROUP) },
                 )
-                LedgerReveal(visible = shown, label = stringResource(R.string.group_closed)) {
+                Unfold(shown) {
                     Column {
                         FolioGroup {
                             closed.forEach { account ->

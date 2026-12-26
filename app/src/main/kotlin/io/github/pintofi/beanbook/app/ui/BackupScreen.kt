@@ -597,24 +597,32 @@ private fun AppDataSections(rows: List<AppDataRow>, ticked: Set<String>, onTicke
         } else {
             FolioHeading(title, trailing = if (choosable.size > 1) tickAll else null)
         }
-        if (!open) return@forEach
-        if (folds && choosable.size > 1) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = Measure.indent), horizontalArrangement = Arrangement.End) {
-                tickAll()
-            }
-        }
-        FolioGroup {
-            inSection.forEach { row ->
-                item {
-                    if (row.selectable) {
-                        FolioCheckRow(
-                            title = row.title,
-                            checked = row.key in ticked,
-                            onCheckedChange = { on -> onTicked(if (on) ticked + row.key else ticked - row.key) },
-                            detail = row.detail.ifEmpty { null },
-                        )
-                    } else {
-                        FolioRow(title = row.title, detail = row.detail.ifEmpty { null })
+        Unfold(open) {
+            Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
+                if (folds && choosable.size > 1) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = Measure.indent),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        tickAll()
+                    }
+                }
+                FolioGroup {
+                    inSection.forEach { row ->
+                        item {
+                            if (row.selectable) {
+                                FolioCheckRow(
+                                    title = row.title,
+                                    checked = row.key in ticked,
+                                    onCheckedChange = { on ->
+                                        onTicked(if (on) ticked + row.key else ticked - row.key)
+                                    },
+                                    detail = row.detail.ifEmpty { null },
+                                )
+                            } else {
+                                FolioRow(title = row.title, detail = row.detail.ifEmpty { null })
+                            }
+                        }
                     }
                 }
             }

@@ -407,7 +407,7 @@ fun DocumentsScreen(
                         )
                         // The detail pushes the rows below it down rather than appearing in a
                         // gap that was already there.
-                        LedgerReveal(visible = open, label = stringResource(R.string.documentdetail)) {
+                        Unfold(open) {
                             Column {
                                 Text(path, style = LedgerType.small)
                                 row.date?.let {
