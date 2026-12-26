@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Account fields in the entry form have a button that lists your accounts by category, and opens a new one. ([#751])
+
 ### Changed
 
 - On right-to-left devices the help, list and new note icons are mirrored. ([#732])
@@ -757,3 +761,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#747]: https://github.com/pintofi/beanbook/issues/747
 [#748]: https://github.com/pintofi/beanbook/issues/748
 [#749]: https://github.com/pintofi/beanbook/issues/749
+[#751]: https://github.com/pintofi/beanbook/issues/751

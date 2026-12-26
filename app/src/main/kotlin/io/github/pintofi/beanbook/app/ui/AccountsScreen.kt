@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -88,7 +89,14 @@ fun AccountsScreen(
     var opening by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     // Null until the person opens or closes the form: with no account yet, opening one is what the page is for.
     var formChoice by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val formShown = formChoice ?: accounts.all { it.isClosed }
+    // Opened for a field of the entry form: ready to type, and able to hand the new account back.
+    val wanted = LocalAccountRequest.current
+    val formShown = formChoice ?: (wanted != null || accounts.all { it.isClosed })
+    val before = rememberSaveable { accounts.joinToString("\n") { it.name } }
+    val opened = remember(accounts, before) {
+        val had = before.split('\n').toSet()
+        accounts.firstOrNull { !it.isClosed && it.name !in had }?.name
+    }
     // Keeps what was typed while the form is folded away.
     val formState = rememberSaveableStateHolder()
     val collapsed = collapsedGroups.split('\n').filter { it.isNotEmpty() }.toSet()
@@ -99,6 +107,14 @@ fun AccountsScreen(
             // scrolled out of sight; success is said by the Undo bar.
             if (!opening || !formShown) {
                 message?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
+            }
+
+            if (wanted != null && opened != null) {
+                TonalButton(
+                    onClick = { wanted.use(opened) },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Measure.indent),
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.use_in_entry, opened)) }
             }
 
             // Opening an account comes first, then the search, then the accounts by kind.
@@ -365,10 +381,11 @@ private fun OpenAccountForm(
     opening: Boolean,
     onOpening: (Boolean) -> Unit,
 ) {
-    var root by rememberSaveable { mutableStateOf(names.roots.first()) }
+    val wanted = LocalAccountRequest.current
+    var root by rememberSaveable { mutableStateOf(wanted?.root ?: names.roots.first()) }
     var typed by rememberSaveable { mutableStateOf("") }
     var currencies by rememberSaveable { mutableStateOf("") }
-    var date by rememberSaveable { mutableStateOf(today.toString()) }
+    var date by rememberSaveable { mutableStateOf(wanted?.date ?: today.toString()) }
     // A form kept over midnight moves to the new day, unless the date was changed by hand.
     var defaulted by rememberSaveable { mutableStateOf(today.toString()) }
     androidx.compose.runtime.LaunchedEffect(today) {

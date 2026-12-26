@@ -186,6 +186,11 @@ fun DirectiveEntryScreen(
             // so the list offered is the one the field is actually about.
             suggestions = if (firstLabel == "Account") vocabulary.accounts else vocabulary.currencies,
             modifier = Modifier.fillMaxWidth(),
+            trailingIcon = if (firstLabel == "Account") {
+                accountPickerButton("the account", date) { account = it }
+            } else {
+                null
+            },
         )
 
         if (kind == DirectiveKind.PAD) {
@@ -196,6 +201,7 @@ fun DirectiveEntryScreen(
                 suggestions = vocabulary.accounts,
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = stringResource(R.string.hint_pad_source),
+                trailingIcon = accountPickerButton("the account to pad from", date) { second = it },
             )
         }
 

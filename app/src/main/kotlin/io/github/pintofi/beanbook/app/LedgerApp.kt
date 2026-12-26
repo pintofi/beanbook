@@ -425,8 +425,9 @@ internal fun LedgerApp(
         if (panes && moreStack.isNotEmpty()) selected = Surface.MORE
     }
     // Accounts, opened from the entry form and back to it.
-    var overForm by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(adding) { if (!adding) overForm = false }
+    var wanted by remember { mutableStateOf<io.github.pintofi.beanbook.app.ui.AccountRequest?>(null) }
+    val overForm = wanted != null
+    androidx.compose.runtime.LaunchedEffect(adding) { if (!adding) wanted = null }
     val formCount = remember { intArrayOf(0) }
     val formSerial = remember(adding) { if (adding) ++formCount[0] else formCount[0] }
     // An entry that is no longer in the ledger has no page. Not while the ledger is being read again.
@@ -445,7 +446,7 @@ internal fun LedgerApp(
         when (shown) {
             is Shown.Form -> leavingAdd { adding = false }
             is Shown.Entry -> openEntry = null
-            is Shown.Section -> if (shown.overForm) overForm = false else openSection(null)
+            is Shown.Section -> if (shown.overForm) wanted = null else openSection(null)
         }
     }
 
@@ -659,6 +660,26 @@ internal fun LedgerApp(
             }
         }
     }
+    // A form closed over Accounts starts that page afresh the next time.
+    androidx.compose.runtime.LaunchedEffect(overForm) {
+        if (!overForm) pages.removeState(pageKey(Surface.MORE, MoreSection.ACCOUNTS) + ":over")
+    }
+    val choosing = io.github.pintofi.beanbook.app.ui.AccountChoosing(
+        accounts = ledger?.accounts.orEmpty(),
+        names = ledger?.accountNames ?: io.github.pintofi.beanbook.core.domain.AccountNames.DEFAULT,
+        onNew = onOpenAccount?.let {
+            { request ->
+                val day = request.date.takeIf { text -> text.length == 10 } ?: java.time.LocalDate.now().toString()
+                wanted = io.github.pintofi.beanbook.app.ui.AccountRequest(
+                    request.root,
+                    minOf(day, java.time.LocalDate.now().toString()),
+                ) { name ->
+                    request.use(name)
+                    wanted = null
+                }
+            }
+        },
+    )
     androidx.compose.runtime.CompositionLocalProvider(
         LocalPageSource provides remember { PageSource() },
         io.github.pintofi.beanbook.app.web.LocalReportsPage provides reportsPage,
@@ -883,25 +904,33 @@ internal fun LedgerApp(
                     }
                 },
                 page = { shown ->
-                    ShellPage(
-                        shown = shown,
-                        current = shown is Shown.Form && adding && shown.serial == formSerial,
-                        editSession = editSession.takeUnless { it == null && editOpen },
-                        ledger = ledger,
-                        onClose = { closePage(shown) },
-                    ) { session ->
-                        when (shown) {
-                            is Shown.Form -> surface(selected, true, null, navigation(), session)
-                            is Shown.Entry -> surface(
-                                Surface.JOURNAL, false, null, navigation(entryPage = true, entry = shown.id), null,
-                            )
-                            is Shown.Section -> if (shown.overForm) {
-                                // Its own saved state: the same section may be beside the menu underneath.
-                                KeptPage(pages, key = pageKey(Surface.MORE, shown.section) + ":over") {
-                                    surface(Surface.MORE, false, shown.section, navigation(), null)
+                    // Account fields get their picker on the form, and Accounts over it knows who asked.
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        io.github.pintofi.beanbook.app.ui.LocalAccountChoosing provides
+                            choosing.takeIf { shown is Shown.Form },
+                        io.github.pintofi.beanbook.app.ui.LocalAccountRequest provides
+                            wanted.takeIf { shown is Shown.Section && shown.overForm },
+                    ) {
+                        ShellPage(
+                            shown = shown,
+                            current = shown is Shown.Form && adding && shown.serial == formSerial,
+                            editSession = editSession.takeUnless { it == null && editOpen },
+                            ledger = ledger,
+                            onClose = { closePage(shown) },
+                        ) { session ->
+                            when (shown) {
+                                is Shown.Form -> surface(selected, true, null, navigation(), session)
+                                is Shown.Entry -> surface(
+                                    Surface.JOURNAL, false, null, navigation(entryPage = true, entry = shown.id), null,
+                                )
+                                is Shown.Section -> if (shown.overForm) {
+                                    // Its own saved state: the same section may be beside the menu underneath.
+                                    KeptPage(pages, key = pageKey(Surface.MORE, shown.section) + ":over") {
+                                        surface(Surface.MORE, false, shown.section, navigation(), null)
+                                    }
+                                } else {
+                                    sectionPages.getValue(shown.section)(navigation())
                                 }
-                            } else {
-                                sectionPages.getValue(shown.section)(navigation())
                             }
                         }
                     }
