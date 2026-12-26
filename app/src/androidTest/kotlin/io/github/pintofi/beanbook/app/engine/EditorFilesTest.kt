@@ -71,6 +71,43 @@ class EditorFilesTest {
         return withTimeout(20_000) { controller.state.first { it != EditorState.Idle } }
     }
 
+    private suspend fun until(what: () -> Boolean) = withTimeout(20_000) { while (!what()) delay(50) }
+
+    private val editing get() = controller.state.value as EditorState.Editing
+
+    private suspend fun saveThenReady(text: String) {
+        controller.updateText(id, text)
+        controller.save(id) {}
+        until { controller.message.value == "Saved." }
+    }
+
+    @Test fun undoReloadsTheOpenEditorAndTheNextSaveWorks() = runBlocking {
+        val file = File(projectDir, "files/beangrow.pbtxt")
+        val before = file.readText()
+        stateOf("files/beangrow.pbtxt")
+        saveThenReady(before + "a\n")
+        app.undo.undo {}
+        until { editing.text == before }
+        assertNull(controller.message.value)
+        assertFalse(controller.unsaved)
+        saveThenReady(before + "b\n")
+        assertEquals(before + "b\n", file.readText())
+    }
+
+    @Test fun undoKeepsWhatWasTypedSinceTheSaveAndSaysTheFileChanged() = runBlocking {
+        val file = File(projectDir, "files/beangrow.pbtxt")
+        val before = file.readText()
+        stateOf("files/beangrow.pbtxt")
+        saveThenReady(before + "a\n")
+        controller.updateText(id, before + "a\ntyped\n")
+        app.undo.undo {}
+        until { editing.draftIsStale }
+        assertEquals(before + "a\ntyped\n", editing.text)
+        controller.save(id) {}
+        until { controller.message.value?.startsWith("Not saved") == true }
+        assertEquals(before, file.readText())
+    }
+
     @Test fun theTopShowsEveryFileAndFolderNotJustTheOnesTheLedgerReads() = runBlocking {
         val view = folder("")
 

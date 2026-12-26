@@ -185,20 +185,6 @@ class EditorController(
         }
     }
 
-    /** Mirrored means the file is what the folder held at the last pass, not merely that it was once sent. */
-    private fun mirrorBadge(
-        entry: FolderEntry,
-        file: File,
-        agreed: Map<String, String>?,
-        conflicts: Set<String>,
-    ): MirrorBadge? = when {
-        agreed == null || entry.isFolder -> null
-        BackupArchive.isExcluded(entry.relativePath) || ".conflict-" in entry.relativePath -> MirrorBadge.NEVER
-        entry.relativePath in conflicts -> MirrorBadge.NOT_YET
-        agreed[entry.relativePath] == runCatching { BackupArchive.sha256(file) }.getOrNull() -> MirrorBadge.MIRRORED
-        else -> MirrorBadge.NOT_YET
-    }
-
     /**
      * Opens [entry] for editing, or shows its details when it is not text that can be edited without damage.
      * Every file must be UTF-8 text so that saving cannot change it; a file Beancount does not read must
@@ -567,6 +553,43 @@ class EditorController(
         }
     }
 
+    /**
+     * Follows an Undo that changed the open file under the editor. With nothing typed since it was saved, the
+     * editor takes the restored text; otherwise it keeps what was typed, says the file changed, and keeps the old
+     * [EditorState.Editing.baseSha] so that a save is still refused.
+     */
+    fun followUndo(projectId: String) {
+        scope.launch {
+            val editing = _state.value as? EditorState.Editing ?: return@launch
+            if (openedIn != projectId) return@launch
+            val (sha, diskText) = withContext(Dispatchers.IO) {
+                runCatching {
+                    val onDisk = File(editing.file.absolutePath)
+                    WriteJournal.sha256(onDisk) to onDisk.readText()
+                }.getOrNull()
+            } ?: return@launch
+            // Decided in one step after the read, so that nothing typed or closed during it is lost.
+            var reloaded = false
+            _state.update { now ->
+                if (now !is EditorState.Editing || now.opening != editing.opening || now.baseSha == sha) {
+                    return@update now
+                }
+                if (now.text != savedText) return@update now.copy(restoredDraft = true, draftIsStale = true)
+                reloaded = true
+                savedText = diskText
+                now.copy(text = diskText, baseSha = sha, startLine = null, opening = ++openings)
+            }
+            val now = _state.value as? EditorState.Editing ?: return@launch
+            if (_message.value != SAVING && (reloaded || now.draftIsStale)) _message.value = null
+            if (!reloaded) return@launch
+            // A draft write still waiting holds the undone text, which would now count as unsaved typing.
+            draftJob?.cancel()
+            draftLock.withLock { withContext(Dispatchers.IO) { drafts.clear(projectId, editing.file.relativePath) } }
+            _checks.value = EditorChecks()
+            scheduleCheck(projectId, editing.file, diskText, 0L, atOpen = true)
+        }
+    }
+
     private suspend fun keepDraft(projectId: String, file: EditableFile, text: String, baseSha: String) {
         draftLock.withLock {
             // Asked once the lock is held: a save this write waited for has changed what counts as saved.
@@ -694,6 +717,20 @@ enum class FileProblem {
 }
 
 data class FileProblemNotice(val problem: FileProblem, val detail: String = "")
+
+/** Mirrored means the file is what the folder held at the last pass, not merely that it was once sent. */
+private fun mirrorBadge(
+    entry: FolderEntry,
+    file: File,
+    agreed: Map<String, String>?,
+    conflicts: Set<String>,
+): MirrorBadge? = when {
+    agreed == null || entry.isFolder -> null
+    BackupArchive.isExcluded(entry.relativePath) || ".conflict-" in entry.relativePath -> MirrorBadge.NEVER
+    entry.relativePath in conflicts -> MirrorBadge.NOT_YET
+    agreed[entry.relativePath] == runCatching { BackupArchive.sha256(file) }.getOrNull() -> MirrorBadge.MIRRORED
+    else -> MirrorBadge.NOT_YET
+}
 
 /**
  * Leaves the draft holding the text as it is now, not as it was when Save was tapped: a write and its re-parse take
