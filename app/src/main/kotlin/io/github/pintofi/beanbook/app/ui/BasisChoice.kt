@@ -8,6 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.Valuation
 
@@ -24,7 +26,7 @@ import io.github.pintofi.beanbook.core.domain.Valuation
 @Composable
 internal fun BasisChoice(
     modifier: Modifier = Modifier,
-    describe: (Valuation) -> String = { "Show figures ${it.label}" },
+    describe: (Valuation) -> String = valuationDescription(),
 ) {
     val context = LocalContext.current
     val store = remember(context) { ValuationPreference(context) }
@@ -33,7 +35,7 @@ internal fun BasisChoice(
         options = Valuation.entries,
         selected = basis,
         onSelect = { store.write(it) },
-        label = { it.label },
+        label = valuationLabel(),
         describe = describe,
         // The filled segment says which is on; a tick beside it pushed "Market value" onto two lines.
         modifier = modifier
@@ -41,4 +43,16 @@ internal fun BasisChoice(
             .padding(horizontal = Measure.gutter)
             .padding(bottom = Measure.snug),
     )
+}
+
+@Composable
+internal fun valuationLabel(): (Valuation) -> String {
+    val resources = LocalResources.current
+    return { resources.getString(it.labelRes) }
+}
+
+@Composable
+private fun valuationDescription(): (Valuation) -> String {
+    val resources = LocalResources.current
+    return { resources.getString(R.string.valuation_show_figures, resources.getString(it.labelRes)) }
 }
