@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.about
 
+import io.github.pintofi.beanbook.app.opensPage
 import io.github.pintofi.beanbook.app.BackLayers
 import io.github.pintofi.beanbook.app.BackDrag
 import android.content.Intent
@@ -229,13 +230,15 @@ internal fun AboutSection(
                         detail = "PintoFi",
                     ) }
                     item {
-                        io.github.pintofi.beanbook.app.ui.FolioRow(
-                            title = stringResource(R.string.licence),
-                            detail = "GPL-2.0-only",
-                            onClick = onOpenLicences,
-                            describe = "Licence: GPL-2.0-only. Opens the full licence texts.",
-                            opens = true,
-                        )
+                        androidx.compose.foundation.layout.Box(Modifier.opensPage()) {
+                            io.github.pintofi.beanbook.app.ui.FolioRow(
+                                title = stringResource(R.string.licence),
+                                detail = "GPL-2.0-only",
+                                onClick = onOpenLicences,
+                                describe = "Licence: GPL-2.0-only. Opens the full licence texts.",
+                                opens = true,
+                            )
+                        }
                     }
                     builtOn?.let { item { io.github.pintofi.beanbook.app.ui.FolioRow(
                         title = stringResource(R.string.built_on),
