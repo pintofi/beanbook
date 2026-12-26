@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.LocalPeeked
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
@@ -104,7 +105,7 @@ fun DiagnosticsScreen(
     val selecting = selected.isNotEmpty()
     // Anything that changes which rows are on screen ends the selection, so it never holds rows out of sight.
     LaunchedEffect(system, query, hidden, reads) { selected = emptySet(); anchor = null }
-    BackHandler(enabled = selecting) { selected = emptySet(); anchor = null }
+    BackHandler(enabled = selecting && !LocalPeeked.current) { selected = emptySet(); anchor = null }
 
     // Read and parsed off the main thread, when the screen opens, after Clear, and when System is first opened.
     val record by produceState<DiagnosticsRecord?>(null, reads) {

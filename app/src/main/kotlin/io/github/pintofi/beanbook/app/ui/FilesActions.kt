@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.LocalPeeked
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -131,7 +132,7 @@ internal fun FilesToolbar(
 internal fun NewInFolderMenu(path: String, actions: FilesActions, modifier: Modifier = Modifier) {
     var open by rememberSaveable { mutableStateOf(false) }
     var naming by rememberSaveable { mutableStateOf<NameFor?>(null) }
-    androidx.activity.compose.BackHandler(enabled = open) { open = false }
+    androidx.activity.compose.BackHandler(enabled = open && !LocalPeeked.current) { open = false }
     val add = stringResource(R.string.files_add)
     FloatingActionButtonMenu(
         expanded = open,

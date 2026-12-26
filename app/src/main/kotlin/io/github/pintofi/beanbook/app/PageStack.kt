@@ -94,6 +94,8 @@ private class PageLayer<P>(var page: P, val from: Rect?, start: Float) {
 /**
  * [base] with [pages] over it, the last on top. [onBack] closes the top one; [preview] says whether it may
  * follow the finger first. A page under another stays composed, so nothing typed in it is lost.
+ * A change of [arrangement] moves pages in or out of [base] at once: a page drawn in both would share
+ * its saved state with itself.
  */
 @Composable
 internal fun <P : Any> PageStack(
@@ -101,16 +103,17 @@ internal fun <P : Any> PageStack(
     onBack: (P) -> Unit,
     preview: (P) -> Boolean,
     base: @Composable () -> Unit,
+    arrangement: Any = Unit,
     page: @Composable (P) -> Unit,
 ) {
     val motion = LocalMotionEnabled.current
     val source = LocalPageSource.current
-    val layers = remember { ArrayList<PageLayer<P>>() }
+    val layers = remember(arrangement) { ArrayList<PageLayer<P>>() }
     var dropped by remember { mutableIntStateOf(0) }
     // Read, so that removing a layer that has left draws again.
     check(dropped >= 0)
     // A page already there when the app is first drawn does not animate in.
-    var drawn by remember { mutableStateOf(false) }
+    var drawn by remember(arrangement) { mutableStateOf(false) }
     pages.forEachIndexed { index, wanted ->
         val known = layers.firstOrNull { it.page == wanted }
         if (known == null) {
@@ -118,7 +121,7 @@ internal fun <P : Any> PageStack(
             layers.add(index.coerceAtMost(layers.size), PageLayer(wanted, source.take(), start))
         }
     }
-    LaunchedEffect(Unit) { drawn = true }
+    LaunchedEffect(arrangement) { drawn = true }
     val top = pages.lastOrNull()
     val focus = LocalFocusManager.current
     // The keyboard must not stay up over a page that has just opened or closed.

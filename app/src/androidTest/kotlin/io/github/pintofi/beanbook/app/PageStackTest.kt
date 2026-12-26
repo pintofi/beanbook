@@ -99,6 +99,30 @@ class PageStackTest {
         compose.onNodeWithText("one true").assertExists()
     }
 
+    /** A wide window takes the page into the base: drawn in both at once, its saved state would clash. */
+    @Test fun aPageMovesIntoTheBaseAndOutAgain() {
+        var wide by mutableStateOf(false)
+        compose.setContent {
+            CompositionLocalProvider(LocalMotionEnabled provides true) {
+                MaterialTheme {
+                    val kept = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+                    PageStack(
+                        pages = if (wide) emptyList() else listOf("one"),
+                        onBack = {},
+                        preview = { true },
+                        base = { if (wide) kept.SaveableStateProvider("one") { Text("beside") } },
+                        arrangement = wide,
+                    ) { kept.SaveableStateProvider("one") { Text("over") } }
+                }
+            }
+        }
+        wide = true
+        compose.onNodeWithText("beside").assertExists()
+        compose.onNodeWithText("over").assertDoesNotExist()
+        wide = false
+        compose.onNodeWithText("over").assertExists()
+    }
+
     @Test fun whatIsUnderAPageIsNotReadOut() {
         show()
         open("one")

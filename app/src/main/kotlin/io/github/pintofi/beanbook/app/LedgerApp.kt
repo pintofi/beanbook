@@ -408,7 +408,13 @@ internal fun LedgerApp(
         else -> PaneLayout.EXPANDED
     }
     // With two panes, More's pages and an open entry stay beside their list; narrower, each is a page over the app.
-    val panes = layout == PaneLayout.EXPANDED
+    val wide = layout == PaneLayout.EXPANDED
+    var panes by remember { mutableStateOf(wide) }
+    // A section moving between its page and the pane beside the menu is in neither for one frame,
+    // so what it saves on the way out is there to be read on the way in.
+    val turning = wide != panes
+    androidx.compose.runtime.LaunchedEffect(wide) { panes = wide }
+    val arrangement = panes to turning
     /** Opens a page of More from anywhere; with two panes it is shown inside the More destination. */
     fun showSection(section: MoreSection?) {
         if (section != null && panes) selected = Surface.MORE
@@ -428,7 +434,7 @@ internal fun LedgerApp(
     }
     val openPages = buildList {
         if (!panes) {
-            moreStack.forEach { add(Shown.Section(it)) }
+            if (!turning) moreStack.forEach { add(Shown.Section(it)) }
             openEntry?.takeIf { selected == Surface.JOURNAL }?.let { add(Shown.Entry(it)) }
         }
         if (adding) add(Shown.Form(formSerial))
@@ -640,6 +646,18 @@ internal fun LedgerApp(
     )
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     Box(modifier = modifier.releaseFocusOnBlankTap { focusManager.clearFocus() }) {
+    // A section is drawn as a page or beside More's menu, as the window's width has it. Movable content gives it
+    // one identity in both places, so what it saved in one is found in the other.
+    val latestSurface by androidx.compose.runtime.rememberUpdatedState(surface)
+    val sectionPages = remember(pages) {
+        MoreSection.entries.associateWith { section ->
+            androidx.compose.runtime.movableContentOf<PageNavigation> { navigation ->
+                KeptPage(pages, key = pageKey(Surface.MORE, section)) {
+                    latestSurface(Surface.MORE, false, section, navigation, null)
+                }
+            }
+        }
+    }
     androidx.compose.runtime.CompositionLocalProvider(
         LocalPageSource provides remember { PageSource() },
         io.github.pintofi.beanbook.app.web.LocalReportsPage provides reportsPage,
@@ -649,10 +667,11 @@ internal fun LedgerApp(
             PageStack(
                 pages = openPages,
                 onBack = ::closePage,
+                arrangement = arrangement,
                 // A changed form holds still and asks.
                 preview = { !(it is Shown.Form && addDirty) },
                 base = {
-                    val rootSection = moreSection.takeIf { panes }
+                    val rootSection = moreSection.takeIf { panes && !turning }
                     Row(
                         modifier = Modifier
                             .fillMaxSize()
@@ -812,41 +831,46 @@ internal fun LedgerApp(
                                 openPages.isEmpty() &&
                                     menuBeside == (panes && tab == Surface.MORE && section != MoreSection.FILES)
                             }
-                            BackContent(
-                                drag = backProgress,
-                                back = behind?.let { Back(it) },
-                                // With one pane only the tab changes here, so the gesture draws that change itself.
-                                asTravelled = !panes,
-                                targetState = selected to rootSection,
-                                label = stringResource(R.string.destination),
-                                modifier = Modifier.weight(SECTION_PANE),
-                                move = { from, to ->
-                                    surfaceMove(
-                                        Triple(from.first, false, from.second),
-                                        Triple(to.first, false, to.second),
-                                    )
-                                },
-                            ) { (shownSurface, shownSection) ->
-                            // Painted on the app's own paper. Without a background the page being left shows
-                            // through the page arriving for the length of the transition, which on a screen
-                            // of figures reads as two ledgers at once.
-                            androidx.compose.foundation.layout.Box(
-                                Modifier.background(MaterialTheme.colorScheme.background),
-                            ) {
-                            // Beside the menu, More itself is only the invitation to pick from it.
-                            val pickASection = panes && shownSurface == Surface.MORE && shownSection == null
-                            if (pickASection) {
-                                PickFromMenu()
-                            } else {
-                            KeptPage(pages, key = pageKey(shownSurface, shownSection)) {
-                            surface(
-                                shownSurface,
-                                false,
-                                shownSection,
-                                // With one pane an open entry is a page over the list, which stays as it was.
-                                navigation(entry = openEntry.takeIf { panes }),
-                                null,
-                            )
+                            // Without an outgoing copy when the panes come or go, for the same reason as the pages.
+                            androidx.compose.runtime.key(arrangement) {
+                                BackContent(
+                                    drag = backProgress,
+                                    back = behind?.let { Back(it) },
+                                    // With one pane only the tab changes here, so the gesture draws that change itself.
+                                    asTravelled = !panes,
+                                    targetState = selected to rootSection,
+                                    label = stringResource(R.string.destination),
+                                    modifier = Modifier.weight(SECTION_PANE),
+                                    move = { from, to ->
+                                        surfaceMove(
+                                            Triple(from.first, false, from.second),
+                                            Triple(to.first, false, to.second),
+                                        )
+                                    },
+                                ) { (shownSurface, shownSection) ->
+                                // Painted on the app's own paper. Without a background the page being left shows
+                                // through the page arriving for the length of the transition, which on a screen
+                                // of figures reads as two ledgers at once.
+                                androidx.compose.foundation.layout.Box(
+                                    Modifier.background(MaterialTheme.colorScheme.background),
+                                ) {
+                                // Beside the menu, More itself is only the invitation to pick from it.
+                                val pickASection = panes && shownSurface == Surface.MORE && shownSection == null
+                                if (pickASection) {
+                                    PickFromMenu()
+                                } else if (shownSurface == Surface.MORE && shownSection != null) {
+                                    sectionPages.getValue(shownSection)(navigation())
+                                } else {
+                                KeptPage(pages, key = pageKey(shownSurface, shownSection)) {
+                                surface(
+                                    shownSurface,
+                                    false,
+                                    shownSection,
+                                    // With one pane an open entry is a page over the list, which stays as it was.
+                                    navigation(entry = openEntry.takeIf { panes }),
+                                    null,
+                                )
+                                }
                             }
                             }
                             }
@@ -870,8 +894,13 @@ internal fun LedgerApp(
                             is Shown.Entry -> surface(
                                 Surface.JOURNAL, false, null, navigation(entryPage = true, entry = shown.id), null,
                             )
-                            is Shown.Section -> KeptPage(pages, key = pageKey(Surface.MORE, shown.section)) {
-                                surface(Surface.MORE, false, shown.section, navigation(), null)
+                            is Shown.Section -> if (shown.overForm) {
+                                // Its own saved state: the same section may be beside the menu underneath.
+                                KeptPage(pages, key = pageKey(Surface.MORE, shown.section) + ":over") {
+                                    surface(Surface.MORE, false, shown.section, navigation(), null)
+                                }
+                            } else {
+                                sectionPages.getValue(shown.section)(navigation())
                             }
                         }
                     }
