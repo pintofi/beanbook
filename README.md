@@ -547,7 +547,7 @@ and the status of every item, and the [changelog](CHANGELOG.md) lists what each 
 - [ ] **1.3.0 Reach**: use it with less setup and more of the world
   - [ ] A send queue for a remote Fava ([#29](https://github.com/pintofi/beanbook/issues/29)): add entries when the server is not reachable
   - [ ] Price updates on request, Expert edition ([#30](https://github.com/pintofi/beanbook/issues/30)): opt-in, never automatic
-  - [ ] Translations ([#31](https://github.com/pintofi/beanbook/issues/31)): Beancount has a large non-English community
+  - [ ] Translations ([#31](https://github.com/pintofi/beanbook/issues/31)), on [Hosted Weblate](https://hosted.weblate.org/): Beancount has a large non-English community
   - [ ] Git sync for a project ([#154](https://github.com/pintofi/beanbook/issues/154)): pull and push, never an automatic merge; a conflict stops and asks
 
 Not planned: merging conflicting edits for you, cloud OCR or text AI, accounts, analytics and ads.

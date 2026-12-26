@@ -78,7 +78,14 @@ android {
     // returns.py was silently left out of the APK while REMOVES.txt next to it was kept: the
     // plugin installed without SciPy, imported it anyway, and "did not load" for want of a
     // package that no Android build exists for. The same default minus that one rule.
+    lint {
+        // A language is merged as it is translated; what it lacks falls back to English. This one check only.
+        disable += "MissingTranslation"
+    }
+
     androidResources {
+        // Lists the translated languages in Android's per-app language setting (Android 13 and later).
+        generateLocaleConfig = true
         ignoreAssetsPattern = "!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~"
     }
 
