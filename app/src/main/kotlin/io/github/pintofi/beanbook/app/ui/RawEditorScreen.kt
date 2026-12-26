@@ -174,7 +174,7 @@ fun RawEditorScreen(
                 onOpenSearch = { inSearch = true },
                 header = {
                     if (errors.isNotEmpty()) ErrorBanner(errors)
-                    message?.let { MessageBox(it) }
+                    message?.takeUnless(::saidByUndoBar)?.let { MessageBox(it) }
                 },
             )
         }
@@ -431,7 +431,9 @@ private fun Editor(
             ) { Text(stringResource(R.string.discard_restored_changes)) }
         }
 
-        message?.let { StatusLine(it, Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) }
+        message?.takeUnless(::saidByUndoBar)?.let {
+            StatusLine(it, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+        }
 
         if (errors.isNotEmpty()) ErrorBanner(errors)
 

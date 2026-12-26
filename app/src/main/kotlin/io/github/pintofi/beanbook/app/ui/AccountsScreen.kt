@@ -106,7 +106,9 @@ fun AccountsScreen(
             // While an account is being opened the answer is beside the button that asked, where it cannot be
             // scrolled out of sight; success is said by the Undo bar.
             if (!opening || !formShown) {
-                message?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
+                message?.takeUnless(::saidByUndoBar)?.let {
+                    StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent))
+                }
             }
 
             if (wanted != null && opened != null) {
@@ -382,7 +384,7 @@ private fun OpenAccountForm(
     onOpening: (Boolean) -> Unit,
 ) {
     val wanted = LocalAccountRequest.current
-    var root by rememberSaveable { mutableStateOf(wanted?.root ?: names.roots.first()) }
+    var root by rememberSaveable { mutableStateOf(wanted?.root?.takeIf { it in names.roots } ?: names.roots.first()) }
     var typed by rememberSaveable { mutableStateOf("") }
     var currencies by rememberSaveable { mutableStateOf("") }
     var date by rememberSaveable { mutableStateOf(wanted?.date ?: today.toString()) }

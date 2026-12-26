@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Account fields in the entry form have a button that lists your accounts by category, and opens a new one. ([#751])
+- Account fields in the entry form have a button that opens a new account and brings it back to the field. ([#751])
 
 ### Changed
 

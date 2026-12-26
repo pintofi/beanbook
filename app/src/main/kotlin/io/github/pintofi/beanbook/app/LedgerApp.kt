@@ -425,6 +425,7 @@ internal fun LedgerApp(
         if (panes && moreStack.isNotEmpty()) selected = Surface.MORE
     }
     // Accounts, opened from the entry form and back to it.
+    val dropMessage = { (context.applicationContext as? BeancountApplication)?.dropActivityMessage?.invoke() ?: Unit }
     var wanted by remember { mutableStateOf<io.github.pintofi.beanbook.app.ui.AccountRequest?>(null) }
     val overForm = wanted != null
     androidx.compose.runtime.LaunchedEffect(adding) { if (!adding) wanted = null }
@@ -446,7 +447,12 @@ internal fun LedgerApp(
         when (shown) {
             is Shown.Form -> leavingAdd { adding = false }
             is Shown.Entry -> openEntry = null
-            is Shown.Section -> if (shown.overForm) wanted = null else openSection(null)
+            is Shown.Section -> if (shown.overForm) {
+                wanted = null
+                dropMessage()
+            } else {
+                openSection(null)
+            }
         }
     }
 
@@ -664,22 +670,18 @@ internal fun LedgerApp(
     androidx.compose.runtime.LaunchedEffect(overForm) {
         if (!overForm) pages.removeState(pageKey(Surface.MORE, MoreSection.ACCOUNTS) + ":over")
     }
-    val choosing = io.github.pintofi.beanbook.app.ui.AccountChoosing(
-        accounts = ledger?.accounts.orEmpty(),
-        names = ledger?.accountNames ?: io.github.pintofi.beanbook.core.domain.AccountNames.DEFAULT,
-        onNew = onOpenAccount?.let {
-            { request ->
-                val day = request.date.takeIf { text -> text.length == 10 } ?: java.time.LocalDate.now().toString()
-                wanted = io.github.pintofi.beanbook.app.ui.AccountRequest(
-                    request.root,
-                    minOf(day, java.time.LocalDate.now().toString()),
-                ) { name ->
-                    request.use(name)
-                    wanted = null
-                }
+    val newAccount: ((io.github.pintofi.beanbook.app.ui.AccountRequest) -> Unit)? = onOpenAccount?.let {
+        { request ->
+            val today = java.time.LocalDate.now().toString()
+            val day = request.date.takeIf { text -> text.length == 10 } ?: today
+            wanted = io.github.pintofi.beanbook.app.ui.AccountRequest(request.root, minOf(day, today)) { name ->
+                request.use(name)
+                wanted = null
+                // "Opened …" was said over Accounts; the form does not say it again.
+                dropMessage()
             }
-        },
-    )
+        }
+    }
     androidx.compose.runtime.CompositionLocalProvider(
         LocalPageSource provides remember { PageSource() },
         io.github.pintofi.beanbook.app.web.LocalReportsPage provides reportsPage,
@@ -906,8 +908,8 @@ internal fun LedgerApp(
                 page = { shown ->
                     // Account fields get their picker on the form, and Accounts over it knows who asked.
                     androidx.compose.runtime.CompositionLocalProvider(
-                        io.github.pintofi.beanbook.app.ui.LocalAccountChoosing provides
-                            choosing.takeIf { shown is Shown.Form },
+                        io.github.pintofi.beanbook.app.ui.LocalNewAccount provides
+                            newAccount.takeIf { shown is Shown.Form },
                         io.github.pintofi.beanbook.app.ui.LocalAccountRequest provides
                             wanted.takeIf { shown is Shown.Section && shown.overForm },
                     ) {

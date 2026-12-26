@@ -145,9 +145,9 @@ errors kept, and Undo can take it back.
   layouts, locale-aware dates and number formatting; **Beancount file content is
   always written in Beancount's own canonical format regardless of locale.**
 
-Each account field in the entry form has a button that opens the ledger's five categories, unfolding level by
-level, with closed accounts left out. **New account** there opens Accounts over the form, ready to type and dated
-by the entry; after saving, **Use it in your entry** fills the field that asked. Back fills nothing.
+Each account field in the entry form ends in a button that opens Accounts over the form, ready to type and dated
+by the entry; after saving, **Use it in your entry** fills the field that asked. Back fills nothing. Choosing an
+account that already exists is what the field's suggestions are for.
 
 ---
 

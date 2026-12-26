@@ -1163,7 +1163,9 @@ private fun PostingEditor(
                 imeAction = ImeAction.Next,
                 onPicked = { row.amountFocus.requestFocus() },
                 placeholder = stringResource(R.string.hint_account),
-                trailingIcon = accountPickerButton("the account for posting ${index + 1}", date) { row.account = it },
+                trailingIcon = newAccountButton("the account for posting ${index + 1}", row.account, date) {
+                    row.account = it
+                },
             )
             if (removable) {
                 androidx.compose.foundation.layout.Spacer(Modifier.width(Measure.tight))

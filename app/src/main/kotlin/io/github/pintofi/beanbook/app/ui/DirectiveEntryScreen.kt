@@ -187,7 +187,7 @@ fun DirectiveEntryScreen(
             suggestions = if (firstLabel == "Account") vocabulary.accounts else vocabulary.currencies,
             modifier = Modifier.fillMaxWidth(),
             trailingIcon = if (firstLabel == "Account") {
-                accountPickerButton("the account", date) { account = it }
+                newAccountButton("the account", account, date) { account = it }
             } else {
                 null
             },
@@ -201,7 +201,7 @@ fun DirectiveEntryScreen(
                 suggestions = vocabulary.accounts,
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = stringResource(R.string.hint_pad_source),
-                trailingIcon = accountPickerButton("the account to pad from", date) { second = it },
+                trailingIcon = newAccountButton("the account to pad from", second, date) { second = it },
             )
         }
 
