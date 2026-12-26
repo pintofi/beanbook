@@ -50,6 +50,7 @@ class NewFeaturesPageTest {
             }
         }
         compose.onNodeWithText("Done").performClick()
+        compose.waitForIdle()
         assertEquals(1, closed)
     }
 

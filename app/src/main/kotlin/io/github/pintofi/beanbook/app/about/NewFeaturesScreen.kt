@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app.about
 
+import androidx.activity.compose.BackHandler
+import io.github.pintofi.beanbook.app.FullPage
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -45,7 +47,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -65,7 +66,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -79,10 +79,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
-import androidx.core.view.WindowCompat
 import io.github.pintofi.beanbook.app.MoreSection
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.Surface as AppSurface
@@ -189,28 +185,9 @@ internal fun NewFeaturesScreen(
     val goBack: () -> Unit = { if (page > 0) go(page - 1) else onClose() }
     val contents = stringResource(R.string.nf_contents_state)
     val progress = stringResource(R.string.tour_progress, page, count)
-    Dialog(
-        onDismissRequest = goBack,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-            dismissOnClickOutside = false,
-        ),
-    ) {
-        // The window is edge to edge, so its system bar icons follow the app's own surface, not the phone's theme.
-        val view = LocalView.current
-        val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
-        SideEffect {
-            (view.parent as? DialogWindowProvider)?.window?.let { window ->
-                WindowCompat.getInsetsController(window, view).apply {
-                    isAppearanceLightStatusBars = light
-                    isAppearanceLightNavigationBars = light
-                }
-            }
-        }
-        val rise = remember { Animatable(if (animate) 0f else 1f) }
-        LaunchedEffect(Unit) { if (animate) rise.animateTo(1f, tween(Motion.EMPHASIS_MS, easing = Motion.enter)) }
-        val density = LocalDensity.current
+    FullPage(onClose) { close ->
+        // Back steps through the pages first; from the cover it closes, as the page layer does.
+        BackHandler(enabled = page > 0) { go(page - 1) }
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(
                 Modifier
@@ -219,13 +196,9 @@ internal fun NewFeaturesScreen(
                     .fillMaxWidth()
                     .wrapContentWidth(Alignment.CenterHorizontally)
                     .widthIn(max = 1040.dp)
-                    .graphicsLayer {
-                        alpha = rise.value
-                        translationY = (1f - rise.value) * with(density) { MotionDistance.hierarchy.toPx() }
-                    }
                     .semantics { paneTitle = title },
             ) {
-                TopBar(title, page, count, { pager.currentPage + pager.currentPageOffsetFraction }, onClose)
+                TopBar(title, page, count, { pager.currentPage + pager.currentPageOffsetFraction }, close)
                 HorizontalPager(
                     state = pager,
                     modifier = Modifier.weight(1f).semantics {
@@ -248,7 +221,7 @@ internal fun NewFeaturesScreen(
                         onClick = goBack,
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.tour_previous)) }
-                    Button(onClick = { if (last) onClose() else go(page + 1) }, shapes = ButtonDefaults.shapes()) {
+                    Button(onClick = { if (last) close() else go(page + 1) }, shapes = ButtonDefaults.shapes()) {
                         AnimatedContent(last, label = "next") { done ->
                             Text(stringResource(if (done) R.string.done else R.string.tour_next))
                         }

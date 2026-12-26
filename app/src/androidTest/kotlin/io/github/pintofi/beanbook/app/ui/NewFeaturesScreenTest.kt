@@ -85,6 +85,7 @@ class NewFeaturesScreenTest {
             compose.waitForIdle()
         }
         compose.onNodeWithText("Skip").performClick()
+        compose.waitForIdle()
         assertEquals(1, closed)
     }
 
@@ -125,6 +126,7 @@ class NewFeaturesScreenTest {
             compose.waitForIdle()
         }
         compose.onNodeWithText("Done").performClick()
+        compose.waitForIdle()
         assertEquals(1, closed)
     }
 
@@ -137,6 +139,7 @@ class NewFeaturesScreenTest {
         compose.waitForIdle()
         assertEquals(0, closed)
         UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).pressBack()
+        compose.waitForIdle()
         compose.waitForIdle()
         assertEquals(1, closed)
     }

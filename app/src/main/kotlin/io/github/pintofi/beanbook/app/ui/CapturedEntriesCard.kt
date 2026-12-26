@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.FullPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,8 +31,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.pintofi.beanbook.app.BeancountApplication
@@ -188,10 +187,7 @@ internal fun CapturedEntriesPage(
     onDismiss: (CapturedEntry) -> Unit,
     onClose: () -> Unit,
 ) {
-    Dialog(
-        onDismissRequest = onClose,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
+    FullPage(onClose) { close ->
         Surface(
             modifier = Modifier.fillMaxSize().clearFocusOnBlankTap(),
             color = MaterialTheme.colorScheme.surface,
@@ -225,7 +221,7 @@ internal fun CapturedEntriesPage(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.End,
                 ) { TonalButton(
-                    onClick = onClose,
+                    onClick = close,
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.captured_close)) } }
             }
