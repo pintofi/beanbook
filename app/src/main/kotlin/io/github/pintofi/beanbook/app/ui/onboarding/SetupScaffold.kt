@@ -1,6 +1,5 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
-import io.github.pintofi.beanbook.app.ledgerBack
 import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +63,6 @@ internal fun SetupPage(
     filled: () -> Float = { step.toFloat() },
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    ledgerBack(enabled = true, preview = true, onBack = onBack)
     Column(modifier = modifier.fillMaxSize().clearFocusOnBlankTap()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 8.dp),

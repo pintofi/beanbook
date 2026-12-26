@@ -1,5 +1,8 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.animation.core.animate
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.geometry.Offset
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
@@ -110,6 +113,7 @@ internal fun <P : Any> PageStack(
     val source = LocalPageSource.current
     val layers = remember(arrangement) { ArrayList<PageLayer<P>>() }
     var dropped by remember { mutableIntStateOf(0) }
+    var origin by remember { mutableStateOf(Offset.Zero) }
     // Read, so that removing a layer that has left draws again.
     check(dropped >= 0)
     // A page already there when the app is first drawn does not animate in.
@@ -118,7 +122,8 @@ internal fun <P : Any> PageStack(
         val known = layers.firstOrNull { it.page == wanted }
         if (known == null) {
             val start = if (drawn) 0f else 1f
-            layers.add(index.coerceAtMost(layers.size), PageLayer(wanted, source.take(), start))
+            val at = if (index == pages.lastIndex) layers.size else index.coerceAtMost(layers.size)
+            layers.add(at, PageLayer(wanted, source.take()?.translate(-origin), start))
         }
     }
     LaunchedEffect(arrangement) { drawn = true }
@@ -127,16 +132,20 @@ internal fun <P : Any> PageStack(
     // The keyboard must not stay up over a page that has just opened or closed.
     LaunchedEffect(top) { if (drawn) focus.clearFocus() }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }) {
         Covered(pages.isNotEmpty(), { layers.any { it.open.value >= 1f } }) { base() }
         layers.toList().forEachIndexed { index, layer ->
             key(layer.page) {
                 val stays = layer.page in pages
                 LaunchedEffect(stays, layer.pulled) {
                     if (layer.pulled) return@LaunchedEffect
+                    // A page another has taken the place of stays put until that one covers it.
+                    val replaced = !stays && layers.indexOf(layer) < layers.indexOfLast { it.page in pages }
                     val target = if (stays) 1f else 0f
                     val rest = kotlin.math.abs(target - layer.open.value)
-                    if (motion) {
+                    if (motion && replaced) {
+                        animate(0f, 1f, animationSpec = tween(TRAVEL_MS.toInt())) { _, _ -> }
+                    } else if (motion) {
                         layer.open.animateTo(target, tween((TRAVEL_MS * rest).toInt(), easing = Motion.standardEasing))
                     } else {
                         layer.open.snapTo(target)

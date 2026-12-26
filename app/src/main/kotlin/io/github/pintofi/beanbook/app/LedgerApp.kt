@@ -940,7 +940,13 @@ internal fun LedgerApp(
             )
         }
     }
-    if (scanning) {
+    // Over the form or Documents, whichever asked for it.
+    PageStack(
+        pages = if (scanning) listOf(Unit) else emptyList(),
+        onBack = { documentCapture.onStopScanning() },
+        preview = { true },
+        base = {},
+    ) {
         ScannerScreen(
             pages = documentCapture.pages.pages,
             fileFor = documentCapture.fileFor,

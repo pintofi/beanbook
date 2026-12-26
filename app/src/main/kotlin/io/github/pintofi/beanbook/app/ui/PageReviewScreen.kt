@@ -1,11 +1,8 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.LocalPeeked
-import io.github.pintofi.beanbook.app.BackDrag
-import androidx.compose.runtime.CompositionLocalProvider
+import io.github.pintofi.beanbook.core.domain.CapturedPage
+import io.github.pintofi.beanbook.app.PageStack
 import androidx.compose.foundation.layout.Box
-import io.github.pintofi.beanbook.app.ledgerBack
-import io.github.pintofi.beanbook.app.backPreview
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -157,11 +154,8 @@ fun PageReviewScreen(
     if (cropping != null && (croppingPage == null || croppingPage.source != croppingSource)) {
         cropping = null
     }
-    // The crop lies over the review, which is composed beneath it only while Back is drawing the crop away.
-    val cropDrag = remember { BackDrag() }
     val cropOpen = cropping != null && croppingPage != null
     val reviewPage: @Composable () -> Unit = {
-        val drawnBack = ledgerBack(enabled = true, preview = true, onBack = onBack)
         androidx.compose.runtime.LaunchedEffect(notice) {
             notice?.let { snackbar.showSnackbar(it, duration = SnackbarDuration.Long) }
         }
@@ -181,7 +175,7 @@ fun PageReviewScreen(
         val title = if (pages.isEmpty) "Review" else "Page ${shown + 1} of ${pages.size}"
         val titleUnderBar = LocalDensity.current.fontScale >= LARGE_FONT
         Scaffold(
-            modifier = Modifier.backPreview(drawnBack).fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             topBar = {
                 TopAppBar(
                     title = { if (!titleUnderBar) ReviewTitle(title) },
@@ -251,22 +245,26 @@ fun PageReviewScreen(
             }
         }
     }
+    // The page being cropped, kept while the crop is on its way out.
+    var cropped by remember { mutableStateOf<Pair<Int, CapturedPage>?>(null) }
+    if (cropOpen) cropped = cropping!! to croppingPage!!
     Box(modifier) {
-        if (!cropOpen || cropDrag.showing) {
-            CompositionLocalProvider(LocalPeeked provides (cropOpen || LocalPeeked.current)) { reviewPage() }
-        }
-        if (cropOpen) {
-            val index = cropping!!
+        PageStack(
+            pages = if (cropOpen) listOf(Unit) else emptyList(),
+            onBack = { cropping = null },
+            preview = { true },
+            base = reviewPage,
+        ) {
+            val (index, page) = cropped ?: return@PageStack
             CropPageScreen(
-                file = fileFor(croppingPage.source),
-                initial = croppingPage.crop,
-                initialRotation = croppingPage.rotation,
+                file = fileFor(page.source),
+                initial = page.crop,
+                initialRotation = page.rotation,
                 onCropped = { quad, rotation ->
                     edit(PageEdit.Crop(index, quad, rotation))
                     cropping = null
                 },
                 onDismiss = { cropping = null },
-                backDrag = cropDrag,
             )
         }
     }

@@ -1,8 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.ledgerBack
-import io.github.pintofi.beanbook.app.BackDrag
-import io.github.pintofi.beanbook.app.backPreview
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,12 +66,7 @@ internal fun CropPageScreen(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     initialRotation: Int = 0,
-    backDrag: BackDrag = remember { BackDrag() },
 ) {
-    // Back leaves the crop, not the editor behind it: the gesture that means "not this" has
-    // to mean the nearest "this" first.
-    val drawnBack = ledgerBack(enabled = true, preview = true, drag = backDrag, onBack = onDismiss)
-
     // Upright: the corners a person drags have to sit on the page as they see it.
     //
     // Sampled and off the main thread: a 12 MP camera page is a 48 MB bitmap, and decoding it
@@ -95,7 +87,6 @@ internal fun CropPageScreen(
 
     Column(
         modifier = modifier
-            .backPreview(drawnBack)
             .fillMaxSize()
             .background(Color.Black)
             .systemBarsPadding(),

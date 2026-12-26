@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.FullPage
 import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -446,14 +446,16 @@ fun DocumentsScreen(
     }
 
     editingPages?.let { index ->
-        PageReviewScreen(
-            pages = capture.pages,
-            fileFor = capture.fileFor,
-            startAt = index,
-            review = capture.review,
-            onDone = { editingPages = null },
-            onAddPage = { editingPages = null; capture.onStartScanning() },
-        )
+        FullPage(onDismiss = { editingPages = null }) { close ->
+            PageReviewScreen(
+                pages = capture.pages,
+                fileFor = capture.fileFor,
+                startAt = index,
+                review = capture.review,
+                onDone = close,
+                onAddPage = { close(); capture.onStartScanning() },
+            )
+        }
     }
 
     viewing?.let { path ->
@@ -471,33 +473,19 @@ fun DocumentsScreen(
 
     cropping?.let { index ->
         capture.pages.pages.getOrNull(index)?.let { page ->
-            // Over the whole screen, not in a card. This screen scrolls and is not
-            // full-bleed itself, so the crop comes as a dialog with the platform's width
-            // limit turned off -- the ordinary way to give a screen-sized task a screen.
-            androidx.compose.ui.window.Dialog(
-                onDismissRequest = { cropping = null },
-                properties = androidx.compose.ui.window.DialogProperties(
-                    usePlatformDefaultWidth = false,
-                    dismissOnClickOutside = false,
-                ),
-            ) {
-                androidx.compose.material3.Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    // Clear, so that Back drawing the crop away shows this page; the crop paints its own black.
-                    color = androidx.compose.ui.graphics.Color.Transparent,
-                ) {
-                    CropPageScreen(
-                        file = capture.fileFor(page.source),
-                        initial = page.crop,
-                        initialRotation = page.rotation,
-                        onCropped = { quad, rotation ->
-                            capture.onCrop(index, quad)
-                            repeat(((rotation - page.rotation).mod(360)) / 90) { capture.onRotateBy(index, true) }
-                            cropping = null
-                        },
-                        onDismiss = { cropping = null },
-                    )
-                }
+            // Over the whole screen: this screen scrolls and is not full-bleed itself.
+            FullPage(onDismiss = { cropping = null }, dark = true) { close ->
+                CropPageScreen(
+                    file = capture.fileFor(page.source),
+                    initial = page.crop,
+                    initialRotation = page.rotation,
+                    onCropped = { quad, rotation ->
+                        capture.onCrop(index, quad)
+                        repeat(((rotation - page.rotation).mod(360)) / 90) { capture.onRotateBy(index, true) }
+                        close()
+                    },
+                    onDismiss = close,
+                )
             }
         }
     }

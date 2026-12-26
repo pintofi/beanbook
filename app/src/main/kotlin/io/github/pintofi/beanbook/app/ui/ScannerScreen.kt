@@ -1,7 +1,8 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.ledgerBack
-import io.github.pintofi.beanbook.app.backPreview
+import io.github.pintofi.beanbook.app.PageStack
+import io.github.pintofi.beanbook.app.LocalPeeked
+import androidx.activity.compose.BackHandler
 import android.graphics.BitmapFactory
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
@@ -168,8 +169,9 @@ fun ScannerScreen(
             onCancel()
         }
     }
-    // While retaking, Back goes to the review page, which is not what lies beneath.
-    val drawnBack = ledgerBack(enabled = true, preview = chosenTarget !is ScanTarget.Replace) { leaveOrReturn() }
+    // Leaving the scanner is the page's own Back. While retaking, it goes to the review page instead,
+    // which is not what lies beneath, so nothing is drawn.
+    BackHandler(enabled = chosenTarget is ScanTarget.Replace && !LocalPeeked.current) { leaveOrReturn() }
 
     // The form underneath stays composed while scanning, and a field in it may still
     // hold focus -- which would keep the keyboard up over the viewfinder.
@@ -342,7 +344,7 @@ fun ScannerScreen(
     fun onSample(quad: CropQuad?, frame: androidx.compose.ui.unit.IntSize) {
         // Not while a page is open for editing: the camera is still running behind the editor, and
         // a shutter that fires there would add a page nobody asked for to the batch being reviewed.
-        if (busy || previewing != null || drawnBack.showing) return
+        if (busy || previewing != null) return
         liveQuad = quad
         liveFrame = frame
         aimed = quad != null
@@ -485,9 +487,9 @@ fun ScannerScreen(
         }
     }
 
+    val viewfinder: @Composable () -> Unit = {
     Box(
         modifier = modifier
-            .backPreview(drawnBack)
             .fillMaxSize()
             .background(Color.Black)
             // Pinch to zoom, for a page you cannot lean closer to.
@@ -888,14 +890,23 @@ fun ScannerScreen(
         }
     }
 
-    previewing?.let { index ->
+    }
+    // The page under review, kept while the review is on its way out.
+    var reviewed by remember { mutableStateOf(0) }
+    previewing?.let { reviewed = it }
+    PageStack(
+        pages = if (previewing != null) listOf(Unit) else emptyList(),
+        onBack = { previewing = null; notice = null },
+        preview = { true },
+        base = viewfinder,
+    ) {
         // The editor, not a dialog: a page you are straightening wants the whole screen, and
         // the batch is a thing to swipe through rather than a list of thumbnails with four
         // text buttons under each.
         PageReviewScreen(
             pages = batch,
             fileFor = fileFor,
-            startAt = index,
+            startAt = reviewed,
             review = review,
             onDone = onDone,
             backLabel = "Back to the camera",

@@ -24,7 +24,7 @@ import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
  * The content closes it through `close`, which plays the page out before [onDismiss] takes it away.
  */
 @Composable
-internal fun FullPage(onDismiss: () -> Unit, content: @Composable (close: () -> Unit) -> Unit) {
+internal fun FullPage(onDismiss: () -> Unit, dark: Boolean = false, content: @Composable (close: () -> Unit) -> Unit) {
     val motion = LocalMotionEnabled.current
     val dismiss by rememberUpdatedState(onDismiss)
     var shown by remember { mutableStateOf(!motion) }
@@ -51,7 +51,7 @@ internal fun FullPage(onDismiss: () -> Unit, content: @Composable (close: () -> 
         // The window itself neither dims nor animates: the page does both.
         val view = LocalView.current
         // It is edge to edge, so its system bar icons follow the app's own surface, not the phone's theme.
-        val light = MaterialTheme.colorScheme.surface.luminance() > 0.5f
+        val light = !dark && MaterialTheme.colorScheme.surface.luminance() > 0.5f
         SideEffect {
             val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
             window.setDimAmount(0f)
