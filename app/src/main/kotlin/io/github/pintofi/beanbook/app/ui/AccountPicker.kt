@@ -1,17 +1,12 @@
 package io.github.pintofi.beanbook.app.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -27,7 +22,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -112,10 +106,25 @@ private fun AccountSheet(
                 modifier = Modifier.semantics { heading() },
             )
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                // The collapsible headings and grouped rows that Accounts itself uses.
                 choosing.names.roots.forEach { root ->
                     val children = remember(accounts, root) { AccountTree.of(accounts, root) }
                     val own = accounts.firstOrNull { it.name == root }
-                    Branch(AccountNode(root, own, children), 0, expanded, toggle, onPick)
+                    val rows = listOfNotNull(own?.let { AccountNode(root, it, emptyList()) }) + children
+                    val open = root in expanded
+                    FolioToggleHeading(
+                        text = root,
+                        count = "${accounts.count { it.name == root || it.name.startsWith("$root:") }}",
+                        expanded = open,
+                        onToggle = { toggle(root) },
+                    )
+                    Unfold(open) {
+                        FolioGroup {
+                            rows.forEach { node ->
+                                item { Column { Branch(node, 0, expanded, toggle, onPick) } }
+                            }
+                        }
+                    }
                 }
             }
             choosing.onNew?.let { onNew ->
@@ -142,38 +151,30 @@ private fun Branch(
     onPick: (String) -> Unit,
 ) {
     val open = node.name in expanded
-    val label = node.name.substringAfterLast(':')
     val choose = stringResource(R.string.choose_named, node.name)
     val show = stringResource(if (open) R.string.hide_accounts_in else R.string.show_accounts_in, node.name)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            label,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier
-                .weight(1f)
-                .clickable { if (node.own != null) onPick(node.name) else onToggle(node.name) }
-                .semantics { contentDescription = if (node.own != null) choose else show }
-                .heightIn(min = 48.dp)
-                .padding(start = Measure.gutter * depth, top = 12.dp, bottom = 12.dp),
-        )
-        if (node.children.isNotEmpty()) {
-            IconButton(
-                onClick = { onToggle(node.name) },
-                // Where the name does the same, a screen reader is told once.
-                modifier = if (node.own == null) {
-                    Modifier.clearAndSetSemantics {}
-                } else {
-                    Modifier.semantics { contentDescription = show }
-                },
-                shapes = androidx.compose.material3.IconButtonDefaults.shapes(),
-            ) {
-                Icon(
-                    if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                    contentDescription = null,
-                )
+    FolioRow(
+        title = node.name.substringAfterLast(':'),
+        modifier = Modifier.padding(start = Measure.gutter * depth),
+        onClick = { if (node.own != null) onPick(node.name) else onToggle(node.name) },
+        describe = if (node.own != null) choose else show,
+        trailing = if (node.children.isEmpty()) {
+            null
+        } else {
+            {
+                IconButton(
+                    onClick = { onToggle(node.name) },
+                    // Where the row does the same, a screen reader is told once.
+                    modifier = if (node.own == null) {
+                        Modifier.clearAndSetSemantics {}
+                    } else {
+                        Modifier.semantics { contentDescription = show }
+                    },
+                    shapes = androidx.compose.material3.IconButtonDefaults.shapes(),
+                ) { DisclosureChevron(open) }
             }
-        }
-    }
+        },
+    )
     Unfold(open) {
         Column { node.children.forEach { Branch(it, depth + 1, expanded, onToggle, onPick) } }
     }

@@ -53,7 +53,7 @@ class AccountPickerTest {
 
     @Test fun anAccountIsChosenThreeLevelsDown() {
         show()
-        tap("Show the accounts in Aufwand")
+        compose.onNodeWithText("Aufwand").performScrollTo().performClick()
         tap("Show the accounts in Aufwand:Food")
         tap("Choose Aufwand:Food:Bread")
         compose.waitForIdle()
@@ -62,7 +62,7 @@ class AccountPickerTest {
 
     @Test fun aParentThatIsAnAccountIsChosenByItsNameAndClosedOnesAreLeftOut() {
         show()
-        tap("Show the accounts in Aktiva")
+        compose.onNodeWithText("Aktiva").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Show the accounts in Aktiva:Bank").performClick()
         compose.onNodeWithContentDescription("Choose Aktiva:Bank:Birch").assertExists()
         compose.onNodeWithContentDescription("Choose Aktiva:Bank:Old").assertDoesNotExist()
@@ -73,7 +73,7 @@ class AccountPickerTest {
 
     @Test fun aNewAccountStartsInTheCategoryLookedInto() {
         show()
-        tap("Show the accounts in Aufwand")
+        compose.onNodeWithText("Aufwand").performScrollTo().performClick()
         compose.onNodeWithText("New account").performClick()
         compose.waitForIdle()
         assertEquals("Aufwand", asked?.root)
