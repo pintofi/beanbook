@@ -1137,4 +1137,45 @@
     <string name="widget_balances_label">Account balances</string>
     <!-- Name of a home screen widget in the launcher's widget list. -->
     <string name="widget_net_worth_label">Net worth</string>
+
+    <!-- HomeScreen -->
+    <string name="home_open_a_ledger_to_see_where">Open a ledger to see where it stands.</string>
+    <string name="home_home_is_empty_because_every_card">Home is empty because every card is turned off. Choose what it shows below.</string>
+    <string name="home_choose_what_home_shows">Choose what Home shows</string>
+    <string name="home_where_the_money_went">Where the money went</string>
+    <string name="home_nothing_spent_in_this_period">Nothing spent in this period.</string>
+    <string name="home_open_the_journal">Open the Journal</string>
+    <string name="home_needs_attention">Needs attention</string>
+    <string name="home_nothing_the_ledger_has_no_errors">Nothing. The ledger has no errors, and every document is linked.</string>
+    <string name="home_uncleared_and_pending">Uncleared and pending</string>
+    <string name="home_nothing_is_waiting_every_entry_is">Nothing is waiting. Every entry is cleared.</string>
+    <!-- %1$s is total - pending.size -->
+    <string name="home_more_are_pending">%1$s more are pending.</string>
+    <string name="home_what_home_shows">What Home shows</string>
+    <string name="home_cards_in_order">Cards, in order</string>
+    <!-- %1$s is card.label -->
+    <string name="home_show">Show %1$s</string>
+    <!-- %1$s is card.label -->
+    <string name="home_move_up">Move %1$s up</string>
+    <!-- %1$s is card.label -->
+    <string name="home_move_down">Move %1$s down</string>
+    <string name="home_categories_shown">Categories shown</string>
+    <string name="home_show_fewer_categories">Show fewer categories</string>
+    <!-- %1$s is categories -->
+    <string name="home_categories_shown_2">%1$s categories shown</string>
+    <string name="home_show_more_categories">Show more categories</string>
+    <string name="home_save_what_home_shows">Save what Home shows</string>
+    <string name="home_hidden">hidden</string>
+    <string name="home_net_worth_figures">Net worth: %1$s</string>
+    <string name="home_against_last_period">%1$s against last period</string>
+    <string name="home_same_as_last_month">The same as last month.</string>
+    <string name="home_more_than_last_month">%1$s more than last month, which was %2$s.</string>
+    <string name="home_less_than_last_month">%1$s less than last month, which was %2$s.</string>
+    <string name="home_same_as_30_days_before">The same as the 30 days before.</string>
+    <string name="home_more_than_30_days_before">%1$s more than the 30 days before, which was %2$s.</string>
+    <string name="home_less_than_30_days_before">%1$s less than the 30 days before, which was %2$s.</string>
+    <string name="home_same_as_last_year">The same as last year.</string>
+    <string name="home_more_than_last_year">%1$s more than last year, which was %2$s.</string>
+    <string name="home_less_than_last_year">%1$s less than last year, which was %2$s.</string>
+    <string name="home_plus_more">+%1$s more</string>
 </resources>

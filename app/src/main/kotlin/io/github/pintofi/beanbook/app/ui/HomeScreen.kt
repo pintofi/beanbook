@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -178,7 +180,7 @@ fun HomeScreen(
             if (ledger == null) {
                 EmptyState(
                     title = stringResource(R.string.no_ledger_open),
-                    detail = "Open a ledger to see where it stands.",
+                    detail = stringResource(R.string.home_open_a_ledger_to_see_where),
                     art = EmptyArt.SHEET,
                     action = onOpenLedgers?.let { open ->
                         {
@@ -209,14 +211,14 @@ fun HomeScreen(
 
             if (current.cards.isEmpty()) {
                 Text(
-                    "Home is empty because every card is turned off. Choose what it shows below.",
+                    stringResource(R.string.home_home_is_empty_because_every_card),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
 
             TonalButton(
                 onClick = { customising = true },
-                modifier = Modifier.semantics { contentDescription = "Choose what Home shows" },
+                modifier = Modifier.describedAs(stringResource(R.string.home_choose_what_home_shows)),
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Icon(Icons.Filled.Tune, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
@@ -288,6 +290,13 @@ private fun FiguresCard(
                     )
                 } else {
                     Column(inset, verticalArrangement = Arrangement.spacedBy(Measure.tight)) {
+                        val hidden = stringResource(R.string.home_hidden)
+                        val netWorth = stringResource(
+                            R.string.home_net_worth_figures,
+                            headline.shown.joinToString(", ") {
+                                if (hideAmounts) hidden else ledger.format.format(it)
+                            },
+                        )
                         HeadlineFigure(
                             figures = headline,
                             format = ledger.format,
@@ -295,9 +304,7 @@ private fun FiguresCard(
                             color = onCover,
                             onMore = onOpenBalances,
                             modifier = Modifier.semantics(mergeDescendants = false) {
-                                contentDescription = "Net worth: " + headline.shown.joinToString(", ") {
-                                    if (hideAmounts) "hidden" else ledger.format.format(it)
-                                }
+                                contentDescription = netWorth
                             },
                         )
                         Text(stringResource(R.string.net_worth), style = MaterialTheme.typography.labelMedium)
@@ -326,14 +333,14 @@ private fun FiguresCard(
         val income: @Composable (Modifier) -> Unit = { tile ->
             SupportingFigure(
                 label = ledger.accountNames.income,
-                value = shownHeadline(totals.income, ledger, hideAmounts),
+                value = shownHeadline(totals.income, ledger, hideAmounts, LocalResources.current),
                 modifier = tile,
             )
         }
         val expenses: @Composable (Modifier) -> Unit = { tile ->
             SupportingFigure(
                 label = ledger.accountNames.expenses,
-                value = shownHeadline(totals.expenses, ledger, hideAmounts),
+                value = shownHeadline(totals.expenses, ledger, hideAmounts, LocalResources.current),
                 modifier = tile,
             )
         }
@@ -361,6 +368,7 @@ private fun shownHeadline(
     amounts: List<io.github.pintofi.beanbook.core.domain.Amount>,
     ledger: LedgerSnapshot,
     hideAmounts: Boolean,
+    resources: Resources,
 ): String {
     val capped = io.github.pintofi.beanbook.core.domain.HeadlineFigures.of(
         amounts,
@@ -370,7 +378,7 @@ private fun shownHeadline(
     if (capped.shown.isEmpty()) return "—"
     if (hideAmounts) return "•••"
     val lines = capped.shown.map { ledger.format.format(it) }
-    return (lines + listOfNotNull(capped.more.takeIf { it > 0 }?.let { "+$it more" })).joinToString("\n")
+    return (lines + listOfNotNull(capped.more.takeIf { it > 0 }?.let { resources.getString(R.string.home_plus_more, it) })).joinToString("\n")
 }
 
 /** How many commodities a supporting tile names before "+N more". */
@@ -438,7 +446,7 @@ private fun SpendingCard(
         )
     }
     RuledColumn {
-        LedgerHeading("Where the money went") {
+        LedgerHeading(stringResource(R.string.home_where_the_money_went)) {
             Text(
                 layout.period.label,
                 style = MaterialTheme.typography.labelMedium,
@@ -448,7 +456,7 @@ private fun SpendingCard(
 
         if (report.isEmpty) {
             Text(
-                "Nothing spent in this period.",
+                stringResource(R.string.home_nothing_spent_in_this_period),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -464,7 +472,9 @@ private fun SpendingCard(
         if (layout.compare) {
             report.previousTotal?.let { previous ->
                 Text(
-                    changeLine(report.total, previous, ledger.format, hideAmounts, layout.period),
+                    changeLine(
+                        report.total, previous, ledger.format, hideAmounts, layout.period, LocalResources.current,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = Measure.tight),
@@ -495,7 +505,7 @@ private fun SpendingCard(
             onClick = onOpenJournal,
             modifier = Modifier
                 .padding(top = Measure.tight)
-                .semantics { contentDescription = "Open the Journal" },
+                .describedAs(stringResource(R.string.home_open_the_journal)),
             shapes = ButtonDefaults.shapes(),
         ) { Text(stringResource(R.string.see_the_entries)) }
     }
@@ -558,7 +568,10 @@ private fun CategoryRow(
                 val marks = LocalComfort.current.changeMarks
                 val arrow = if (marks == ChangeMarks.CLEAR) (if (up) "\u25B2 " else "\u25BC ") else ""
                 Text(
-                    arrow + (if (up) "+" else "") + money(change, format, hideAmounts) + " against last period",
+                    stringResource(
+                        R.string.home_against_last_period,
+                        arrow + (if (up) "+" else "") + money(change, format, hideAmounts),
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     // Spending more than last period is not an error, so it is not error red:
                     // it is the ledger's own negative colour, and the sign says which way.
@@ -604,11 +617,11 @@ private fun AttentionCard(
     ) { shown ->
     if (shown.isEmpty()) {
         RuledColumn {
-            LedgerHeading("Needs attention")
+            LedgerHeading(stringResource(R.string.home_needs_attention))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 StampMark(LedgerMark.CLEARED)
                 Text(
-                    "Nothing. The ledger has no errors, and every document is linked.",
+                    stringResource(R.string.home_nothing_the_ledger_has_no_errors),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = Measure.gap).weight(1f),
@@ -627,7 +640,7 @@ private fun AttentionCard(
     // A light terracotta tint, not red: one ordinary error should not turn a third of Home into an alarm.
     Notice(NoticeTone.ATTENTION) {
         Text(
-            "Needs attention",
+            stringResource(R.string.home_needs_attention),
             style = MaterialTheme.typography.titleSmallEmphasized,
             color = MaterialTheme.colorScheme.tertiary,
         )
@@ -682,7 +695,7 @@ private fun PendingCard(
     val pending = remember(ledger) { HomeInsights.pending(ledger) }
     val total = remember(ledger) { HomeInsights.pendingCount(ledger) }
     RuledColumn {
-        LedgerHeading("Uncleared and pending") {
+        LedgerHeading(stringResource(R.string.home_uncleared_and_pending)) {
             if (pending.isNotEmpty()) {
                 Text(
                     "$total",
@@ -693,7 +706,7 @@ private fun PendingCard(
         }
         if (pending.isEmpty()) {
             Text(
-                "Nothing is waiting. Every entry is cleared.",
+                stringResource(R.string.home_nothing_is_waiting_every_entry_is),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -706,7 +719,7 @@ private fun PendingCard(
         LedgerHairline()
         if (total > pending.size) {
             Text(
-                "${total - pending.size} more are pending.",
+                stringResource(R.string.home_more_are_pending, total - pending.size),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = Measure.snug),
@@ -753,11 +766,11 @@ private fun CustomiseHomeSheet(
             verticalArrangement = Arrangement.spacedBy(Measure.snug),
         ) {
             Text(
-                "What Home shows",
+                stringResource(R.string.home_what_home_shows),
                 style = MaterialTheme.typography.titleLargeEmphasized,
                 modifier = Modifier.semantics { heading() },
             )
-            FolioHeading("Cards, in order")
+            FolioHeading(stringResource(R.string.home_cards_in_order))
             // Enabled cards first, in their order, then the ones that are off: the list is
             // what the screen will look like, read top to bottom.
             val ordered = cards + HomeCard.entries.filterNot { it in cards }
@@ -772,22 +785,20 @@ private fun CustomiseHomeSheet(
                             onCheckedChange = { checked ->
                                 cards = if (checked) cards + card else cards - card
                             },
-                            describe = "Show ${card.label}",
+                            describe = stringResource(R.string.home_show, card.label),
                             trailing = if (on) {
                                 {
                                     val at = cards.indexOf(card)
                                     IconButton(
                                         onClick = { cards = cards.swap(at, at - 1) },
                                         enabled = at > 0,
-                                        modifier = Modifier.semantics { contentDescription = "Move ${card.label} up" },
+                                        modifier = Modifier.describedAs(stringResource(R.string.home_move_up, card.label)),
                                         shapes = IconButtonDefaults.shapes(),
                                     ) { Icon(Icons.Filled.ArrowUpward, contentDescription = null) }
                                     IconButton(
                                         onClick = { cards = cards.swap(at, at + 1) },
                                         enabled = at < cards.lastIndex,
-                                        modifier = Modifier.semantics {
-                                            contentDescription = "Move ${card.label} down"
-                                        },
+                                        modifier = Modifier.describedAs(stringResource(R.string.home_move_down, card.label)),
                                         shapes = IconButtonDefaults.shapes(),
                                     ) { Icon(Icons.Filled.ArrowDownward, contentDescription = null) }
                                 }
@@ -800,7 +811,7 @@ private fun CustomiseHomeSheet(
             }
 
             if (HomeCard.SPENDING in cards) {
-                FolioHeading("Where the money went")
+                FolioHeading(stringResource(R.string.home_where_the_money_went))
                 FolioGroup {
                     item {
                         FolioBody {
@@ -830,7 +841,7 @@ private fun CustomiseHomeSheet(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                "Categories shown",
+                                stringResource(R.string.home_categories_shown),
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.weight(1f),
                             )
@@ -839,22 +850,20 @@ private fun CustomiseHomeSheet(
                                     categories = (categories - 1).coerceAtLeast(HomePreferences.MIN_CATEGORIES)
                                 },
                                 enabled = categories > HomePreferences.MIN_CATEGORIES,
-                                modifier = Modifier.semantics { contentDescription = "Show fewer categories" },
+                                modifier = Modifier.describedAs(stringResource(R.string.home_show_fewer_categories)),
                                 shapes = IconButtonDefaults.shapes(),
                             ) { Icon(Icons.Filled.Remove, contentDescription = null) }
                             Text(
                                 "$categories",
                                 style = LedgerType.row,
-                                modifier = Modifier.semantics {
-                                    contentDescription = "$categories categories shown"
-                                },
+                                modifier = Modifier.describedAs(stringResource(R.string.home_categories_shown_2, categories)),
                             )
                             FilledTonalIconButton(
                                 onClick = {
                                     categories = (categories + 1).coerceAtMost(HomePreferences.MAX_CATEGORIES)
                                 },
                                 enabled = categories < HomePreferences.MAX_CATEGORIES,
-                                modifier = Modifier.semantics { contentDescription = "Show more categories" },
+                                modifier = Modifier.describedAs(stringResource(R.string.home_show_more_categories)),
                                 shapes = IconButtonDefaults.shapes(),
                             ) { Icon(Icons.Filled.Add, contentDescription = null) }
                         }
@@ -891,7 +900,7 @@ private fun CustomiseHomeSheet(
                         )
                         onDismiss()
                     },
-                    modifier = Modifier.semantics { contentDescription = "Save what Home shows" },
+                    modifier = Modifier.describedAs(stringResource(R.string.home_save_what_home_shows)),
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.save)) }
             }
@@ -920,21 +929,34 @@ private fun changeLine(
     format: LedgerFormat,
     hideAmounts: Boolean,
     period: SpendingPeriod,
+    resources: Resources,
 ): String {
     val difference = total.number.subtract(previous.number)
-    val against = when (period) {
-        SpendingPeriod.THIS_MONTH -> "last month"
-        SpendingPeriod.LAST_30_DAYS -> "the 30 days before"
-        SpendingPeriod.THIS_YEAR -> "last year"
+    val sign = difference.signum()
+    val sentence = when (period) {
+        SpendingPeriod.THIS_MONTH -> when {
+            sign == 0 -> R.string.home_same_as_last_month
+            sign > 0 -> R.string.home_more_than_last_month
+            else -> R.string.home_less_than_last_month
+        }
+        SpendingPeriod.LAST_30_DAYS -> when {
+            sign == 0 -> R.string.home_same_as_30_days_before
+            sign > 0 -> R.string.home_more_than_30_days_before
+            else -> R.string.home_less_than_30_days_before
+        }
+        SpendingPeriod.THIS_YEAR -> when {
+            sign == 0 -> R.string.home_same_as_last_year
+            sign > 0 -> R.string.home_more_than_last_year
+            else -> R.string.home_less_than_last_year
+        }
     }
-    if (difference.signum() == 0) return "The same as $against."
-    val word = if (difference.signum() > 0) "more than" else "less than"
+    if (sign == 0) return resources.getString(sentence)
     val shown = money(
         io.github.pintofi.beanbook.core.domain.Amount(difference.abs(), total.currency),
         format,
         hideAmounts,
     )
-    return "$shown $word $against, which was ${money(previous, format, hideAmounts)}."
+    return resources.getString(sentence, shown, money(previous, format, hideAmounts))
 }
 
 /** What the file's own flag says about an entry, in the app's mark vocabulary. */
