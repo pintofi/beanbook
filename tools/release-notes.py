@@ -35,7 +35,7 @@ if "-" in version:
     previous, changes = prerelease.notes()
     if not changes:
         sys.exit(f"CHANGELOG.md has nothing under [Unreleased] that {previous} does not have")
-    summary = f"Prerelease of the Expert edition, built from `main`. Changes since {previous}:\n\n"
+    summary = ""  # it starts at the first heading
 else:
     section = re.search(rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|^\[Unreleased\]:|\Z)", changelog, re.M | re.S)
     if not section or "- " not in section.group(1):
