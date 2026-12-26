@@ -1137,6 +1137,8 @@
     <string name="widget_balances_label">Account balances</string>
     <!-- Name of a home screen widget in the launcher's widget list. -->
     <string name="widget_net_worth_label">Net worth</string>
+    <!-- Last line of a widget that cannot scroll. %1$s is how many accounts are not shown. -->
+    <string name="widget_more_in_app">%1$s more in Beanbook</string>
 
     <!-- HomeScreen -->
     <string name="home_open_a_ledger_to_see_where">Open a ledger to see where it stands.</string>

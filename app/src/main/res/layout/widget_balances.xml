@@ -212,16 +212,16 @@
                 android:divider="@null"
                 android:scrollbars="vertical" />
 
-            <TextView
+            <!-- The same rows without scrolling, for a place that cannot fill the list: a widget inside another
+                 app's widget. Android hides this as soon as the list has rows. -->
+            <LinearLayout
                 android:id="@+id/widget_list_empty"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:text="—"
-                android:textSize="22sp"
-                android:fontFamily="monospace"
-                android:textColor="@color/widget_value" />
+                android:orientation="vertical"
+                android:paddingEnd="12dp"
+                android:paddingRight="12dp" />
 
             <TextView
                 android:id="@+id/widget_footnote"
