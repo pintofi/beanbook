@@ -12,9 +12,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'check: only say what is due. draft: build it and leave a draft release. publish: as the schedule does.'
+        description: 'check: only say what is due. build: build it and keep the files with the run. publish: as the schedule does.'
         type: choice
-        options: [check, draft, publish]
+        options: [check, build, publish]
         default: check
 
 permissions:
@@ -54,5 +54,5 @@ jobs:
     uses: ./.github/workflows/release.yml
     with:
       prerelease: ${{ needs.check.outputs.version }}
-      publish: ${{ inputs.mode != 'draft' }}
+      publish: ${{ inputs.mode != 'build' }}
     secrets: inherit

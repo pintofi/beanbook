@@ -455,10 +455,9 @@ publishes a GitHub prerelease with the new entries as its text. No one reads a d
   commit, where `app/build.gradle.kts` still names the last stable release.
 - **What was already included** is read from the tags. Rewording, moving or removing an entry does not count as new,
   and a run that failed before publishing leaves no tag, so the next one tries again.
-- **By hand.** Actions, prerelease, Run workflow, on `main`. `check` only says what is due, `draft` builds it and
-  leaves a draft release, `publish` does what the schedule does. A draft has no tag, so the next daily run builds it
-  again and publishes it, unless the workflow is disabled or the draft was published first. `python3 tools/prerelease.py check` gives the same
-  answer locally; it needs `gh` and the tags (`git fetch --tags`).
+- **By hand.** Actions, prerelease, Run workflow, on `main`. `check` only says what is due, `build` keeps the APKs
+  with the run for seven days without making a release, `publish` does what the schedule does.
+  `python3 tools/prerelease.py check` gives the same answer locally; it needs `gh` and the tags (`git fetch --tags`).
 - **To stop them,** disable the workflow in the Actions tab.
 
 ## Further reading
