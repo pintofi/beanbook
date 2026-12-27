@@ -223,6 +223,7 @@ fun OnboardingFlow(
             preview = { it != SetupStep.FINISH || !held },
             base = { step(first) },
             page = step,
+            sideways = true,
         )
     }
 }
