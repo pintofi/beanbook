@@ -22,6 +22,14 @@ class BackDistanceTest {
         assertEquals(0.7f, drawn(0f), 0.001f)
     }
 
+    @Test fun belowTheTriggerThePageOnlyStirs() {
+        assertEquals(0f, backStir(0f), 0f)
+        assertEquals(BACK_STIR, backStir(BACK_TRIGGER), 0.0001f)
+        // Three quarters of the stir by half way to the trigger, and no more after it.
+        assertEquals(BACK_STIR * 0.75f, backStir(BACK_TRIGGER / 2), 0.0001f)
+        assertEquals(BACK_STIR, backStir(1f), 0.0001f)
+    }
+
     private companion object {
         const val WIDTH = 1000
         const val SLOP = 100f

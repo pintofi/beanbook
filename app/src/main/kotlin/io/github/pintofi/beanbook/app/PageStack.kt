@@ -248,8 +248,7 @@ private fun <P : Any> PageBack(layer: PageLayer<P>, enabled: Boolean, preview: (
     val slop = with(LocalDensity.current) { BACK_SLOP_DP.dp.toPx() }
     PredictiveBackHandler(enabled && !LocalPeeked.current) { events ->
         try {
-            events.collect {
-                val across = it.drawnAcross(width, slop)
+            events.drawnBack(width, slop).collect { across ->
                 // Nothing happens until the finger has left the edge behind.
                 if (shows && (layer.pulled || across > 0f)) {
                     // A field's suggestions are a window of their own and would not move with the page.

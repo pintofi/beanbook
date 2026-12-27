@@ -43,12 +43,18 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import io.github.pintofi.beanbook.app.ui.LedgerContent
 import io.github.pintofi.beanbook.app.ui.Move
 import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import io.github.pintofi.beanbook.app.ui.theme.MotionRole
 import io.github.pintofi.beanbook.app.ui.transformFor
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 /*
@@ -103,13 +109,14 @@ internal fun ledgerBack(
     val slop = with(LocalDensity.current) { BACK_SLOP_DP.dp.toPx() }
     PredictiveBackHandler(enabled && !LocalPeeked.current) { events ->
         try {
-            events.collect {
-                if (shows) {
-                    drag.toward = if (it.swipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f
-                    drag.held = true
-                    drag.drawn.snapTo(it.drawnAcross(width, slop))
+            events.onEach { drag.toward = if (it.swipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f }
+                .drawnBack(width, slop)
+                .collect {
+                    if (shows) {
+                        drag.held = true
+                        drag.drawn.snapTo(it)
+                    }
                 }
-            }
             // A drawn page finishes leaving before it is swapped, the sooner the further it already is.
             if (drag.held) {
                 val left = ((1f - drag()) * LEAVE_MS).toInt()
@@ -137,6 +144,40 @@ internal fun BackEventCompat.drawnAcross(width: Int, slop: Float): Float {
     val from = if (swipeEdge == BackEventCompat.EDGE_RIGHT) width - touchX else touchX
     val across = if (width > slop && touchX > 0f) (from - slop) / (width - slop) else progress
     return if (across.isFinite()) across.coerceIn(0f, 1f) else 0f
+}
+
+/**
+ * How far to draw the page at each move of a gesture. Up to [BACK_TRIGGER] it only stirs, to say what is
+ * coming; past it the page leaves by itself, and short of it again it comes home, the finger still down.
+ * The flow ends only once the page has finished moving.
+ */
+internal fun Flow<BackEventCompat>.drawnBack(width: Int, slop: Float): Flow<Float> = channelFlow {
+    // 0 with the finger, 1 gone. It runs apart from the finger's moves, which would otherwise keep restarting it.
+    val gone = Animatable(0f)
+    var stir = 0f
+    var aim = 0f
+    var run: Job? = null
+    fun drawn() = lerp(stir, 1f, gone.value)
+    collect { event ->
+        val across = event.drawnAcross(width, slop)
+        stir = backStir(across)
+        val target = if (across >= BACK_TRIGGER) 1f else 0f
+        if (target != aim) {
+            aim = target
+            run?.cancel()
+            run = launch {
+                gone.animateTo(target, tween(PLAY_MS, easing = LinearOutSlowInEasing)) { trySend(drawn()) }
+            }
+        } else if (run?.isActive != true) {
+            send(drawn())
+        }
+    }
+}.conflate()
+
+/** The little a page moves before the trigger: most of it at once, then hardly any more. */
+internal fun backStir(across: Float): Float {
+    val part = (across / BACK_TRIGGER).coerceAtMost(1f)
+    return BACK_STIR * part * (2f - part)
 }
 
 /** The page drawing back, aside and rounding its corners under a Back gesture, over a shade on whatever is beneath. */
@@ -286,6 +327,11 @@ internal fun <T> BackContent(
 }
 
 internal const val BACK_SLOP_DP = 32
+
+/** How far across, past the slop, the finger goes before the page leaves on its own. */
+internal const val BACK_TRIGGER = 0.05f
+internal const val BACK_STIR = 0.02f
+private const val PLAY_MS = 250
 private const val BACK_SHRINK = 0.08f
 private const val BACK_CORNER_DP = 28
 

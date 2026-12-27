@@ -64,12 +64,12 @@ class TabPagesTest {
         val dispatcher = compose.activity.onBackPressedDispatcher
         compose.runOnUiThread {
             dispatcher.dispatchOnBackStarted(BackEventCompat(0f, 0f, 0f, BackEventCompat.EDGE_LEFT))
-            dispatcher.dispatchOnBackProgressed(BackEventCompat(0f, 0f, 0.5f, BackEventCompat.EDGE_LEFT))
+            dispatcher.dispatchOnBackProgressed(BackEventCompat(0f, 0f, SHORT, BackEventCompat.EDGE_LEFT))
         }
         compose.waitForIdle()
         val width = compose.onRoot().getBoundsInRoot().right
-        // Halfway, each is three hundredths of the width off its place.
-        assertEquals((width * HALF_TRAVEL).value, left("page 1").value, 1f)
+        // A short pull: the tab only stirs, that part of its travel of six hundredths of the width.
+        assertEquals((width * (backStir(SHORT) * 0.06f)).value, left("page 1").value, 1f)
 
         compose.runOnUiThread { dispatcher.dispatchOnBackCancelled() }
         compose.waitForIdle()
@@ -79,6 +79,6 @@ class TabPagesTest {
 
     private companion object {
         const val FIRST_PART = 110L
-        const val HALF_TRAVEL = 0.03f
+        const val SHORT = 0.02f
     }
 }
