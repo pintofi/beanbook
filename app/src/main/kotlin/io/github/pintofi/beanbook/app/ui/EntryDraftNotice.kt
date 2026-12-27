@@ -21,15 +21,18 @@ import io.github.pintofi.beanbook.core.data.EntryDraft
 /**
  * The entry being typed, kept while the app may be killed.
  *
- * @property restored what was kept the last time, put into the form when it opens.
+ * @property restored what is kept now, put into the form when it opens. Asked each time: the handle outlives
+ * the save or Discard that forgets it.
  * @property onChange keeps the form as it is now, or with null forgets it; called a moment after typing stops.
  * @property onDiscard forgets what was kept, when the person throws the entry away.
  */
 class EntryDraftHandle(
-    val restored: EntryDraft?,
+    private val kept: () -> EntryDraft?,
     val onChange: suspend (EntryDraft?) -> Unit,
     val onDiscard: () -> Unit,
-)
+) {
+    val restored: EntryDraft? get() = kept()
+}
 
 /** Says the form was filled in from what was kept, and lets the person start again. */
 @Composable

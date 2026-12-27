@@ -1094,15 +1094,10 @@ private fun FieldCaption(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Where a remove button sits beside a text field: the top of the row, pushed down so its centre
- * is the centre of the field's box.
- *
- * A row centred its button on the whole field, and a field with a hint or an error under it is
- * taller than its box, so the button slid down to the middle of box plus hint and no longer lined
- * up with anything. An outlined field is 56dp tall with 8dp above it for the floating label; the
- * button is 48dp, so (8 + 28) - 24 = 12dp puts the two centres together whatever sits below.
+ * Where a remove button sits beside a text field: the top of the row, pushed down so its centre is the centre
+ * of the field's box, whatever hint or error sits below. The box is 56dp tall and the button 48dp.
  */
-private val RemoveButtonInset = 12.dp
+private val RemoveButtonInset = 4.dp
 
 /**
  * A remove button that looks like one.
