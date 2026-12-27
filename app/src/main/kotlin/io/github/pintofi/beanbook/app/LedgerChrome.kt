@@ -219,8 +219,7 @@ internal fun hasLargeTitle(selected: Surface, adding: Boolean, section: MoreSect
     return railHoldsAdd() && LocalDensity.current.fontScale <= LARGE_TITLE_TEXT_CAP && page
 }
 
-/** Null is More itself. */
-private val LARGE_TITLES = setOf(null, MoreSection.LICENCES, MoreSection.ABOUT)
+private val LARGE_TITLES = setOf<MoreSection?>(MoreSection.LICENCES, MoreSection.ABOUT)
 private const val LARGE_TITLE_TEXT_CAP = 1.3f
 
 /** The window height below which the add button leaves the rail. */

@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.opensPage
 import android.content.res.Resources
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -657,6 +658,7 @@ private fun AttentionCard(
             }
             Row(
                 modifier = Modifier
+                    .opensPage()
                     .fillMaxWidth()
                     .clickable(role = Role.Button, onClick = go)
                     .semantics { contentDescription = "${item.headline}. ${item.detail}" }

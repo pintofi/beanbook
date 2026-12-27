@@ -157,8 +157,10 @@ errors kept, and Undo can take it back.
 
 Rotation and window resizing never lose editor state (drafts persist).
 
-While the Back gesture is dragged, the page it would go to is drawn beneath the one being left. Reports,
-a changed entry form and two-pane layouts hold still, and so does everything with motion off.
+Every page (a More section, an entry, the entry form) opens over the whole window, navigation bar included,
+and grows from what was pressed. The Back gesture draws it back toward that place as far as the finger goes;
+Back and the arrow play the same move. From 840dp up, More's sections and the Journal's entry stay beside
+their lists instead. A changed entry form holds still and asks first, and nothing moves with motion off.
 
 ---
 

@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.opensPage
+import io.github.pintofi.beanbook.app.LocalPeeked
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -294,7 +296,7 @@ fun JournalScreen(
     var confirmingDelete by remember { mutableStateOf(false) }
     fun keyOf(entry: JournalEntry) = "${entry.file}:${entry.line}"
     val selecting = picked.isNotEmpty()
-    androidx.activity.compose.BackHandler(enabled = selecting) { picked = emptySet() }
+    androidx.activity.compose.BackHandler(enabled = selecting && !LocalPeeked.current) { picked = emptySet() }
     // How many rows are composed, not how many the engine returned. The engine now sends the
     // whole journal, and drawing 25 000 rows at once is neither necessary nor free -- but the
     // entries are already in memory, so growing this window costs a recomposition rather than
@@ -576,7 +578,7 @@ fun JournalScreen(
                 JournalRow(
                     entry = entry,
                     // A second row at the same place keeps out of it: two cannot shrink into one page.
-                    modifier = Modifier.sharedEntry(
+                    modifier = Modifier.opensPage().sharedEntry(
                         id.takeIf { it == opened && rowKeys[entry]?.contains('#') == false },
                     ),
                     // While picking, only what is picked may look it.

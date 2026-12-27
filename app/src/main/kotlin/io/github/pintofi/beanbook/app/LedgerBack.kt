@@ -202,6 +202,8 @@ internal fun <T> BackContent(
     modifier: Modifier = Modifier,
     label: String = "surface",
     contentKey: (T) -> Any? = { it },
+    /** Draw [move] itself back by hand, rather than drawing the page aside. */
+    asTravelled: Boolean = false,
     content: @Composable AnimatedVisibilityScope.(T) -> Unit,
 ) {
     if (!LocalMotionEnabled.current) {
@@ -221,7 +223,8 @@ internal fun <T> BackContent(
                 under -= 1f
                 // Only while the finger is down: the reset after release would pull the page back to the
                 // start, and it would leave a second time.
-                snapshotFlow { drag() }.collect { if (drag.held) seek.seekTo(it * DRAG_PART, toward) }
+                val part = if (asTravelled) 1f else DRAG_PART
+                snapshotFlow { drag() }.collect { if (drag.held) seek.seekTo(it * part, toward) }
             }
             seek.currentState != targetState -> {
                 if (seek.targetState != targetState) byHand = false
@@ -243,7 +246,7 @@ internal fun <T> BackContent(
         modifier = modifier,
         contentKey = contentKey,
         transitionSpec = {
-            if (!byHand) {
+            if (!byHand || asTravelled) {
                 transformFor(move(initialState, targetState), true)
             } else {
                 (
@@ -271,7 +274,7 @@ internal fun <T> BackContent(
             } else {
                 Modifier.graphicsLayer {
                     // The page being left rounds its corners as it draws back, as [backPreview] does.
-                    if (byHand && shown == seek.currentState) {
+                    if (byHand && !asTravelled && shown == seek.currentState) {
                         shape = RoundedCornerShape(BACK_CORNER_DP.dp * (seek.fraction / DRAG_PART).coerceAtMost(1f))
                         clip = shown != seek.targetState
                     }

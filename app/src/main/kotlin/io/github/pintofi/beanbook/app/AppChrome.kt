@@ -135,16 +135,8 @@ internal fun LedgerTopBar(
     /** Set on a page whose name is set large and folds into the bar as the page scrolls ([hasLargeTitle]). */
     largeTitle: androidx.compose.material3.TopAppBarScrollBehavior? = null,
 ) {
-    if (largeTitle != null) {
-        val ledger = listOfNotNull(projectName, health).joinToString(" · ")
-        LargeTitleBar(sectionTitle, ledger, onBack, help, largeTitle) {
-            val switch = "Switch ledger. Currently open: $projectName"
-            IconButton(
-                onClick = onSwitchProject,
-                modifier = Modifier.semantics { contentDescription = switch },
-                shapes = IconButtonDefaults.shapes(),
-            ) { Icon(Icons.Filled.ExpandMore, contentDescription = null) }
-        }
+    if (largeTitle != null && sectionTitle != null) {
+        LargeTitleBar(sectionTitle, onBack, help, largeTitle)
         return
     }
     androidx.compose.material3.TopAppBar(
@@ -166,6 +158,7 @@ internal fun LedgerTopBar(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 modifier = if (switchable) {
                     Modifier
+                        .opensPage()
                         .clip(androidx.compose.foundation.shape.CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         .clickable(role = Role.Button, onClick = onSwitchProject)
@@ -285,29 +278,23 @@ private fun BackToMore(onBack: () -> Unit) {
     }
 }
 
-/** The bar of More itself, with the open [ledger] under the title, and of the More pages that are read. */
+/** The bar of the More pages that are read. */
+@OptIn(
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
+)
 @Composable
 private fun LargeTitleBar(
-    sectionTitle: String?,
-    ledger: String,
+    sectionTitle: String,
     onBack: () -> Unit,
     help: io.github.pintofi.beanbook.app.about.HelpLink?,
     scrollBehavior: androidx.compose.material3.TopAppBarScrollBehavior,
-    /** Offered on More itself, where the bar is the only way to switch without opening Ledgers. */
-    switcher: @Composable () -> Unit,
 ) {
     val band = MaterialTheme.colorScheme.surfaceContainerLow
-    val oneLine: @Composable (String) -> Unit = {
-        Text(it, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-    }
     androidx.compose.material3.MediumFlexibleTopAppBar(
-        title = { oneLine(sectionTitle ?: io.github.pintofi.beanbook.app.Surface.MORE.label) },
-        subtitle = if (sectionTitle == null) ({ oneLine(ledger) }) else null,
-        navigationIcon = { if (sectionTitle != null) BackToMore(onBack) },
-        actions = {
-            if (sectionTitle == null) switcher()
-            help?.let { HelpAction(it) }
-        },
+        title = { Text(sectionTitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+        navigationIcon = { BackToMore(onBack) },
+        actions = { help?.let { HelpAction(it) } },
         colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
             containerColor = band,
             scrolledContainerColor = band,
@@ -534,7 +521,9 @@ internal fun MoreMenu(
                                 detail = descriptions[entry],
                                 icon = iconFor(entry),
                                 badgeShape = badge,
-                                modifier = Modifier.semantics { if (open != null) selected = entry == open },
+                                modifier = Modifier
+                                    .opensPage()
+                                    .semantics { if (open != null) selected = entry == open },
                                 tone = if (entry == (open ?: MoreSection.PROJECTS)) {
                                     io.github.pintofi.beanbook.app.ui.FolioTone.ACCENT
                                 } else {
