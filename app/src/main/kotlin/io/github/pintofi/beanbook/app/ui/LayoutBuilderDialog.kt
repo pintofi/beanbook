@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.FullPage
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -60,8 +61,6 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.core.domain.AccountSuggestions
@@ -154,10 +153,7 @@ internal fun LayoutBuilderDialog(
     val eachTime = stringResource(R.string.layout_read_each_time)
     val notMarked = stringResource(R.string.layout_not_marked)
     val marked = LayoutBuilder.assemble(chips, roles.toList()) != null
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
+    FullPage(onDismiss) { close ->
         Surface(
             modifier = Modifier.fillMaxSize().clearFocusOnBlankTap(),
             color = MaterialTheme.colorScheme.surface,
@@ -360,7 +356,7 @@ internal fun LayoutBuilderDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 ) {
                     TonalButton(
-                        onClick = if (step == 1) onDismiss else ({ step = 1 }),
+                        onClick = if (step == 1) close else ({ step = 1 }),
                         shapes = ButtonDefaults.shapes(),
                     ) {
                         Text(stringResource(if (step == 1) R.string.share_rule_cancel else R.string.layout_back))

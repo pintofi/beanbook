@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Groups open smoothly from their heading, and Balances branches now animate. ([#747])
 - Pages open over the whole window, and Back closes each the way it opened. ([#748])
 - More has the same top bar as the other tabs. ([#748])
+- Full-screen viewers and editors open like other pages and follow the Back gesture. ([#749])
 - The balance widget shows its accounts when another app draws it inside its own widget. ([#746])
 
 ## [1.1.1] - 2026-12-25
@@ -755,3 +756,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#746]: https://github.com/pintofi/beanbook/issues/746
 [#747]: https://github.com/pintofi/beanbook/issues/747
 [#748]: https://github.com/pintofi/beanbook/issues/748
+[#749]: https://github.com/pintofi/beanbook/issues/749

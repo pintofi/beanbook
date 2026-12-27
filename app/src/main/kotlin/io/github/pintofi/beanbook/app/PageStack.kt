@@ -234,7 +234,7 @@ private fun Modifier.growsFrom(layer: PageLayer<*>): Modifier {
     }
 }
 
-private const val TRAVEL_MS = 300f
+internal const val TRAVEL_MS = 300f
 private const val SHADE = 0.32f
 private const val CORNER = 28
 private const val FADED_BY = 0.3f

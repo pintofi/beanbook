@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.FullPage
 import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
 import android.graphics.pdf.PdfRenderer
@@ -44,8 +45,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import io.github.pintofi.beanbook.app.R
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
@@ -86,10 +85,7 @@ fun DocumentViewer(
     val pageCount = (opened as? Opened.Pdf)?.source?.pageCount ?: 0
     val pager = rememberPagerState { pageCount }
     val share = stringResource(R.string.share_named, file.name)
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
+    FullPage(onDismiss) { close ->
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLowest, modifier = Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().systemBarsPadding()) {
                 Row(
@@ -97,7 +93,7 @@ fun DocumentViewer(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
                 ) {
                     IconButton(
-                        onClick = onDismiss,
+                        onClick = close,
                         modifier = Modifier.semantics { contentDescription = "Close ${file.name}" },
                         shapes = IconButtonDefaults.shapes(),
                     ) { Icon(Icons.Filled.Close, contentDescription = null) }

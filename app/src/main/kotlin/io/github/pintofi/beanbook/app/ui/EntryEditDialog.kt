@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.FullPage
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -25,8 +26,6 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -53,10 +52,7 @@ fun EntryEditDialog(
     val field = remember(original) { TextFieldState(original, TextRange.Zero) }
 
     // The whole screen: an entry's own lines are too wide and too long for a small box.
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
-    ) {
+    FullPage(onDismiss) { close ->
         Surface(modifier = Modifier.fillMaxSize().clearFocusOnBlankTap()) {
             Column(
                 modifier = Modifier.safeDrawingPadding().padding(Measure.gutter),
@@ -90,7 +86,7 @@ fun EntryEditDialog(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
                 ) {
-                    TonalButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                    TonalButton(onClick = close, shapes = ButtonDefaults.shapes()) {
                         Text(stringResource(R.string.cancel))
                     }
                     val text = field.text.toString()
