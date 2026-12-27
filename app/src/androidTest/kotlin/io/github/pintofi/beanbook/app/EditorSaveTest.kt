@@ -8,7 +8,10 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -102,6 +105,24 @@ class EditorSaveTest {
         val undone = runBlocking { app.writer.undoLast(projectId) }
         assertTrue("undo: $undone", undone is WriteResult.Committed)
         assertEquals(before, main.readText())
+    }
+
+    @Test
+    fun theAppReadsTheLedgerAgainAfterFavaSaves() {
+        fun count(wanted: (Int) -> Boolean) = runBlocking {
+            withTimeout(60_000) { app.ledgerState.snapshot.mapNotNull { it?.entryCount }.first(wanted) }
+        }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { app.ledgerState.load(main.absolutePath) }
+        val before = count { true }
+        val loaded = source()
+
+        val (code, answer) = put(
+            loaded.getString("source") + "\n2024-01-03 * \"Tea\"\n  Expenses:Test  2.00 USD\n  Assets:Test\n",
+            loaded.getString("sha256sum"),
+        )
+
+        assertEquals(answer, 200, code)
+        count { it == before + 1 }
     }
 
     @Test
