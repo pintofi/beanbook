@@ -578,7 +578,7 @@ fun JournalScreen(
                 JournalRow(
                     entry = entry,
                     // A second row at the same place keeps out of it: two cannot shrink into one page.
-                    modifier = Modifier.opensPage().sharedEntry(
+                    modifier = Modifier.opensPage(MaterialTheme.colorScheme.background).sharedEntry(
                         id.takeIf { it == opened && rowKeys[entry]?.contains('#') == false },
                     ),
                     // While picking, only what is picked may look it.

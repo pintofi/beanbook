@@ -227,7 +227,8 @@ internal fun AboutSection(
                         detail = "PintoFi",
                     ) }
                     item {
-                        androidx.compose.foundation.layout.Box(Modifier.opensPage()) {
+                        val ground = io.github.pintofi.beanbook.app.ui.folioContainer()
+                        androidx.compose.foundation.layout.Box(Modifier.opensPage(ground, 4.dp)) {
                             io.github.pintofi.beanbook.app.ui.FolioRow(
                                 title = stringResource(R.string.licence),
                                 detail = "GPL-2.0-only",

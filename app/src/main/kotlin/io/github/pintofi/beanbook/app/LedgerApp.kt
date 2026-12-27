@@ -443,6 +443,13 @@ internal fun LedgerApp(
         if (adding) add(Shown.Form(formSerial))
         if (adding && overForm) add(Shown.Section(MoreSection.ACCOUNTS, overForm = true))
     }
+    // A page's keyboard stays its own while it goes down, or the add button would ride away from under the page.
+    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+    val keyboard = WindowInsets.isImeVisible
+    var pagesKeyboard by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(openPages.isEmpty(), keyboard) {
+        if (openPages.isNotEmpty()) pagesKeyboard = true else if (!keyboard) pagesKeyboard = false
+    }
     fun closePage(shown: Shown) {
         when (shown) {
             is Shown.Form -> leavingAdd { adding = false }
@@ -731,7 +738,7 @@ internal fun LedgerApp(
                         // Not resized while covered: the page over it takes the keyboard.
                         modifier = Modifier
                             .weight(1f)
-                            .then(if (openPages.isEmpty()) Modifier.keyboardPadding() else Modifier),
+                            .then(if (openPages.isEmpty() && !pagesKeyboard) Modifier.keyboardPadding() else Modifier),
                         // The keyboard's height is applied once, by `imePadding` above. `Scaffold`'s
                         // default content insets are `safeDrawing`, which *includes* the IME, so the content
                         // was being pushed up by the keyboard twice: once by the modifier and again by the
@@ -758,21 +765,17 @@ internal fun LedgerApp(
                             )
                         },
                         floatingActionButton = {
-                            // The button grows in and shrinks back out rather than blinking: it disappears
-                            // whenever the form opens, and a control that vanishes between frames reads as a
-                            // glitch rather than as the thing that became the page in front of you.
+                            // The button grows in and shrinks back out rather than blinking between frames.
                             // On the rail layout it lives in the rail's header instead;
                             // here it also steps aside while the keyboard is up, where it sat between the list and the
                             // keys covering rows.
-                            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-                            val keyboard = WindowInsets.isImeVisible
                             io.github.pintofi.beanbook.app.ui.LedgerAction(
                                 visible = addable &&
                                     (layout == PaneLayout.COMPACT || !railHoldsAdd()) &&
-                                    !keyboard &&
+                                    (!keyboard || pagesKeyboard) &&
                                     !actionHeld,
                             ) {
-                                Box(Modifier.opensPage()) {
+                                Box(Modifier.opensPage(MaterialTheme.colorScheme.primaryContainer, 20.dp)) {
                                     AddEntryButton(onClick = { adding = true }, collapsed = actionScroll.readingOn)
                                 }
                             }
@@ -783,7 +786,7 @@ internal fun LedgerApp(
                             // is a row nobody can reach without dismissing the keyboard first, and it costs
                             // a form the one thing it is short of on a phone: height.
                             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-                            if (androidx.compose.foundation.layout.WindowInsets.isImeVisible) return@Scaffold
+                            if (keyboard && !pagesKeyboard) return@Scaffold
                             // One bar at every text size. At 200% it used to become a
                             // scrolling row of words with the icons gone and "More" cut to "M"; the labels now
                             // stop growing at 150% and shrink to fit their item, and every icon stays.

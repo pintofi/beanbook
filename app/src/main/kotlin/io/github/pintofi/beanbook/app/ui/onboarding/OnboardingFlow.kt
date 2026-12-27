@@ -241,7 +241,7 @@ private fun WelcomeRow(title: String, detail: String, description: String, onCli
         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier
-            .opensPage()
+            .opensPage(MaterialTheme.colorScheme.surfaceContainer, 16.dp)
             .fillMaxWidth()
             .semantics { contentDescription = description },
     ) {
