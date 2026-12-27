@@ -17,6 +17,9 @@
 -keep class io.github.pintofi.beanbook.engine.local.IEngineService { *; }
 -keep class io.github.pintofi.beanbook.engine.local.IEngineService$* { *; }
 
+# Python calls `commit` on the object it is handed, by name (source_saves.py).
+-keep interface io.github.pintofi.beanbook.engine.local.SourceSink { *; }
+
 # --- Widgets and receivers ---------------------------------------------------------------
 # AppWidgetProviders are instantiated by the system from the name in the manifest.
 -keep class io.github.pintofi.beanbook.app.widget.** extends android.appwidget.AppWidgetProvider { *; }

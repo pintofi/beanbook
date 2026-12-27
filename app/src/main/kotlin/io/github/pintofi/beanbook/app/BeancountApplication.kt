@@ -487,7 +487,10 @@ class BeancountApplication : Application() {
             io.github.pintofi.beanbook.app.plugins.UpdateWorker.apply(this, updateSettings)
         }
         // Fava's file editor saves through the write protocol, not by writing the file itself.
-        engine.favaWrites = { write -> commitFromFava(write) }
+        engine.favaWrites = { write ->
+            // The watcher leaves the app's own writes to whoever made them to read back.
+            commitFromFava(write).also { if (it == "ok") appScope.launch { ledgerState.reload() } }
+        }
     }
 
     override fun onTerminate() {

@@ -328,6 +328,18 @@ dependencies {
 
 apply(from = "$rootDir/gradle/play-boundaries.gradle.kts")
 
+// Python calls `SourceSink.commit` by name to save what Fava writes. Debug builds rename nothing, so only
+// a minified build can show that R8 kept it.
+tasks.matching { it.name.startsWith("minify") && it.name.endsWith("WithR8") }.configureEach {
+    val variant = name.removePrefix("minify").removeSuffix("WithR8").replaceFirstChar { it.lowercase() }
+    val seeds = layout.buildDirectory.file("outputs/mapping/$variant/seeds.txt")
+    doLast {
+        check(seeds.get().asFile.readLines().any { "SourceSink: java.lang.String commit(" in it }) {
+            "R8 may rename SourceSink.commit, so saving from Fava would fail; see proguard-rules.pro"
+        }
+    }
+}
+
 /**
  * Prints the SHA-256 of every release APK.
  *

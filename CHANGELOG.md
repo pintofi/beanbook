@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Back gesture follows your finger through the introduction and new features pages, and out of adding a ledger. ([#753])
 - A discarded new entry no longer comes back the next time you open the form. ([#754])
 - The remove buttons in the entry form sit level with their fields. ([#754])
+- Saving from Fava no longer fails with "HTTP 500", and the other screens show the change. ([#758])
 - A new ledger can no longer take over a deleted ledger's mirror folder when the phone's storage is full. ([#734])
 - Closing a file just as its save finishes no longer loses what you typed during the save. ([#736])
 - Share on Wi-Fi with “Can edit” no longer sometimes turns read only and signs everyone out as it starts. ([#740])
@@ -777,4 +778,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#755]: https://github.com/pintofi/beanbook/issues/755
 [#756]: https://github.com/pintofi/beanbook/issues/756
 [#757]: https://github.com/pintofi/beanbook/issues/757
+[#758]: https://github.com/pintofi/beanbook/issues/758
 [#759]: https://github.com/pintofi/beanbook/issues/759
