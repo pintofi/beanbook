@@ -116,3 +116,11 @@ fun ErrorDialog(message: String?, onDismiss: () -> Unit) {
         ) { Text(stringResource(R.string.close)) } },
     )
 }
+
+/**
+ * A success the Undo bar is already saying, with Undo beside it, so the page does not say it too. Only for
+ * pages the bar is over: the entry form has none, and keeps its own "Saved.".
+ */
+internal fun saidByUndoBar(message: String): Boolean = message == "Saved." ||
+    listOf("Opened ", "Closed ", "Saved the details of ").any(message::startsWith) ||
+    (message.startsWith("Deleted ") && !message.endsWith("for good."))

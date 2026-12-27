@@ -1203,4 +1203,6 @@
     <string name="card_pending">Uncleared and pending</string>
     <string name="card_pending_detail">Everything the file marks with !</string>
     <string name="home_not_counted">Not counted: spending in %1$s.</string>
+    <string name="new_account_for">Open a new account for %1$s</string>
+    <string name="use_in_entry">Use %1$s in your entry</string>
 </resources>

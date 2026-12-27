@@ -322,7 +322,9 @@ fun DocumentsScreen(
         }
         } // end ADD
 
-        message?.let { StatusLine(it, onDismissError = rememberClear { a -> a.documentCapture.clearMessage() }) }
+        message?.takeUnless(::saidByUndoBar)?.let {
+            StatusLine(it, onDismissError = rememberClear { a -> a.documentCapture.clearMessage() })
+        }
 
         if (shownMode == DocumentsMode.ORGANIZE && documents.isEmpty()) {
             EmptyState(

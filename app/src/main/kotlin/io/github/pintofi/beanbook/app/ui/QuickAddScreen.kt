@@ -784,6 +784,7 @@ fun QuickAddScreen(
                 PostingEditor(
                     index = index,
                     row = row,
+                    date = date.trim(),
                     vocabulary = vocabulary,
                     accountOptions = accountOptions,
                     defaultCommodity = commodity.trim(),
@@ -1134,6 +1135,8 @@ private fun RemoveButton(describe: String, modifier: Modifier = Modifier, onClic
 private fun PostingEditor(
     index: Int,
     row: PostingRow,
+    /** The entry's date, which an account opened from here must be open by. */
+    date: String,
     vocabulary: LedgerVocabulary,
     /** The accounts to offer, in the order to offer them: see [LedgerVocabulary.accountsFor]. */
     accountOptions: List<String>,
@@ -1160,6 +1163,9 @@ private fun PostingEditor(
                 imeAction = ImeAction.Next,
                 onPicked = { row.amountFocus.requestFocus() },
                 placeholder = stringResource(R.string.hint_account),
+                trailingIcon = newAccountButton("the account for posting ${index + 1}", row.account, date) {
+                    row.account = it
+                },
             )
             if (removable) {
                 androidx.compose.foundation.layout.Spacer(Modifier.width(Measure.tight))
