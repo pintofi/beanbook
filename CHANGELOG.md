@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Files, the scanner, page review and crop, the introduction and setup open the way other pages do, and Back reverses it. ([#753])
 - Going back to another tab plays the tab change in reverse, and a brush of the screen edge no longer moves the page. ([#753])
+- The Back gesture follows your finger through the introduction and new features pages, and out of adding a ledger. ([#753])
 - A new ledger can no longer take over a deleted ledger's mirror folder when the phone's storage is full. ([#734])
 - Closing a file just as its save finishes no longer loses what you typed during the save. ([#736])
 - Share on Wi-Fi with “Can edit” no longer sometimes turns read only and signs everyone out as it starts. ([#740])

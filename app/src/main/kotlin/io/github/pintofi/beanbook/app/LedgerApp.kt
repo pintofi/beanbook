@@ -891,30 +891,14 @@ internal fun LedgerApp(
                                         Triple(to.first, false, to.second),
                                     )
                                 }
-                                // Beside its menu, More's sections move up and down, not along the bar.
-                                if (menuBeside) {
-                                    BackContent(
-                                        drag = backProgress,
-                                        back = behind?.let { Back(it) },
-                                        targetState = selected to rootSection,
-                                        label = stringResource(R.string.destination),
-                                        modifier = Modifier.weight(SECTION_PANE),
-                                        move = move,
-                                    ) { destination(it) }
-                                } else {
-                                    TabPages(
-                                        drag = backProgress,
-                                        back = behind?.let { Back(it) },
-                                        target = selected to rootSection,
-                                        forward = { from, to ->
-                                            move(from, to)
-                                                .takeIf { it.axis == io.github.pintofi.beanbook.app.ui.MotionAxis.PEER }
-                                                ?.let { it.direction > 0 }
-                                        },
-                                        modifier = Modifier.weight(SECTION_PANE),
-                                        content = destination,
-                                    )
-                                }
+                                TabPages(
+                                    drag = backProgress,
+                                    back = behind?.let { Back(it) },
+                                    target = selected to rootSection,
+                                    step = move,
+                                    modifier = Modifier.weight(SECTION_PANE),
+                                    content = destination,
+                                )
                             }
                             }
                         }

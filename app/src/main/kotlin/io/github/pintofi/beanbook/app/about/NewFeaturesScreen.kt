@@ -1,6 +1,6 @@
 package io.github.pintofi.beanbook.app.about
 
-import androidx.activity.compose.BackHandler
+import io.github.pintofi.beanbook.app.PagerBack
 import io.github.pintofi.beanbook.app.FullPage
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -187,7 +187,7 @@ internal fun NewFeaturesScreen(
     val progress = stringResource(R.string.tour_progress, page, count)
     FullPage(onClose) { close ->
         // Back steps through the pages first; from the cover it closes, as the page layer does.
-        BackHandler(enabled = page > 0) { go(page - 1) }
+        PagerBack(pager)
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
             Column(
                 Modifier

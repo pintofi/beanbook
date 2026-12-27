@@ -1,7 +1,6 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
-import io.github.pintofi.beanbook.app.LocalPeeked
-import androidx.activity.compose.BackHandler
+import io.github.pintofi.beanbook.app.PagerBack
 import io.github.pintofi.beanbook.app.diagnostics.orLog
 import android.content.Intent
 import android.net.Uri
@@ -96,7 +95,7 @@ internal fun IntroductionPages(
     val primaryLabel = if (page < pages.lastIndex) stringResource(R.string.tour_next) else lastLabel
     val progress = stringResource(R.string.tour_progress, page + 1, pages.size)
     // On a later page Back turns the pager. From the first, the page these sit on takes it.
-    BackHandler(enabled = page > 0 && !LocalPeeked.current) { onBack() }
+    PagerBack(pager)
     Scaffold(
         modifier = modifier,
         floatingActionButton = {

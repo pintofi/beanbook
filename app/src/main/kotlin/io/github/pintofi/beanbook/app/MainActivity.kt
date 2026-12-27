@@ -23,6 +23,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -568,8 +569,8 @@ class MainActivity : ComponentActivity() {
                     val scriptMessage by app.scriptRunner.message.collectAsStateWithLifecycle()
                     val savedScripts by app.scriptRunner.saved.collectAsStateWithLifecycle()
 
-                    if (activeId == null || addingLedger) {
-                        // No project yet, or one is being added: onboarding, not an empty ledger screen.
+                    val actions = setupActions(app)
+                    val setup: @Composable () -> Unit = {
                         // Outside the Scaffold, so it takes the insets itself. This is the
                         // first screen anybody sees and the one where the title once sat
                         // flush against the status bar.
@@ -577,148 +578,162 @@ class MainActivity : ComponentActivity() {
                             setup = app.newLedgerSetup,
                             modifier = Modifier.safeDrawingPadding(),
                             themeChoice = themeChoice,
-                            actions = setupActions(app),
+                            actions = actions,
                             busyMessage = projectMessage,
                             remoteNote = remoteNote(app, remoteStatus, remoteMessage),
                             trash = app.projectsState.trashUi(trashedProjects) { openProject(app, it) },
                         )
                         OnboardingHosts(app)
+                    }
+                    if (activeId == null) {
+                        // No project yet: onboarding, not an empty ledger screen.
+                        setup()
                         return@Surface
                     }
 
                     share.AskProject(projects, activeId) { if (it != activeId) openProject(app, it) }
 
-                    LedgerApp(
-                        openOn = requestedSurface,
-                        addRequest = addRequests,
-                        sharedEntry = share.entry?.let {
-                            sharedPrefill(
-                                it, remoteStatus is EngineStatus.Serving, shareRules, ledger, app.shareRulesState::add,
-                            )
-                        },
-                        onSharedApplied = share::applied,
-                        onEditEntry = { entry ->
-                            activeId?.let { beginEntryEdit(app, it, entry) }
-                        },
-                        onDeleteEntry = { entry ->
-                            activeId?.let { deleteEntry(app, it, entry) }
-                        },
-                        engineStatus = engineStatus,
-                        ledger = ledger,
-                        token = app.engine.sessionToken,
-                        debuggingAllowed = BuildConfig.DEBUG,
-                        onOpenExternally = ::askToOpenExternally,
-                        onSaveEntry = { draft ->
-                            // Connected to a remote server means the ledger is over there.
-                            // Writing to the local project instead would put the entry
-                            // somewhere the user is not looking and cannot see it.
-                            val remote = remoteStatus is EngineStatus.Serving
-                            val opened = reminderFor(draft, activeId, remote)
-                            if (remote) {
-                                app.remoteState.submit(draft)
-                                clearEntryDraft(app, activeId!!) // the server's pending store keeps it now
-                                opened?.let { reminderSaved(app, it) }
-                            } else {
-                                saveEntryDraft(app, activeId!!, ledger, draft) {
+                    SetupOverApp(
+                        activeId = activeId ?: return@Surface,
+                        adding = addingLedger,
+                        onLeave = { actions.onCancel?.invoke() },
+                        setup = setup,
+                    ) {
+                        LedgerApp(
+                            openOn = requestedSurface,
+                            addRequest = addRequests,
+                            sharedEntry = share.entry?.let {
+                                sharedPrefill(
+                                    it, remoteStatus is EngineStatus.Serving, shareRules, ledger,
+                                    app.shareRulesState::add,
+                                )
+                            },
+                            onSharedApplied = share::applied,
+                            onEditEntry = { entry ->
+                                activeId?.let { beginEntryEdit(app, it, entry) }
+                            },
+                            onDeleteEntry = { entry ->
+                                activeId?.let { deleteEntry(app, it, entry) }
+                            },
+                            engineStatus = engineStatus,
+                            ledger = ledger,
+                            token = app.engine.sessionToken,
+                            debuggingAllowed = BuildConfig.DEBUG,
+                            onOpenExternally = ::askToOpenExternally,
+                            onSaveEntry = { draft ->
+                                // Connected to a remote server means the ledger is over there.
+                                // Writing to the local project instead would put the entry
+                                // somewhere the user is not looking and cannot see it.
+                                val remote = remoteStatus is EngineStatus.Serving
+                                val opened = reminderFor(draft, activeId, remote)
+                                if (remote) {
+                                    app.remoteState.submit(draft)
+                                    clearEntryDraft(app, activeId!!) // the server's pending store keeps it now
                                     opened?.let { reminderSaved(app, it) }
+                                } else {
+                                    saveEntryDraft(app, activeId!!, ledger, draft) {
+                                        opened?.let { reminderSaved(app, it) }
+                                    }
                                 }
-                            }
-                        },
-                        // Built once and passed whole, and built *outside* this class: the
-                        // same callbacks are needed by the documents screen and by
-                        // transaction entry, and MainActivity is already the largest class
-                        // in the app.
-                        documentCapture = captureHandle(app, activeId, documentPages, scanning) {
-                            scanning = it
-                        },
-                        // The folder alone cannot say what a document is filed under, nor
-                        // tell one the ledger knows from a stray file; the directives alone
-                        // cannot say whether the file is still there. Reconciled here,
-                        // where both are in hand.
-                        documents = DocumentIndex.reconcile(
-                            root = activeId?.let { app.workspace.projectDir(it).absolutePath }
-                                .orEmpty(),
-                            onDisk = documents,
-                            directives = ledger?.documents.orEmpty(),
-                            attachments = documentAttachments(ledger),
-                        ),
-                        documentsUi = documentsUi(app, activeId, documentMessage),
-                        diagnostics = diagnosticsUi(),
-                        backup = backupUi(app, activeId, pendingRestore, passphraseNeeded, backupMessage),
-                        mirror = mirrorUi(app, activeId, mirrorConflicts, mirrorStatus, mirrorMessage),
-                        remote = remoteUi(app, remoteStatus, remoteCapabilities, remotePending != null, remoteMessage),
-                        themeChoice = themeChoice,
-                        dynamicColour = dynamicColour,
-                        // The widgets are drawn in these colours too, and nothing else
-                        // would tell them the setting had changed.
-                        onThemeChoice = {
-                            app.themeSettings.setChoice(it)
-                            io.github.pintofi.beanbook.app.widget.WidgetRefresh
-                                .refreshAll(this@MainActivity)
-                        },
-                        onDynamicColour = { on -> setDynamicColour(app, themeProjectId, on) },
-                        hideWidgetAmounts = hideWidgetAmounts,
-                        onHideWidgetAmounts = { hide ->
-                            io.github.pintofi.beanbook.app.widget.WidgetPreferences(this@MainActivity)
-                                .setHideAmounts(hide)
-                            hideWidgetAmounts = hide
-                            io.github.pintofi.beanbook.app.widget.WidgetRefresh.refreshAll(this@MainActivity)
-                        },
-                        plugins = pluginsUi(
-                            app, pluginRows, pluginSafeMode, pluginMessage, packages,
-                            scriptRunning, scriptOutcome, scriptMessage, savedScripts,
-                        ),
-                        recoveryNotice = recoveryMessage,
-                        onDismissRecovery = { recoveryMessage = null },
-                        templates = templates,
-                        onSaveTemplate = { app.templatesState.save(it) },
-                        onDeleteTemplate = { app.templatesState.delete(it) },
-                        onSaveDirective = { draft -> saveDirective(app, activeId!!, ledger, draft) },
-                        entryFiles = entryFilesSettings(app, activeId!!, ledger, shareRules, layouts),
-                        entryDraft = entryDraftHandle(app, activeId!!),
-                        saveTargets = if (remoteStatus is EngineStatus.Serving) {
-                            null
-                        } else {
-                            saveTargets(app, activeId!!, ledger)
-                        },
-                        onOpenAccount = if (remoteStatus is EngineStatus.Serving) null else { draft ->
-                            writeAccountDirective(app, activeId!!, ledger, draft)
-                        },
-                        entryAsWritten = if (remoteStatus is EngineStatus.Serving) null else { entry ->
-                            entryAsWritten(app, activeId!!, entry)
-                        },
-                        onEditAccountDetails = accountDetailsSaver(app, activeId, remoteStatus is EngineStatus.Serving),
-                        // In remote mode the outcome of a save comes from the server, so
-                        // that is what the Add screen has to report — otherwise a remote
-                        // save looks like nothing happened at all.
-                        entryCommits = entryCommits,
-                        editSession = entryEditSession(app, activeId),
-                        onRestartApp = { restartApp() },
-                        onEngineRetry = { app.engineManager.retry() },
-                        onDeleteEntries = { entries -> activeId?.let { deleteEntries(app, it, entries) } },
-                        // Only from a serving engine: a restart already under way would
-                        // otherwise be ended by the error page it causes.
-                        onEngineUnreachable = {
-                            if (app.engineManager.status.value is EngineStatus.Serving) {
-                                app.engineManager.restart()
-                            }
-                        },
-                        saveState = if (remoteStatus is EngineStatus.Serving) {
-                            remoteMessage
-                        } else {
-                            saveMessage
-                        },
-                        projects = projects,
-                        activeProjectId = activeId,
-                        projectsUi = projectsUi(app, projectMessage, trashedProjects),
-                        editor = editorUi(app, activeId!!, editorState, editorMessage, ledger, editorChecks),
-                        refreshing = ledgerLoading,
-                        onRefresh = {
-                            app.ledgerState.reload()
-                            // Documents too: Organize is refreshed by the same pull.
-                            activeId?.let { refreshDocuments(app, it) }
-                        },
-                    )
+                            },
+                            // Built once and passed whole, and built *outside* this class: the
+                            // same callbacks are needed by the documents screen and by
+                            // transaction entry, and MainActivity is already the largest class
+                            // in the app.
+                            documentCapture = captureHandle(app, activeId, documentPages, scanning) {
+                                scanning = it
+                            },
+                            // The folder alone cannot say what a document is filed under, nor
+                            // tell one the ledger knows from a stray file; the directives alone
+                            // cannot say whether the file is still there. Reconciled here,
+                            // where both are in hand.
+                            documents = DocumentIndex.reconcile(
+                                root = activeId?.let { app.workspace.projectDir(it).absolutePath }
+                                    .orEmpty(),
+                                onDisk = documents,
+                                directives = ledger?.documents.orEmpty(),
+                                attachments = documentAttachments(ledger),
+                            ),
+                            documentsUi = documentsUi(app, activeId, documentMessage),
+                            diagnostics = diagnosticsUi(),
+                            backup = backupUi(app, activeId, pendingRestore, passphraseNeeded, backupMessage),
+                            mirror = mirrorUi(app, activeId, mirrorConflicts, mirrorStatus, mirrorMessage),
+                            remote =
+                                remoteUi(app, remoteStatus, remoteCapabilities, remotePending != null, remoteMessage),
+                            themeChoice = themeChoice,
+                            dynamicColour = dynamicColour,
+                            // The widgets are drawn in these colours too, and nothing else
+                            // would tell them the setting had changed.
+                            onThemeChoice = {
+                                app.themeSettings.setChoice(it)
+                                io.github.pintofi.beanbook.app.widget.WidgetRefresh
+                                    .refreshAll(this@MainActivity)
+                            },
+                            onDynamicColour = { on -> setDynamicColour(app, themeProjectId, on) },
+                            hideWidgetAmounts = hideWidgetAmounts,
+                            onHideWidgetAmounts = { hide ->
+                                io.github.pintofi.beanbook.app.widget.WidgetPreferences(this@MainActivity)
+                                    .setHideAmounts(hide)
+                                hideWidgetAmounts = hide
+                                io.github.pintofi.beanbook.app.widget.WidgetRefresh.refreshAll(this@MainActivity)
+                            },
+                            plugins = pluginsUi(
+                                app, pluginRows, pluginSafeMode, pluginMessage, packages,
+                                scriptRunning, scriptOutcome, scriptMessage, savedScripts,
+                            ),
+                            recoveryNotice = recoveryMessage,
+                            onDismissRecovery = { recoveryMessage = null },
+                            templates = templates,
+                            onSaveTemplate = { app.templatesState.save(it) },
+                            onDeleteTemplate = { app.templatesState.delete(it) },
+                            onSaveDirective = { draft -> saveDirective(app, activeId!!, ledger, draft) },
+                            entryFiles = entryFilesSettings(app, activeId!!, ledger, shareRules, layouts),
+                            entryDraft = entryDraftHandle(app, activeId!!),
+                            saveTargets = if (remoteStatus is EngineStatus.Serving) {
+                                null
+                            } else {
+                                saveTargets(app, activeId!!, ledger)
+                            },
+                            onOpenAccount = if (remoteStatus is EngineStatus.Serving) null else { draft ->
+                                writeAccountDirective(app, activeId!!, ledger, draft)
+                            },
+                            entryAsWritten = if (remoteStatus is EngineStatus.Serving) null else { entry ->
+                                entryAsWritten(app, activeId!!, entry)
+                            },
+                            onEditAccountDetails =
+                                accountDetailsSaver(app, activeId, remoteStatus is EngineStatus.Serving),
+                            // In remote mode the outcome of a save comes from the server, so
+                            // that is what the Add screen has to report — otherwise a remote
+                            // save looks like nothing happened at all.
+                            entryCommits = entryCommits,
+                            editSession = entryEditSession(app, activeId),
+                            onRestartApp = { restartApp() },
+                            onEngineRetry = { app.engineManager.retry() },
+                            onDeleteEntries = { entries -> activeId?.let { deleteEntries(app, it, entries) } },
+                            // Only from a serving engine: a restart already under way would
+                            // otherwise be ended by the error page it causes.
+                            onEngineUnreachable = {
+                                if (app.engineManager.status.value is EngineStatus.Serving) {
+                                    app.engineManager.restart()
+                                }
+                            },
+                            saveState = if (remoteStatus is EngineStatus.Serving) {
+                                remoteMessage
+                            } else {
+                                saveMessage
+                            },
+                            projects = projects,
+                            activeProjectId = activeId,
+                            projectsUi = projectsUi(app, projectMessage, trashedProjects),
+                            editor = editorUi(app, activeId!!, editorState, editorMessage, ledger, editorChecks),
+                            refreshing = ledgerLoading,
+                            onRefresh = {
+                                app.ledgerState.reload()
+                                // Documents too: Organize is refreshed by the same pull.
+                                activeId?.let { refreshDocuments(app, it) }
+                            },
+                        )
+                    }
 
                     // Over the app rather than inside a screen: an entry can be opened for
                     // editing from the journal or from its detail view, and the dialog

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import io.github.pintofi.beanbook.app.opensPage
 import io.github.pintofi.beanbook.app.PageStack
 import io.github.pintofi.beanbook.app.LocalPeeked
+import io.github.pintofi.beanbook.app.LocalSetupOverApp
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.remember
 import androidx.compose.animation.core.animateFloatAsState
@@ -353,7 +354,7 @@ private fun WaysInPage(
     remoteNote: String? = null,
 ) {
     // With ledgers already this is the first page, so Back leaves setup; otherwise the page it sits on takes it.
-    BackHandler(enabled = actions.onCancel != null && !LocalPeeked.current) { onBack() }
+    BackHandler(enabled = actions.onCancel != null && !LocalPeeked.current && !LocalSetupOverApp.current) { onBack() }
     Column(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 16.dp),

@@ -146,7 +146,7 @@ internal fun <P : Any> PageStack(
                     if (motion && replaced) {
                         animate(0f, 1f, animationSpec = tween(TRAVEL_MS.toInt())) { _, _ -> }
                     } else if (motion) {
-                        layer.open.animateTo(target, tween((TRAVEL_MS * rest).toInt(), easing = Motion.standardEasing))
+                        layer.open.animateTo(target, tween((TRAVEL_MS * rest).toInt(), easing = Motion.mirrored))
                     } else {
                         layer.open.snapTo(target)
                     }

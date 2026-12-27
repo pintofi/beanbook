@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.ui.Move
 import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -29,7 +30,7 @@ class TabPagesTest {
             CompositionLocalProvider(LocalMotionEnabled provides true) {
                 MaterialTheme {
                     val drag = ledgerBack(enabled = page > 0, preview = true) { page = 0 }
-                    TabPages(drag, Back(0).takeIf { page > 0 }, page, { from, to -> to > from }) { Text("page $it") }
+                    TabPages(drag, Back(0).takeIf { page > 0 }, page, { from, to -> Move.peer(to > from) }) { Text("page $it") }
                 }
             }
         }
@@ -77,7 +78,7 @@ class TabPagesTest {
     }
 
     private companion object {
-        const val FIRST_PART = 60L
+        const val FIRST_PART = 110L
         const val HALF_TRAVEL = 0.03f
     }
 }
