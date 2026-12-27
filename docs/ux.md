@@ -162,7 +162,7 @@ account that already exists is what the field's suggestions are for.
 Rotation and window resizing never lose editor state (drafts persist).
 
 Every page (a More section, an entry, the entry form) opens over the whole window, navigation bar included,
-and grows from what was pressed. The Back gesture draws it back toward that place as far as the finger goes;
+and grows from what was pressed, which turns into the page. The Back gesture draws it back toward that place as far as the finger goes;
 Back and the arrow play the same move.
 The tabs slide sideways, and Back runs that slide in reverse. A swipe moves nothing for its first 32dp. In the introduction and new features pages it
 draws the pages back one at a time, and leaving setup for another ledger uncovers the app. From 840dp up, More's sections and the Journal's entry stay beside

@@ -174,7 +174,11 @@ private fun WideRail(
         colors = WideNavigationRailDefaults.colors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
         header = {
             LedgerAction(visible = showAdd) {
-                Box(Modifier.padding(start = 20.dp)) { AddEntryButton(onClick = onAdd, collapsed = !expanded) }
+                Box(Modifier.padding(start = 20.dp)) {
+                    Box(Modifier.opensPage(MaterialTheme.colorScheme.primaryContainer, 20.dp)) {
+                        AddEntryButton(onClick = onAdd, collapsed = !expanded)
+                    }
+                }
             }
         },
     ) {

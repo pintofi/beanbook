@@ -67,6 +67,9 @@ import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import io.github.pintofi.beanbook.core.engine.EngineStatus
 import kotlinx.coroutines.launch
+
+/** Any large radius: it is held to half the height, which rounds the ends right off. */
+private val PILL = 100.dp
 // The smaller pieces the shell is built from: the rail and top bar, the banners, and the
 // states a surface falls back to. Split out of MainActivity.kt; see LedgerApp.kt.
 /**
@@ -158,7 +161,7 @@ internal fun LedgerTopBar(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 modifier = if (switchable) {
                     Modifier
-                        .opensPage()
+                        .opensPage(MaterialTheme.colorScheme.surfaceContainerHighest, PILL)
                         .clip(androidx.compose.foundation.shape.CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         .clickable(role = Role.Button, onClick = onSwitchProject)
@@ -522,7 +525,7 @@ internal fun MoreMenu(
                                 icon = iconFor(entry),
                                 badgeShape = badge,
                                 modifier = Modifier
-                                    .opensPage()
+                                    .opensPage(io.github.pintofi.beanbook.app.ui.folioContainer(), 4.dp)
                                     .semantics { if (open != null) selected = entry == open },
                                 tone = if (entry == (open ?: MoreSection.PROJECTS)) {
                                     io.github.pintofi.beanbook.app.ui.FolioTone.ACCENT

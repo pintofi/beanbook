@@ -294,6 +294,25 @@ fun KeyFigure(
 /** How loudly a notice speaks. */
 enum class NoticeTone { QUIET, ATTENTION, PROBLEM, SUCCESS }
 
+/** What a [Notice] of this tone is painted, for a page that grows out of something inside one. */
+@Composable
+internal fun noticeContainer(tone: NoticeTone): androidx.compose.ui.graphics.Color {
+    val scheme = MaterialTheme.colorScheme
+    return when (tone) {
+        NoticeTone.QUIET -> scheme.surfaceContainerHigh
+        // A tint of the accent on the band, not the accent's container: a wallpaper
+        // palette on Android 16+ can hand back a light tertiary container in dark mode, and a
+        // pale slab of body text in a dark app read as a different app. A tint keeps the
+        // notice in the page's own lightness in every theme, with ink that always reads.
+        NoticeTone.ATTENTION -> scheme.tertiary.copy(alpha = ATTENTION_TINT)
+            .compositeOver(scheme.surfaceContainerLow)
+        NoticeTone.PROBLEM -> scheme.errorContainer
+        // A tint of the ledger's own "good" green over the band, like attention's tint of the accent.
+        NoticeTone.SUCCESS -> BeancountTheme.ledger.positive.copy(alpha = ATTENTION_TINT)
+            .compositeOver(scheme.surfaceContainerLow)
+    }
+}
+
 /**
  * The app interrupting the page.
  *
@@ -309,19 +328,7 @@ fun Notice(
     content: @Composable ColumnScopeAlias.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val container = when (tone) {
-        NoticeTone.QUIET -> scheme.surfaceContainerHigh
-        // A tint of the accent on the band, not the accent's container: a wallpaper
-        // palette on Android 16+ can hand back a light tertiary container in dark mode, and a
-        // pale slab of body text in a dark app read as a different app. A tint keeps the
-        // notice in the page's own lightness in every theme, with ink that always reads.
-        NoticeTone.ATTENTION -> scheme.tertiary.copy(alpha = ATTENTION_TINT)
-            .compositeOver(scheme.surfaceContainerLow)
-        NoticeTone.PROBLEM -> scheme.errorContainer
-        // A tint of the ledger's own "good" green over the band, like attention's tint of the accent.
-        NoticeTone.SUCCESS -> BeancountTheme.ledger.positive.copy(alpha = ATTENTION_TINT)
-            .compositeOver(scheme.surfaceContainerLow)
-    }
+    val container = noticeContainer(tone)
     val onContainer = when (tone) {
         NoticeTone.QUIET -> scheme.onSurface
         NoticeTone.ATTENTION -> scheme.onSurface

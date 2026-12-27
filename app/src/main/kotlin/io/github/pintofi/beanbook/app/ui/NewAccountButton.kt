@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -12,6 +13,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.opensPage
 
@@ -42,7 +44,9 @@ internal fun newAccountButton(
                 // What is typed says which of the five to start in.
                 open(AccountRequest(typed.substringBefore(':'), date, use))
             },
-            modifier = Modifier.opensPage().semantics { contentDescription = describe },
+            modifier = Modifier
+                .opensPage(TextFieldDefaults.tonalColors().unfocusedContainerColor, 24.dp)
+                .semantics { contentDescription = describe },
             shapes = IconButtonDefaults.shapes(),
         ) { Icon(Icons.Filled.Add, contentDescription = null) }
     }

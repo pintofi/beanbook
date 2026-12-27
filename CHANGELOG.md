@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A button or row turns into the page it opens, and Back turns the page into it again. ([#755])
 - Account fields in the entry form have a button that opens a new account and brings it back to the field. ([#751])
 
 ### Changed
@@ -769,3 +770,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#751]: https://github.com/pintofi/beanbook/issues/751
 [#753]: https://github.com/pintofi/beanbook/issues/753
 [#754]: https://github.com/pintofi/beanbook/issues/754
+[#755]: https://github.com/pintofi/beanbook/issues/755

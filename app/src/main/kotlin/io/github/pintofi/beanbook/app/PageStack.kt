@@ -1,6 +1,13 @@
 package io.github.pintofi.beanbook.app
 
 import androidx.compose.animation.core.animate
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.isSpecified
+import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.geometry.Offset
 import androidx.activity.compose.PredictiveBackHandler
@@ -46,6 +53,8 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
@@ -57,13 +66,27 @@ import io.github.pintofi.beanbook.app.ui.theme.Motion
  * it back to 0, so Back is the opening in reverse.
  */
 
-/** Where the last pressed control that opens a page is, so the page can grow out of it. */
+/** A pressed control: where it is, what it is made of, and its drawing, which becomes the page's picture. */
+internal class PageControl(
+    val bounds: Rect,
+    val ground: Color,
+    val corner: Float,
+    val drawing: GraphicsLayer?,
+    /** The window it was pressed in. Turned or resized since, the control is no longer where it was. */
+    private val window: IntSize,
+) {
+    /** Whether a page [this] size can still turn into it, and not only fade from its old place. */
+    fun fits(page: Size) = ground.isSpecified && window == IntSize(page.width.toInt(), page.height.toInt())
+}
+
+/** The last pressed control that opens a page, so the page can grow out of it. */
 internal class PageSource {
-    var bounds: Rect? = null
+    var control: PageControl? = null
     var at = 0L
 
     /** The press that opened a page just now, once; a page opened by anything else has none. */
-    fun take(): Rect? = bounds.takeIf { android.os.SystemClock.uptimeMillis() - at < FRESH_MS }.also { bounds = null }
+    fun take(): PageControl? =
+        control.takeIf { android.os.SystemClock.uptimeMillis() - at < FRESH_MS }.also { control = null }
 
     private companion object {
         const val FRESH_MS = 1500
@@ -72,26 +95,46 @@ internal class PageSource {
 
 internal val LocalPageSource = staticCompositionLocalOf { PageSource() }
 
-/** Marks a control that opens a page: the page grows out of it and Back returns into it. */
-internal fun Modifier.opensPage(): Modifier = composed {
+/**
+ * Marks a control that opens a page: the page grows out of it and Back returns into it. With the control's
+ * [ground] and [corner] the control turns into the page; without them the page only fades in from its place.
+ */
+internal fun Modifier.opensPage(ground: Color = Color.Unspecified, corner: Dp = 0.dp): Modifier = composed {
     val source = LocalPageSource.current
+    val motion = LocalMotionEnabled.current
     val here = remember { arrayOfNulls<LayoutCoordinates>(1) }
-    onGloballyPositioned { here[0] = it }.pointerInput(source) {
-        awaitPointerEventScope {
-            while (true) {
-                if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) {
-                    source.bounds = here[0]?.takeIf { it.isAttached }?.boundsInWindow()
+    val drawing = if (ground.isSpecified && motion) rememberGraphicsLayer() else null
+    var pressed by remember { mutableStateOf(false) }
+    val look by rememberUpdatedState(ground to corner)
+    onGloballyPositioned { here[0] = it }
+        .pointerInput(source, drawing) {
+            awaitPointerEventScope {
+                while (true) {
+                    if (awaitPointerEvent(PointerEventPass.Initial).type != PointerEventType.Press) continue
+                    val at = here[0]?.takeIf { it.isAttached }
+                    source.control = at?.let {
+                        // All of it, though part may be under a bar: the picture is of all of it.
+                        val root = it.findRootCoordinates()
+                        val bounds = root.localBoundingBoxOf(it, clipBounds = false).translate(root.positionInWindow())
+                        val round = look.second.toPx().coerceAtMost(bounds.height / 2)
+                        PageControl(bounds, look.first, round, drawing, root.size)
+                    }
                     source.at = android.os.SystemClock.uptimeMillis()
+                    pressed = true
                 }
             }
         }
-    }
+        .drawWithContent {
+            drawContent()
+            if (pressed && drawing != null) drawing.record { this@drawWithContent.drawContent() }
+        }
 }
 
 @Stable
-private class PageLayer<P>(var page: P, val from: Rect?, start: Float) {
+private class PageLayer<P>(var page: P, val control: PageControl?, val from: Rect?, start: Float) {
     val open = Animatable(start)
     var pulled by mutableStateOf(false)
+    var picture by mutableStateOf<ImageBitmap?>(null)
 }
 
 /**
@@ -123,7 +166,8 @@ internal fun <P : Any> PageStack(
         if (known == null) {
             val start = if (drawn) 0f else 1f
             val at = if (index == pages.lastIndex) layers.size else index.coerceAtMost(layers.size)
-            layers.add(at, PageLayer(wanted, source.take()?.translate(-origin), start))
+            val control = source.take()
+            layers.add(at, PageLayer(wanted, control, control?.bounds?.translate(-origin), start))
         }
     }
     LaunchedEffect(arrangement) { drawn = true }
@@ -155,6 +199,12 @@ internal fun <P : Any> PageStack(
                         dropped++
                     }
                 }
+                LaunchedEffect(layer) {
+                    val drawing = layer.control?.drawing ?: return@LaunchedEffect
+                    // The press has to have been drawn. A control already gone has let its drawing go.
+                    withFrameNanos {}
+                    if (!drawing.isReleased && drawing.size != IntSize.Zero) layer.picture = drawing.toImageBitmap()
+                }
                 // Before the page's content, so that whatever inside the page handles Back is asked first.
                 PageBack(layer, enabled = layer.page == top, preview = preview, onBack = onBack)
                 Covered(layer.page != top, { layers.drop(index + 1).any { it.open.value >= 1f } }) {
@@ -162,6 +212,7 @@ internal fun <P : Any> PageStack(
                         Modifier
                             .fillMaxSize()
                             .growsFrom(layer)
+                            .controlUnder(layer)
                             .background(MaterialTheme.colorScheme.background)
                             // Touches stop here rather than reaching what is underneath.
                             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
@@ -231,10 +282,14 @@ private fun Modifier.growsFrom(layer: PageLayer<*>): Modifier {
         scaleY = scale
         translationX = now.left
         translationY = now.top
-        alpha = (open / FADED_BY).coerceIn(0f, 1f)
+        // A control's own shape stands there from nearly the start; without one the page fades in whole.
+        val control = layer.control?.takeIf { it.fits(size) }
+        alpha = (open / if (control != null) SHOWN_BY else FADED_BY).coerceIn(0f, 1f)
         clip = true
         val tall = now.height / scale
-        val corner = CORNER.dp.toPx() * (1f - open * open) / scale
+        val round = CORNER.dp.toPx() * (1f - open * open)
+        val own = control?.corner ?: round
+        val corner = androidx.compose.ui.util.lerp(own, round, (open / ROUNDED_BY).coerceIn(0f, 1f)) / scale
         shape = object : Shape {
             override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) =
                 Outline.Rounded(RoundRect(0f, 0f, size.width, tall, CornerRadius(corner)))
@@ -242,10 +297,33 @@ private fun Modifier.growsFrom(layer: PageLayer<*>): Modifier {
     }
 }
 
+/** Under a page turning out of a control: the control's colour and, early on, its picture. Then the page. */
+private fun Modifier.controlUnder(layer: PageLayer<*>): Modifier {
+    val control = layer.control?.takeIf { it.ground.isSpecified } ?: return this
+    return drawBehind {
+        val open = layer.open.value
+        if (open >= 1f || !control.fits(size)) return@drawBehind
+        drawRect(control.ground)
+        val picture = layer.picture ?: return@drawBehind
+        val alpha = 1f - (open / PICTURE_GONE_BY).coerceIn(0f, 1f)
+        if (alpha <= 0f) return@drawBehind
+        // Across the page's full width, which the page's own scale brings back to the control's size.
+        val height = picture.height * size.width / picture.width
+        drawImage(picture, dstSize = IntSize(size.width.toInt(), height.toInt()), alpha = alpha)
+    }.graphicsLayer {
+        val from = if (control.fits(size)) PAGE_FROM else 0f
+        alpha = ((layer.open.value - from) / (FADED_BY - from)).coerceIn(0f, 1f)
+    }
+}
+
 internal const val TRAVEL_MS = 300f
 private const val SHADE = 0.32f
 private const val CORNER = 28
 private const val FADED_BY = 0.5f
+private const val SHOWN_BY = 0.03f
+private const val PICTURE_GONE_BY = 0.25f
+private const val PAGE_FROM = 0.2f
+private const val ROUNDED_BY = 0.3f
 private const val SIDE = 0.06f
 private const val DROP = 0.14f
 

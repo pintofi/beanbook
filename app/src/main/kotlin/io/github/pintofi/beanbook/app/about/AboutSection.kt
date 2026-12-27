@@ -143,6 +143,7 @@ internal fun AboutSection(
                     )
                 }
 
+                val ground = io.github.pintofi.beanbook.app.ui.folioContainer()
                 if (whatsNew) {
                     WhatsNewSheet(releases = remember { loadWhatsNew(context) }, onDismiss = { whatsNew = false })
                 }
@@ -159,6 +160,7 @@ internal fun AboutSection(
                     if (page != null) {
                         item {
                             io.github.pintofi.beanbook.app.ui.FolioRow(
+                                modifier = Modifier.opensPage(ground, 4.dp),
                                 title = stringResource(R.string.new_features_title,
                                     page.first.substringBeforeLast('.')),
                                 detail = stringResource(R.string.new_features_row_detail),
@@ -170,6 +172,7 @@ internal fun AboutSection(
                     }
                     item {
                         io.github.pintofi.beanbook.app.ui.FolioRow(
+                            modifier = Modifier.opensPage(ground, 4.dp),
                             title = stringResource(R.string.beancount_and_fava),
                             detail = "What they are and how Beanbook uses them",
                             icon = Icons.Filled.Info,
@@ -227,7 +230,7 @@ internal fun AboutSection(
                         detail = "PintoFi",
                     ) }
                     item {
-                        androidx.compose.foundation.layout.Box(Modifier.opensPage()) {
+                        androidx.compose.foundation.layout.Box(Modifier.opensPage(ground, 4.dp)) {
                             io.github.pintofi.beanbook.app.ui.FolioRow(
                                 title = stringResource(R.string.licence),
                                 detail = "GPL-2.0-only",
