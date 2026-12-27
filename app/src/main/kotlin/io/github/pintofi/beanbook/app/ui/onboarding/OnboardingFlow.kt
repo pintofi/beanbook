@@ -327,12 +327,6 @@ private fun WelcomePage(
                     "I already keep a Beancount ledger",
                     onAlreadyKeepOne,
                 )
-                WelcomeRow(
-                    "I run Fava on a server",
-                    "Connect to it on the next page.",
-                    "I run Fava on a server",
-                    onAlreadyKeepOne,
-                )
             }
             androidx.compose.foundation.layout.Spacer(Modifier.padding(bottom = 56.dp))
         }

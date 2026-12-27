@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The first page no longer offers “I run Fava on a server” as a separate choice; it led to the same page. ([#759])
 - On right-to-left devices the help, list and new note icons are mirrored. ([#732])
 
 ### Fixed
@@ -776,3 +777,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#755]: https://github.com/pintofi/beanbook/issues/755
 [#756]: https://github.com/pintofi/beanbook/issues/756
 [#757]: https://github.com/pintofi/beanbook/issues/757
+[#759]: https://github.com/pintofi/beanbook/issues/759
