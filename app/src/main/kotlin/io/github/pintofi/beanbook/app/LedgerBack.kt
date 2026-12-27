@@ -43,13 +43,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import io.github.pintofi.beanbook.app.ui.LedgerContent
 import io.github.pintofi.beanbook.app.ui.Move
 import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import io.github.pintofi.beanbook.app.ui.theme.MotionRole
 import io.github.pintofi.beanbook.app.ui.transformFor
 import kotlin.coroutines.cancellation.CancellationException
-import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
@@ -147,30 +147,38 @@ internal fun BackEventCompat.drawnAcross(width: Int, slop: Float): Float {
 }
 
 /**
- * How far to draw the page at each move of a gesture. It goes with the finger for a short pull; past
- * [BACK_TRIGGER] it plays out by itself, so a release is never followed by a rush. Short of that again,
- * it comes back. The flow ends only once the page has finished moving.
+ * How far to draw the page at each move of a gesture. Up to [BACK_TRIGGER] it only stirs, to say what is
+ * coming; past it the page leaves by itself, and short of it again it comes home, the finger still down.
+ * The flow ends only once the page has finished moving.
  */
 internal fun Flow<BackEventCompat>.drawnBack(width: Int, slop: Float): Flow<Float> = channelFlow {
-    val drawn = Animatable(0f)
-    var run: Job? = null
+    // 0 with the finger, 1 gone. It runs apart from the finger's moves, which would otherwise keep restarting it.
+    val gone = Animatable(0f)
+    var stir = 0f
     var aim = 0f
+    var run: Job? = null
+    fun drawn() = lerp(stir, 1f, gone.value)
     collect { event ->
         val across = event.drawnAcross(width, slop)
-        val target = if (across >= BACK_TRIGGER) 1f else across
-        if (target == 1f && aim == 1f) return@collect
-        aim = target
-        run?.cancel()
-        if (target < 1f && abs(drawn.value - target) <= BACK_TRIGGER) {
-            drawn.snapTo(target)
-            send(target)
-        } else {
+        stir = backStir(across)
+        val target = if (across >= BACK_TRIGGER) 1f else 0f
+        if (target != aim) {
+            aim = target
+            run?.cancel()
             run = launch {
-                drawn.animateTo(target, tween(PLAY_MS, easing = LinearOutSlowInEasing)) { trySend(value) }
+                gone.animateTo(target, tween(PLAY_MS, easing = LinearOutSlowInEasing)) { trySend(drawn()) }
             }
+        } else if (run?.isActive != true) {
+            send(drawn())
         }
     }
 }.conflate()
+
+/** The little a page moves before the trigger: most of it at once, then hardly any more. */
+internal fun backStir(across: Float): Float {
+    val part = (across / BACK_TRIGGER).coerceAtMost(1f)
+    return BACK_STIR * part * (2f - part)
+}
 
 /** The page drawing back, aside and rounding its corners under a Back gesture, over a shade on whatever is beneath. */
 @Composable
@@ -321,7 +329,8 @@ internal fun <T> BackContent(
 internal const val BACK_SLOP_DP = 32
 
 /** How far across, past the slop, the finger goes before the page leaves on its own. */
-internal const val BACK_TRIGGER = 0.1f
+internal const val BACK_TRIGGER = 0.05f
+internal const val BACK_STIR = 0.02f
 private const val PLAY_MS = 250
 private const val BACK_SHRINK = 0.08f
 private const val BACK_CORNER_DP = 28

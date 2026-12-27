@@ -44,8 +44,8 @@ class PagerBackTest {
 
     @Test fun theGestureDrawsThePagesBackAndCancellingPutsThemBack() {
         show()
-        swipe(0.05f)
-        assertEquals(1.95f, position, 0.01f)
+        swipe(0.02f)
+        assertEquals(2f - backStir(0.02f), position, 0.005f)
         // Past the trigger the page turns the rest of the way by itself.
         swipe(0.75f)
         assertEquals(1f, position, 0.01f)

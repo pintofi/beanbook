@@ -68,8 +68,8 @@ class TabPagesTest {
         }
         compose.waitForIdle()
         val width = compose.onRoot().getBoundsInRoot().right
-        // A short pull: the tab is that part of its travel, six hundredths of the width, off its place.
-        assertEquals((width * SHORT_TRAVEL).value, left("page 1").value, 1f)
+        // A short pull: the tab only stirs, that part of its travel of six hundredths of the width.
+        assertEquals((width * (backStir(SHORT) * 0.06f)).value, left("page 1").value, 1f)
 
         compose.runOnUiThread { dispatcher.dispatchOnBackCancelled() }
         compose.waitForIdle()
@@ -79,7 +79,6 @@ class TabPagesTest {
 
     private companion object {
         const val FIRST_PART = 110L
-        const val SHORT = 0.05f
-        const val SHORT_TRAVEL = SHORT * 0.06f
+        const val SHORT = 0.02f
     }
 }

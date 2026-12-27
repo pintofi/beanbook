@@ -24,15 +24,20 @@ class PageSidewaysTest {
 
     private var pages by mutableStateOf(emptyList<String>())
 
+    private var started = false
+
     private fun swipe(part: Float) {
         compose.runOnUiThread {
             compose.activity.onBackPressedDispatcher.apply {
-                dispatchOnBackStarted(BackEventCompat(0f, 0f, 0f, BackEventCompat.EDGE_LEFT))
+                if (!started) dispatchOnBackStarted(BackEventCompat(0f, 0f, 0f, BackEventCompat.EDGE_LEFT))
+                started = true
                 dispatchOnBackProgressed(BackEventCompat(0f, 0f, part, BackEventCompat.EDGE_LEFT))
             }
         }
-        compose.waitForIdle()
+        if (compose.mainClock.autoAdvance) compose.waitForIdle()
     }
+
+    private fun left() = compose.onNodeWithTag("page").fetchSemanticsNode().boundsInRoot.left
 
     @Test fun aSidewaysPageFollowsTheFingerAlongAndNotDown() {
         compose.setContent {
@@ -57,10 +62,20 @@ class PageSidewaysTest {
         swipe(PAST_THE_TRIGGER)
         // Gone off the side by itself, though the finger is still down and part of the way across.
         assertEquals(rest.right, compose.onNodeWithTag("page").fetchSemanticsNode().boundsInRoot.left, 1f)
+
+        // Pulled back, with the finger never still: the page comes home while it is still down.
+        compose.mainClock.autoAdvance = false
+        repeat(MOVES) {
+            swipe(SHORT + it * JITTER)
+            compose.mainClock.advanceTimeByFrame()
+        }
+        assertTrue("the page did not come back before the release", left() < rest.right / 10)
     }
 
     private companion object {
-        const val SHORT = 0.05f
+        const val SHORT = 0.02f
+        const val MOVES = 30
+        const val JITTER = 0.0001f
         const val PAST_THE_TRIGGER = 0.3f
     }
 }
