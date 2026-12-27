@@ -49,6 +49,12 @@ import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import io.github.pintofi.beanbook.app.ui.theme.MotionRole
 import io.github.pintofi.beanbook.app.ui.transformFor
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.abs
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 /*
@@ -103,13 +109,14 @@ internal fun ledgerBack(
     val slop = with(LocalDensity.current) { BACK_SLOP_DP.dp.toPx() }
     PredictiveBackHandler(enabled && !LocalPeeked.current) { events ->
         try {
-            events.collect {
-                if (shows) {
-                    drag.toward = if (it.swipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f
-                    drag.held = true
-                    drag.drawn.snapTo(it.drawnAcross(width, slop))
+            events.onEach { drag.toward = if (it.swipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f }
+                .drawnBack(width, slop)
+                .collect {
+                    if (shows) {
+                        drag.held = true
+                        drag.drawn.snapTo(it)
+                    }
                 }
-            }
             // A drawn page finishes leaving before it is swapped, the sooner the further it already is.
             if (drag.held) {
                 val left = ((1f - drag()) * LEAVE_MS).toInt()
@@ -138,6 +145,32 @@ internal fun BackEventCompat.drawnAcross(width: Int, slop: Float): Float {
     val across = if (width > slop && touchX > 0f) (from - slop) / (width - slop) else progress
     return if (across.isFinite()) across.coerceIn(0f, 1f) else 0f
 }
+
+/**
+ * How far to draw the page at each move of a gesture. It goes with the finger for a short pull; past
+ * [BACK_TRIGGER] it plays out by itself, so a release is never followed by a rush. Short of that again,
+ * it comes back. The flow ends only once the page has finished moving.
+ */
+internal fun Flow<BackEventCompat>.drawnBack(width: Int, slop: Float): Flow<Float> = channelFlow {
+    val drawn = Animatable(0f)
+    var run: Job? = null
+    var aim = 0f
+    collect { event ->
+        val across = event.drawnAcross(width, slop)
+        val target = if (across >= BACK_TRIGGER) 1f else across
+        if (target == 1f && aim == 1f) return@collect
+        aim = target
+        run?.cancel()
+        if (target < 1f && abs(drawn.value - target) <= BACK_TRIGGER) {
+            drawn.snapTo(target)
+            send(target)
+        } else {
+            run = launch {
+                drawn.animateTo(target, tween(PLAY_MS, easing = LinearOutSlowInEasing)) { trySend(value) }
+            }
+        }
+    }
+}.conflate()
 
 /** The page drawing back, aside and rounding its corners under a Back gesture, over a shade on whatever is beneath. */
 @Composable
@@ -286,6 +319,10 @@ internal fun <T> BackContent(
 }
 
 internal const val BACK_SLOP_DP = 32
+
+/** How far across, past the slop, the finger goes before the page leaves on its own. */
+internal const val BACK_TRIGGER = 0.1f
+private const val PLAY_MS = 250
 private const val BACK_SHRINK = 0.08f
 private const val BACK_CORNER_DP = 28
 

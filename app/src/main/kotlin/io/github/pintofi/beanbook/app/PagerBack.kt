@@ -28,8 +28,8 @@ internal fun PagerBack(pager: PagerState) {
     PredictiveBackHandler((drawing || pager.targetPage > 0) && !LocalPeeked.current) { events ->
         val from = pager.targetPage
         try {
-            events.collect {
-                val at = from - it.drawnAcross(width, slop)
+            events.drawnBack(width, slop).collect {
+                val at = from - it
                 if (motion && (drawing || at < from)) {
                     drawing = true
                     val nearest = at.roundToInt()

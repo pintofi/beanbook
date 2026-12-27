@@ -24,6 +24,16 @@ class PageSidewaysTest {
 
     private var pages by mutableStateOf(emptyList<String>())
 
+    private fun swipe(part: Float) {
+        compose.runOnUiThread {
+            compose.activity.onBackPressedDispatcher.apply {
+                dispatchOnBackStarted(BackEventCompat(0f, 0f, 0f, BackEventCompat.EDGE_LEFT))
+                dispatchOnBackProgressed(BackEventCompat(0f, 0f, part, BackEventCompat.EDGE_LEFT))
+            }
+        }
+        compose.waitForIdle()
+    }
+
     @Test fun aSidewaysPageFollowsTheFingerAlongAndNotDown() {
         compose.setContent {
             CompositionLocalProvider(LocalMotionEnabled provides true) {
@@ -38,16 +48,19 @@ class PageSidewaysTest {
         compose.waitForIdle()
         val rest = compose.onNodeWithTag("page").fetchSemanticsNode().boundsInRoot
 
-        compose.runOnUiThread {
-            compose.activity.onBackPressedDispatcher.apply {
-                dispatchOnBackStarted(BackEventCompat(0f, 0f, 0f, BackEventCompat.EDGE_LEFT))
-                dispatchOnBackProgressed(BackEventCompat(0f, 0f, 0.6f, BackEventCompat.EDGE_LEFT))
-            }
-        }
-        compose.waitForIdle()
+        swipe(SHORT)
         val drawn = compose.onNodeWithTag("page").fetchSemanticsNode().boundsInRoot
 
         assertTrue("the page did not move along", drawn.left > rest.left)
         assertEquals(rest.top, drawn.top, 1f)
+
+        swipe(PAST_THE_TRIGGER)
+        // Gone off the side by itself, though the finger is still down and part of the way across.
+        assertEquals(rest.right, compose.onNodeWithTag("page").fetchSemanticsNode().boundsInRoot.left, 1f)
+    }
+
+    private companion object {
+        const val SHORT = 0.05f
+        const val PAST_THE_TRIGGER = 0.3f
     }
 }

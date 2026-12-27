@@ -44,8 +44,11 @@ class PagerBackTest {
 
     @Test fun theGestureDrawsThePagesBackAndCancellingPutsThemBack() {
         show()
+        swipe(0.05f)
+        assertEquals(1.95f, position, 0.01f)
+        // Past the trigger the page turns the rest of the way by itself.
         swipe(0.75f)
-        assertEquals(1.25f, position, 0.01f)
+        assertEquals(1f, position, 0.01f)
 
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.dispatchOnBackCancelled() }
         compose.waitForIdle()

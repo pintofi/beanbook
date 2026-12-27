@@ -82,9 +82,13 @@ class PageMorphTest {
         show()
         assertEquals(1f, corner().green, 0.05f)
 
+        // The pull is past the trigger, so the page plays out by itself: looked at part way through.
+        compose.mainClock.autoAdvance = false
         swipe(0.8f)
+        compose.mainClock.advanceTimeBy(PART_WAY_MS)
         assertTrue("the control's colour did not come through", corner().green < 0.6f)
 
+        compose.mainClock.autoAdvance = true
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.dispatchOnBackCancelled() }
         compose.waitForIdle()
         assertEquals(1f, corner().green, 0.05f)
@@ -100,5 +104,9 @@ class PageMorphTest {
 
         assertEquals(1, closed)
         compose.onNodeWithTag("control").assertDoesNotExist()
+    }
+
+    private companion object {
+        const val PART_WAY_MS = 150L
     }
 }

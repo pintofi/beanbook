@@ -64,7 +64,8 @@ class LedgerBackTest {
     @Test fun aCancelledGestureGoesNowhere() {
         show(preview = true)
         swipeHalfway()
-        assertEquals(0.5f, progress(), 0.01f)
+        // Past the trigger, so the page has played out by itself with the finger still down.
+        assertEquals(1f, progress(), 0.01f)
 
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.dispatchOnBackCancelled() }
         compose.waitForIdle()
