@@ -105,6 +105,14 @@ class ProjectRegistry(
         activeFile.takeIf { it.isFile }?.readText()?.trim()
             ?.takeIf { it.isNotEmpty() && runCatching { workspace.exists(it) }.getOrDefault(false) }
 
+    /**
+     * Opens the most recently changed ledger when there are ledgers but none is recorded as open, which is
+     * what closing the app on setup's last page leaves. Without it the welcome shows and lists none of them.
+     */
+    fun openNewestIfNoneOpen() {
+        if (activeProjectId() == null) summaries().firstOrNull()?.let { setActive(it.id) }
+    }
+
     fun setActive(projectId: String) {
         require(workspace.exists(projectId)) { "no such project: $projectId" }
         stateDir.mkdirs()
