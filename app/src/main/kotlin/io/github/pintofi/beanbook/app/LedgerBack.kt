@@ -39,6 +39,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
@@ -99,13 +100,14 @@ internal fun ledgerBack(
     val commit by rememberUpdatedState(onBack)
     val scope = rememberCoroutineScope()
     val width = LocalWindowInfo.current.containerSize.width
+    val slop = with(LocalDensity.current) { BACK_SLOP_DP.dp.toPx() }
     PredictiveBackHandler(enabled && !LocalPeeked.current) { events ->
         try {
             events.collect {
                 if (shows) {
                     drag.toward = if (it.swipeEdge == BackEventCompat.EDGE_RIGHT) -1f else 1f
                     drag.held = true
-                    drag.drawn.snapTo(it.drawnAcross(width))
+                    drag.drawn.snapTo(it.drawnAcross(width, slop))
                 }
             }
             // A drawn page finishes leaving before it is swapped, the sooner the further it already is.
@@ -127,13 +129,14 @@ internal fun ledgerBack(
 }
 
 /**
- * How far across the window the finger is from the edge it started at, so the page edge stays under it. The
- * system's own progress grows far slower than the finger moves, and stands in where no position is given.
+ * How far across the window the finger is from the edge it started at, so the page edge stays near it. The
+ * first [slop] pixels move nothing, so that brushing the edge does not shift the page. The system's own
+ * progress grows far slower than the finger moves, and stands in where no position is given.
  */
-private fun BackEventCompat.drawnAcross(width: Int): Float {
-    if (width <= 0 || touchX <= 0f) return progress
+internal fun BackEventCompat.drawnAcross(width: Int, slop: Float): Float {
     val from = if (swipeEdge == BackEventCompat.EDGE_RIGHT) width - touchX else touchX
-    return (from / width).coerceIn(0f, 1f)
+    val across = if (width > slop && touchX > 0f) (from - slop) / (width - slop) else progress
+    return if (across.isFinite()) across.coerceIn(0f, 1f) else 0f
 }
 
 /** The page drawing back, aside and rounding its corners under a Back gesture, over a shade on whatever is beneath. */
@@ -202,8 +205,6 @@ internal fun <T> BackContent(
     modifier: Modifier = Modifier,
     label: String = "surface",
     contentKey: (T) -> Any? = { it },
-    /** Draw [move] itself back by hand, rather than drawing the page aside. */
-    asTravelled: Boolean = false,
     content: @Composable AnimatedVisibilityScope.(T) -> Unit,
 ) {
     if (!LocalMotionEnabled.current) {
@@ -223,8 +224,7 @@ internal fun <T> BackContent(
                 under -= 1f
                 // Only while the finger is down: the reset after release would pull the page back to the
                 // start, and it would leave a second time.
-                val part = if (asTravelled) 1f else DRAG_PART
-                snapshotFlow { drag() }.collect { if (drag.held) seek.seekTo(it * part, toward) }
+                snapshotFlow { drag() }.collect { if (drag.held) seek.seekTo(it * DRAG_PART, toward) }
             }
             seek.currentState != targetState -> {
                 if (seek.targetState != targetState) byHand = false
@@ -246,7 +246,7 @@ internal fun <T> BackContent(
         modifier = modifier,
         contentKey = contentKey,
         transitionSpec = {
-            if (!byHand || asTravelled) {
+            if (!byHand) {
                 transformFor(move(initialState, targetState), true)
             } else {
                 (
@@ -274,7 +274,7 @@ internal fun <T> BackContent(
             } else {
                 Modifier.graphicsLayer {
                     // The page being left rounds its corners as it draws back, as [backPreview] does.
-                    if (byHand && !asTravelled && shown == seek.currentState) {
+                    if (byHand && shown == seek.currentState) {
                         shape = RoundedCornerShape(BACK_CORNER_DP.dp * (seek.fraction / DRAG_PART).coerceAtMost(1f))
                         clip = shown != seek.targetState
                     }
@@ -285,6 +285,7 @@ internal fun <T> BackContent(
     }
 }
 
+internal const val BACK_SLOP_DP = 32
 private const val BACK_SHRINK = 0.08f
 private const val BACK_CORNER_DP = 28
 

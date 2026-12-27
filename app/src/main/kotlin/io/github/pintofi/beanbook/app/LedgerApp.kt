@@ -857,21 +857,8 @@ internal fun LedgerApp(
                             }
                             // Without an outgoing copy when the panes come or go, for the same reason as the pages.
                             androidx.compose.runtime.key(arrangement) {
-                                BackContent(
-                                    drag = backProgress,
-                                    back = behind?.let { Back(it) },
-                                    // With one pane only the tab changes here, so the gesture draws that change itself.
-                                    asTravelled = !panes,
-                                    targetState = selected to rootSection,
-                                    label = stringResource(R.string.destination),
-                                    modifier = Modifier.weight(SECTION_PANE),
-                                    move = { from, to ->
-                                        surfaceMove(
-                                            Triple(from.first, false, from.second),
-                                            Triple(to.first, false, to.second),
-                                        )
-                                    },
-                                ) { (shownSurface, shownSection) ->
+                                val destination: @Composable (Pair<Surface, MoreSection?>) -> Unit =
+                                    { (shownSurface, shownSection) ->
                                 // Painted on the app's own paper. Without a background the page being left shows
                                 // through the page arriving for the length of the transition, which on a screen
                                 // of figures reads as two ledgers at once.
@@ -897,7 +884,37 @@ internal fun LedgerApp(
                                 }
                             }
                             }
-                            }
+                                }
+                                val move = { from: Pair<Surface, MoreSection?>, to: Pair<Surface, MoreSection?> ->
+                                    surfaceMove(
+                                        Triple(from.first, false, from.second),
+                                        Triple(to.first, false, to.second),
+                                    )
+                                }
+                                // Beside its menu, More's sections move up and down, not along the bar.
+                                if (menuBeside) {
+                                    BackContent(
+                                        drag = backProgress,
+                                        back = behind?.let { Back(it) },
+                                        targetState = selected to rootSection,
+                                        label = stringResource(R.string.destination),
+                                        modifier = Modifier.weight(SECTION_PANE),
+                                        move = move,
+                                    ) { destination(it) }
+                                } else {
+                                    TabPages(
+                                        drag = backProgress,
+                                        back = behind?.let { Back(it) },
+                                        target = selected to rootSection,
+                                        forward = { from, to ->
+                                            move(from, to)
+                                                .takeIf { it.axis == io.github.pintofi.beanbook.app.ui.MotionAxis.PEER }
+                                                ?.let { it.direction > 0 }
+                                        },
+                                        modifier = Modifier.weight(SECTION_PANE),
+                                        content = destination,
+                                    )
+                                }
                             }
                             }
                         }

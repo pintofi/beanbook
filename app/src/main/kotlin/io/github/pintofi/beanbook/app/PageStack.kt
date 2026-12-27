@@ -3,7 +3,6 @@ package io.github.pintofi.beanbook.app
 import androidx.compose.animation.core.animate
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.geometry.Offset
-import androidx.activity.BackEventCompat
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -42,6 +41,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -179,14 +179,17 @@ private fun <P : Any> PageBack(layer: PageLayer<P>, enabled: Boolean, preview: (
     val shows by rememberUpdatedState(motion && preview(layer.page))
     val width = LocalWindowInfo.current.containerSize.width
     val focus = LocalFocusManager.current
+    val slop = with(LocalDensity.current) { BACK_SLOP_DP.dp.toPx() }
     PredictiveBackHandler(enabled && !LocalPeeked.current) { events ->
         try {
             events.collect {
-                if (shows) {
+                val across = it.drawnAcross(width, slop)
+                // Nothing happens until the finger has left the edge behind.
+                if (shows && (layer.pulled || across > 0f)) {
                     // A field's suggestions are a window of their own and would not move with the page.
                     if (!layer.pulled) focus.clearFocus(force = true)
                     layer.pulled = true
-                    layer.open.snapTo(1f - it.across(width))
+                    layer.open.snapTo(1f - across)
                 }
             }
             back(layer.page)
@@ -194,13 +197,6 @@ private fun <P : Any> PageBack(layer: PageLayer<P>, enabled: Boolean, preview: (
             layer.pulled = false
         }
     }
-}
-
-/** How far across the window the finger is from the edge it started at, so the page edge stays under it. */
-private fun BackEventCompat.across(width: Int): Float {
-    val from = if (swipeEdge == BackEventCompat.EDGE_RIGHT) width - touchX else touchX
-    val across = if (width > 0 && touchX > 0f) from / width else progress
-    return if (across.isFinite()) across.coerceIn(0f, 1f) else 0f
 }
 
 /** Under another page: it neither acts nor is read out, and once [hidden] is not drawn. */
@@ -249,7 +245,7 @@ private fun Modifier.growsFrom(layer: PageLayer<*>): Modifier {
 internal const val TRAVEL_MS = 300f
 private const val SHADE = 0.32f
 private const val CORNER = 28
-private const val FADED_BY = 0.3f
+private const val FADED_BY = 0.5f
 private const val SIDE = 0.06f
 private const val DROP = 0.14f
 
