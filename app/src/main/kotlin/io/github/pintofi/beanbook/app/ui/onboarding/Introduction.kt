@@ -1,7 +1,7 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import io.github.pintofi.beanbook.app.PagerBack
 import io.github.pintofi.beanbook.app.diagnostics.orLog
-import io.github.pintofi.beanbook.app.ledgerBack
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Canvas
@@ -94,8 +94,8 @@ internal fun IntroductionPages(
     val onPrimary: () -> Unit = { if (page < pages.lastIndex) go(page + 1) else onDone() }
     val primaryLabel = if (page < pages.lastIndex) stringResource(R.string.tour_next) else lastLabel
     val progress = stringResource(R.string.tour_progress, page + 1, pages.size)
-    // On a later page Back turns the pager, so there is nothing to draw beneath.
-    ledgerBack(enabled = true, preview = page == 0, onBack = onBack)
+    // On a later page Back turns the pager. From the first, the page these sit on takes it.
+    PagerBack(pager)
     Scaffold(
         modifier = modifier,
         floatingActionButton = {

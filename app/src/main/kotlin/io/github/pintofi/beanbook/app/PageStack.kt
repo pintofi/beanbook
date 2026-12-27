@@ -1,6 +1,8 @@
 package io.github.pintofi.beanbook.app
 
-import androidx.activity.BackEventCompat
+import androidx.compose.animation.core.animate
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.geometry.Offset
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -39,6 +41,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -110,6 +113,7 @@ internal fun <P : Any> PageStack(
     val source = LocalPageSource.current
     val layers = remember(arrangement) { ArrayList<PageLayer<P>>() }
     var dropped by remember { mutableIntStateOf(0) }
+    var origin by remember { mutableStateOf(Offset.Zero) }
     // Read, so that removing a layer that has left draws again.
     check(dropped >= 0)
     // A page already there when the app is first drawn does not animate in.
@@ -118,7 +122,8 @@ internal fun <P : Any> PageStack(
         val known = layers.firstOrNull { it.page == wanted }
         if (known == null) {
             val start = if (drawn) 0f else 1f
-            layers.add(index.coerceAtMost(layers.size), PageLayer(wanted, source.take(), start))
+            val at = if (index == pages.lastIndex) layers.size else index.coerceAtMost(layers.size)
+            layers.add(at, PageLayer(wanted, source.take()?.translate(-origin), start))
         }
     }
     LaunchedEffect(arrangement) { drawn = true }
@@ -127,17 +132,21 @@ internal fun <P : Any> PageStack(
     // The keyboard must not stay up over a page that has just opened or closed.
     LaunchedEffect(top) { if (drawn) focus.clearFocus() }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }) {
         Covered(pages.isNotEmpty(), { layers.any { it.open.value >= 1f } }) { base() }
         layers.toList().forEachIndexed { index, layer ->
             key(layer.page) {
                 val stays = layer.page in pages
                 LaunchedEffect(stays, layer.pulled) {
                     if (layer.pulled) return@LaunchedEffect
+                    // A page another has taken the place of stays put until that one covers it.
+                    val replaced = !stays && layers.indexOf(layer) < layers.indexOfLast { it.page in pages }
                     val target = if (stays) 1f else 0f
                     val rest = kotlin.math.abs(target - layer.open.value)
-                    if (motion) {
-                        layer.open.animateTo(target, tween((TRAVEL_MS * rest).toInt(), easing = Motion.standardEasing))
+                    if (motion && replaced) {
+                        animate(0f, 1f, animationSpec = tween(TRAVEL_MS.toInt())) { _, _ -> }
+                    } else if (motion) {
+                        layer.open.animateTo(target, tween((TRAVEL_MS * rest).toInt(), easing = Motion.mirrored))
                     } else {
                         layer.open.snapTo(target)
                     }
@@ -169,12 +178,18 @@ private fun <P : Any> PageBack(layer: PageLayer<P>, enabled: Boolean, preview: (
     val back by rememberUpdatedState(onBack)
     val shows by rememberUpdatedState(motion && preview(layer.page))
     val width = LocalWindowInfo.current.containerSize.width
+    val focus = LocalFocusManager.current
+    val slop = with(LocalDensity.current) { BACK_SLOP_DP.dp.toPx() }
     PredictiveBackHandler(enabled && !LocalPeeked.current) { events ->
         try {
             events.collect {
-                if (shows) {
+                val across = it.drawnAcross(width, slop)
+                // Nothing happens until the finger has left the edge behind.
+                if (shows && (layer.pulled || across > 0f)) {
+                    // A field's suggestions are a window of their own and would not move with the page.
+                    if (!layer.pulled) focus.clearFocus(force = true)
                     layer.pulled = true
-                    layer.open.snapTo(1f - it.across(width))
+                    layer.open.snapTo(1f - across)
                 }
             }
             back(layer.page)
@@ -182,13 +197,6 @@ private fun <P : Any> PageBack(layer: PageLayer<P>, enabled: Boolean, preview: (
             layer.pulled = false
         }
     }
-}
-
-/** How far across the window the finger is from the edge it started at, so the page edge stays under it. */
-private fun BackEventCompat.across(width: Int): Float {
-    val from = if (swipeEdge == BackEventCompat.EDGE_RIGHT) width - touchX else touchX
-    val across = if (width > 0 && touchX > 0f) from / width else progress
-    return if (across.isFinite()) across.coerceIn(0f, 1f) else 0f
 }
 
 /** Under another page: it neither acts nor is read out, and once [hidden] is not drawn. */
@@ -237,7 +245,7 @@ private fun Modifier.growsFrom(layer: PageLayer<*>): Modifier {
 internal const val TRAVEL_MS = 300f
 private const val SHADE = 0.32f
 private const val CORNER = 28
-private const val FADED_BY = 0.3f
+private const val FADED_BY = 0.5f
 private const val SIDE = 0.06f
 private const val DROP = 0.14f
 

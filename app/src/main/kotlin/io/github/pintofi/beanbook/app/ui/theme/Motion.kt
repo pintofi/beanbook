@@ -72,6 +72,9 @@ object Motion {
     /** Symmetrical, for a value moving between two known states. */
     val standardEasing: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
+    /** The same run backwards as forwards, so that leaving looks like arriving in reverse. */
+    val mirrored: Easing = CubicBezierEasing(0.4f, 0f, 0.6f, 1f)
+
     fun <T> standard(durationMs: Int = STANDARD_MS): FiniteAnimationSpec<T> =
         tween(durationMillis = durationMs, easing = standardEasing)
 

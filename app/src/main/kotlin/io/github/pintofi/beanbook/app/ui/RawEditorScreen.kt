@@ -1,8 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.PageStack
+import io.github.pintofi.beanbook.app.LocalPeeked
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.mutableStateMapOf
-import io.github.pintofi.beanbook.app.ledgerBack
-import io.github.pintofi.beanbook.app.BackLayers
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -137,15 +138,11 @@ fun RawEditorScreen(
     LaunchedEffect(inTrash) { if (inTrash) actions?.onShowTrash() }
     LaunchedEffect(path) { onShowFolder(path) }
     // Back reads as one step at a time: out of the file, then up a folder, and only then out of the page.
-    // In two panes nothing is covered, so nothing is drawn back.
-    val drawnBack = ledgerBack(
-        enabled = state != EditorState.Idle || path.isNotEmpty() || inTrash || inSearch,
-        preview = !twoPane,
-    ) {
-        when {
-            state != EditorState.Idle -> onClose()
-            inTrash -> inTrash = false
-            inSearch -> inSearch = false
+    val goBack: (String) -> Unit = { left ->
+        when (left) {
+            OPEN_FILE -> onClose()
+            TRASH -> inTrash = false
+            SEARCH -> inSearch = false
             else -> path = path.substringBeforeLast('/', "")
         }
     }
@@ -185,6 +182,12 @@ fun RawEditorScreen(
         onPauseOrDispose {}
     }
     if (twoPane) {
+        // Nothing is covered here, so Back has nothing to draw.
+        BackHandler(
+            enabled = (state != EditorState.Idle || path.isNotEmpty() || inTrash || inSearch) && !LocalPeeked.current,
+        ) {
+            goBack(if (state != EditorState.Idle) OPEN_FILE else listed)
+        }
         // List and editor side by side. On a wide window the one-at-a-time flow means
         // closing the file you are editing to see which other files exist, which is exactly
         // the comparison someone editing a ledger across several files wants to make.
@@ -217,30 +220,42 @@ fun RawEditorScreen(
         return
     }
 
-    val above = when {
-        state != EditorState.Idle -> listed
-        inTrash || inSearch -> FOLDER + path
-        path.isNotEmpty() -> (FOLDER + path.substringBeforeLast('/', "")).takeIf { it.removePrefix(FOLDER) in seen }
-        else -> null
+    // Each folder on the way down is a page over the one above; then the trash or search; then the open file.
+    val pages = buildList {
+        path.split('/').filter { it.isNotEmpty() }.runningReduce { above, name -> "$above/$name" }
+            .forEach { add(FOLDER + it) }
+        if (inTrash) add(TRASH) else if (inSearch) add(SEARCH)
+        if (state != EditorState.Idle) add(OPEN_FILE)
     }
-    BackLayers(drawnBack, if (state == EditorState.Idle) listed else OPEN_FILE, above, modifier) { shown ->
-        if (shown != OPEN_FILE) {
-            browser(shown, Modifier)
-        } else if (state is EditorState.Details) {
-            FileDetailsOrViewer(state, onClose, actions, Modifier)
-        } else if (state is EditorState.Editing) {
-            Editor(
-                state = state,
-                errors = errors,
-                message = message,
-                onClose = onClose,
-                onTextChanged = onTextChanged,
-                onSave = onSave,
-                onDiscardDraft = onDiscardDraft,
-                vocabulary = vocabulary,
-                checks = checks,
-                modifier = Modifier,
-            )
+    // The open file as last shown, so that it is still there while its page is on the way out.
+    var last by remember { mutableStateOf(state) }
+    if (state != EditorState.Idle) last = state
+    Box(modifier) {
+        PageStack(
+            pages = pages,
+            onBack = goBack,
+            preview = { true },
+            base = { browser(FOLDER, Modifier) },
+        ) { shown ->
+            val open = if (state != EditorState.Idle) state else last
+            if (shown != OPEN_FILE) {
+                browser(shown, Modifier)
+            } else if (open is EditorState.Details) {
+                FileDetailsOrViewer(open, onClose, actions, Modifier)
+            } else if (open is EditorState.Editing) {
+                Editor(
+                    state = open,
+                    errors = errors,
+                    message = message,
+                    onClose = onClose,
+                    onTextChanged = onTextChanged,
+                    onSave = onSave,
+                    onDiscardDraft = onDiscardDraft,
+                    vocabulary = vocabulary,
+                    checks = checks,
+                    modifier = Modifier,
+                )
+            }
         }
     }
 }

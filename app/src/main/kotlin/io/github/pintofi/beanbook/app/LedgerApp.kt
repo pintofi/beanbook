@@ -857,21 +857,8 @@ internal fun LedgerApp(
                             }
                             // Without an outgoing copy when the panes come or go, for the same reason as the pages.
                             androidx.compose.runtime.key(arrangement) {
-                                BackContent(
-                                    drag = backProgress,
-                                    back = behind?.let { Back(it) },
-                                    // With one pane only the tab changes here, so the gesture draws that change itself.
-                                    asTravelled = !panes,
-                                    targetState = selected to rootSection,
-                                    label = stringResource(R.string.destination),
-                                    modifier = Modifier.weight(SECTION_PANE),
-                                    move = { from, to ->
-                                        surfaceMove(
-                                            Triple(from.first, false, from.second),
-                                            Triple(to.first, false, to.second),
-                                        )
-                                    },
-                                ) { (shownSurface, shownSection) ->
+                                val destination: @Composable (Pair<Surface, MoreSection?>) -> Unit =
+                                    { (shownSurface, shownSection) ->
                                 // Painted on the app's own paper. Without a background the page being left shows
                                 // through the page arriving for the length of the transition, which on a screen
                                 // of figures reads as two ledgers at once.
@@ -897,7 +884,21 @@ internal fun LedgerApp(
                                 }
                             }
                             }
-                            }
+                                }
+                                val move = { from: Pair<Surface, MoreSection?>, to: Pair<Surface, MoreSection?> ->
+                                    surfaceMove(
+                                        Triple(from.first, false, from.second),
+                                        Triple(to.first, false, to.second),
+                                    )
+                                }
+                                TabPages(
+                                    drag = backProgress,
+                                    back = behind?.let { Back(it) },
+                                    target = selected to rootSection,
+                                    step = move,
+                                    modifier = Modifier.weight(SECTION_PANE),
+                                    content = destination,
+                                )
                             }
                             }
                         }
@@ -940,7 +941,13 @@ internal fun LedgerApp(
             )
         }
     }
-    if (scanning) {
+    // Over the form or Documents, whichever asked for it.
+    PageStack(
+        pages = if (scanning) listOf(Unit) else emptyList(),
+        onBack = { documentCapture.onStopScanning() },
+        preview = { true },
+        base = {},
+    ) {
         ScannerScreen(
             pages = documentCapture.pages.pages,
             fileFor = documentCapture.fileFor,

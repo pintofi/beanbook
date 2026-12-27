@@ -1,8 +1,7 @@
 package io.github.pintofi.beanbook.app.about
 
+import io.github.pintofi.beanbook.app.FullPage
 import io.github.pintofi.beanbook.app.opensPage
-import io.github.pintofi.beanbook.app.BackLayers
-import io.github.pintofi.beanbook.app.BackDrag
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -96,8 +95,6 @@ internal fun AboutSection(
             },
         )
     }
-    // The introduction lies over this page, which is composed beneath it only while Back is drawing it away.
-    val tourDrag = remember { BackDrag() }
     val aboutPage: @Composable () -> Unit = {
         val version = remember {
             runCatching {
@@ -252,14 +249,10 @@ internal fun AboutSection(
             }
         }
     }
-    BackLayers(tourDrag, introduction, false.takeIf { introduction }) { touring ->
-        if (touring) {
-            io.github.pintofi.beanbook.app.ui.onboarding.IntroductionView(
-                onClose = { introduction = false },
-                modifier = modifier,
-            )
-        } else {
-            aboutPage()
+    aboutPage()
+    if (introduction) {
+        FullPage(onDismiss = { introduction = false }) { close ->
+            io.github.pintofi.beanbook.app.ui.onboarding.IntroductionView(onClose = close, modifier = Modifier)
         }
     }
 }

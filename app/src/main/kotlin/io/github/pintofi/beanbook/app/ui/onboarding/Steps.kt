@@ -1,7 +1,6 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
 import io.github.pintofi.beanbook.app.diagnostics.orLog
-import io.github.pintofi.beanbook.app.ledgerBack
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -551,7 +550,6 @@ internal fun FinishPage(
     onFinish: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ledgerBack(enabled = true, preview = true, onBack = onBack)
     Column(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier

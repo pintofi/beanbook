@@ -1,9 +1,12 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import androidx.compose.foundation.layout.Box
+import io.github.pintofi.beanbook.app.opensPage
+import io.github.pintofi.beanbook.app.PageStack
+import io.github.pintofi.beanbook.app.LocalPeeked
+import io.github.pintofi.beanbook.app.LocalSetupOverApp
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.remember
-import io.github.pintofi.beanbook.app.BackLayers
-import io.github.pintofi.beanbook.app.BackDrag
-import io.github.pintofi.beanbook.app.ledgerBack
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -135,18 +138,16 @@ fun OnboardingFlow(
         introducing = false
         setup.go(SetupStep.WAYS_IN)
     }
-    val here: Any = if (draft.step == SetupStep.WELCOME && introducing) INTRODUCTION else draft.step
-    // What Back goes to, drawn beneath the page while the gesture lasts.
-    val before: Any? = when (draft.step) {
-        SetupStep.WELCOME -> SetupStep.WELCOME.takeIf { introducing }
-        // With ledgers already, Back leaves setup, and what it goes to is not composed.
-        SetupStep.WAYS_IN -> SetupStep.WELCOME.takeIf { actions.onCancel == null }
-        SetupStep.BASICS -> SetupStep.WAYS_IN
-        SetupStep.ACCOUNTS -> SetupStep.BASICS
-        SetupStep.GET_SET -> SetupStep.ACCOUNTS
-        SetupStep.FINISH -> SetupStep.GET_SET.takeIf { creation !is Creation.Working && creation !is Creation.Done }
+    // Each step is a page over the one before, so Back undoes it the way it came.
+    val first = if (actions.onCancel == null) SetupStep.WELCOME else SetupStep.WAYS_IN
+    val pages: List<Any> = if (draft.step == SetupStep.WELCOME) {
+        listOfNotNull(INTRODUCTION.takeIf { introducing })
+    } else {
+        SetupStep.entries.filter { it > first && it <= draft.step }
     }
-    BackLayers(remember { BackDrag() }, here, before, modifier) { shown ->
+    // Held while the ledger is being made, or once it is.
+    val held = draft.step == SetupStep.FINISH && (creation is Creation.Working || creation is Creation.Done)
+    val step: @Composable (Any) -> Unit = { shown ->
         when (shown) {
             INTRODUCTION -> IntroductionPages(
                 stringResource(R.string.set_up_a_ledger), onDone = toWays, onLeave = { introducing = false },
@@ -201,15 +202,28 @@ fun OnboardingFlow(
             ) { GetSetStep(draft, update, themeChoice, actions, notificationsGranted) }
             SetupStep.FINISH -> FinishPage(
                 creation = creation,
-                onBack = {
-                    if (creation !is Creation.Working && creation !is Creation.Done) setup.go(SetupStep.GET_SET)
-                },
+                onBack = { if (!held) setup.go(SetupStep.GET_SET) },
                 onRetry = actions.onCreate,
                 onDefaults = actions.onCreateWithDefaults,
                 onFinish = actions.onFinish,
                 modifier = Modifier,
             )
         }
+    }
+    Box(modifier) {
+        PageStack(
+            pages = pages,
+            onBack = { left ->
+                when (left) {
+                    INTRODUCTION -> introducing = false
+                    SetupStep.FINISH -> if (!held) setup.go(SetupStep.GET_SET)
+                    else -> setup.go(SetupStep.entries[(left as SetupStep).ordinal - 1])
+                }
+            },
+            preview = { it != SetupStep.FINISH || !held },
+            base = { step(first) },
+            page = step,
+        )
     }
 }
 
@@ -227,6 +241,7 @@ private fun WelcomeRow(title: String, detail: String, description: String, onCli
         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier
+            .opensPage()
             .fillMaxWidth()
             .semantics { contentDescription = description },
     ) {
@@ -338,7 +353,8 @@ private fun WaysInPage(
     trash: ProjectTrash = ProjectTrash(),
     remoteNote: String? = null,
 ) {
-    ledgerBack(enabled = true, preview = true, onBack = onBack)
+    // With ledgers already this is the first page, so Back leaves setup; otherwise the page it sits on takes it.
+    BackHandler(enabled = actions.onCancel != null && !LocalPeeked.current && !LocalSetupOverApp.current) { onBack() }
     Column(modifier = modifier.fillMaxSize()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 16.dp),

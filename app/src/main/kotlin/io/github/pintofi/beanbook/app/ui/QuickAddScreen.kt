@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.FullPage
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -1303,9 +1304,8 @@ private fun WordEditor(
  *
  * It used to be composed straight into the form's scrolling column, so a page you were trying
  * to straighten appeared as a panel a few hundred pixels tall between two text fields --
- * while the same editor opened from Documents took the whole screen. A dialog with the
- * platform's width limit turned off is the ordinary way to give a screen-sized task a screen
- * from a place that is not one.
+ * while the same editor opened from Documents took the whole screen. A [FullPage] gives a
+ * screen-sized task a screen from a place that is not one.
  */
 @Composable
 private fun PageEditorOverlay(
@@ -1313,28 +1313,15 @@ private fun PageEditorOverlay(
     startAt: Int,
     onDone: () -> Unit,
 ) {
-    androidx.compose.ui.window.Dialog(
-        onDismissRequest = onDone,
-        properties = androidx.compose.ui.window.DialogProperties(
-            usePlatformDefaultWidth = false,
-            dismissOnClickOutside = false,
-        ),
-    ) {
-        // Clear, so that Back drawing the review away shows the form beneath; the review paints itself.
-        androidx.compose.material3.Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = androidx.compose.ui.graphics.Color.Transparent,
-            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-        ) {
-            PageReviewScreen(
-                pages = capture.pages,
-                fileFor = capture.fileFor,
-                startAt = startAt,
-                review = capture.review,
-                onDone = onDone,
-                onAddPage = { onDone(); capture.onStartScanning() },
-            )
-        }
+    FullPage(onDismiss = onDone) { close ->
+        PageReviewScreen(
+            pages = capture.pages,
+            fileFor = capture.fileFor,
+            startAt = startAt,
+            review = capture.review,
+            onDone = close,
+            onAddPage = { close(); capture.onStartScanning() },
+        )
     }
 }
 
