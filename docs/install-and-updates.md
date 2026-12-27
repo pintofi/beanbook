@@ -63,6 +63,20 @@ carries three APKs, so set *Filter APKs by regular expression* to `arm64-v8a` (o
 one. It checks the release page for new versions and offers each as an update. Obtainium installs the file itself,
 so the first install can meet the Play Protect block above.
 
+## Prereleases
+
+Between releases, GitHub also has prereleases of the Expert edition, such as 1.1.2-beta1. They are built from the
+current code after the same checks as a release and signed with the same key, and are marked *Pre-release* on the
+[releases page](https://github.com/pintofi/beanbook/releases). The link to the latest release and F-Droid never lead
+to one.
+
+- **Install one** like any other APK. It installs over the release you have and keeps your ledgers.
+- **With Obtainium,** turn on *Include prereleases* in the app's options and leave *Sort method* at *Release date*.
+  With it off, Obtainium only offers releases.
+- **Going back.** The next release installs over a prerelease. Android does not install an older version over a newer
+  one, so returning to the release before it means removing the app, which also removes the ledgers inside it. Make
+  a backup first ([uninstalling](#uninstalling)).
+
 ## Updating
 
 - **From F-Droid:** the F-Droid app offers the update when F-Droid has built it.

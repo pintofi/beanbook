@@ -121,3 +121,7 @@ which turns the 2 into 21 and 22, the same arithmetic as `app/build.gradle.kts`.
 must stay in ascending order of code (arm64-v8a, then x86_64), because `AutoUpdateMode` copies
 the last entries and gives them the sorted codes in that order. With this, `fdroid rewritemeta`
 leaves the file unchanged and `fdroid checkupdates` reports no error against `v1.0.1`.
+
+`UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$` leaves out the tags of prereleases (`v1.1.2-beta1`). At such a tag the build
+file still names the last stable release, so without the pattern F-Droid could build that release from the
+prerelease's commit, and the result would not match the published APK.

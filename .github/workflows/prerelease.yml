@@ -1,0 +1,58 @@
+name: prerelease
+
+# Publishes a prerelease of the Expert edition when CHANGELOG.md has an entry under [Unreleased] that no
+# release or prerelease has had. tools/prerelease.py decides, in a first job that builds nothing; release.yml
+# then runs the same gates, build and signing as a release does. Stable releases still come from a tag, as a
+# draft a person publishes.
+#
+# GitHub turns a schedule off after 60 days without activity in the repository; the Actions tab turns it on again.
+on:
+  schedule:
+    - cron: '47 1 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check: only say what is due. build: build it and keep the files with the run. publish: as the schedule does.'
+        type: choice
+        options: [check, build, publish]
+        default: check
+
+permissions:
+  contents: read
+
+# Not named after the workflow: verify.yml, called from here, takes that group and cancels what is in it.
+concurrency:
+  group: prerelease-run
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Is there anything new
+    # Not in a fork, and from no branch but main.
+    if: github.repository == 'pintofi/beanbook' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/prerelease.py check
+
+  prerelease:
+    needs: check
+    if: needs.check.outputs.version != '' && inputs.mode != 'check'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      prerelease: ${{ needs.check.outputs.version }}
+      publish: ${{ inputs.mode != 'build' }}
+    secrets: inherit

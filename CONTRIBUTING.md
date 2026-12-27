@@ -233,6 +233,7 @@ looks unrelated. Each script says how to fix what it reports:
 | A version, a dependency, a README badge | `python3 tools/check-versions.py --require-badges` (`python3 tools/badges.py` redraws the badges) | `pip install fonttools brotli` |
 | Tests (added, removed) | `python3 tools/check-test-counts.py --write`, and commit the README | |
 | `CHANGELOG.md` | `python3 tools/changelog-links.py` | |
+| `tools/prerelease.py`, or a `versionCode` | `python3 tools/test_prerelease.py` | |
 | The bundled package list or a Python lock | `python3 tools/bundled-packages.py --check` | |
 | A page under `site/` | `python3 tools/site-seo.py check`, then `python3 tools/site-seo.py sitemap` | |
 | The README's speed chart or table | `python3 tools/speed-figures.py --check` | `pip install fonttools brotli` |
@@ -403,7 +404,9 @@ laid out in `TourSheet.kt`), `docs/`, `site/` and the README against what the re
 stale: a change a person can see updates the pages that describe it in the same pull request, and this is the
 last check. For version `x.y.z`:
 
-1. Raise `versionName` and `versionCode` in `app/build.gradle.kts` (the code by one). For `x.y.0`, also replace
+1. Raise `versionName` and `versionCode` in `app/build.gradle.kts` (the code to the next multiple of 100, so 11 is
+   followed by 100 and then 200; the numbers between belong to [prereleases](#prereleases), and CI refuses one of
+   them here). For `x.y.0`, also replace
    `NEW_FEATURES` in `app/.../about/NewFeatures.kt` with this release's page: its strings go in `strings.xml`,
    and each feature gets a specimen in `NewFeatureSpecimens.kt`, drawn with the app's own components and
    invented values, never with real ledger data. Delete the previous page's strings and specimens. A release
@@ -429,13 +432,33 @@ last check. For version `x.y.z`:
    Verify section and compare link every release has. The workflow stops, before the build, if the
    summary is missing, and stops if the changelog section is missing or empty.
 4. Update `ROADMAP.md` and the README checklist. The F-Droid recipe is not edited by hand for a
-   release: its `AutoUpdateMode: Version` and `UpdateCheckMode: Tags` make F-Droid's updater add the
+   release: its `AutoUpdateMode: Version` and `UpdateCheckMode: Tags` (stable tags only) make F-Droid's updater add the
    new version's two builds, at the commit the tag points at, and raise `CurrentVersion` and
    `CurrentVersionCode` itself (`docs/fdroid.md` has the details). Its builds download the APKs from the
    GitHub release, so that release has to be published before they can pass.
 5. Tag `vx.y.z`. The workflow builds and signs the APKs and drafts the release from
    `.github/release-notes-template.md`: your notes, a download table, the certificate fingerprint,
    the checksums and a link to the changes since the previous release. A person reads the draft and publishes it.
+
+### Prereleases
+
+`.github/workflows/prerelease.yml` runs every day. Its first job builds nothing: `tools/prerelease.py check` looks for
+an entry under `[Unreleased]` that cites a pull request or issue the changelog at the latest tag, stable or
+prerelease, does not cite. It stops there if there is none, if only documentation changed since that tag, if a
+release is being made (its version is not tagged, or its draft is not published), or if the verify run of that commit
+of `main` has not passed. Otherwise `release.yml` runs the same gates, build and signing as for a release, and
+publishes a GitHub prerelease with the new entries as its text. No one reads a draft first.
+
+- **Version.** After 1.1.1 they are 1.1.2-beta1, 1.1.2-beta2 and so on, even if the next release turns out to be
+  1.2.0. The `versionCode` is the stable one plus that number, so each installs over the one before it and the next
+  stable release installs over all of them. The version is written at build time only: the tag marks `main`'s own
+  commit, where `app/build.gradle.kts` still names the last stable release.
+- **What was already included** is read from the tags. Rewording, moving or removing an entry does not count as new,
+  and a run that failed before publishing leaves no tag, so the next one tries again.
+- **By hand.** Actions, prerelease, Run workflow, on `main`. `check` only says what is due, `build` keeps the APKs
+  with the run for seven days without making a release, `publish` does what the schedule does.
+  `python3 tools/prerelease.py check` gives the same answer locally; it needs `gh` and the tags (`git fetch --tags`).
+- **To stop them,** disable the workflow in the Actions tab.
 
 ## Further reading
 

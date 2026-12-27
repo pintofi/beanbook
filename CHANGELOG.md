@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- GitHub prereleases of the Expert edition, built from new changes between releases. ([#760])
 - A button or row turns into the page it opens, and Back turns the page into it again. ([#755])
 - Setup steps turn in from the side, and Back turns them back under your finger. ([#756])
 - Fine-tune in setup opens and closes its section smoothly. ([#756])
@@ -780,3 +781,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#757]: https://github.com/pintofi/beanbook/issues/757
 [#758]: https://github.com/pintofi/beanbook/issues/758
 [#759]: https://github.com/pintofi/beanbook/issues/759
+[#760]: https://github.com/pintofi/beanbook/issues/760
