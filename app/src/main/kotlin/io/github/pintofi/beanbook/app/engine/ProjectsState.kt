@@ -1,19 +1,20 @@
 package io.github.pintofi.beanbook.app.engine
 
-import io.github.pintofi.beanbook.app.plainReason
 import android.content.ContentResolver
 import android.net.Uri
 import android.util.Log
+import io.github.pintofi.beanbook.app.diagnostics.orLog
+import io.github.pintofi.beanbook.app.plainReason
 import io.github.pintofi.beanbook.app.storage.SafExportTarget
 import io.github.pintofi.beanbook.core.data.AppDataGroup
 import io.github.pintofi.beanbook.core.data.ImportResult
-import io.github.pintofi.beanbook.core.data.importLinked
 import io.github.pintofi.beanbook.core.data.ProjectExporter
 import io.github.pintofi.beanbook.core.data.ProjectImporter
 import io.github.pintofi.beanbook.core.data.ProjectRegistry
 import io.github.pintofi.beanbook.core.data.ProjectSummary
 import io.github.pintofi.beanbook.core.data.ProjectWorkspace
 import io.github.pintofi.beanbook.core.data.TrashedProject
+import io.github.pintofi.beanbook.core.data.importLinked
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +63,11 @@ class ProjectsState(
 
     /** Only one import at a time: a second one started on top of the first picked the same id. */
     private val importing = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    // Once per process, not on each refresh: setup's last page must stay up while its new ledger is not open yet.
+    init {
+        orLog("open the newest ledger") { registry.openNewestIfNoneOpen() }
+    }
 
     private val restores = io.github.pintofi.beanbook.core.data.RestorePlan(workspace, pluginPolicy)
     private val derivation = io.github.pintofi.beanbook.app.backup.Argon2idKeyDerivation()

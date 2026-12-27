@@ -48,6 +48,23 @@ class ProjectRegistryTest {
     }
 
     @Test
+    fun `with ledgers and none open, the newest is opened, and an open one is left alone`() {
+        registry.openNewestIfNoneOpen()
+        assertNull(registry.activeProjectId())
+
+        workspace.createProject("old", title = "Old")
+        workspace.projectDir("old").walkTopDown().forEach { it.setLastModified(1_000_000L) }
+        workspace.createProject("new", title = "New")
+
+        registry.openNewestIfNoneOpen()
+        assertEquals("new", registry.activeProjectId())
+
+        registry.setActive("old")
+        registry.openNewestIfNoneOpen()
+        assertEquals("old", registry.activeProjectId())
+    }
+
+    @Test
     fun `a quoted title survives the round trip through the file`() {
         workspace.createProject("q", title = """Bob "B" Ltd""")
         assertEquals("""Bob "B" Ltd""", registry.summarise("q").title)
