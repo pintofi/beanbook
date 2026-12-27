@@ -93,6 +93,7 @@ jobs:
         run: |
           pip install --quiet "beancount==3.2.3" "fava==1.30.15"
           python -m unittest discover -b -s engine-local/src/test/python
+          python -m unittest discover -b -s tools
           # The import follows include globs and documents folders without running Beancount; the
           # fixture the Kotlin tests check those rules against is what real Python and Beancount say.
           python tools/gen-link-cases.py --check

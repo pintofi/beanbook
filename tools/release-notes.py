@@ -10,10 +10,16 @@ with the `[#123]` references turned into plain #123, which GitHub links in a rel
 Every release opens with a short summary a person writes, in release-notes/<version>.md; without
 it the release is stopped, so a draft is never made with the changes alone.
 
+After the changes comes "New Contributors", as GitHub writes it: GitHub is asked, through `gh`,
+who is new since the previous release, and bots are left out. With nobody new there is no section,
+and outside GitHub Actions (no GITHUB_REPOSITORY) nothing is asked.
+
 The certificate fingerprint is read from the F-Droid recipe, so it lives in one place. The output
 goes to stdout. A version with no section, or an empty one, in the changelog stops the release.
 """
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -42,11 +48,28 @@ if version not in versions:
 later = versions[versions.index(version) + 1:]
 previous = later[0] if later else None
 
+
+
+def new_contributors():
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not repo or previous is None:
+        return ""
+    # The previous release is named, or GitHub picks one itself. A failure stops the release notes.
+    generated = subprocess.run(
+        ["gh", "api", f"repos/{repo}/releases/generate-notes", "-f", f"tag_name=v{version}",
+         "-f", f"previous_tag_name=v{previous}", "-q", ".body"],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    found = re.search(r"^## New Contributors\s*\n((?:\*[^\n]*\n?)+)", generated.replace("\r", ""), re.M)
+    lines = [line for line in (found.group(1).splitlines() if found else []) if "[bot]" not in line]
+    return "\n\n## New Contributors\n" + "\n".join(lines) if lines else ""
+
+
 text = (root / ".github" / "release-notes-template.md").read_text()
 if previous is None:
     text = "\n".join(line for line in text.split("\n") if "{{PREVIOUS}}" not in line)
 text = text.replace("{{PREVIOUS}}", previous or "").replace("{{VERSION}}", version)
-text = text.replace("{{CHANGES}}", summary + changes)
+text = text.replace("{{CHANGES}}", summary + changes + new_contributors())
 text = text.replace("{{CERT_SHA256}}", cert.group(1))
 
 # One row per APK: the file name links to the release asset, and the column beside it holds its
