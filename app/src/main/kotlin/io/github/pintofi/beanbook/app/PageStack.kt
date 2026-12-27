@@ -50,6 +50,7 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Density
@@ -131,7 +132,14 @@ internal fun Modifier.opensPage(ground: Color = Color.Unspecified, corner: Dp = 
 }
 
 @Stable
-private class PageLayer<P>(var page: P, val control: PageControl?, val from: Rect?, start: Float) {
+private class PageLayer<P>(
+    var page: P,
+    val control: PageControl?,
+    val from: Rect?,
+    start: Float,
+    /** Comes from the side and pushes what is under it out, as a pager turns. */
+    val sideways: Boolean,
+) {
     val open = Animatable(start)
     var pulled by mutableStateOf(false)
     var picture by mutableStateOf<ImageBitmap?>(null)
@@ -142,6 +150,7 @@ private class PageLayer<P>(var page: P, val control: PageControl?, val from: Rec
  * follow the finger first. A page under another stays composed, so nothing typed in it is lost.
  * A change of [arrangement] moves pages in or out of [base] at once: a page drawn in both would share
  * its saved state with itself.
+ * With [sideways], a page with no control to grow from is one step along: it turns in from the side.
  */
 @Composable
 internal fun <P : Any> PageStack(
@@ -150,6 +159,7 @@ internal fun <P : Any> PageStack(
     preview: (P) -> Boolean,
     base: @Composable () -> Unit,
     arrangement: Any = Unit,
+    sideways: Boolean = false,
     page: @Composable (P) -> Unit,
 ) {
     val motion = LocalMotionEnabled.current
@@ -167,7 +177,8 @@ internal fun <P : Any> PageStack(
             val start = if (drawn) 0f else 1f
             val at = if (index == pages.lastIndex) layers.size else index.coerceAtMost(layers.size)
             val control = source.take()
-            layers.add(at, PageLayer(wanted, control, control?.bounds?.translate(-origin), start))
+            val from = control?.bounds?.translate(-origin)
+            layers.add(at, PageLayer(wanted, control, from, start, sideways && control == null))
         }
     }
     LaunchedEffect(arrangement) { drawn = true }
@@ -177,7 +188,9 @@ internal fun <P : Any> PageStack(
     LaunchedEffect(top) { if (drawn) focus.clearFocus() }
 
     Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInWindow() }) {
-        Covered(pages.isNotEmpty(), { layers.any { it.open.value >= 1f } }) { base() }
+        Covered(pages.isNotEmpty(), { layers.any { it.open.value >= 1f } }, Modifier.pushedBy(layers.firstOrNull())) {
+            base()
+        }
         layers.toList().forEachIndexed { index, layer ->
             key(layer.page) {
                 val stays = layer.page in pages
@@ -207,7 +220,9 @@ internal fun <P : Any> PageStack(
                 }
                 // Before the page's content, so that whatever inside the page handles Back is asked first.
                 PageBack(layer, enabled = layer.page == top, preview = preview, onBack = onBack)
-                Covered(layer.page != top, { layers.drop(index + 1).any { it.open.value >= 1f } }) {
+                val covered = layer.page != top
+                val hidden = { layers.drop(index + 1).any { it.open.value >= 1f } }
+                Covered(covered, hidden, Modifier.pushedBy(layers.getOrNull(index + 1))) {
                     Box(
                         Modifier
                             .fillMaxSize()
@@ -252,20 +267,34 @@ private fun <P : Any> PageBack(layer: PageLayer<P>, enabled: Boolean, preview: (
 
 /** Under another page: it neither acts nor is read out, and once [hidden] is not drawn. */
 @Composable
-private fun Covered(covered: Boolean, hidden: () -> Boolean, content: @Composable () -> Unit) {
+private fun Covered(covered: Boolean, hidden: () -> Boolean, place: Modifier, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalPeeked provides (covered || LocalPeeked.current)) {
         Box(
             Modifier
                 .fillMaxSize()
+                .then(place)
                 .then(if (covered) Modifier.clearAndSetSemantics {} else Modifier)
                 .drawWithContent { if (!(covered && hidden())) drawContent() },
         ) { content() }
     }
 }
 
+/** Moves a page out ahead of a [sideways][PageLayer.sideways] one arriving over it. */
+@Composable
+private fun Modifier.pushedBy(next: PageLayer<*>?): Modifier {
+    if (next?.sideways != true) return this
+    val toStart = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    // Back in its place once hidden, where a screen reader or a test looks for it.
+    return graphicsLayer { translationX = -toStart * size.width * (next.open.value.takeIf { it < 1f } ?: 0f) }
+}
+
 @Composable
 private fun Modifier.growsFrom(layer: PageLayer<*>): Modifier {
     val shade = MaterialTheme.colorScheme.scrim
+    if (layer.sideways) {
+        val toStart = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+        return graphicsLayer { translationX = toStart * size.width * (1f - layer.open.value) }
+    }
     return drawBehind {
         val open = layer.open.value
         if (open < 1f) drawRect(shade.copy(alpha = SHADE * open))

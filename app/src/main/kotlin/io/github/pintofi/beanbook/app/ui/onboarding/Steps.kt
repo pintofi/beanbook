@@ -1,5 +1,13 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.launch
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import io.github.pintofi.beanbook.app.diagnostics.orLog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -67,6 +75,7 @@ import io.github.pintofi.beanbook.app.ui.InBalanceStamp
 import io.github.pintofi.beanbook.app.ui.InputChip
 import io.github.pintofi.beanbook.app.ui.LedgerHairline
 import io.github.pintofi.beanbook.app.ui.LedgerReveal
+import io.github.pintofi.beanbook.app.ui.Unfold
 import io.github.pintofi.beanbook.app.ui.NumberField
 import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.OutlinedTextField
@@ -105,6 +114,9 @@ private val PAGES = listOf(
     "income_statement/" to "Income statement",
     "journal/" to "Journal",
 )
+
+/** How much of the fine-tuning comes into view as it opens. */
+private val FINE_PEEK = 280.dp
 
 @Composable
 internal fun BasicsStep(draft: SetupDraft, update: Update) {
@@ -231,84 +243,98 @@ internal fun BasicsStep(draft: SetupDraft, update: Update) {
             )
         }
     }
-    if (!fine) return
-
-    FolioHeading("Booking method")
-    FolioGroup {
-        item {
-            FolioBody {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("STRICT", "FIFO", "LIFO", "HIFO", "STRICT_WITH_SIZE").forEach { method ->
-                        FilterChip(
-                            selected = draft.booking == method,
-                            onClick = { update { it.copy(booking = method) } },
-                            label = { Text(method) },
-                            shapes = FilterChipDefaults.shapes(),
-                        )
+    // The new sections open under the foot of the window, so the page rises with them.
+    val follow = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+    val peek = with(LocalDensity.current) { FINE_PEEK.toPx() }
+    Box(
+        Modifier.bringIntoViewRequester(follow).onSizeChanged {
+            val height = minOf(it.height.toFloat(), peek)
+            if (fine) scope.launch { follow.bringIntoView(Rect(0f, 0f, it.width.toFloat(), height)) }
+        },
+    ) {
+        Unfold(visible = fine) {
+            Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
+                FolioHeading("Booking method")
+                FolioGroup {
+                    item {
+                        FolioBody {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                listOf("STRICT", "FIFO", "LIFO", "HIFO", "STRICT_WITH_SIZE").forEach { method ->
+                                    FilterChip(
+                                        selected = draft.booking == method,
+                                        onClick = { update { it.copy(booking = method) } },
+                                        label = { Text(method) },
+                                        shapes = FilterChipDefaults.shapes(),
+                                    )
+                                }
+                            }
+                            Hint(
+                                "Which lot a sale takes when you hold the same thing bought at different prices. " +
+                                    "Strict asks you to say.",
+                            )
+                        }
                     }
                 }
-                Hint(
-                    "Which lot a sale takes when you hold the same thing bought at different prices. " +
-                        "Strict asks you to say.",
+
+                FolioHeading("Reports open on")
+                FolioGroup {
+                    item {
+                        FolioBody {
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                PAGES.forEach { (path, label) ->
+                                    FilterChip(
+                                        selected = draft.reportsOpenOn == path,
+                                        onClick = { update { it.copy(reportsOpenOn = path) } },
+                                        label = { Text(label) },
+                                        shapes = FilterChipDefaults.shapes(),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (draft.otherCurrencies.isNotEmpty()) {
+                    FolioHeading("Also total reports in")
+                    FolioGroup {
+                        draft.otherCurrencies.forEach { code ->
+                            item {
+                                FolioSwitchRow(
+                                    title = code,
+                                    checked = draft.reportIn.contains(code),
+                                    onCheckedChange = { on ->
+                                        update { it.copy(
+                                            reportIn = if (on) it.reportIn + code else it.reportIn - code) }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                FolioHeading("Checks")
+                FolioGroup {
+                    LedgerBlueprint.Check.entries.forEach { check ->
+                        item {
+                            FolioSwitchRow(
+                                title = check.label,
+                                checked = check in draft.checks,
+                                onCheckedChange = { on ->
+                                    update { it.copy(checks = if (on) it.checks + check else it.checks - check) }
+                                },
+                            )
+                        }
+                    }
+                }
+                FolioNote(
+                    "Each one is a Beancount plugin that refuses a kind of mistake. " +
+                        "\"Every account must be used\" starts off: until your accounts are in use, " +
+                        "Beancount would report each of them as an error.",
                 )
             }
         }
     }
-
-    FolioHeading("Reports open on")
-    FolioGroup {
-        item {
-            FolioBody {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PAGES.forEach { (path, label) ->
-                        FilterChip(
-                            selected = draft.reportsOpenOn == path,
-                            onClick = { update { it.copy(reportsOpenOn = path) } },
-                            label = { Text(label) },
-                            shapes = FilterChipDefaults.shapes(),
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    if (draft.otherCurrencies.isNotEmpty()) {
-        FolioHeading("Also total reports in")
-        FolioGroup {
-            draft.otherCurrencies.forEach { code ->
-                item {
-                    FolioSwitchRow(
-                        title = code,
-                        checked = draft.reportIn.contains(code),
-                        onCheckedChange = { on ->
-                            update { it.copy(reportIn = if (on) it.reportIn + code else it.reportIn - code) }
-                        },
-                    )
-                }
-            }
-        }
-    }
-
-    FolioHeading("Checks")
-    FolioGroup {
-        LedgerBlueprint.Check.entries.forEach { check ->
-            item {
-                FolioSwitchRow(
-                    title = check.label,
-                    checked = check in draft.checks,
-                    onCheckedChange = { on ->
-                        update { it.copy(checks = if (on) it.checks + check else it.checks - check) }
-                    },
-                )
-            }
-        }
-    }
-    FolioNote(
-        "Each one is a Beancount plugin that refuses a kind of mistake. " +
-            "\"Every account must be used\" starts off: until your accounts are in use, " +
-            "Beancount would report each of them as an error.",
-    )
 }
 
 @Composable

@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - A button or row turns into the page it opens, and Back turns the page into it again. ([#755])
+- Setup steps turn in from the side, and Back turns them back under your finger. ([#756])
+- Fine-tune in setup opens and closes its section smoothly. ([#756])
 - Account fields in the entry form have a button that opens a new account and brings it back to the field. ([#751])
 
 ### Changed
@@ -771,3 +773,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#753]: https://github.com/pintofi/beanbook/issues/753
 [#754]: https://github.com/pintofi/beanbook/issues/754
 [#755]: https://github.com/pintofi/beanbook/issues/755
+[#756]: https://github.com/pintofi/beanbook/issues/756
