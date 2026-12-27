@@ -5,7 +5,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -45,7 +45,7 @@ internal fun newAccountButton(
                 open(AccountRequest(typed.substringBefore(':'), date, use))
             },
             modifier = Modifier
-                .opensPage(MaterialTheme.colorScheme.surfaceContainerHigh, 24.dp)
+                .opensPage(TextFieldDefaults.tonalColors().unfocusedContainerColor, 24.dp)
                 .semantics { contentDescription = describe },
             shapes = IconButtonDefaults.shapes(),
         ) { Icon(Icons.Filled.Add, contentDescription = null) }

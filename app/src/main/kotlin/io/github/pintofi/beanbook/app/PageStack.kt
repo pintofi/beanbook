@@ -67,7 +67,17 @@ import io.github.pintofi.beanbook.app.ui.theme.Motion
  */
 
 /** A pressed control: where it is, what it is made of, and its drawing, which becomes the page's picture. */
-internal class PageControl(val bounds: Rect, val ground: Color, val corner: Float, val drawing: GraphicsLayer?)
+internal class PageControl(
+    val bounds: Rect,
+    val ground: Color,
+    val corner: Float,
+    val drawing: GraphicsLayer?,
+    /** The window it was pressed in. Turned or resized since, the control is no longer where it was. */
+    private val window: IntSize,
+) {
+    /** Whether a page [this] size can still turn into it, and not only fade from its old place. */
+    fun fits(page: Size) = ground.isSpecified && window == IntSize(page.width.toInt(), page.height.toInt())
+}
 
 /** The last pressed control that opens a page, so the page can grow out of it. */
 internal class PageSource {
@@ -107,7 +117,7 @@ internal fun Modifier.opensPage(ground: Color = Color.Unspecified, corner: Dp = 
                         val root = it.findRootCoordinates()
                         val bounds = root.localBoundingBoxOf(it, clipBounds = false).translate(root.positionInWindow())
                         val round = look.second.toPx().coerceAtMost(bounds.height / 2)
-                        PageControl(bounds, look.first, round, drawing)
+                        PageControl(bounds, look.first, round, drawing, root.size)
                     }
                     source.at = android.os.SystemClock.uptimeMillis()
                     pressed = true
@@ -125,9 +135,6 @@ private class PageLayer<P>(var page: P, val control: PageControl?, val from: Rec
     val open = Animatable(start)
     var pulled by mutableStateOf(false)
     var picture by mutableStateOf<ImageBitmap?>(null)
-
-    /** Whether there is a control to turn into, not only a place to grow from. */
-    val morphs get() = control?.ground?.isSpecified == true
 }
 
 /**
@@ -276,11 +283,12 @@ private fun Modifier.growsFrom(layer: PageLayer<*>): Modifier {
         translationX = now.left
         translationY = now.top
         // A control's own shape stands there from nearly the start; without one the page fades in whole.
-        alpha = (open / if (layer.morphs) SHOWN_BY else FADED_BY).coerceIn(0f, 1f)
+        val control = layer.control?.takeIf { it.fits(size) }
+        alpha = (open / if (control != null) SHOWN_BY else FADED_BY).coerceIn(0f, 1f)
         clip = true
         val tall = now.height / scale
         val round = CORNER.dp.toPx() * (1f - open * open)
-        val own = layer.control?.corner?.takeIf { layer.morphs } ?: round
+        val own = control?.corner ?: round
         val corner = androidx.compose.ui.util.lerp(own, round, (open / ROUNDED_BY).coerceIn(0f, 1f)) / scale
         shape = object : Shape {
             override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density) =
@@ -291,10 +299,10 @@ private fun Modifier.growsFrom(layer: PageLayer<*>): Modifier {
 
 /** Under a page turning out of a control: the control's colour and, early on, its picture. Then the page. */
 private fun Modifier.controlUnder(layer: PageLayer<*>): Modifier {
-    val control = layer.control?.takeIf { layer.morphs } ?: return this
+    val control = layer.control?.takeIf { it.ground.isSpecified } ?: return this
     return drawBehind {
         val open = layer.open.value
-        if (open >= 1f) return@drawBehind
+        if (open >= 1f || !control.fits(size)) return@drawBehind
         drawRect(control.ground)
         val picture = layer.picture ?: return@drawBehind
         val alpha = 1f - (open / PICTURE_GONE_BY).coerceIn(0f, 1f)
@@ -303,7 +311,8 @@ private fun Modifier.controlUnder(layer: PageLayer<*>): Modifier {
         val height = picture.height * size.width / picture.width
         drawImage(picture, dstSize = IntSize(size.width.toInt(), height.toInt()), alpha = alpha)
     }.graphicsLayer {
-        alpha = ((layer.open.value - PAGE_FROM) / (FADED_BY - PAGE_FROM)).coerceIn(0f, 1f)
+        val from = if (control.fits(size)) PAGE_FROM else 0f
+        alpha = ((layer.open.value - from) / (FADED_BY - from)).coerceIn(0f, 1f)
     }
 }
 
