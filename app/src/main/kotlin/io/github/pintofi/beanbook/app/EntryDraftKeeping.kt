@@ -13,11 +13,9 @@ import kotlinx.coroutines.withContext
 /** What the entry form is given: what was kept, and how to keep and forget. */
 internal fun MainActivity.entryDraftHandle(app: BeancountApplication, projectId: String): EntryDraftHandle {
     val store = EntryDraftStore(app.workspace)
-    val kept = entryDraftCache?.takeIf { it.first == projectId }?.second
-        ?: if (entryDraftCache?.first == projectId) null else store.load(projectId)
-    if (entryDraftCache?.first != projectId) entryDraftCache = projectId to kept
+    if (entryDraftCache?.first != projectId) entryDraftCache = projectId to store.load(projectId)
     return EntryDraftHandle(
-        restored = kept,
+        kept = { entryDraftCache?.takeIf { it.first == projectId }?.second },
         onChange = { draft ->
             entryDraftCache = projectId to draft
             withContext(Dispatchers.IO) {

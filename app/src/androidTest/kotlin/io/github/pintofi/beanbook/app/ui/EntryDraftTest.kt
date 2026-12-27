@@ -2,6 +2,9 @@ package io.github.pintofi.beanbook.app.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -38,7 +41,7 @@ class EntryDraftTest {
     private var discarded = 0
 
     private fun show(restored: EntryDraft?) {
-        val handle = EntryDraftHandle(restored, onChange = { kept += it }, onDiscard = { discarded++ })
+        val handle = EntryDraftHandle({ restored }, onChange = { kept += it }, onDiscard = { discarded++ })
         compose.setContent {
             MaterialTheme {
                 QuickAddScreen(
@@ -92,6 +95,37 @@ class EntryDraftTest {
         compose.onAllNodesWithText("Picked up where you left off.").assertCountEquals(0)
         // The empty form is handed over as "nothing to keep", which removes the file.
         compose.waitUntil(5_000) { kept.isNotEmpty() && kept.last() == null }
+    }
+
+    @Test fun aDiscardedEntryDoesNotComeBackWhenTheFormOpensAgain() {
+        var waiting: EntryDraft? = EntryDraft(
+            "2026-08-30", "*", "Bakery", "", "EUR", emptyList(), emptyList(), emptyList(), emptyList(),
+        )
+        // One handle for both openings, as the screen holding the form keeps it.
+        val handle = EntryDraftHandle({ waiting }, onChange = { waiting = it }, onDiscard = { waiting = null })
+        var open by mutableStateOf(true)
+        compose.setContent {
+            MaterialTheme {
+                if (open) {
+                    QuickAddScreen(
+                        vocabulary = vocabulary,
+                        onSave = {},
+                        today = LocalDate.parse("2026-09-01"),
+                        entryDraft = handle,
+                    )
+                }
+            }
+        }
+        compose.onNodeWithText("Discard").performScrollTo().performClick()
+        compose.waitForIdle()
+
+        open = false
+        compose.waitForIdle()
+        open = true
+        compose.waitForIdle()
+
+        compose.onAllNodesWithText("Bakery").assertCountEquals(0)
+        compose.onAllNodesWithText("Picked up where you left off.").assertCountEquals(0)
     }
 
     @Test fun aFormThatOpensWithNothingKeptSaysNothing() {
