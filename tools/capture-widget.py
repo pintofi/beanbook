@@ -29,6 +29,7 @@ OUT = ROOT / "docs" / "assets" / "screenshots"
 # Where the side handles are dragged to: the launcher's own margins, so the widget fills the row.
 EDGE_LEFT, EDGE_RIGHT = 40, 1040
 LAUNCHER = "com.google.android.apps.nexuslauncher"
+DOCK = 1537  # the height of the dock's icons on the 1080x1920 screen
 
 
 def bounds_of(node):
@@ -87,6 +88,15 @@ def place(dev, widget, drop, taller, accounts=()):
     drag(dev, where["left"], (EDGE_LEFT, where["left"][1]), 700)
 
 
+def dock(dev):
+    """Put Beanbook in the dock's middle place: left alone, the launcher suggests whichever app it likes there."""
+    dev.shell("input keyevent KEYCODE_HOME")
+    time.sleep(1.5)
+    dev.shell("input swipe 540 1500 540 500 200")  # the list of apps
+    icon = wait_find(dev, lambda n: n.get("text") == "Beanbook", "Beanbook in the list of apps")
+    drag(dev, centre(icon), (540, DOCK), 2500)
+
+
 def capture(dev, theme):
     dev.shell(f"cmd uimode night {'yes' if theme == 'dark' else 'no'}")
     cs.reset_app(dev, cs.PACKAGE, theme, dynamic=True)
@@ -97,6 +107,7 @@ def capture(dev, theme):
     place(dev, "Net worth", (540, 640), 190)
     place(dev, "Account balances", (540, 980), 190,
           accounts=("Assets:Bank:Checking", "Assets:Cash", "Expenses:Food:Groceries"))
+    dock(dev)
     dev.shell("input keyevent KEYCODE_HOME")  # lets go of the resize frame
     time.sleep(5)
     out = OUT / f"widget-home-{theme}.webp"
@@ -116,8 +127,8 @@ def main():
         return 1
     dev = cs.Device(args.serial)
     try:
-        cs.prepare(dev, cs.PACKAGE)
         for theme in ("light", "dark"):
+            cs.prepare(dev, cs.PACKAGE)  # sets the clock, which the widgets print, back for each theme
             capture(dev, theme)
     except cs.Stop as stop:
         print(f"capture-widget: {stop}", file=sys.stderr)

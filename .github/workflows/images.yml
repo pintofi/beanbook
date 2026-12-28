@@ -6,9 +6,6 @@ name: images
 # request like any other change.
 on:
   workflow_dispatch:
-  # TRIAL: remove before merging; a workflow cannot be started by hand until it is on main.
-  push:
-    branches: [ci/release-images]
 
 permissions:
   contents: read
