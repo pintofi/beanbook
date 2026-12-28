@@ -7,6 +7,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.core.view.WindowInsetsCompat
 import io.github.pintofi.beanbook.app.MainActivity
+import io.github.pintofi.beanbook.app.grantNotifications
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import androidx.test.platform.app.InstrumentationRegistry
@@ -34,6 +35,11 @@ private fun hasAnyText() = SemanticsMatcher("has text") {
 
 @RunWith(AndroidJUnit4::class)
 class WindowInsetsTest {
+
+    companion object {
+        // Before the rule launches the app: with a ledger left by an earlier test, it would ask on top of the screen.
+        @BeforeClass @JvmStatic fun allow() = grantNotifications()
+    }
 
     @get:Rule val compose = createAndroidComposeRule<MainActivity>()
 
