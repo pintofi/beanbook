@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 import time
 from pathlib import Path
 
@@ -24,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import importlib  # noqa: E402
 
 cs = importlib.import_module("capture-screens")
+gallery = importlib.import_module("build-gallery")
 ROOT = cs.ROOT
 STEPS = ["site", "readme", "fdroid", "widget", "graphics"]
 # Everything a redraw may write; --fetch copies nothing else.
@@ -101,6 +103,27 @@ def draw(step, fava):
     return done
 
 
+def labelled(out):
+    """[out]/notes.png: every screenshot that has notes, with its markers on it and each note's words below.
+
+    All of them, changed or not: the capture only knows that what a note points at is still there, not that the
+    sentence about it is still true.
+    """
+    manifest = json.loads((cs.DEFAULT_OUT / "manifest.json").read_text(encoding="utf-8"))
+    screens = [s for s in manifest["screens"] if s["notes"]]
+    with tempfile.TemporaryDirectory() as temp:
+        gallery.preview({"screens": screens}, temp)
+        tiles = []
+        for screen in screens:
+            words = [screen["id"]]
+            for number, note in enumerate(screen["notes"], 1):
+                words += textwrap.wrap(f"{number}. {note['label']}: {note['text']}", 62)
+            # montage reads % in a label as the start of a property.
+            tiles += ["-label", "\n".join(words).replace("%", "%%"), str(Path(temp) / f"{screen['id']}.png")]
+        subprocess.run(["magick", "montage", "-pointsize", "17", *tiles, "-tile", "4x", "-geometry", "540x960+12+12",
+                        str(out / "notes.png")], check=True)
+
+
 def collect(out):
     """The changed files under [out]/files, and [out]/before-and-after.png."""
     files = changed()
@@ -120,6 +143,8 @@ def collect(out):
         if pairs:
             subprocess.run(["magick", "montage", *pairs, "-tile", "2x", "-geometry", "480x480+8+8",
                             str(out / "before-and-after.png")], check=True)
+    out.mkdir(parents=True, exist_ok=True)
+    labelled(out)
     print(f"{len(files)} changed files in {out}")
 
 
@@ -133,11 +158,12 @@ def fetch(run):
                 (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, ROOT / path)
                 print(path)
-        sheet = Path(temp) / "before-and-after.png"
-        if sheet.exists():
-            kept = Path(tempfile.gettempdir()) / "before-and-after.png"
-            shutil.copyfile(sheet, kept)
-            print(f"look at {kept}")
+        for name in ("before-and-after.png", "notes.png"):
+            sheet = Path(temp) / name
+            if sheet.exists():
+                kept = Path(tempfile.gettempdir()) / name
+                shutil.copyfile(sheet, kept)
+                print(f"look at {kept}")
 
 
 def main():

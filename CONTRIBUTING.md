@@ -431,7 +431,8 @@ last check. For version `x.y.z`:
    Verify section and compare link every release has. The workflow stops, before the build, if the
    summary is missing, and stops if the changelog section is missing or empty.
 4. Redraw the pictures on the release branch, after step 1: start the `images` workflow on it (Actions, images,
-   Run workflow), then `python3 tools/release-images.py --fetch <run id>`, look at the before-and-after sheet, and
+   Run workflow), then `python3 tools/release-images.py --fetch <run id>`, look through the pictures, the before-and-after
+   sheet and `notes.png` (every screenshot note beside its picture: is each sentence still true?), and
    commit. A step that fails there can be run on your own emulator with
    `python3 tools/release-images.py --steps <step> --fava <desktop fava>`. Verify and the release workflow fail
    until every set is from the new version.

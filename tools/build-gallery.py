@@ -105,7 +105,7 @@ def preview(manifest, folder):
     folder.mkdir(parents=True, exist_ok=True)
     for s in manifest["screens"]:
         args = ["magick", str(ROOT / "site" / "assets" / "screenshots" / f"{s['id']}-light-1080.webp"),
-                "-fill", "#d81b60", "-stroke", "white", "-strokewidth", "3", "-font", "/usr/share/fonts/TTF/Roboto-Bold.ttf", "-pointsize", "44", "-gravity", "NorthWest"]
+                "-fill", "#d81b60", "-stroke", "white", "-strokewidth", "3", "-pointsize", "44", "-gravity", "NorthWest"]
         for i, n in enumerate(s["notes"], 1):
             cx, cy = n["x"] / 100 * 1080, n["y"] / 100 * 1920
             args += ["-draw", f"circle {cx:.0f},{cy:.0f} {cx + 26:.0f},{cy:.0f}"]
