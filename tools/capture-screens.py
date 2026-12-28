@@ -86,11 +86,19 @@ class Device:
         return self.run("shell", command, check=check)
 
     # --- what is on the screen ---------------------------------------------------------------
+    def dump(self):
+        """The screen as uiautomator describes it. It refuses while the screen is busy, so it is asked again."""
+        for _ in range(8):
+            said = self.shell("rm -f /sdcard/capture-ui.xml; uiautomator dump /sdcard/capture-ui.xml 2>&1", check=False)
+            xml = self.run("exec-out", "cat", "/sdcard/capture-ui.xml", check=False, binary=True)
+            if xml.startswith(b"<?xml"):
+                return ET.fromstring(xml)
+            time.sleep(2)
+        raise Stop(f"the screen could not be read: {said.strip()}")
+
     def nodes(self):
-        self.shell("uiautomator dump /sdcard/capture-ui.xml >/dev/null")
-        xml = self.run("exec-out", "cat", "/sdcard/capture-ui.xml", binary=True)
         found = []
-        for node in ET.fromstring(xml).iter("node"):
+        for node in self.dump().iter("node"):
             bounds = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
             if not bounds:
                 continue
@@ -117,9 +125,7 @@ class Device:
 
     def rect(self, label, prefix=False):
         """Where the element called [label] is, as (left, top, right, bottom) in pixels, or None."""
-        self.shell("uiautomator dump /sdcard/capture-ui.xml >/dev/null")
-        xml = self.run("exec-out", "cat", "/sdcard/capture-ui.xml", binary=True)
-        for node in ET.fromstring(xml).iter("node"):
+        for node in self.dump().iter("node"):
             bounds = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
             for have in (node.get("text", "").strip(), node.get("content-desc", "").strip()):
                 if bounds and have and (have.startswith(label) if prefix else have == label):
@@ -140,6 +146,15 @@ class Device:
         x, y = self.wait_for(label, timeout, prefix)
         self.shell(f"input tap {x} {y}")
         time.sleep(1.0)
+
+    def tab(self, label):
+        """Opens a tab of the bottom bar, leaving whatever page is over it first: pages cover the whole window."""
+        for _ in range(5):
+            if self.locate("Journal") and self.locate("Balances"):
+                break
+            self.shell("input keyevent BACK")
+            time.sleep(1.2)
+        self.tap(label)
 
     def scroll_to(self, label, prefix=False, swipes=10):
         """Scrolls a list down until `label` is on screen."""
@@ -218,20 +233,20 @@ def start(dev, package):
 # in this order; `--only` runs the ones asked for in this order too.
 
 def home(dev):
-    dev.tap("Home")
+    dev.tab("Home")
     dev.wait_for("Net worth", prefix=True)
     time.sleep(1.5)
 
 
 def journal(dev):
-    dev.tap("Journal")
+    dev.tab("Journal")
     dev.wait_for("Filters", prefix=True)
     time.sleep(1.5)
 
 
 def entry(dev):
     # An existing entry, opened and cloned: the form as it looks with something in it.
-    dev.tap("Journal")
+    dev.tab("Journal")
     dev.scroll_to("2026-09-12, Corner grocer", prefix=True)  # month headings push it down
     dev.tap("2026-09-12, Corner grocer", prefix=True)
     dev.tap("Clone")
@@ -241,7 +256,7 @@ def entry(dev):
 
 def detail(dev):
     """An entry opened, with its postings, its document and its floating Clone and Edit bar."""
-    dev.tap("Journal")
+    dev.tab("Journal")
     dev.scroll_to("2026-09-12, Corner grocer", prefix=True)  # month headings push it down
     dev.tap("2026-09-12, Corner grocer", prefix=True)
     dev.wait_for("Clone")
@@ -284,18 +299,18 @@ def close_form(dev):
 
 
 def balances(dev):
-    dev.tap("Balances")
+    dev.tab("Balances")
     dev.wait_for("Filters", prefix=True)
     time.sleep(1.5)
 
 
 def reports(dev):
-    dev.tap("Reports")
+    dev.tab("Reports")
     time.sleep(35)  # Fava draws its charts after the page loads; there is nothing on screen to wait for
 
 
 def documents(dev):
-    dev.tap("More")
+    dev.tab("More")
     dev.scroll_to("Documents", prefix=True)
     dev.tap("Documents", prefix=True)
     dev.tap("Organize")
@@ -309,7 +324,7 @@ def more(dev):
 
 def more_top(dev):
     """More from its first row, whatever the last screen left it scrolled to."""
-    dev.tap("More")
+    dev.tab("More")
     for _ in range(3):
         dev.shell("input swipe 540 450 540 1500 250")
         time.sleep(0.5)

@@ -18,7 +18,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,9 +37,7 @@ def bounds_of(node):
 
 
 def find(dev, predicate):
-    dev.shell("uiautomator dump /sdcard/capture-ui.xml >/dev/null")
-    xml = dev.run("exec-out", "cat", "/sdcard/capture-ui.xml", binary=True)
-    for node in ET.fromstring(xml).iter("node"):
+    for node in dev.dump().iter("node"):
         if predicate(node) and bounds_of(node):
             return bounds_of(node)
     return None
