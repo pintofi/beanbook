@@ -293,7 +293,7 @@ fun DiagnosticsScreen(
             onDeselect = { selected = emptySet(); anchor = null },
             onCopy = { onCopyLines(joinSelected(lines, selected)) },
             onShare = { onShareText(joinSelected(lines, selected)) },
-            modifier = Modifier.padding(bottom = Measure.gap),
+            modifier = Modifier.padding(bottom = Measure.gap).keepClearOfUndoBar(),
         )
     }
     LedgerAction(
@@ -307,7 +307,7 @@ fun DiagnosticsScreen(
             text = { Text(stringResource(R.string.diagnostics_newest)) },
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.padding(Measure.gutter).semantics { contentDescription = cd },
+            modifier = Modifier.padding(Measure.gutter).keepClearOfUndoBar().semantics { contentDescription = cd },
         )
     }
     }

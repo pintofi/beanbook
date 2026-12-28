@@ -1,5 +1,10 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 
 import androidx.compose.animation.AnimatedVisibility
@@ -32,6 +37,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.pintofi.beanbook.app.ui.UndoClearance
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import io.github.pintofi.beanbook.app.ui.theme.Measure
@@ -41,6 +47,8 @@ import kotlinx.coroutines.delay
 
 /**
  * The Undo bar: "Deleted 1 entry. Undo", over whatever screen is open.
+ *
+ * It rises above the controls a screen has at its foot ([UndoClearance]).
  *
  * Hosted in the shell's snackbar slot, so Material's scaffold places it above the bottom bar and
  * lifts the add button over it rather than letting either cover the other. What it offers is
@@ -52,18 +60,18 @@ import kotlinx.coroutines.delay
  * [RisingBar], so with animations off they are simply there and then gone.
  */
 @Composable
-internal fun UndoBar(modifier: Modifier = Modifier) {
+internal fun UndoBar(clearance: UndoClearance, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     // Not every host is the app (a test may compose the shell on its own), and a missing
     // controller means there is nothing to offer, not an error.
     val undo = remember(context) { (context.applicationContext as? BeancountApplication)?.undo } ?: return
     UndoBar(undo, onUndone = {
         (context.applicationContext as? BeancountApplication)?.ledgerState?.reload()
-    }, modifier = modifier)
+    }, clearance = clearance, modifier = modifier)
 }
 
 @Composable
-private fun UndoBar(undo: UndoController, onUndone: () -> Unit, modifier: Modifier) {
+private fun UndoBar(undo: UndoController, onUndone: () -> Unit, clearance: UndoClearance, modifier: Modifier) {
     val offer by undo.offer.collectAsStateWithLifecycle()
     val message by undo.message.collectAsStateWithLifecycle()
     val accessibility = LocalAccessibilityManager.current
@@ -95,8 +103,14 @@ private fun UndoBar(undo: UndoController, onUndone: () -> Unit, modifier: Modifi
         undo.clearMessage()
     }
 
+    // The slot's foot stays put while the bar is lifted inside it, so it is what the lift is measured from.
+    var foot by remember { mutableFloatStateOf(0f) }
+    val lift = Modifier.padding(bottom = with(LocalDensity.current) { clearance.lift(foot).toDp() })
+
     Column(
-        modifier = modifier.padding(horizontal = Measure.gutter, vertical = Measure.snug),
+        modifier = modifier
+            .onGloballyPositioned { foot = it.boundsInWindow().bottom }
+            .padding(horizontal = Measure.gutter, vertical = Measure.snug),
         verticalArrangement = Arrangement.spacedBy(Measure.snug),
     ) {
         RisingBar(visible = offer != null, label = stringResource(R.string.undooffer)) {
@@ -107,7 +121,7 @@ private fun UndoBar(undo: UndoController, onUndone: () -> Unit, modifier: Modifi
                 shape = BeanbookShape.notice,
                 containerColor = MaterialTheme.colorScheme.inverseSurface,
                 contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                modifier = lift.semantics { liveRegion = LiveRegionMode.Polite },
                 action = {
                     TextButton(
                         onClick = { undo.undo(onUndone) },
@@ -126,7 +140,7 @@ private fun UndoBar(undo: UndoController, onUndone: () -> Unit, modifier: Modifi
                 shape = BeanbookShape.notice,
                 containerColor = MaterialTheme.colorScheme.inverseSurface,
                 contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                modifier = lift.semantics { liveRegion = LiveRegionMode.Polite },
             ) {
                 Text(shown, style = MaterialTheme.typography.bodyMedium)
             }
