@@ -284,7 +284,7 @@ fun EntryDetailScreen(
         if (!inline) {
             HorizontalFloatingToolbar(
                 expanded = true,
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Measure.gap),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Measure.gap).keepClearOfUndoBar(),
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(Measure.snug),

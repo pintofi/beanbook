@@ -12,10 +12,13 @@ import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import io.github.pintofi.beanbook.app.about.helpLink
+import io.github.pintofi.beanbook.app.ui.LocalUndoClearance
+import io.github.pintofi.beanbook.app.ui.UndoClearance
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 
 /**
@@ -42,12 +45,13 @@ internal fun ShellPage(
     } else {
         null
     }
+    val clearance = remember { UndoClearance() }
     Scaffold(
         modifier = Modifier.fillMaxSize().keyboardPadding(),
         // The keyboard's height is applied once, above.
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.exclude(WindowInsets.ime),
         // Not over the form, which says "Saved." beside its own button.
-        snackbarHost = { if (!form) UndoBar() },
+        snackbarHost = { if (!form) UndoBar(clearance) },
         topBar = {
             // An open entry has its own way back, at the foot of the page.
             if (shown !is Shown.Entry) {
@@ -69,6 +73,8 @@ internal fun ShellPage(
             Modifier
                 .padding(padding)
                 .then(largeTitle?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
-        ) { content(held[0]) }
+        ) {
+            CompositionLocalProvider(LocalUndoClearance provides clearance) { content(held[0]) }
+        }
     }
 }

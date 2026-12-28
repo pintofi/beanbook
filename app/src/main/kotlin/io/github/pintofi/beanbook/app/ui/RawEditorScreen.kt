@@ -536,16 +536,16 @@ private fun Editor(
             )
         }
         completion?.let { (context, options) ->
-            CompletionRow(options) { choice ->
+            Box(Modifier.keepClearOfUndoBar()) { CompletionRow(options) { choice ->
                 val insert = EditorCompletion.insertion(context, choice)
                 if (replace(context.from, selection.start, insert, context.from + insert.length)) {
                     picked = field.text.toString()
                 }
-            }
+            } }
         }
         beforeReplaceAll?.let { before ->
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).keepClearOfUndoBar(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
