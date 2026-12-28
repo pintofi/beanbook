@@ -117,7 +117,7 @@ def labelled(out):
         for screen in screens:
             words = [screen["id"]]
             for number, note in enumerate(screen["notes"], 1):
-                words += textwrap.wrap(f"{number}. {note['label']}: {note['text']}", 62)
+                words += textwrap.wrap(f"{number}. {note['label']}: {note['text']}", 50)
             # montage reads % in a label as the start of a property.
             tiles += ["-label", "\n".join(words).replace("%", "%%"), str(Path(temp) / f"{screen['id']}.png")]
         subprocess.run(["magick", "montage", "-pointsize", "17", *tiles, "-tile", "4x", "-geometry", "540x960+12+12",
