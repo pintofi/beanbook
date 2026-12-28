@@ -135,6 +135,7 @@ def main():
         return 1
     finally:
         dev.shell("am broadcast -a com.android.systemui.demo -e command exit >/dev/null", check=False)
+        dev.shell("dumpsys battery reset", check=False)
         dev.shell("wm size reset; wm density reset; cmd uimode night no", check=False)
     return 0
 

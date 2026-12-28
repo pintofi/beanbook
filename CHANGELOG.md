@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-29
+
 ### Added
 
 - GitHub prereleases of the Expert edition, built from new changes between releases. ([#760])
@@ -466,7 +468,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A refused save names the errors it would add; accounts the ledger has not opened are refused.
 - Widgets keep each project's figures.
 
-[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.1.2...HEAD
+[1.1.2]: https://github.com/pintofi/beanbook/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/pintofi/beanbook/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/pintofi/beanbook/compare/v1.0.8...v1.1.0
 [1.0.8]: https://github.com/pintofi/beanbook/compare/v1.0.7...v1.0.8

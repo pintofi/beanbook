@@ -1,0 +1,5 @@
+Smoother movement between pages, and fixes.
+• Saving from Fava no longer fails with "HTTP 500".
+• Closing the app during setup's last page no longer hides the new ledger.
+• Pages open from what you press, and the Back gesture follows your finger.
+• The Undo bar no longer covers buttons.
