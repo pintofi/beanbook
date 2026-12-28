@@ -6,6 +6,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import io.github.pintofi.beanbook.app.plugins.UpdateNotice
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -23,6 +24,8 @@ class UpdateNoticeTest {
         }
         return manager.activeNotifications.map { it.id }.filter { it in 7204..7205 }.toSet()
     }
+
+    @Before fun allow() = grantNotifications()
 
     @After fun clear() {
         manager.cancel(7204)
