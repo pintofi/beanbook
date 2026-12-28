@@ -15,7 +15,7 @@ The same capture feeds three places, chosen with `--profile`:
           entry preview (form4), balances, journal, reports, documents, More (and scrolled down, more2) and
           plugins, in both themes, 480 x 853 WebP. Then run tools/build-tour.py, which draws the tour
           animation and the phones montage from them, and tools/capture-widget.py, which draws the widget
-          pictures. Only the Balance Sheet comparison, which needs desktop Fava, is made by hand.
+          pictures. tools/build-graphics.py makes the Balance Sheet comparison from the Balance Sheet (written as sheet).
   fdroid  the store listing's eight phone screenshots, 1.png to 8.png in fastlane/.../phoneScreenshots:
           Home, Journal, the entry preview, Balances, Reports, Documents, More, and Home in the dark theme.
 
@@ -86,11 +86,19 @@ class Device:
         return self.run("shell", command, check=check)
 
     # --- what is on the screen ---------------------------------------------------------------
+    def dump(self):
+        """The screen as uiautomator describes it. It refuses while the screen is busy, so it is asked again."""
+        for _ in range(8):
+            said = self.shell("rm -f /sdcard/capture-ui.xml; uiautomator dump /sdcard/capture-ui.xml 2>&1", check=False)
+            xml = self.run("exec-out", "cat", "/sdcard/capture-ui.xml", check=False, binary=True)
+            if xml.startswith(b"<?xml"):
+                return ET.fromstring(xml)
+            time.sleep(2)
+        raise Stop(f"the screen could not be read: {said.strip()}")
+
     def nodes(self):
-        self.shell("uiautomator dump /sdcard/capture-ui.xml >/dev/null")
-        xml = self.run("exec-out", "cat", "/sdcard/capture-ui.xml", binary=True)
         found = []
-        for node in ET.fromstring(xml).iter("node"):
+        for node in self.dump().iter("node"):
             bounds = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
             if not bounds:
                 continue
@@ -117,9 +125,7 @@ class Device:
 
     def rect(self, label, prefix=False):
         """Where the element called [label] is, as (left, top, right, bottom) in pixels, or None."""
-        self.shell("uiautomator dump /sdcard/capture-ui.xml >/dev/null")
-        xml = self.run("exec-out", "cat", "/sdcard/capture-ui.xml", binary=True)
-        for node in ET.fromstring(xml).iter("node"):
+        for node in self.dump().iter("node"):
             bounds = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
             for have in (node.get("text", "").strip(), node.get("content-desc", "").strip()):
                 if bounds and have and (have.startswith(label) if prefix else have == label):
@@ -141,6 +147,15 @@ class Device:
         self.shell(f"input tap {x} {y}")
         time.sleep(1.0)
 
+    def tab(self, label):
+        """Opens a tab of the bottom bar, leaving whatever page is over it first: pages cover the whole window."""
+        for _ in range(5):
+            if self.locate("Journal") and self.locate("Balances"):
+                break
+            self.shell("input keyevent BACK")
+            time.sleep(1.2)
+        self.tap(label)
+
     def scroll_to(self, label, prefix=False, swipes=10):
         """Scrolls a list down until `label` is on screen."""
         for _ in range(swipes):
@@ -149,8 +164,15 @@ class Device:
             self.swipe_up()
         raise Stop(f'"{label}" was not found after scrolling')
 
+    def drag(self, start, end):
+        """Moves a list by the finger's travel and no further: a swipe flings it a different distance each time."""
+        moves = [start + (end - start) * step // 8 for step in range(1, 9)]
+        self.shell(f"input motionevent DOWN 540 {start}; "
+                   + "".join(f"input motionevent MOVE 540 {y}; " for y in moves)
+                   + f"sleep 0.4; input motionevent MOVE 540 {end}; input motionevent UP 540 {end}")
+
     def swipe_up(self):
-        self.shell("input swipe 540 1300 540 450 350")
+        self.drag(1300, 450)
         time.sleep(0.8)
 
     def png(self):
@@ -165,11 +187,15 @@ def prepare(dev, package):
     if f"package:{package}" not in dev.shell("pm list packages " + package):
         raise Stop(f"{package} is not installed; run ./gradlew :app:installExpertDebug")
     root = dev.run("root", check=False)
-    if "cannot" in root or dev.shell("id").strip().find("uid=0") < 0:
-        raise Stop("this device cannot be rooted, so its clock cannot be set; use a google_apis emulator image "
-                   "(one without Play), which the capture needs so that 'This month' is the same every time")
-    time.sleep(2)
-    dev.run("wait-for-device")
+    # Becoming root restarts adbd, and the device is offline until it is back.
+    for _ in range(30):
+        time.sleep(2)
+        if "uid=0" in dev.shell("id", check=False):
+            break
+    else:
+        raise Stop(f"this device cannot be rooted ({root.strip()}), so its clock cannot be set; use a google_apis "
+                   "emulator image (one without Play), which the capture needs so that 'This month' is the same "
+                   "every time")
     dev.shell("settings put global auto_time 0; settings put global auto_time_zone 0")
     y, m, d = CLOCK.split("-")
     dev.shell(f"date {m}{d}0941{y}.00")
@@ -218,20 +244,20 @@ def start(dev, package):
 # in this order; `--only` runs the ones asked for in this order too.
 
 def home(dev):
-    dev.tap("Home")
+    dev.tab("Home")
     dev.wait_for("Net worth", prefix=True)
     time.sleep(1.5)
 
 
 def journal(dev):
-    dev.tap("Journal")
+    dev.tab("Journal")
     dev.wait_for("Filters", prefix=True)
     time.sleep(1.5)
 
 
 def entry(dev):
     # An existing entry, opened and cloned: the form as it looks with something in it.
-    dev.tap("Journal")
+    dev.tab("Journal")
     dev.scroll_to("2026-09-12, Corner grocer", prefix=True)  # month headings push it down
     dev.tap("2026-09-12, Corner grocer", prefix=True)
     dev.tap("Clone")
@@ -241,7 +267,7 @@ def entry(dev):
 
 def detail(dev):
     """An entry opened, with its postings, its document and its floating Clone and Edit bar."""
-    dev.tap("Journal")
+    dev.tab("Journal")
     dev.scroll_to("2026-09-12, Corner grocer", prefix=True)  # month headings push it down
     dev.tap("2026-09-12, Corner grocer", prefix=True)
     dev.wait_for("Clone")
@@ -265,7 +291,7 @@ def preview(dev):
     for _ in range(6):  # its button is under the preview, and a note points at it
         if dev.locate("Save as template"):
             break
-        dev.shell("input swipe 540 1300 540 1150 400")
+        dev.drag(1300, 1150)
         time.sleep(0.6)
     time.sleep(0.8)
 
@@ -284,18 +310,18 @@ def close_form(dev):
 
 
 def balances(dev):
-    dev.tap("Balances")
+    dev.tab("Balances")
     dev.wait_for("Filters", prefix=True)
     time.sleep(1.5)
 
 
 def reports(dev):
-    dev.tap("Reports")
+    dev.tab("Reports")
     time.sleep(35)  # Fava draws its charts after the page loads; there is nothing on screen to wait for
 
 
 def documents(dev):
-    dev.tap("More")
+    dev.tab("More")
     dev.scroll_to("Documents", prefix=True)
     dev.tap("Documents", prefix=True)
     dev.tap("Organize")
@@ -309,7 +335,7 @@ def more(dev):
 
 def more_top(dev):
     """More from its first row, whatever the last screen left it scrolled to."""
-    dev.tap("More")
+    dev.tab("More")
     for _ in range(3):
         dev.shell("input swipe 540 450 540 1500 250")
         time.sleep(0.5)
@@ -332,7 +358,7 @@ def more_from(dev, label):
             time.sleep(0.8)
             return
         last = box
-        dev.shell("input swipe 540 1300 540 1100 500")
+        dev.drag(1300, 1100)
         time.sleep(0.6)
     raise Stop(f'More could not be scrolled so that "{label}" is at the top')
 
@@ -388,7 +414,8 @@ FDROID_DIR = ROOT / "fastlane" / "metadata" / "android" / "en-US" / "images" / "
 STAMP = README_DIR / "capture.json"
 # What the README calls each screen it shows.
 README_NAMES = {"home": "home", "detail": "entry", "preview": "form4", "balances": "balances", "journal": "journal",
-                "reports": "reports", "documents": "documents", "more": "more", "more_end": "more2", "more_app": "more3", "more_last": "more4", "plugins": "plugins"}
+                "reports": "reports", "documents": "documents", "more": "more", "more_end": "more2", "more_app": "more3", "more_last": "more4", "plugins": "plugins",
+                "sheet": "sheet"}
 # The store listing, in the order it shows: (file number, screen, theme).
 FDROID_SET = [(1, "home", "light"), (2, "journal", "light"), (3, "preview", "light"), (4, "balances", "light"),
               (5, "reports", "light"), (6, "documents", "light"), (7, "more", "light"), (8, "home", "dark")]
@@ -483,6 +510,9 @@ def capture_set(args):
                 print(f"captured {screen}-{theme}")
                 if after:
                     after(dev)
+        if args.profile == "readme" and (not args.only or "sheet" in args.only.split(",")):
+            for theme in themes:
+                balance_sheet(dev, args.package, theme, out)
     except Stop as stop:
         print(f"capture: {stop}", file=sys.stderr)
         return 1
@@ -493,6 +523,22 @@ def capture_set(args):
         write_stamp(args.profile, themes)
         print(f"wrote {STAMP}")
     return 0
+
+
+def balance_sheet(dev, package, theme, out):
+    """Reports opened on the Balance Sheet and scrolled to its tables, for the comparison with desktop Fava.
+
+    Fava's page is not readable by uiautomator, so nothing in it can be tapped by name. A Fava option in the
+    device's copy of the ledger opens it there instead.
+    """
+    reset_app(dev, package, theme)
+    option = '2026-01-01 custom \\"fava-option\\" \\"default-page\\" \\"balance_sheet/\\"'
+    dev.shell(f"""run-as {package} sh -c 'echo "{option}" >> files/projects/household/main.beancount'""")
+    start(dev, package)
+    reports(dev)
+    dev.swipe_up()
+    encode_readme(dev.png(), out, "sheet", theme)
+    print(f"captured sheet-{theme}")
 
 
 def resolve_notes(dev, screen):
