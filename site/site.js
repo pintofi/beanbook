@@ -474,22 +474,7 @@
       },
       "more": {
         "title": "More",
-        "overview": "Everything that is not one of the five main screens, in one list. This is the first part.",
-        "notes": []
-      },
-      "more_end": {
-        "title": "More, continued",
-        "overview": "The second part of More: keeping the ledger safe, reaching it from elsewhere, and adding to it.",
-        "notes": []
-      },
-      "more_app": {
-        "title": "More, the app",
-        "overview": "The third part of More: scripts, and the app itself.",
-        "notes": []
-      },
-      "more_last": {
-        "title": "More, the end",
-        "overview": "The last part of More.",
+        "overview": "Everything that is not one of the five main screens, in one list. This is the top of it.",
         "notes": []
       }
     };

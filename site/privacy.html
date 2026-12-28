@@ -49,7 +49,7 @@
           <a class="nav-link" href="features.html">Features</a>
           <a class="nav-link" href="plugins.html">Plugins</a>
           <a class="nav-link" href="download.html">Download</a>
-          <a class="nav-link" href="support.html">Support</a>
+          <a class="nav-link" href="support.html">Donate</a>
           <a class="nav-link" href="help.html">Help</a>
           <a class="nav-link" href="privacy.html" aria-current="page">Privacy</a>
         </nav>
@@ -95,9 +95,9 @@
         <div class="shell zero">
           <p class="zero-figure" data-in aria-hidden="true">0</p>
           <div>
-            <h2>Local mode makes zero network requests</h2>
+            <h2>Local mode makes no network requests of its own</h2>
             <p>
-              It works with the network off. The local Fava service binds only
+              It works with the network off. The Expert edition goes online only when you install a plugin or package or check for updates, and on a schedule if you turn on update checks (off by default). The local Fava service binds only
               to <code>127.0.0.1</code> on an ephemeral port and requires a
               per-process token. Share on Wi-Fi, if you turn it on, accepts
               incoming connections from your own private network until you turn
@@ -110,7 +110,7 @@
       <section class="section">
         <div class="shell reading prose">
           <p>
-            <strong>Applies to both the Play and Expert editions. Last updated 24 November 2026.</strong>
+            <strong>Applies to both the Play and Expert editions. Last updated 28 December 2026.</strong>
           </p>
 
           <nav class="toc" aria-label="On this page">
@@ -140,7 +140,7 @@
           <p>
             Ledger files, financial information, documents and receipt photos,
             in-app searches, and remote credentials
-            remain local unless you start a transfer described below.
+            remain local unless you start a transfer described below. Android's own cloud backup does not copy the app's storage.
           </p>
           <p>
             Camera originals wait in the app's cache while you put a document together and are
@@ -164,9 +164,11 @@
           <p>
             There are two outbound code paths: the address entered for remote
             mode and, in the Expert edition only, downloading a plugin or an
-            optional package, or checking for newer versions, when you ask
-            for it. User-initiated sharing can
+            optional package, or checking for newer versions, when you ask for it or turn on automatic checks. User-initiated sharing can
             also send a selected document to an app the user chooses.
+          </p>
+          <p>
+            Some buttons, such as Help, Source code and Read more, open a web page in your browser, and only when you tap them. Your browser then visits that site, which sees your address as with any visit; Beanbook sends nothing with the link.
           </p>
 
           <h3>Your Fava server</h3>
@@ -193,10 +195,7 @@
           <p>
             Neither edition checks for updates, and neither can install a
             package: no build requests the Android permission that would take.
-            Play delivers updates for the Play edition. The Expert edition is
-            installed from a file, so a new version arrives the way the first
-            one did &mdash; you download it and open it, and Android refuses any
-            file not signed with the key that signed the app you have.
+            Play delivers updates for the Play edition. The Expert edition comes from F-Droid or as an APK from GitHub Releases, so F-Droid offers new versions, or you download and open them yourself. Android refuses an update signed with a different key from the app you have.
           </p>
 
           <h3 id="share-on-wifi">Share on Wi-Fi</h3>
@@ -275,7 +274,7 @@
             </li>
             <li>
               <strong>Run at start-up:</strong> added by the scheduler library
-              so scheduled backups survive a restart. Nothing else uses it.
+              so scheduled backups, reminders and update checks continue after a restart.
             </li>
           </ul>
           <p>
@@ -347,7 +346,7 @@
               <li><a href="https://github.com/pintofi/beanbook">Source code</a></li>
               <li><a href="https://github.com/pintofi/beanbook/blob/main/CHANGELOG.md">Changelog</a></li>
               <li><a href="https://github.com/pintofi/beanbook/blob/main/ROADMAP.md">Roadmap</a></li>
-              <li><a href="support.html">Support Beanbook</a></li>
+              <li><a href="support.html">Donate</a></li>
             </ul>
           </div>
         </nav>

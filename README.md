@@ -337,7 +337,7 @@ ledger in reach. The Play edition tells you the Expert edition exists and what i
 ## Privacy and network use
 
 No account, no sign-in, no telemetry, no analytics, no crash reporting, and no ads, in either
-edition. Local mode makes no network requests, unless you turn on update checks in the Expert edition (off by default).
+edition. Local mode makes no network requests of its own; the Expert edition goes online when you install a plugin or package, check for updates, or turn on update checks.
 
 ```mermaid
 flowchart LR

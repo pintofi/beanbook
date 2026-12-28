@@ -145,13 +145,11 @@ Plugins are **not sandboxed**, see [threat-model.md](threat-model.md) §3.2. Con
 **More → Plugins → Plugins you can install** lists every catalogue entry: what it is, how it
 tested, its licence and any licence note.
 
-- **Expert edition: Install and Remove, one plugin at a time.** Install shows what it will
-  download -- one archive from PyPI or GitHub, pinned to a version or commit and checked against
-  the SHA-256 in the catalogue -- and which Python packages come with it, then fetches only after
-  the person agrees. Each plugin and its packages go into a folder of their own
-  (`files/catalogue/<id>/site`), so removing one never breaks another. Once installed, the same
-  row turns the plugin on for the open ledger by writing its `plugin` or `fava-extension`
-  directive.
+- **Expert edition: Install and Remove, one plugin at a time.** Install downloads one
+  archive from PyPI or GitHub, pinned to a version or commit and checked against the SHA-256 in the
+  catalogue, and the Python packages it needs, without asking again. Each plugin and its packages go into
+  a folder of their own (`files/catalogue/<id>/site`), so removing one never breaks another. The plugin runs
+  in a ledger once that ledger names it with a `plugin` or `fava-extension` line.
 - **Play edition: listed, not installed.** Downloading code is what Play forbids. The row
   says to add the plugin from a file, or to use the Expert edition.
 - **Keeping it current.** `tools/plugin-compat/catalogue.py check` compares the catalogue with

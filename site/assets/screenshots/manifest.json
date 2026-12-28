@@ -341,36 +341,9 @@
       "alt": "The top of the More menu under Your ledger: Ledgers, Accounts, Entry files, Files and Documents.",
       "title": "More",
       "caption": "Ledgers, accounts, files and documents, kept out of the way of the five main screens.",
-      "overview": "Everything that is not one of the five main screens, in one list. This is the first part.",
+      "overview": "Everything that is not one of the five main screens, in one list. This is the top of it.",
       "notes": [],
       "notes_image": "723fed239ea60fa894b3d617563f12a6035c942a3ad655bb8cf57e7f8d388731"
-    },
-    {
-      "id": "more_end",
-      "alt": "The middle of the More menu: Backup and Mirror under Keep it safe, then Remote, Share on Wi-Fi and Plugins.",
-      "title": "More, continued",
-      "caption": "Backup and mirror, your own Fava server, reports on your Wi-Fi, and plugins.",
-      "overview": "The second part of More: keeping the ledger safe, reaching it from elsewhere, and adding to it.",
-      "notes": [],
-      "notes_image": "9ca847157b016227062a418af8a6fcaa90f07a65cd01a3c6bb74674474a5f048"
-    },
-    {
-      "id": "more_app",
-      "alt": "The next part of the More menu: Scripts, then Help, Take the tour, Appearance and Diagnostics under This app.",
-      "title": "More, the app",
-      "caption": "Scripts, the guide, the tour, appearance and the recorded log.",
-      "overview": "The third part of More: scripts, and the app itself.",
-      "notes": [],
-      "notes_image": "b2f5560aae4eaddba8641e9352543a3ddbff203b0ebfa16e5ff6a00bc2942742"
-    },
-    {
-      "id": "more_last",
-      "alt": "The end of the More menu: Licences, About and Restart the app.",
-      "title": "More, the end",
-      "caption": "Licences, version and restarting the app.",
-      "overview": "The last part of More.",
-      "notes": [],
-      "notes_image": "6812edf1dc22d2f30bbe4783ea447bdac29c41a9d7a2ab5e73439a2cd58df6f6"
     }
   ],
   "capture": {
