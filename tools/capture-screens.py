@@ -201,6 +201,8 @@ def prepare(dev, package):
     dev.shell(f"date {m}{d}0941{y}.00")
     dev.shell("am broadcast -a android.intent.action.TIME_SET >/dev/null")
     dev.shell(f"wm size {SIZE}; wm density {DENSITY}; settings put system font_scale 1.0")
+    # A charging emulator can put a bolt on the battery despite demo mode.
+    dev.shell("dumpsys battery unplug")
     dev.shell("settings put global sysui_demo_allowed 1")
     for command in (
         "command enter",
@@ -504,6 +506,7 @@ def capture_set(args):
         return 1
     finally:
         dev.shell("am broadcast -a com.android.systemui.demo -e command exit >/dev/null", check=False)
+        dev.shell("dumpsys battery reset", check=False)
         dev.shell("wm size reset; wm density reset", check=False)
     if not args.only:
         write_stamp(args.profile, themes)
@@ -633,6 +636,7 @@ def main():
         return 1
     finally:
         dev.shell("am broadcast -a com.android.systemui.demo -e command exit >/dev/null", check=False)
+        dev.shell("dumpsys battery reset", check=False)
         dev.shell("wm size reset; wm density reset", check=False)
 
     if args.only:
