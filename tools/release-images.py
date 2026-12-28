@@ -27,7 +27,7 @@ cs = importlib.import_module("capture-screens")
 ROOT = cs.ROOT
 STEPS = ["site", "readme", "fdroid", "widget", "graphics"]
 # Everything a redraw may write; --fetch copies nothing else.
-WRITES = ["docs/assets/", "site/assets/", "site/index.html", "fastlane/metadata/android/en-US/images/"]
+WRITES = ["docs/assets/", "site/assets/", "site/index.html", "site/site.js", "fastlane/metadata/android/en-US/images/"]
 # Pixels may differ this much in colour, and this many of them, before a picture counts as changed.
 FUZZ, PIXELS = "5%", 100
 
