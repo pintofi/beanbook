@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.pintofi.beanbook.app.grantNotifications
 import io.github.pintofi.beanbook.core.data.DueReminder
 import io.github.pintofi.beanbook.core.domain.EntryTemplate
 import io.github.pintofi.beanbook.core.domain.ReminderWindow
@@ -22,6 +23,7 @@ import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,6 +39,8 @@ class RemindersUiTest {
         currency = "EUR",
         postings = listOf(TemplatePosting("Expenses:Rent"), TemplatePosting("Assets:Bank")),
     )
+
+    @Before fun allow() = grantNotifications()
 
     private var saved: Repeat? = null
     private var saves = 0
