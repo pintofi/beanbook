@@ -100,7 +100,7 @@ internal fun FolderBrowser(
                 var arrived by remember { mutableStateOf(false) }
                 LaunchedEffect(Unit) { arrived = true }
                 LedgerAction(visible = arrived, modifier = Modifier.align(Alignment.BottomEnd)) {
-                    NewInFolderMenu(folder?.path.orEmpty(), actions)
+                    Box(Modifier.keepClearOfUndoBar()) { NewInFolderMenu(folder?.path.orEmpty(), actions) }
                 }
             }
         }

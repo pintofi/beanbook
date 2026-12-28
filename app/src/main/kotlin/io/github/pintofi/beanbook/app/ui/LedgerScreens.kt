@@ -642,7 +642,7 @@ fun JournalScreen(
             onCancel = { picked = emptySet() },
             onSelectAll = { picked = selectable(snapshot.journal, found).mapTo(mutableSetOf(), ::keyOf) },
             onDelete = { confirmingDelete = true },
-            modifier = Modifier.padding(bottom = Measure.gap),
+            modifier = Modifier.padding(bottom = Measure.gap).keepClearOfUndoBar(),
         )
     }
     }

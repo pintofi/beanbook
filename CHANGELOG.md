@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The Undo bar sits above the buttons at the foot of a screen instead of covering them. ([#765])
 - Closing the app on the last setup page no longer leaves the new ledger out of sight. ([#761])
 - Files, the scanner, page review and crop, the introduction and setup open the way other pages do, and Back reverses it. ([#753])
 - Going back to another tab plays the tab change in reverse, and a brush of the screen edge no longer moves the page. ([#753])
@@ -784,3 +785,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#759]: https://github.com/pintofi/beanbook/issues/759
 [#760]: https://github.com/pintofi/beanbook/issues/760
 [#761]: https://github.com/pintofi/beanbook/issues/761
+[#765]: https://github.com/pintofi/beanbook/issues/765

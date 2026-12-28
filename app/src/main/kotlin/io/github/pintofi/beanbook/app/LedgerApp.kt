@@ -728,6 +728,7 @@ internal fun LedgerApp(
                     } else {
                         null
                     }
+                    val clearance = remember { io.github.pintofi.beanbook.app.ui.UndoClearance() }
                     Scaffold(
                         // The keyboard is handled once, here, for every screen inside. Each form used
                         // to apply `imePadding()` itself while the Scaffold went on reserving space for a
@@ -749,7 +750,7 @@ internal fun LedgerApp(
                         // Undo, over any screen, above the bar and under the lifted add button. Not while the entry
                         // form is open: it says "Saved." beside its own button, and the bar would say it twice. The
                         // offer waits in the controller and shows when the form closes.
-                        snackbarHost = { if (openPages.isEmpty()) UndoBar() },
+                        snackbarHost = { if (openPages.isEmpty()) UndoBar(clearance) },
                         topBar = {
                             LedgerTopBar(
                                 projectName = projects.firstOrNull { it.id == activeProjectId }?.title
@@ -830,6 +831,7 @@ internal fun LedgerApp(
                             androidx.compose.runtime.CompositionLocalProvider(
                                 io.github.pintofi.beanbook.app.web.LocalReportsPage provides reportsPage,
                                 io.github.pintofi.beanbook.app.ui.LocalHoldAction provides { actionHeld = it },
+                                io.github.pintofi.beanbook.app.ui.LocalUndoClearance provides clearance,
                             ) {
                             // Wide windows keep More's menu beside the page it opened. Outside the page's own
                             // transition, so a page keeps its place and what is typed in it when the window crosses
