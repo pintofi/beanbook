@@ -314,13 +314,12 @@ are redrawn they go into the same pull request as the code, so a reviewer sees t
 The pictures in the README (`docs/assets/screenshots`) and the store listing
 (`fastlane/metadata/android/en-US/images/phoneScreenshots`) are drawn from the same sample ledger as
 the site's, on an emulator, with one command each: `python3 tools/capture-screens.py --profile readme` and `--profile fdroid`
-(see `fixtures/site-screenshots/README.md` for what the emulator needs). Run both before a release, and after
-a change that you can see in them, and commit the new pictures with it. After the README pictures, run
-`python3 tools/build-tour.py`, which redraws the tour animation and the phones montage from them.
-`python3 tools/capture-widget.py` redraws the light and dark widget pictures on the emulator. Only the Balance Sheet
-comparison is made by hand. This is for a maintainer's release routine; a contributor
-changing a screen does not need to run it. `tools/check-site-screens.py`, which CI runs, warns when the app's screens have changed since the
-pictures were drawn; the warning does not fail the build.
+(see `fixtures/site-screenshots/README.md` for what the emulator needs).
+
+All of them, the widget pictures, the tour, the feature graphic, the social preview and the Balance Sheet comparison
+are redrawn once per release with `tools/release-images.py` ([Releasing](#releasing), step 4). A contributor changing
+a screen does not need to run it. `tools/check-site-screens.py`, which CI runs, warns when the app's screens have
+changed since the pictures were drawn; the warning does not fail the build.
 
 ## Constraints a change has to keep
 
@@ -431,12 +430,17 @@ last check. For version `x.y.z`:
    turned into a link GitHub shows), followed by the same Download table with each file's checksum,
    Verify section and compare link every release has. The workflow stops, before the build, if the
    summary is missing, and stops if the changelog section is missing or empty.
-4. Update `ROADMAP.md` and the README checklist. The F-Droid recipe is not edited by hand for a
+4. Redraw the pictures on the release branch, after step 1: start the `images` workflow on it (Actions, images,
+   Run workflow), then `python3 tools/release-images.py --fetch <run id>`, look at the before-and-after sheet, and
+   commit. A step that fails there can be run on your own emulator with
+   `python3 tools/release-images.py --steps <step> --fava <desktop fava>`. Verify and the release workflow fail
+   until every set is from the new version.
+5. Update `ROADMAP.md` and the README checklist. The F-Droid recipe is not edited by hand for a
    release: its `AutoUpdateMode: Version` and `UpdateCheckMode: Tags` (stable tags only) make F-Droid's updater add the
    new version's two builds, at the commit the tag points at, and raise `CurrentVersion` and
    `CurrentVersionCode` itself (`docs/fdroid.md` has the details). Its builds download the APKs from the
    GitHub release, so that release has to be published before they can pass.
-5. Tag `vx.y.z`. The workflow builds and signs the APKs and drafts the release from
+6. Tag `vx.y.z`. The workflow builds and signs the APKs and drafts the release from
    `.github/release-notes-template.md`: your notes, a download table, the certificate fingerprint,
    the checksums and a link to the changes since the previous release. A person reads the draft and publishes it.
 

@@ -1,0 +1,125 @@
+name: images
+
+# Draws every picture of the app again for a release, on an emulator, and keeps what changed with the run.
+# Started by hand on the release branch, after its version is raised. It changes nothing in the repository:
+# `tools/release-images.py --fetch <run id>` takes the pictures, and they are reviewed in the release pull
+# request like any other change.
+on:
+  workflow_dispatch:
+  # TRIAL: remove before merging; a workflow cannot be started by hand until it is on main.
+  push:
+    branches: [ci/release-images]
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: Cross-build the Android wheels
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.13'
+      - name: Cache the built wheels
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: wheels
+          key: android-wheels-${{ hashFiles('engine-local/wheels.lock', 'engine-local/build-backends.lock', 'tools/build-wheels.sh') }}
+      - name: Android SDK command-line tools
+        if: steps.cache.outputs.cache-hit != 'true'
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          packages: ''
+      - name: Rust with the Android targets
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: rustup target add aarch64-linux-android x86_64-linux-android
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: tools/build-wheels.sh --out wheels
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-wheels
+          path: wheels/*.whl
+          retention-days: 7
+
+  images:
+    name: Draw the pictures
+    needs: wheels
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.13'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: android-wheels
+          path: wheels
+
+      - name: Prepare
+        run: |
+          WHEELS="$GITHUB_WORKSPACE/wheels"
+          python3 tools/lock-python.py --refresh-local --wheel-dir "$WHEELS"
+          echo "BCA_WHEEL_DIR=$WHEELS" >> "$GITHUB_ENV"
+          echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+
+      - name: Fetch the dependencies and build the apps, trying again on a network error
+        # Maven Central answers "429 Too Many Requests" to a shared runner now and then, and one such
+        # answer used to cost a whole emulator job. Doing it here, before the emulator starts, wastes
+        # no emulator minutes, and the tests then find everything in the Gradle cache.
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew :app:assembleExpertDebug \
+              -Pbeancount.wheelDir="$BCA_WHEEL_DIR" --quiet && exit 0
+            echo "::warning::The build failed (attempt $attempt of 3)"
+            sleep $((attempt * 60))
+          done
+          exit 1
+
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Desktop Fava of the versions the app bundles, and a magick command
+        # The runner's ImageMagick is version 6, which has no `magick`.
+        run: |
+          python3 -m venv "$RUNNER_TEMP/fava"
+          "$RUNNER_TEMP/fava/bin/pip" install --quiet \
+            "$(grep -oE '^fava==[0-9.]+' engine-local/requirements.lock)" \
+            "$(grep -oE '^beancount==[0-9.]+' engine-local/requirements-local.lock)"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick > /dev/null
+          printf '#!/bin/sh\ncase "$1" in compare|montage|identify) exec "$@";; *) exec convert "$@";; esac\n' \
+            | sudo tee /usr/local/bin/magick > /dev/null
+          sudo chmod +x /usr/local/bin/magick
+
+      - name: Draw the pictures
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          script: ./gradlew :app:installExpertDebug -Pbeancount.wheelDir="$BCA_WHEEL_DIR" --quiet && python3 tools/release-images.py --fava "$RUNNER_TEMP/fava/bin/fava" --out "$RUNNER_TEMP/release-images"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        # Also when a step failed: the others' pictures are good.
+        if: '!cancelled()'
+        with:
+          name: release-images
+          path: ${{ runner.temp }}/release-images
+          retention-days: 14

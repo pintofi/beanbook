@@ -15,7 +15,7 @@ The same capture feeds three places, chosen with `--profile`:
           entry preview (form4), balances, journal, reports, documents, More (and scrolled down, more2) and
           plugins, in both themes, 480 x 853 WebP. Then run tools/build-tour.py, which draws the tour
           animation and the phones montage from them, and tools/capture-widget.py, which draws the widget
-          pictures. Only the Balance Sheet comparison, which needs desktop Fava, is made by hand.
+          pictures. tools/build-graphics.py makes the Balance Sheet comparison from the Balance Sheet (written as sheet).
   fdroid  the store listing's eight phone screenshots, 1.png to 8.png in fastlane/.../phoneScreenshots:
           Home, Journal, the entry preview, Balances, Reports, Documents, More, and Home in the dark theme.
 
@@ -388,7 +388,8 @@ FDROID_DIR = ROOT / "fastlane" / "metadata" / "android" / "en-US" / "images" / "
 STAMP = README_DIR / "capture.json"
 # What the README calls each screen it shows.
 README_NAMES = {"home": "home", "detail": "entry", "preview": "form4", "balances": "balances", "journal": "journal",
-                "reports": "reports", "documents": "documents", "more": "more", "more_end": "more2", "more_app": "more3", "more_last": "more4", "plugins": "plugins"}
+                "reports": "reports", "documents": "documents", "more": "more", "more_end": "more2", "more_app": "more3", "more_last": "more4", "plugins": "plugins",
+                "sheet": "sheet"}
 # The store listing, in the order it shows: (file number, screen, theme).
 FDROID_SET = [(1, "home", "light"), (2, "journal", "light"), (3, "preview", "light"), (4, "balances", "light"),
               (5, "reports", "light"), (6, "documents", "light"), (7, "more", "light"), (8, "home", "dark")]
@@ -483,6 +484,9 @@ def capture_set(args):
                 print(f"captured {screen}-{theme}")
                 if after:
                     after(dev)
+        if args.profile == "readme" and (not args.only or "sheet" in args.only.split(",")):
+            for theme in themes:
+                balance_sheet(dev, args.package, theme, out)
     except Stop as stop:
         print(f"capture: {stop}", file=sys.stderr)
         return 1
@@ -493,6 +497,22 @@ def capture_set(args):
         write_stamp(args.profile, themes)
         print(f"wrote {STAMP}")
     return 0
+
+
+def balance_sheet(dev, package, theme, out):
+    """Reports opened on the Balance Sheet and scrolled to its tables, for the comparison with desktop Fava.
+
+    Fava's page is not readable by uiautomator, so nothing in it can be tapped by name. A Fava option in the
+    device's copy of the ledger opens it there instead.
+    """
+    reset_app(dev, package, theme)
+    option = '2026-01-01 custom \\"fava-option\\" \\"default-page\\" \\"balance_sheet/\\"'
+    dev.shell(f"""run-as {package} sh -c 'echo "{option}" >> files/projects/household/main.beancount'""")
+    start(dev, package)
+    reports(dev)
+    dev.swipe_up()
+    encode_readme(dev.png(), out, "sheet", theme)
+    print(f"captured sheet-{theme}")
 
 
 def resolve_notes(dev, screen):
