@@ -9,6 +9,7 @@ name: prerelease
 on:
   schedule:
     - cron: '47 1 * * *'
+      timezone: 'Asia/Karachi'
   workflow_dispatch:
     inputs:
       mode:
