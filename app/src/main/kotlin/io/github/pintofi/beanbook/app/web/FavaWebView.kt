@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.viewinterop.AndroidView
+import io.github.pintofi.beanbook.app.ui.keepClearOfUndoBar
 import io.github.pintofi.beanbook.core.engine.OriginAllowlist
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.setValue
@@ -627,7 +628,8 @@ private fun androidx.compose.foundation.layout.BoxScope.ReportWorking(busy: Bool
         label = stringResource(R.string.reportworking),
         modifier = androidx.compose.ui.Modifier
             .align(androidx.compose.ui.Alignment.BottomCenter)
-            .padding(bottom = 24.dp),
+            .padding(bottom = 24.dp)
+            .keepClearOfUndoBar(),
     ) {
         androidx.compose.material3.Surface(
             shape = androidx.compose.foundation.shape.RoundedCornerShape(50),

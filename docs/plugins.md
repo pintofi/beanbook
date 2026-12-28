@@ -7,26 +7,27 @@ Plugins** to add, update, hold back or remove them. This page walks through that
 
 ## What to know first
 
-Plugins are **not sandboxed**. A plugin you turn on can read and change your whole ledger and use the
-network, in both editions. Beanbook says so when you turn one on and asks you to confirm, and plugins are
-off by default for each ledger. Turn on only code you trust.
+Plugins are **not sandboxed**. A plugin you run can read and change your whole ledger and use the
+network, in both editions, and the Plugins screen says so at the top. Run only code you trust.
 
 ## Adding a plugin
 
 - **Expert edition.** **Plugins you can install** lists tested plugins, and you can search the list.
-  **Install** first shows what it will download, from where and which packages come with it, and fetches
-  only after you agree. Once installed, the same row turns the plugin on for the open ledger.
-- **From a file, both editions.** **Install from a file** copies a plugin you choose into the app. It is
+  **Install** downloads the plugin and the packages it needs straight away. It runs in a ledger once that
+  ledger names it with a `plugin` or `fava-extension` line.
+- **From a file, Play edition.** **Install from a file** copies a plugin you choose into the app. It is
   listed under **Added from a file**, and stays off until you turn it on.
 - **Play edition.** The list shows the plugins but cannot install them, because Google Play does not allow
-  downloading code. Add one from a file instead, or use the Expert edition.
+  downloading code. Add one from a file instead, or use the Expert edition. The Expert edition installs from
+  the list only; a plugin added from a file earlier stays under **Added from a file**.
 
 Only pure-Python plugins work in Play. Plugins that need native packages, or that call Android, work in
 Expert.
 
 ## Changing or removing one
 
-Each plugin has a switch that turns it on or off for the open ledger. The rarer actions are in its menu.
+A plugin added from a file has a switch that turns it on or off for the open ledger. The rarer actions are in
+its menu, and a plugin installed from the list has **Remove** there.
 
 - **Remove** takes that plugin away and leaves the others as they are, after you confirm.
 - **Replace with a file** picks a newer file. The new one stays off until you turn it on, and your current

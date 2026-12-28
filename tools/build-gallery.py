@@ -36,7 +36,7 @@ def esc(text):
 def card(i, s):
     sid, base = s["id"], f"assets/screenshots/{s['id']}"
     return f"""            <li class="shot" data-shot="{sid}" style="--i: {i % 5}">
-              <a class="shot-open" href="{base}-light-1080.webp" aria-label="Open annotated {esc(s['title'])} screen">
+              <a class="shot-open" href="{base}-light-1080.webp" aria-label="{esc(s['title'])}: {'open with notes' if s.get('notes') else 'open'}">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="{base}-dark-540.webp" />
@@ -105,7 +105,7 @@ def preview(manifest, folder):
     folder.mkdir(parents=True, exist_ok=True)
     for s in manifest["screens"]:
         args = ["magick", str(ROOT / "site" / "assets" / "screenshots" / f"{s['id']}-light-1080.webp"),
-                "-fill", "#d81b60", "-stroke", "white", "-strokewidth", "3", "-font", "/usr/share/fonts/TTF/Roboto-Bold.ttf", "-pointsize", "44", "-gravity", "NorthWest"]
+                "-fill", "#d81b60", "-stroke", "white", "-strokewidth", "3", "-pointsize", "44", "-gravity", "NorthWest"]
         for i, n in enumerate(s["notes"], 1):
             cx, cy = n["x"] / 100 * 1080, n["y"] / 100 * 1920
             args += ["-draw", f"circle {cx:.0f},{cy:.0f} {cx + 26:.0f},{cy:.0f}"]

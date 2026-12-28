@@ -123,7 +123,7 @@ with or endorsed by them.
 <sub><b>More</b>: backup, mirror, remote, sharing, plugins, scripts.</sub>
 </td>
 <td align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/plugins-dark.webp"><img src="docs/assets/screenshots/plugins-light.webp" width="240" alt="Plugins: a notice that reads A plugin is a program you are trusting. It runs with this app's permissions: it can read and change your whole ledger, and use the network. Install plugins only from a source you trust. Below it, a plugin list with search and All, Beancount and Fava filters."></picture><br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/plugins-dark.webp"><img src="docs/assets/screenshots/plugins-light.webp" width="240" alt="Plugins: a notice that reads A plugin is a program you are trusting. It can read and change your whole ledger and use the network. Install only plugins you trust. Below it, a plugin list with search and All, Beancount and Fava filters."></picture><br>
 <sub><b>Plugins</b>, with the warning said plainly (Expert edition shown).</sub>
 </td>
 <td align="center">
@@ -337,7 +337,7 @@ ledger in reach. The Play edition tells you the Expert edition exists and what i
 ## Privacy and network use
 
 No account, no sign-in, no telemetry, no analytics, no crash reporting, and no ads, in either
-edition. Local mode makes no network requests, unless you turn on update checks in the Expert edition (off by default).
+edition. Local mode makes no network requests of its own; the Expert edition goes online when you install a plugin or package, check for updates, or turn on update checks.
 
 ```mermaid
 flowchart LR

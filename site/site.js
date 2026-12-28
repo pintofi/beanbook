@@ -318,7 +318,7 @@
             "x": 46.7,
             "y": 81.8,
             "label": "Clone, edit or delete",
-            "text": "Clone starts a new entry from this one. Edit changes the file. Delete is in the menu, and can be undone."
+            "text": "Clone starts a new entry from this one. Edit changes the file. Delete removes it, and can be undone."
           }
         ]
       },
@@ -474,22 +474,7 @@
       },
       "more": {
         "title": "More",
-        "overview": "Everything that is not one of the five main screens, in one list. This is the first part.",
-        "notes": []
-      },
-      "more_end": {
-        "title": "More, continued",
-        "overview": "The second part of More: keeping the ledger safe, reaching it from elsewhere, and adding to it.",
-        "notes": []
-      },
-      "more_app": {
-        "title": "More, the app",
-        "overview": "The third part of More: scripts, and the app itself.",
-        "notes": []
-      },
-      "more_last": {
-        "title": "More, the end",
-        "overview": "The last part of More.",
+        "overview": "Everything that is not one of the five main screens, in one list. This is the top of it.",
         "notes": []
       }
     };
@@ -500,6 +485,7 @@
     const count = dialog.querySelector("[data-shot-count]");
     const figure = dialog.querySelector("[data-shot-figure]");
     const bigImage = dialog.querySelector("[data-shot-image]");
+    const body = dialog.querySelector("[data-shot-body]");
     const notesList = dialog.querySelector("[data-shot-notes]");
     const prev = dialog.querySelector("[data-shot-prev]");
     const next = dialog.querySelector("[data-shot-next]");
@@ -524,7 +510,15 @@
     bigImage.addEventListener("load", place);
     window.addEventListener("resize", () => { if (dialog.open) place(); });
 
+    // The screen's name after "Previous" or "Next" is left out on a small screen (style.css).
+    const label = (el, word, data) => {
+      const name = document.createElement("span");
+      if (data) name.textContent = `: ${data.title}`;
+      el.replaceChildren(word, name);
+    };
+
     const fill = (i) => {
+      const focused = document.activeElement;
       current = i;
       const key = items[i].dataset.shot;
       const data = NOTES[key];
@@ -536,7 +530,7 @@
       figure.querySelectorAll(".shot-marker").forEach((m) => m.remove());
       notesList.replaceChildren();
       // A picture with no notes stands alone, in the middle.
-      figure.parentElement.classList.toggle("no-notes", data.notes.length === 0);
+      body.classList.toggle("no-notes", data.notes.length === 0);
       data.notes.forEach((note, n) => {
         const marker = document.createElement("span");
         marker.className = "shot-marker";
@@ -560,8 +554,12 @@
       place();
       prev.disabled = !before;
       next.disabled = !after;
-      prev.textContent = before ? `Previous: ${before.title}` : "Previous";
-      next.textContent = after ? `Next: ${after.title}` : "Next";
+      label(prev, "Previous", before);
+      label(next, "Next", after);
+      body.scrollTop = 0;
+      // At either end the button just pressed is disabled; keep the focus in the dialog.
+      if (focused === next && !after) prev.focus();
+      if (focused === prev && !before) next.focus();
     };
 
     const open = (i) => {

@@ -49,15 +49,16 @@ with no way to continue past it. `http://` is accepted for a server on your own 
 VPN, is never inferred or substituted, and is named as unencrypted on screen before you
 connect.
 
-**Local mode makes no network requests**, unless you turn on update checks (Expert only, off by default). Fava is bound to `127.0.0.1` on an ephemeral
-port behind a per-process token. The one exception to "nothing listens on the network" is
-Share on Wi-Fi, which is off until you turn it on, answers only private addresses behind a
-sign-in, and shows a notification while it runs (see [threat-model.md](threat-model.md) §3.3a).
-It is read only unless you choose Can edit when you start it. Can edit covers Fava's file editor, editing or deleting one entry and the add-entry form, and
-nothing else (no documents, no importers), lasts for that share only (it ends when you stop, when Reports restart and when
-the network changes), and cannot add or change `include`, `plugin`, `option`, `document` or Fava
-settings lines; those are changed in the app. The connection is not encrypted, so on a network you
-do not trust, leave it read only.
+**Local mode makes no network requests of its own.** The Expert edition goes online when you install a plugin
+or package, check for updates, or turn on update checks. Fava is bound to `127.0.0.1` on an ephemeral port
+behind a per-process token. The one exception to "nothing listens on the network" is Share on Wi-Fi, which is
+off until you turn it on, answers only private addresses behind a sign-in, and shows a notification while it
+runs (see [threat-model.md](threat-model.md) §3.3a). It is read only unless you choose Can edit when you start
+it. Can edit covers Fava's file editor, editing or deleting one entry and the add-entry form, and nothing else
+(no documents, no importers), lasts for that share only (it ends when you stop, when Reports restart and when
+the network changes), and cannot add or change `include`, `plugin`, `option`, `document` or Fava settings
+lines; those are changed in the app. The connection is not encrypted, so on a network you do not trust, leave
+it read only.
 
 Every write Fava makes to a ledger file goes through the app's write protocol, with one exception:
 on the Reports page in the app, uploading, moving or deleting a document is still done by Fava, and
@@ -80,10 +81,10 @@ differences exist, both forced by Play policy:
 Neither edition updates itself: Play updates through Play, and the Expert APK is replaced by
 installing a newer signed file.
 
-**beangrow works, in the Expert edition, with its dependencies fetched on demand.** It needs
-numpy, pandas, matplotlib and protobuf. That is a 37 MB download occupying about 143 MB once unpacked, which does not belong in every install, so
-the Expert edition fetches them the first time you open a returns report, once. Verified on a
-device: the same internal rate of return SciPy computes on a desktop.
+**beangrow works, in the Expert edition, with its dependencies fetched on demand.** It needs numpy, pandas,
+matplotlib and protobuf. That is a 37 MB download occupying about 143 MB once unpacked, which does not belong
+in every install, so the Expert edition fetches them the first time you open a returns report, once. Verified
+on a device: the same internal rate of return SciPy computes on a desktop.
 
 SciPy itself is not installed and is not needed. beangrow used it for one call, a root find,
 and `patches/` replaces that with a solver agreeing to thirteen decimal places. SciPy has no
@@ -152,7 +153,9 @@ a statement saved with the wrong extension, or none, will not be identified.
 
 **arm64-v8a and x86_64 only.** No 32-bit ABIs in v1. A 32-bit-only device cannot install it.
 
-**minSdk 29 (Android 10).** Android 9 is not supported, and the reason is worth stating: the embedded Python runtime is killed by Android 9's seccomp filter before it finishes starting, so the app would install and then fail to open any ledger. Verified working on API 29, 30 and 36.
+**minSdk 29 (Android 10).** Android 9 is not supported, and the reason is worth stating: the embedded Python
+runtime is killed by Android 9's seccomp filter before it finishes starting, so the app would install and then
+fail to open any ledger. Verified working on API 29, 30 and 36.
 
 **Reports need a reasonably recent System WebView.** Reports, the editor and the other Fava pages
 run in the phone's System WebView, and Fava's script fails to run on a very old one: on the

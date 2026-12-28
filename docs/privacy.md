@@ -3,8 +3,9 @@
 The short version: your ledger is a folder of text files on your device, and Beanbook
 never sends it anywhere.
 
-This describes the app's behaviour. The [privacy policy on the website](https://pintofi.github.io/beanbook/privacy.html) says the
-same things; if the two ever disagree, the code is the authority and this file is the bug.
+This describes the app's behaviour. The [privacy policy on the
+website](https://pintofi.github.io/beanbook/privacy.html) says the same things; if the two ever disagree, the
+code is the authority and this file is the bug.
 
 ## What the project collects
 
@@ -43,47 +44,51 @@ storage off the device.
 
 ## When the app uses the network
 
-In local mode the app makes no network requests, unless you turn on update checks (Expert only, off by default). It works with the network off. The
-embedded Fava binds only to `127.0.0.1` on an ephemeral port and requires a token generated per
-process, so it is reachable from inside the app and nowhere else, unless you turn on Share on
-Wi-Fi (below).
+In local mode the app makes no network requests of its own, and works with the network off. The Expert edition
+goes online only when you install a plugin or package or check for updates, and on a schedule if you turn on
+update checks (off by default). The embedded Fava binds only to `127.0.0.1` on an ephemeral port and requires
+a token generated per process, so it is reachable from inside the app and nowhere else, unless you turn on
+Share on Wi-Fi (below).
 
 Some buttons, such as Help, Source code and Read more, open a web page in your browser, and only when you tap
 them. Your browser then visits that site, which sees your address as with any visit. Beanbook sends nothing with
 the link.
 
-There are three outbound paths in the whole codebase, and each is one you start or turn on:
+There are three ways the app uses the network, and each is one you start or turn on:
 
 **Your own Fava server.** If you enter an address for remote mode, the app connects to it and
 sends what is needed to show your ledger, including a username and password if your server asks
 for them. That destination is a machine you control. There is no default server to fall back
 on.
 
-**Optional Python packages and plugins, Expert edition only.** When you ask for a package or a
-catalogue plugin, it is downloaded from the Python Package Index (`pypi.org` and
-`files.pythonhosted.org`), from Chaquopy's index of Android builds (`chaquo.com`), or from
-GitHub (`codeload.github.com`). The request contains the package name; none of your ledger goes
-with it. If you turn on checking by itself, the app asks these hosts on its own at the interval you chose; if you also turn on installing updates by themselves, it downloads them without asking each time. A download from the Python Package Index must match the hash the index publishes before it is unpacked. A GitHub archive publishes none, so only HTTPS protects it, and the app records that. The Play
-edition never downloads code from anywhere.
+**Optional Python packages and plugins, Expert edition only.** When you ask for a package or a catalogue
+plugin, it is downloaded from the Python Package Index (`pypi.org` and `files.pythonhosted.org`), from
+Chaquopy's index of Android builds (`chaquo.com`), or from GitHub (`codeload.github.com`). The request
+contains the package name; none of your ledger goes with it. If you turn on checking by itself, the app asks
+these hosts on its own at the interval you chose; if you also turn on installing updates by themselves, it
+downloads them without asking each time. A download from the Python Package Index must match the hash the
+index publishes before it is unpacked. A GitHub archive publishes none, so only HTTPS protects it, and the app
+records that. The Play edition never downloads code from anywhere.
 
-**Share on Wi-Fi (incoming connections, off by default).** If you turn this on in More → Share on
-Wi-Fi, other devices on the same private Wi-Fi network can open your Reports in a browser. It does
-not start until you start it. It listens only on the phone's private network address, never a
-public one. It shows nothing until someone signs in with the username and password you set, it
-locks out repeated wrong passwords, and a notification is shown for as long as it is on. It stops
-when you tap Stop sharing, or from the notification. The connection is plain `http://`, which is
-not encrypted: anyone watching that network could read the pages while it is on, so use it only
-on a network you trust. Your password is kept only as a salted hash. Nothing about sharing is
-sent to the developer or to anyone else, and sharing makes no outgoing request.
+**Share on Wi-Fi (incoming connections, off by default).** If you turn this on in More → Share on Wi-Fi, other
+devices on the same private Wi-Fi network can open your Reports in a browser. It is read only by default; you
+can choose **Can edit** when you start it, which is not remembered and ends when you stop or restart Reports.
+It does not start until you start it. It listens only on the phone's private network address, never a public
+one. It shows nothing until someone signs in with the username and password you set, it locks out repeated
+wrong passwords, and a notification is shown for as long as it is on. It stops when you tap Stop sharing, or
+from the notification. The connection is plain `http://`, which is not encrypted: anyone watching that network
+could read the pages while it is on, so use it only on a network you trust. Your password is kept only as a
+salted hash. Nothing about sharing is sent to the developer or to anyone else, and sharing makes no outgoing
+request.
 
 Sharing a document to another app is a fourth transfer, but it happens only when you tap Share
 and choose the recipient. Android grants that app read access to the one file.
 
 **App updates are not one of those paths.** Neither edition checks for one, and neither can install
 a package: no build requests `REQUEST_INSTALL_PACKAGES`. Play delivers updates for the Play
-edition; the Expert edition is installed from a file, so a new version arrives the way the
-first one did, and Android refuses any file not signed with the key that signed the app you
-have.
+edition; the Expert edition comes from F-Droid or as an APK from GitHub Releases, so F-Droid offers new
+versions, or you download and open them yourself. Android refuses an update signed with a different key from the app
+you have.
 
 ## `https` and `http`
 
@@ -131,8 +136,8 @@ No third-party component in the app talks to anyone.
 
 ## Deleting your data
 
-Uninstalling removes app-private storage, including any stored server password. Your exported copies, backups, and mirrored folders are left alone, because
-they live where you put them. There is no account to close.
+Uninstalling removes app-private storage, including any stored server password. Your exported copies, backups,
+and mirrored folders are left alone, because they live where you put them. There is no account to close.
 
 ## Further reading
 
