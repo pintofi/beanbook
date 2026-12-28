@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The website is easier to read and use on a phone, its privacy and plugin text matches the app, and Support is now called Donate. ([#767])
 - The first page no longer offers “I run Fava on a server” as a separate choice; it led to the same page. ([#759])
 - On right-to-left devices the help, list and new note icons are mirrored. ([#732])
 
@@ -786,3 +787,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#760]: https://github.com/pintofi/beanbook/issues/760
 [#761]: https://github.com/pintofi/beanbook/issues/761
 [#765]: https://github.com/pintofi/beanbook/issues/765
+[#767]: https://github.com/pintofi/beanbook/issues/767

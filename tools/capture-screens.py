@@ -368,18 +368,6 @@ def more_end(dev):
     more_from(dev, "Backup")
 
 
-def more_app(dev):
-    """The third page of More, from Scripts."""
-    more_from(dev, "Scripts")
-
-
-def more_last(dev):
-    """The last page of More: scrolled to the end, so the rows after Diagnostics are all in view."""
-    more_top(dev)
-    dev.scroll_to("Restart the app", prefix=True)
-    time.sleep(1.0)
-
-
 def plugins(dev):
     more_top(dev)  # More keeps its scroll position, and Plugins may be above it
     dev.scroll_to("Plugins", prefix=True)
@@ -400,8 +388,6 @@ SCREENS = {
     "documents": (documents, None),
     "more": (more, None),
     "more_end": (more_end, None),
-    "more_app": (more_app, None),
-    "more_last": (more_last, None),
     "plugins": (plugins, None),
 }
 ORDER = list(SCREENS)
@@ -414,7 +400,7 @@ FDROID_DIR = ROOT / "fastlane" / "metadata" / "android" / "en-US" / "images" / "
 STAMP = README_DIR / "capture.json"
 # What the README calls each screen it shows.
 README_NAMES = {"home": "home", "detail": "entry", "preview": "form4", "balances": "balances", "journal": "journal",
-                "reports": "reports", "documents": "documents", "more": "more", "more_end": "more2", "more_app": "more3", "more_last": "more4", "plugins": "plugins",
+                "reports": "reports", "documents": "documents", "more": "more", "more_end": "more2", "plugins": "plugins",
                 "sheet": "sheet"}
 # The store listing, in the order it shows: (file number, screen, theme).
 FDROID_SET = [(1, "home", "light"), (2, "journal", "light"), (3, "preview", "light"), (4, "balances", "light"),

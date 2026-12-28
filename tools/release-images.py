@@ -68,9 +68,6 @@ def looks_same(old, new):
 
 
 def drop_unchanged():
-    # Captured with the README's set, but no page shows them.
-    for extra in cs.README_DIR.glob("more[34]-*.webp"):
-        extra.unlink()
     with tempfile.TemporaryDirectory() as temp:
         for path in changed():
             if path.endswith((".png", ".webp")):

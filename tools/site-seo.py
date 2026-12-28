@@ -26,7 +26,7 @@ Rules checked, from Google Search Central:
   * every page has an absolute rel="canonical" link that points at itself and matches og:url;
   * every page has exactly one <h1>, and every <img> has an alt attribute;
   * every ld+json block is valid JSON.
-Pages that must not be indexed (404.html, and keys.html, which only redirects) are exempt from the
+Pages that must not be indexed (404.html, and keys.html and support.html, which only redirect) are exempt from the
 title, description and heading rules but must say noindex.
 """
 import json
@@ -39,7 +39,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 BASE = "https://pintofi.github.io/beanbook/"
-NOT_INDEXED = {"404.html", "keys.html"}
+NOT_INDEXED = {"404.html", "keys.html", "support.html"}
 
 
 class Page(HTMLParser):
