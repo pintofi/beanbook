@@ -54,8 +54,15 @@ def committed(path, into):
 
 
 def looks_same(old, new):
-    result = subprocess.run(["magick", "compare", "-metric", "AE", "-fuzz", FUZZ, str(old), str(new), "null:"],
-                            capture_output=True, text=True)
+    def picture(path):
+        width, height = map(int, subprocess.run(["magick", "identify", "-format", "%w %h", str(path)],
+                                                capture_output=True, text=True, check=True).stdout.split())
+        # A phone's status bar is not ours, and its Wi-Fi icon differs from run to run: read only what is under it.
+        bar = height // 20 if height > width * 1.7 else 0
+        return f"{path}[{width}x{height - bar}+0+{bar}]" if bar else str(path)
+
+    result = subprocess.run(["magick", "compare", "-metric", "AE", "-fuzz", FUZZ, picture(old), picture(new),
+                             "null:"], capture_output=True, text=True)
     # 0 alike, 1 different, 2 could not compare (another size, say).
     return result.returncode < 2 and float(result.stderr.split()[0]) < PIXELS
 
