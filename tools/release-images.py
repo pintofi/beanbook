@@ -69,10 +69,11 @@ def drop_unchanged():
                 if old and looks_same(old, ROOT / path):
                     git("checkout", "--", path)
     # A note's picture is named by its hash, which has to be that of the file that stayed.
+    # Not for hand-placed notes: their hash says a person checked them against that picture.
     manifest_path = cs.DEFAULT_OUT / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     for screen in manifest["screens"]:
-        if "notes_image" in screen:
+        if "notes_image" in screen and not any(n.get("fixed") for n in screen["notes"]):
             screen["notes_image"] = cs.image_hash(cs.DEFAULT_OUT / f"{screen['id']}-light-1080.webp")
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
