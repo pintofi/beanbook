@@ -164,8 +164,15 @@ class Device:
             self.swipe_up()
         raise Stop(f'"{label}" was not found after scrolling')
 
+    def drag(self, start, end):
+        """Moves a list by the finger's travel and no further: a swipe flings it a different distance each time."""
+        moves = [start + (end - start) * step // 8 for step in range(1, 9)]
+        self.shell(f"input motionevent DOWN 540 {start}; "
+                   + "".join(f"input motionevent MOVE 540 {y}; " for y in moves)
+                   + f"sleep 0.4; input motionevent MOVE 540 {end}; input motionevent UP 540 {end}")
+
     def swipe_up(self):
-        self.shell("input swipe 540 1300 540 450 350")
+        self.drag(1300, 450)
         time.sleep(0.8)
 
     def png(self):
@@ -280,7 +287,7 @@ def preview(dev):
     for _ in range(6):  # its button is under the preview, and a note points at it
         if dev.locate("Save as template"):
             break
-        dev.shell("input swipe 540 1300 540 1150 400")
+        dev.drag(1300, 1150)
         time.sleep(0.6)
     time.sleep(0.8)
 
@@ -347,7 +354,7 @@ def more_from(dev, label):
             time.sleep(0.8)
             return
         last = box
-        dev.shell("input swipe 540 1300 540 1100 500")
+        dev.drag(1300, 1100)
         time.sleep(0.6)
     raise Stop(f'More could not be scrolled so that "{label}" is at the top')
 
