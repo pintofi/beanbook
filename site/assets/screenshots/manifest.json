@@ -200,7 +200,7 @@
           "label": "Postings",
           "text": "Each posting is an account and an amount. The form says what does not balance before you save.",
           "x": 37.4,
-          "y": 44.6
+          "y": 44.7
         },
         {
           "target": "2026-09-18 * ",
@@ -208,14 +208,14 @@
           "text": "The exact lines, in the source face. What you see is what lands in the file.",
           "prefix": true,
           "x": 97.6,
-          "y": 63.5
+          "y": 63.6
         },
         {
           "target": "Save as template",
           "label": "Save as a template",
           "text": "Keep this entry's shape, without its date, to start from next time.",
           "x": 41.4,
-          "y": 75.3
+          "y": 75.4
         },
         {
           "target": "Save entry",
@@ -225,7 +225,7 @@
           "y": 91.5
         }
       ],
-      "notes_image": "f567370427f4b1688c919c5a133a2d83f38489e0ee9f7533273c61313fec70af"
+      "notes_image": "d744b7cb61214969f249904c064885689e37dd928dff7609aa668ad69ea08ccf"
     },
     {
       "id": "balances",
@@ -352,7 +352,7 @@
       "caption": "Backup and mirror, your own Fava server, reports on your Wi-Fi, and plugins.",
       "overview": "The second part of More: keeping the ledger safe, reaching it from elsewhere, and adding to it.",
       "notes": [],
-      "notes_image": "f96d1e4a36d138fa048a53cdef36f2d2482f82e450127fca056ffce2cc0a0d2d"
+      "notes_image": "4363fd1fb4acd1c0dbb1ce8c8b79480b6ee7cbcf4bc8f9ca6d10feadcb3e72cd"
     },
     {
       "id": "more_app",
@@ -361,7 +361,7 @@
       "caption": "Scripts, the guide, the tour, appearance and the recorded log.",
       "overview": "The third part of More: scripts, and the app itself.",
       "notes": [],
-      "notes_image": "8fe1cb762898cfc9c795e92e77d89056dc7c2c4dca5be806e0ddc533aee4a952"
+      "notes_image": "b9a4a465fde065a410a17630cc6d8576d08d60029b8198db1dd7c04b4e6dd989"
     },
     {
       "id": "more_last",
@@ -370,13 +370,13 @@
       "caption": "Licences, version and restarting the app.",
       "overview": "The last part of More.",
       "notes": [],
-      "notes_image": "2fb90da071e52c0b188c59418f1b2d45c813fb705e6cdb34f4c9015a4941c43f"
+      "notes_image": "dfb74f2d1399bfff71ce0a60ec1cec29638b32e3a6414ef5ebddd6088acd702b"
     }
   ],
   "capture": {
     "on": "2026-12-28",
     "app": "1.1.1",
-    "commit": "09fa1bb0ccf700913c54f65192612b047afc2501",
+    "commit": "cca9366b87cf7f9825d526bed3cfffdddbf38185",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",

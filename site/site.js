@@ -292,31 +292,31 @@
         "notes": [
           {
             "x": 96.9,
-            "y": 21.5,
+            "y": 12.8,
             "label": "The entry itself",
             "text": "Its flag, payee and description, and the date it happened."
           },
           {
             "x": 97.6,
-            "y": 35.4,
+            "y": 26.6,
             "label": "Postings",
             "text": "Each account the entry touches and the amount, as written in the file."
           },
           {
             "x": 69.0,
-            "y": 52.6,
+            "y": 43.8,
             "label": "Its receipt",
             "text": "A document filed against this entry. View it or share it from here."
           },
           {
             "x": 57.9,
-            "y": 63.5,
+            "y": 54.7,
             "label": "Where it lives",
             "text": "The file and line the entry is on, so you can find it in your own text."
           },
           {
             "x": 46.7,
-            "y": 81.8,
+            "y": 90.7,
             "label": "Clone, edit or delete",
             "text": "Clone starts a new entry from this one. Edit changes the file. Delete is in the menu, and can be undone."
           }
@@ -358,31 +358,31 @@
         "notes": [
           {
             "x": 88.8,
-            "y": 17.6,
+            "y": 17.9,
             "label": "Transactions and more",
             "text": "Switch to other Beancount entries: balance checks, prices, notes, documents."
           },
           {
             "x": 37.4,
-            "y": 41.3,
+            "y": 44.7,
             "label": "Postings",
             "text": "Each posting is an account and an amount. The form says what does not balance before you save."
           },
           {
             "x": 97.6,
-            "y": 60.2,
+            "y": 63.6,
             "label": "Will be written as",
             "text": "The exact lines, in the source face. What you see is what lands in the file."
           },
           {
             "x": 41.4,
-            "y": 71.8,
+            "y": 75.4,
             "label": "Save as a template",
             "text": "Keep this entry's shape, without its date, to start from next time."
           },
           {
             "x": 55.5,
-            "y": 82.6,
+            "y": 91.5,
             "label": "Save entry",
             "text": "Adds the entry to the end of the file. Nothing is written until you press it."
           }
