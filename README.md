@@ -123,7 +123,7 @@ with or endorsed by them.
 <sub><b>More</b>: backup, mirror, remote, sharing, plugins, scripts.</sub>
 </td>
 <td align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/plugins-dark.webp"><img src="docs/assets/screenshots/plugins-light.webp" width="240" alt="Plugins: a notice that reads A plugin is a program you are trusting. It runs with this app's permissions: it can read and change your whole ledger, and use the network. Install plugins only from a source you trust. Below it, a plugin list with search and All, Beancount and Fava filters."></picture><br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/plugins-dark.webp"><img src="docs/assets/screenshots/plugins-light.webp" width="240" alt="Plugins: a notice that reads A plugin is a program you are trusting. It can read and change your whole ledger and use the network. Install only plugins you trust. Below it, a plugin list with search and All, Beancount and Fava filters."></picture><br>
 <sub><b>Plugins</b>, with the warning said plainly (Expert edition shown).</sub>
 </td>
 <td align="center">

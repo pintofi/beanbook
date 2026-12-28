@@ -72,7 +72,7 @@
       } catch {}
     </script>
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="assets/icon.svg" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="preload" href="assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <script src="site.js" defer></script>
@@ -124,7 +124,7 @@
       <section class="shell hero">
         <div>
           <p class="folio">Beanbook:Android</p>
-          <h1 class="display" data-split>Beancount's plain-text double-entry accounting, on your device.</h1>
+          <h1 class="display" data-split>Beancount's plain-text double-entry accounting, on your device</h1>
           <p class="lede">
             Beancount and Fava running all on your device. Take a glance at your net worth and
             account balances in your Beancount ledger, view Fava's reports, and modify it with
@@ -174,7 +174,7 @@
         </dl>
       </section>
 
-      <div class="tape" aria-hidden="true">
+      <div class="tape" data-in aria-hidden="true">
         <div class="tape-track">
           <span>open</span><span>2026-01-01</span><span>balance</span><span>0.00</span><span>price</span><span>EUR</span><span>document</span><span>^receipt</span><span>pad</span><span>#trip</span><span>note</span><span>include</span><span>close</span><span>plugin</span>
           <span>open</span><span>2026-01-01</span><span>balance</span><span>0.00</span><span>price</span><span>EUR</span><span>document</span><span>^receipt</span><span>pad</span><span>#trip</span><span>note</span><span>include</span><span>close</span><span>plugin</span>
@@ -198,7 +198,7 @@
                 Net worth, income, expenses and the balance of every account,
                 in Units, At cost or Market value, on Home, Balances and the widgets.
               </p>
-              <a class="row-link" href="features.html#reports">Where the money went</a>
+              <a class="row-link" href="features.html#reports">Balances and reports</a>
             </li>
             <li class="row">
               <h3>Work on your ledger</h3>
@@ -214,7 +214,7 @@
                 Open any ledger file as text and edit it, with find and
                 replace, and a wavy underline under a line that cannot be read.
               </p>
-              <a class="row-link" href="features.html#entries">Raw files</a>
+              <a class="row-link" href="features.html#entries">Files and the editor</a>
             </li>
             <li class="row">
               <h3>Attach and link documents</h3>
@@ -230,77 +230,16 @@
                 Fava's reports, charts and account views, BQL queries, and
                 the Fava plugins you use.
               </p>
-              <a class="row-link" href="features.html#reports">Reports</a>
+              <a class="row-link" href="features.html#plugins">Plugins and scripts</a>
             </li>
             <li class="row">
               <h3>No third-party servers</h3>
               <p>
-                Your data stays on your device, or on your own Fava server.
+                Your ledger never leaves this phone unless you share, sync or connect it.
               </p>
               <a class="row-link" href="privacy.html">Privacy policy</a>
             </li>
           </ul>
-        </div>
-      </section>
-
-      <section class="section" id="introduction">
-        <div class="shell">
-          <div class="section-header" data-in>
-            <h2 class="total">Introduction to plain-text accounting</h2>
-          </div>
-          <ul class="rows">
-            <li class="row">
-              <h3>Double-entry accounting</h3>
-              <p>
-                Every entry records an amount leaving one account and arriving in
-                another, so the two sides add up to zero. A tracker shows what you
-                spent; double-entry also shows where the money came from, and a
-                typo shows up as an entry that stops balancing.
-              </p>
-              <a class="row-link" href="https://beancount.github.io/docs/the_double_entry_counting_method/">Learn more</a>
-            </li>
-            <li class="row">
-              <h3>Plain text</h3>
-              <p>
-                Your books are ordinary text files. Beancount reads them and Fava
-                shows them as reports; both are free, open source and written in
-                Python, so any editor, Git and your own scripts work with the files.
-              </p>
-              <a class="row-link" href="https://plaintextaccounting.org/">Learn more</a>
-            </li>
-            <li class="row">
-              <h3>Beancount and Fava</h3>
-              <p>
-                The documentation for each explains the file format, the reports
-                and the plugins in more depth, including the
-                <a href="https://beancount.github.io/fava/">Fava documentation</a>.
-              </p>
-              <a class="row-link" href="https://beancount.github.io/docs/">Beancount docs</a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="section slab" aria-labelledby="facts-heading">
-        <div class="shell">
-          <h2 id="facts-heading" class="visually-hidden">At a glance</h2>
-          <div class="figures">
-            <p class="figure">
-              <strong><span data-roll>10</span>+</strong>
-              <span class="figure-unit">Android</span>
-              <span>API 29 or later</span>
-            </p>
-            <p class="figure">
-              <strong data-roll>2</strong>
-              <span class="figure-unit">ABIs</span>
-              <span>arm64-v8a and x86_64</span>
-            </p>
-            <p class="figure">
-              <strong data-roll>0</strong>
-              <span class="figure-unit">tracking</span>
-              <span>No analytics, ads, or crash reporting</span>
-            </p>
-          </div>
         </div>
       </section>
 
@@ -325,7 +264,7 @@
           <ul class="shots" data-shots>
             <!-- gallery:begin -->
             <li class="shot" data-shot="home" style="--i: 0">
-              <a class="shot-open" href="assets/screenshots/home-light-1080.webp" aria-label="Open annotated Home screen">
+              <a class="shot-open" href="assets/screenshots/home-light-1080.webp" aria-label="Home: open with notes">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/home-dark-540.webp" />
@@ -340,7 +279,7 @@
               </a>
             </li>
             <li class="shot" data-shot="journal" style="--i: 1">
-              <a class="shot-open" href="assets/screenshots/journal-light-1080.webp" aria-label="Open annotated Journal screen">
+              <a class="shot-open" href="assets/screenshots/journal-light-1080.webp" aria-label="Journal: open with notes">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/journal-dark-540.webp" />
@@ -355,11 +294,11 @@
               </a>
             </li>
             <li class="shot" data-shot="detail" style="--i: 2">
-              <a class="shot-open" href="assets/screenshots/detail-light-1080.webp" aria-label="Open annotated One entry screen">
+              <a class="shot-open" href="assets/screenshots/detail-light-1080.webp" aria-label="One entry: open with notes">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/detail-dark-540.webp" />
-                    <img src="assets/screenshots/detail-light-540.webp" width="540" height="960" alt="One transaction opened from the Journal: Corner grocer, Weekly shop, 12 September 2026, with its two postings of 71.85 EUR, an attached receipt, its place in transactions.beancount, and a floating bar with Clone, Edit, a menu and Close." loading="lazy" />
+                    <img src="assets/screenshots/detail-light-540.webp" width="540" height="960" alt="One transaction opened from the Journal: Corner grocer, Weekly shop, 12 September 2026, with its two postings of 71.85 EUR, an attached receipt, its place in transactions.beancount, and a floating bar with Clone, Edit, Delete and Close." loading="lazy" />
                   </picture>
                 </span>
                 <span class="shot-text">
@@ -370,7 +309,7 @@
               </a>
             </li>
             <li class="shot" data-shot="entry" style="--i: 3">
-              <a class="shot-open" href="assets/screenshots/entry-light-1080.webp" aria-label="Open annotated New entry screen">
+              <a class="shot-open" href="assets/screenshots/entry-light-1080.webp" aria-label="New entry: open with notes">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/entry-dark-540.webp" />
@@ -385,7 +324,7 @@
               </a>
             </li>
             <li class="shot" data-shot="preview" style="--i: 4">
-              <a class="shot-open" href="assets/screenshots/preview-light-1080.webp" aria-label="Open annotated Exactly what will be written screen">
+              <a class="shot-open" href="assets/screenshots/preview-light-1080.webp" aria-label="Exactly what will be written: open with notes">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/preview-dark-540.webp" />
@@ -400,7 +339,7 @@
               </a>
             </li>
             <li class="shot" data-shot="balances" style="--i: 0">
-              <a class="shot-open" href="assets/screenshots/balances-light-1080.webp" aria-label="Open annotated Balances screen">
+              <a class="shot-open" href="assets/screenshots/balances-light-1080.webp" aria-label="Balances: open with notes">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/balances-dark-540.webp" />
@@ -415,7 +354,7 @@
               </a>
             </li>
             <li class="shot" data-shot="reports" style="--i: 1">
-              <a class="shot-open" href="assets/screenshots/reports-light-1080.webp" aria-label="Open annotated Reports screen">
+              <a class="shot-open" href="assets/screenshots/reports-light-1080.webp" aria-label="Reports: open with notes">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/reports-dark-540.webp" />
@@ -430,7 +369,7 @@
               </a>
             </li>
             <li class="shot" data-shot="documents" style="--i: 2">
-              <a class="shot-open" href="assets/screenshots/documents-light-1080.webp" aria-label="Open annotated Documents screen">
+              <a class="shot-open" href="assets/screenshots/documents-light-1080.webp" aria-label="Documents: open with notes">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/documents-dark-540.webp" />
@@ -445,7 +384,7 @@
               </a>
             </li>
             <li class="shot" data-shot="more" style="--i: 3">
-              <a class="shot-open" href="assets/screenshots/more-light-1080.webp" aria-label="Open annotated More screen">
+              <a class="shot-open" href="assets/screenshots/more-light-1080.webp" aria-label="More: open">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/more-dark-540.webp" />
@@ -460,7 +399,7 @@
               </a>
             </li>
             <li class="shot" data-shot="more_end" style="--i: 4">
-              <a class="shot-open" href="assets/screenshots/more_end-light-1080.webp" aria-label="Open annotated More, continued screen">
+              <a class="shot-open" href="assets/screenshots/more_end-light-1080.webp" aria-label="More, continued: open">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/more_end-dark-540.webp" />
@@ -475,7 +414,7 @@
               </a>
             </li>
             <li class="shot" data-shot="more_app" style="--i: 0">
-              <a class="shot-open" href="assets/screenshots/more_app-light-1080.webp" aria-label="Open annotated More, the app screen">
+              <a class="shot-open" href="assets/screenshots/more_app-light-1080.webp" aria-label="More, the app: open">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/more_app-dark-540.webp" />
@@ -490,7 +429,7 @@
               </a>
             </li>
             <li class="shot" data-shot="more_last" style="--i: 1">
-              <a class="shot-open" href="assets/screenshots/more_last-light-1080.webp" aria-label="Open annotated More, the end screen">
+              <a class="shot-open" href="assets/screenshots/more_last-light-1080.webp" aria-label="More, the end: open">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/more_last-dark-540.webp" />
@@ -531,13 +470,13 @@
         <div class="shot-dialog-inner">
           <header class="shot-dialog-head">
             <p class="shot-dialog-count" data-shot-count></p>
-            <h2 id="shot-dialog-title" data-shot-title></h2>
+            <h2 id="shot-dialog-title" data-shot-title aria-live="polite"></h2>
             <p data-shot-overview></p>
             <button type="button" class="shot-close" data-shot-close aria-label="Close">
               <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
             </button>
           </header>
-          <div class="shot-dialog-body">
+          <div class="shot-dialog-body" data-shot-body tabindex="0" role="region" aria-label="Screen and notes">
             <figure class="shot-figure" data-shot-figure>
               <img data-shot-image alt="" width="1080" height="1920" />
             </figure>
@@ -550,15 +489,76 @@
         </div>
       </dialog>
 
+      <section class="section slab" aria-labelledby="facts-heading">
+        <div class="shell">
+          <h2 id="facts-heading" class="visually-hidden">At a glance</h2>
+          <div class="figures">
+            <p class="figure">
+              <strong><span data-roll>10</span>+</strong>
+              <span class="figure-unit">Android</span>
+              <span>API 29 or later</span>
+            </p>
+            <p class="figure">
+              <strong data-roll>2</strong>
+              <span class="figure-unit">Processor types</span>
+              <span>arm64-v8a and x86_64</span>
+            </p>
+            <p class="figure">
+              <strong data-roll>0</strong>
+              <span class="figure-unit">Trackers</span>
+              <span>No analytics, ads, or crash reporting</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="introduction">
+        <div class="shell">
+          <div class="section-header" data-in>
+            <h2 class="total">Introduction to <span class="nowrap">plain-text</span> accounting</h2>
+          </div>
+          <ul class="rows">
+            <li class="row">
+              <h3>Double-entry accounting</h3>
+              <p>
+                Every entry records an amount leaving one account and arriving in
+                another, so the two sides add up to zero. A tracker shows what you
+                spent; double-entry also shows where the money came from, and a
+                typo shows up as an entry that stops balancing.
+              </p>
+              <a class="row-link" href="https://beancount.github.io/docs/the_double_entry_counting_method/">Double-entry method</a>
+            </li>
+            <li class="row">
+              <h3>Plain text</h3>
+              <p>
+                Your books are ordinary text files. Beancount reads them and Fava
+                shows them as reports; both are free, open source and written in
+                Python, so any editor, Git and your own scripts work with the files.
+              </p>
+              <a class="row-link" href="https://plaintextaccounting.org/">plaintextaccounting.org</a>
+            </li>
+            <li class="row">
+              <h3>Beancount and Fava</h3>
+              <p>
+                The documentation for each explains the file format, the reports
+                and the plugins in more depth, including the
+                <a href="https://beancount.github.io/fava/">Fava documentation</a>.
+              </p>
+              <a class="row-link" href="https://beancount.github.io/docs/">Beancount docs</a>
+            </li>
+          </ul>
+        </div>
+      </section>
+
       <section class="section cover">
         <div class="shell split">
-          <div data-in><h2 class="total">Two editions. The same ledger format.</h2></div>
+          <div data-in><h2 class="total">Two editions, one ledger format</h2></div>
           <div>
             <p>
-              Play and Expert share the same features, and both are
-              free. They differ only in where plugins and the
-              libraries they need can come from, whether a plugin can use your
-              phone's own features, and how the app updates.
+              Play and Expert are both free and open the same ledgers. They differ in
+              where plugins and the libraries they need can come from, and in whether
+              a plugin can use your phone's own features. Reading bank texts and
+              notifications, and how the app updates, differ too.
             </p>
             <p>
               The Play edition is not on Google Play yet. Google requires 12
@@ -578,7 +578,7 @@
 
     <footer class="site-footer">
       <div class="shell footer-grid">
-        <div>
+        <div class="footer-about">
           <p><strong>Beanbook</strong></p>
           <p>Free software licensed GPL-2.0-only. It comes with no warranty, as the licence states; keep backups of your ledger.</p>
           <p>
@@ -586,13 +586,41 @@
             beangulp. Beancount and Fava are independent projects; this app is
             not affiliated with or endorsed by them.
           </p>
+          <span class="social-links social-links-footer"><a href="https://github.com/pintofi/beanbook" aria-label="Beanbook on GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a><a href="mailto:pintofinan@gmail.com" aria-label="Email pintofinan@gmail.com" title="pintofinan@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a><a href="https://ko-fi.com/pintofi" aria-label="Support Beanbook on Ko-fi" title="Ko-fi"><svg viewBox="2 3 20 20" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M3 7h14v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 9h1.5a3 3 0 0 1 0 6H17v-2h1.5a1 1 0 0 0 0-2H17ZM10 16.4C7.6 14.6 6.5 13.6 6.5 12.3A1.9 1.9 0 0 1 10 11.5a1.9 1.9 0 0 1 3.5.8c0 1.3-1.1 2.3-3.5 4.1Z"/></svg></a></span>
         </div>
-        <nav class="footer-links" aria-label="Footer navigation">
-          <a href="privacy.html">Privacy</a><a href="help.html">Help</a
-          ><a href="assets/fonts/LICENSE.txt">Roboto licence</a
-          ><a href="assets/fonts/OFL-Archivo.txt">Archivo licence</a>
+        <nav class="footer-nav" aria-label="Footer">
+          <div>
+            <p class="footer-head" id="footer-app">The app</p>
+            <ul aria-labelledby="footer-app">
+              <li><a href="features.html">Features</a></li>
+              <li><a href="plugins.html">Plugins</a></li>
+              <li><a href="download.html">Download</a></li>
+              <li><a href="privacy.html">Privacy policy</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-head" id="footer-help">Help</p>
+            <ul aria-labelledby="footer-help">
+              <li><a href="help.html">Getting started</a></li>
+              <li><a href="https://github.com/pintofi/beanbook/blob/main/docs/help.md">User guide</a></li>
+              <li><a href="https://github.com/pintofi/beanbook/issues">Report a bug</a></li>
+              <li><a href="https://github.com/pintofi/beanbook/discussions">Discussions</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-head" id="footer-project">The project</p>
+            <ul aria-labelledby="footer-project">
+              <li><a href="https://github.com/pintofi/beanbook">Source code</a></li>
+              <li><a href="https://github.com/pintofi/beanbook/blob/main/CHANGELOG.md">Changelog</a></li>
+              <li><a href="https://github.com/pintofi/beanbook/blob/main/ROADMAP.md">Roadmap</a></li>
+              <li><a href="support.html">Support Beanbook</a></li>
+            </ul>
+          </div>
         </nav>
-        <span class="social-links social-links-footer"><a href="https://github.com/pintofi/beanbook" aria-label="Beanbook on GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a><a href="mailto:pintofinan@gmail.com" aria-label="Email pintofinan@gmail.com" title="pintofinan@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a><a href="https://ko-fi.com/pintofi" aria-label="Support Beanbook on Ko-fi" title="Ko-fi"><svg viewBox="2 3 20 20" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M3 7h14v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 9h1.5a3 3 0 0 1 0 6H17v-2h1.5a1 1 0 0 0 0-2H17ZM10 16.4C7.6 14.6 6.5 13.6 6.5 12.3A1.9 1.9 0 0 1 10 11.5a1.9 1.9 0 0 1 3.5.8c0 1.3-1.1 2.3-3.5 4.1Z"/></svg></a></span>
+        <p class="footer-licences">
+          <a href="assets/fonts/LICENSE.txt">Roboto licence</a>
+          <a href="assets/fonts/OFL-Archivo.txt">Archivo licence</a>
+        </p>
       </div>
       <div class="shell"><span class="wordmark" aria-hidden="true">Beanbook</span></div>
     </footer>

@@ -31,7 +31,7 @@
       } catch {}
     </script>
     <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="assets/icon.svg" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="preload" href="assets/fonts/archivo-variable.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
     <script src="site.js" defer></script>
@@ -83,7 +83,7 @@
       <section class="shell hero hero-page">
         <div>
           <p class="folio">Beanbook:Features</p>
-          <h1 class="display display-sub" data-split>From a shop receipt to a yearly summary.</h1>
+          <h1 class="display display-sub" data-split>From a shop receipt to a yearly summary</h1>
           <p class="lede">
             Entering what you spent takes a few taps, and the ledger behind it
             stays ordinary text, with Fava's reports on top.
@@ -96,15 +96,15 @@
       </section>
 
       <section class="section section-tint torn" id="entries">
-        <div class="shell split">
-          <div data-in>
+        <div class="shell">
+          <div class="section-header" data-in>
             <h2 class="total">Recording what you spend</h2>
-            <p class="muted">
+            <p>
               A form for everyday entries, and the text file itself when that is
               quicker. Both write to the same place.
             </p>
           </div>
-          <div class="tiles">
+          <div class="tiles tiles-3">
             <article class="tile tile-key">
               <h3>Guided entry</h3>
               <p>
@@ -112,27 +112,33 @@
               </p>
             </article>
             <article class="tile">
+              <h3>Templates and reminders</h3>
+              <p>
+                A template fills in an entry you repeat, and can remind you of it on a schedule.
+              </p>
+            </article>
+            <article class="tile">
+              <h3>From your bank's messages</h3>
+              <p>
+                Share a bank message to Beanbook and mark the amount, payee and date once. The next one like it arrives filled in.
+              </p>
+              <p>
+                The Expert edition can also read texts from senders you list and notifications from banking apps you choose. Each waits under Ready to add on Home until you add or dismiss it. Codes are never read, you still press Save, and the text itself is never kept.
+              </p>
+            </article>
+            <article class="tile">
               <h3>Raw files</h3>
               <p>
-                Browse the whole ledger folder, edit any text file with highlighting, search, suggestions as you type and a mark under lines Beancount cannot read, and make, delete and restore files. Deleted files stay in the trash for 30 days. If a file changed after you opened it, the save stops rather than overwrite the newer version.
+                Edit any text file in the ledger folder, with highlighting, search and suggestions as you type. Lines Beancount cannot read are marked.
+              </p>
+              <p>
+                Deleted files stay in the trash for 30 days. If a file changed after you opened it, the save stops rather than overwrite the newer version.
               </p>
             </article>
             <article class="tile">
               <h3>Saved means saved</h3>
               <p>
                 A change is written in full and read back by Beancount before the app says it is saved. If something fails halfway, the previous version comes back. A new file or line in your ledger is made only after you approve it.
-              </p>
-            </article>
-            <article class="tile">
-              <h3>From your bank's messages</h3>
-              <p>
-                Share a bank message to Beanbook, mark the amount, payee and date once, and the next one like it arrives filled in. In the Expert edition you can also let it read texts from senders you list and notifications from banking apps you choose. Each waits under Ready to add on Home until you add or dismiss it. Codes are never read, you still press Save, and the text itself is never kept.
-              </p>
-            </article>
-            <article class="tile">
-              <h3>More on the phone</h3>
-              <p>
-                Templates fill in entries you repeat, and a template can remind you on a schedule. Widgets show balances on the home screen. Share on Wi-Fi shows Reports to other devices on your network, read only unless you choose Can edit. A photo can be tidied into a scanned page. The scanner has zoom, a page size of A4 or Letter, and retake. A ledger can be renamed and given its own colour, and Appearance has reading options for contrast, figure size, row density and motion.
               </p>
             </article>
             <article class="tile tile-ink">
@@ -151,7 +157,7 @@
             <h2 class="total">Where the money went</h2>
             <p class="muted">
               Fava's full set of reports and charts, beside the list of entries,
-              your account balances, and the text editor. One Filters sheet narrows the lists by period, text, tags and links, amount or account, and a minus sign leaves a tag out, as in -#trip.
+              your account balances, and the text editor. One Filters sheet narrows the lists by period, text, tags and links, amount or account, and a minus sign leaves a tag out, as in <code>-#trip</code>.
             </p>
           </div>
           <div>
@@ -169,6 +175,26 @@
               <li>BQL queries</li>
             </ul>
           </div>
+        </div>
+        <div class="shell">
+          <ul class="rows rows-2 rows-after">
+            <li class="row">
+              <h3>Widgets</h3>
+              <p>Show your net worth or chosen balances on the home screen.</p>
+            </li>
+            <li class="row">
+              <h3>Share on Wi-Fi</h3>
+              <p>
+                Open Reports on other devices on your network. It is read only unless you choose Can edit, and the connection is not encrypted.
+              </p>
+            </li>
+            <li class="row">
+              <h3>Comfortable to read</h3>
+              <p>
+                Appearance has options for contrast, figure size, row density and motion. Each ledger can have its own name and colour.
+              </p>
+            </li>
+          </ul>
         </div>
       </section>
 
@@ -211,7 +237,7 @@
             <li class="row">
               <h3>Receipts and statements</h3>
               <p>
-                Photograph or attach receipts, turn the pages into one PDF, and link it to an entry or an account. Documents are kept in the ledger folder, so they travel with it.
+                Photograph or attach receipts, turn the pages into one PDF, and link it to an entry or an account. The scanner tidies each photo, with zoom, retake and a page size of A4 or Letter. Documents are kept in the ledger folder, so they travel with it.
               </p>
             </li>
             <li class="row">
@@ -268,7 +294,7 @@
           <div class="section-header" data-in>
             <h2 class="total">Plugins and scripts</h2>
             <p>
-              Plugins add checks, entries or report pages: Beancount plugins, Fava extensions, and importers for your bank's exports. The app also runs Python scripts. See the <a href="plugins.html">plugins people use</a>.
+              Beancount plugins add checks or entries, and Fava extensions add report pages. The app also runs Python scripts. See the <a href="plugins.html">plugins people use</a>.
             </p>
           </div>
           <div class="tiles">
@@ -298,7 +324,7 @@
             </article>
           </div>
           <div class="callout callout-warning">
-            <strong>Not a safety guarantee.</strong>
+            <strong>Not a safety guarantee</strong>
             <p>
               The Play edition's limits on plugins are store rules, not protection for your ledger. In both editions a plugin runs with
               the app's permissions.
@@ -309,11 +335,10 @@
 
       <section class="section cover">
         <div class="shell split">
-          <div data-in><h2 class="total">Check the edition before installing.</h2></div>
+          <div data-in><h2 class="total">Check the edition before installing</h2></div>
           <div>
             <p>
-              The ledger format is identical in both editions, but package and
-              update behaviour differs.
+              The ledger format is identical in both editions, but plugins, bank messages and updates work differently.
             </p>
             <div class="actions">
               <a class="button button-filled" href="download.html">Compare editions</a>
@@ -327,7 +352,7 @@
 
     <footer class="site-footer">
       <div class="shell footer-grid">
-        <div>
+        <div class="footer-about">
           <p><strong>Beanbook</strong></p>
           <p>Free software licensed GPL-2.0-only. It comes with no warranty, as the licence states; keep backups of your ledger.</p>
           <p>
@@ -335,13 +360,41 @@
             beangulp. Beancount and Fava are independent projects; this app is
             not affiliated with or endorsed by them.
           </p>
+          <span class="social-links social-links-footer"><a href="https://github.com/pintofi/beanbook" aria-label="Beanbook on GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a><a href="mailto:pintofinan@gmail.com" aria-label="Email pintofinan@gmail.com" title="pintofinan@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a><a href="https://ko-fi.com/pintofi" aria-label="Support Beanbook on Ko-fi" title="Ko-fi"><svg viewBox="2 3 20 20" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M3 7h14v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 9h1.5a3 3 0 0 1 0 6H17v-2h1.5a1 1 0 0 0 0-2H17ZM10 16.4C7.6 14.6 6.5 13.6 6.5 12.3A1.9 1.9 0 0 1 10 11.5a1.9 1.9 0 0 1 3.5.8c0 1.3-1.1 2.3-3.5 4.1Z"/></svg></a></span>
         </div>
-        <nav class="footer-links" aria-label="Footer navigation">
-          <a href="privacy.html">Privacy</a><a href="help.html">Help</a
-          ><a href="assets/fonts/LICENSE.txt">Roboto licence</a
-          ><a href="assets/fonts/OFL-Archivo.txt">Archivo licence</a>
+        <nav class="footer-nav" aria-label="Footer">
+          <div>
+            <p class="footer-head" id="footer-app">The app</p>
+            <ul aria-labelledby="footer-app">
+              <li><a href="features.html">Features</a></li>
+              <li><a href="plugins.html">Plugins</a></li>
+              <li><a href="download.html">Download</a></li>
+              <li><a href="privacy.html">Privacy policy</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-head" id="footer-help">Help</p>
+            <ul aria-labelledby="footer-help">
+              <li><a href="help.html">Getting started</a></li>
+              <li><a href="https://github.com/pintofi/beanbook/blob/main/docs/help.md">User guide</a></li>
+              <li><a href="https://github.com/pintofi/beanbook/issues">Report a bug</a></li>
+              <li><a href="https://github.com/pintofi/beanbook/discussions">Discussions</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="footer-head" id="footer-project">The project</p>
+            <ul aria-labelledby="footer-project">
+              <li><a href="https://github.com/pintofi/beanbook">Source code</a></li>
+              <li><a href="https://github.com/pintofi/beanbook/blob/main/CHANGELOG.md">Changelog</a></li>
+              <li><a href="https://github.com/pintofi/beanbook/blob/main/ROADMAP.md">Roadmap</a></li>
+              <li><a href="support.html">Support Beanbook</a></li>
+            </ul>
+          </div>
         </nav>
-        <span class="social-links social-links-footer"><a href="https://github.com/pintofi/beanbook" aria-label="Beanbook on GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a><a href="mailto:pintofinan@gmail.com" aria-label="Email pintofinan@gmail.com" title="pintofinan@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a><a href="https://ko-fi.com/pintofi" aria-label="Support Beanbook on Ko-fi" title="Ko-fi"><svg viewBox="2 3 20 20" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M3 7h14v7a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5ZM17 9h1.5a3 3 0 0 1 0 6H17v-2h1.5a1 1 0 0 0 0-2H17ZM10 16.4C7.6 14.6 6.5 13.6 6.5 12.3A1.9 1.9 0 0 1 10 11.5a1.9 1.9 0 0 1 3.5.8c0 1.3-1.1 2.3-3.5 4.1Z"/></svg></a></span>
+        <p class="footer-licences">
+          <a href="assets/fonts/LICENSE.txt">Roboto licence</a>
+          <a href="assets/fonts/OFL-Archivo.txt">Archivo licence</a>
+        </p>
       </div>
       <div class="shell"><span class="wordmark" aria-hidden="true">Beanbook</span></div>
     </footer>

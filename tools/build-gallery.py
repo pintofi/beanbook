@@ -36,7 +36,7 @@ def esc(text):
 def card(i, s):
     sid, base = s["id"], f"assets/screenshots/{s['id']}"
     return f"""            <li class="shot" data-shot="{sid}" style="--i: {i % 5}">
-              <a class="shot-open" href="{base}-light-1080.webp" aria-label="Open annotated {esc(s['title'])} screen">
+              <a class="shot-open" href="{base}-light-1080.webp" aria-label="{esc(s['title'])}: {'open with notes' if s.get('notes') else 'open'}">
                 <span class="shot-card">
                   <picture>
                     <source media="(prefers-color-scheme: dark)" srcset="{base}-dark-540.webp" />
