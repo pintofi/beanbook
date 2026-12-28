@@ -187,11 +187,15 @@ def prepare(dev, package):
     if f"package:{package}" not in dev.shell("pm list packages " + package):
         raise Stop(f"{package} is not installed; run ./gradlew :app:installExpertDebug")
     root = dev.run("root", check=False)
-    if "cannot" in root or dev.shell("id").strip().find("uid=0") < 0:
-        raise Stop("this device cannot be rooted, so its clock cannot be set; use a google_apis emulator image "
-                   "(one without Play), which the capture needs so that 'This month' is the same every time")
-    time.sleep(2)
-    dev.run("wait-for-device")
+    # Becoming root restarts adbd, and the device is offline until it is back.
+    for _ in range(30):
+        time.sleep(2)
+        if "uid=0" in dev.shell("id", check=False):
+            break
+    else:
+        raise Stop(f"this device cannot be rooted ({root.strip()}), so its clock cannot be set; use a google_apis "
+                   "emulator image (one without Play), which the capture needs so that 'This month' is the same "
+                   "every time")
     dev.shell("settings put global auto_time 0; settings put global auto_time_zone 0")
     y, m, d = CLOCK.split("-")
     dev.shell(f"date {m}{d}0941{y}.00")
