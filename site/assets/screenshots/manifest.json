@@ -109,35 +109,35 @@
           "label": "The entry itself",
           "text": "Its flag, payee and description, and the date it happened.",
           "x": 96.9,
-          "y": 21.5
+          "y": 12.8
         },
         {
           "target": "71.85 EUR",
           "label": "Postings",
           "text": "Each account the entry touches and the amount, as written in the file.",
           "x": 97.6,
-          "y": 35.4
+          "y": 26.6
         },
         {
           "target": "View",
           "label": "Its receipt",
           "text": "A document filed against this entry. View it or share it from here.",
           "x": 69.0,
-          "y": 52.6
+          "y": 43.8
         },
         {
           "target": "transactions.beancount:62",
           "label": "Where it lives",
           "text": "The file and line the entry is on, so you can find it in your own text.",
           "x": 57.9,
-          "y": 63.5
+          "y": 54.7
         },
         {
           "target": "Edit",
           "label": "Clone, edit or delete",
           "text": "Clone starts a new entry from this one. Edit changes the file. Delete is in the menu, and can be undone.",
           "x": 46.7,
-          "y": 81.8
+          "y": 90.7
         }
       ],
       "notes_image": "9b39686881291d30c526bbf4ac4396201b1ef1e5141815121e5efce8574fc4e9"
@@ -193,14 +193,14 @@
           "label": "Transactions and more",
           "text": "Switch to other Beancount entries: balance checks, prices, notes, documents.",
           "x": 88.8,
-          "y": 17.6
+          "y": 17.9
         },
         {
           "target": "Add posting",
           "label": "Postings",
           "text": "Each posting is an account and an amount. The form says what does not balance before you save.",
           "x": 37.4,
-          "y": 41.3
+          "y": 44.6
         },
         {
           "target": "2026-09-18 * ",
@@ -208,24 +208,24 @@
           "text": "The exact lines, in the source face. What you see is what lands in the file.",
           "prefix": true,
           "x": 97.6,
-          "y": 60.2
+          "y": 63.5
         },
         {
           "target": "Save as template",
           "label": "Save as a template",
           "text": "Keep this entry's shape, without its date, to start from next time.",
           "x": 41.4,
-          "y": 71.8
+          "y": 75.3
         },
         {
           "target": "Save entry",
           "label": "Save entry",
           "text": "Adds the entry to the end of the file. Nothing is written until you press it.",
           "x": 55.5,
-          "y": 82.6
+          "y": 91.5
         }
       ],
-      "notes_image": "d1416921817839b8e78193747255c4b74ee0bc01869d69dd96d2c58933d6914a"
+      "notes_image": "f567370427f4b1688c919c5a133a2d83f38489e0ee9f7533273c61313fec70af"
     },
     {
       "id": "balances",
@@ -334,7 +334,7 @@
           "y": 39.9
         }
       ],
-      "notes_image": "78a6c0fd8fc3891a814b41e84676761ac837d2780c4c160ae4e65f6d35b3551a"
+      "notes_image": "ef02386a8b0cab09086668b2cbd039c1190b392be8ef3f8fd37a0a72decdec09"
     },
     {
       "id": "more",
@@ -343,7 +343,7 @@
       "caption": "Ledgers, accounts, files and documents, kept out of the way of the five main screens.",
       "overview": "Everything that is not one of the five main screens, in one list. This is the first part.",
       "notes": [],
-      "notes_image": "723fed239ea60fa894b3d617563f12a6035c942a3ad655bb8cf57e7f8d388731"
+      "notes_image": "815ee4389b25bc94569ebddad98174d5feb2df2c4949c41af052341a342c0c96"
     },
     {
       "id": "more_end",
@@ -352,7 +352,7 @@
       "caption": "Backup and mirror, your own Fava server, reports on your Wi-Fi, and plugins.",
       "overview": "The second part of More: keeping the ledger safe, reaching it from elsewhere, and adding to it.",
       "notes": [],
-      "notes_image": "9ca847157b016227062a418af8a6fcaa90f07a65cd01a3c6bb74674474a5f048"
+      "notes_image": "f96d1e4a36d138fa048a53cdef36f2d2482f82e450127fca056ffce2cc0a0d2d"
     },
     {
       "id": "more_app",
@@ -361,7 +361,7 @@
       "caption": "Scripts, the guide, the tour, appearance and the recorded log.",
       "overview": "The third part of More: scripts, and the app itself.",
       "notes": [],
-      "notes_image": "b2f5560aae4eaddba8641e9352543a3ddbff203b0ebfa16e5ff6a00bc2942742"
+      "notes_image": "8fe1cb762898cfc9c795e92e77d89056dc7c2c4dca5be806e0ddc533aee4a952"
     },
     {
       "id": "more_last",
@@ -370,13 +370,13 @@
       "caption": "Licences, version and restarting the app.",
       "overview": "The last part of More.",
       "notes": [],
-      "notes_image": "6812edf1dc22d2f30bbe4783ea447bdac29c41a9d7a2ab5e73439a2cd58df6f6"
+      "notes_image": "2fb90da071e52c0b188c59418f1b2d45c813fb705e6cdb34f4c9015a4941c43f"
     }
   ],
   "capture": {
-    "on": "2026-12-25",
+    "on": "2026-12-28",
     "app": "1.1.1",
-    "commit": "9c5c2a130f2f5b0b11f72aebe7683423cec94133",
+    "commit": "09fa1bb0ccf700913c54f65192612b047afc2501",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",
