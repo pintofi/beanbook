@@ -29,7 +29,6 @@ import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -441,9 +440,7 @@ fun JournalScreen(
                         picked = emptySet()
                         onDeleteEntries(chosen)
                     },
-                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
+                    colors = destructiveButtonColors(),
                     modifier = Modifier.semantics {
                         contentDescription = if (count == 1) "Delete this entry" else "Delete these $count entries"
                     },

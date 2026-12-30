@@ -771,16 +771,13 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
                     onClick = { trash.onRestore(entry.trashed) },
                     describe = "Restore ${entry.trashed.relativePath}",
                 ) {
-                    androidx.compose.material3.IconButton(
+                    androidx.compose.material3.FilledIconButton(
                         onClick = { pendingForever = entry },
                         modifier = Modifier.semantics { contentDescription = "Delete $name for good" },
                         shapes = IconButtonDefaults.shapes(),
+                        colors = destructiveIconButtonColors(),
                     ) {
-                        Icon(
-                            Icons.Outlined.Delete,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
-                        )
+                        Icon(Icons.Outlined.Delete, contentDescription = null)
                     }
                 }
             }

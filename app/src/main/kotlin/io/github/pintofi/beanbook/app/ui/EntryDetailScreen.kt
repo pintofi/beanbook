@@ -267,10 +267,7 @@ fun EntryDetailScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(Measure.snug)) {
                     Button(
                         onClick = { confirmingDelete = false; onDelete() },
-                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError,
-                        ),
+                        colors = destructiveButtonColors(),
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.delete_it)) }
                     TonalButton(
@@ -336,10 +333,7 @@ private fun EntryActions(onClone: () -> Unit, onEdit: (() -> Unit)?, onDelete: (
             onClick = onDelete,
             modifier = Modifier.semantics { contentDescription = delete },
             shapes = ButtonDefaults.shapes(),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            ),
+            colors = destructiveButtonColors(),
         ) { Text(stringResource(R.string.delete)) }
     }
     IconButton(

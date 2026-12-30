@@ -102,10 +102,7 @@ fun ScriptRunnerScreen(
                     .heightIn(min = 48.dp)
                     .semantics { contentDescription = "Stop the running script" },
                 shapes = ButtonDefaults.shapes(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
+                colors = destructiveButtonColors(),
             ) { Text(stringResource(R.string.stop_script)) }
         } else {
             Button(
