@@ -1208,6 +1208,9 @@
     <string name="backups_to_keep">Backups to keep</string>
     <string name="backups_to_keep_note">Counted per ledger. Only backups this phone made on schedule are removed.</string>
     <string name="delete_old_backups_note">These go after the next backup succeeds.</string>
+    <string name="keep_all">All</string>
+    <string name="keep_fewer">Keep fewer</string>
+    <string name="keep_more">Keep more</string>
     <string name="keep_number">Keep %1$d</string>
     <plurals name="delete_old_backups">
         <item quantity="one">Delete %1$d old backup?</item>

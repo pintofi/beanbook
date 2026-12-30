@@ -1,5 +1,13 @@
 package io.github.pintofi.beanbook.app.ui
 
+import kotlin.math.roundToInt
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.material3.Slider
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.Remove
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.FilledTonalButton
 import kotlinx.coroutines.launch
@@ -467,38 +475,67 @@ fun BackupScreen(
 
 /** The limit on scheduled backups. A number that would remove files is confirmed with their names first. */
 @Composable
-private fun KeepBackups(keep: ScheduleKeep) {
+internal fun KeepBackups(keep: ScheduleKeep) {
     var chosen by remember { mutableStateOf(keep.current) }
+    // Where the thumb is while it is dragged; nothing is set until it is let go.
+    var position by remember { mutableStateOf(positionOf(keep.current)) }
     var asking by remember { mutableStateOf<Pair<Int, List<String>>?>(null) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val set = { value: Int? ->
         keep.onChange(value)
         chosen = value
+        position = positionOf(value)
+    }
+    val choose = { at: Int ->
+        position = at
+        val value = at.takeIf { it <= KEEP_MAX }
+        if (value == null) {
+            set(null)
+        } else {
+            scope.launch {
+                val going = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    keep.wouldDelete(value)
+                }
+                if (going.isEmpty()) set(value) else asking = value to going
+            }
+        }
     }
     FolioBody {
+        val label = if (position > KEEP_MAX) stringResource(R.string.keep_all) else position.toString()
         Text(stringResource(R.string.backups_to_keep), style = MaterialTheme.typography.titleSmall)
-        ConnectedChoiceRow(
-            options = KEEP_CHOICES,
-            selected = chosen,
-            onSelect = { value ->
-                if (value == null) {
-                    set(null)
-                } else {
-                    scope.launch {
-                        val going = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                            keep.wouldDelete(value)
-                        }
-                        if (going.isEmpty()) set(value) else asking = value to going
-                    }
-                }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { choose(position - 1) }, enabled = position > 1) {
+                Icon(Icons.Outlined.Remove, stringResource(R.string.keep_fewer))
+            }
+            Text(
+                label,
+                style = MaterialTheme.typography.headlineSmall,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.weight(1f),
+            )
+            IconButton(onClick = { choose(position + 1) }, enabled = position <= KEEP_MAX) {
+                Icon(Icons.Outlined.Add, stringResource(R.string.keep_more))
+            }
+        }
+        val described = stringResource(R.string.backups_to_keep)
+        Slider(
+            value = position.toFloat(),
+            onValueChange = { position = it.roundToInt() },
+            onValueChangeFinished = { choose(position) },
+            valueRange = 1f..(KEEP_MAX + 1).toFloat(),
+            modifier = Modifier.semantics {
+                contentDescription = described
+                stateDescription = label
             },
-            label = { it?.toString() ?: "All" },
         )
         Text(stringResource(R.string.backups_to_keep_note), style = MaterialTheme.typography.bodySmall)
     }
     asking?.let { (value, names) ->
         AlertDialog(
-            onDismissRequest = { asking = null },
+            onDismissRequest = {
+                asking = null
+                position = positionOf(chosen)
+            },
             title = { Text(pluralStringResource(R.plurals.delete_old_backups, names.size, names.size)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -513,13 +550,19 @@ private fun KeepBackups(keep: ScheduleKeep) {
                 }) { Text(stringResource(R.string.keep_number, value)) }
             },
             dismissButton = {
-                FilledTonalButton(onClick = { asking = null }) { Text(stringResource(R.string.cancel)) }
+                FilledTonalButton(onClick = {
+                    asking = null
+                    position = positionOf(chosen)
+                }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
 }
 
-private val KEEP_CHOICES = listOf(null, 5, 10, 30, 90)
+/** The largest limit the slider offers; one step past it keeps every backup. */
+private const val KEEP_MAX = 100
+
+private fun positionOf(keep: Int?) = keep?.coerceAtMost(KEEP_MAX) ?: (KEEP_MAX + 1)
 
 /** Whether scheduled backups run, and what became of the last one. Backups made by hand are not recorded. */
 @Composable
