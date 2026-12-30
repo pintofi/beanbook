@@ -400,8 +400,12 @@ kept as `<id>.previous-<time>`. The Backup screen lists these under "Kept from e
 action to prune them; a way to remove them is designed, not built.
 
 **Scheduled backups** use `WorkManager` with constraints; exact timing is not
-guaranteed by Android and the UI says so. Retention is configurable by count and age.
-Partial failures are reported per file, never summarised as success.
+guaranteed by Android and the UI says so. Each run backs up every ledger.
+**Retention** is a count per ledger, or everything (the default). `state/scheduled-backups/<ledger>` lists what this
+install wrote, in order; only those files are ever removed. A file is listed before any byte goes in, read back and
+verified, and only then are older ones removed, each only if its manifest still names this ledger and the recorded
+moment. A lost record means nothing old is deleted, and deleting a ledger drops its record.
+A ledger that fails is named in the last-run line, and the run is never summarised as success.
 
 Scheduled backups can be encrypted (off by default). The passphrase is kept in app-private
 state, wrapped by an Android Keystore key, because a backup made with the screen off cannot ask

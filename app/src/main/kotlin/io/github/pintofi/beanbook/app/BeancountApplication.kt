@@ -257,6 +257,10 @@ class BeancountApplication : Application() {
         io.github.pintofi.beanbook.app.reminders.ReminderSettings(filesDir.resolve("state"))
     }
 
+    val backupRecord by lazy {
+        io.github.pintofi.beanbook.core.data.BackupRecord(filesDir.resolve("state"))
+    }
+
     val backupSettings: BackupSettings by lazy { BackupSettings(filesDir.resolve("state")) }
 
     val backupController: BackupController by lazy {
