@@ -12,7 +12,7 @@ import java.math.BigDecimal
  * This file is the whole reason a widget can exist at all. Rendering one must not start the
  * Python interpreter or the Fava server — a home screen redrawing several widgets would
  * otherwise spin up an engine per redraw, on a device that has just woken up, for a number
- * that was already known (docs/ux.md §8). So the app writes this after every successful
+ * that was already known (docs/dev/ux.md §8). So the app writes this after every successful
  * parse, and the widgets read only this.
  *
  * It carries [generatedAtEpochMs] so a widget can say *when* rather than implying *now*. A

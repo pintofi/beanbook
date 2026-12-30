@@ -13,7 +13,7 @@ plugins {
  * **Licence.** OpenCV 5.0.0.1 is Apache-2.0, which is not GPL-2.0-compatible in general — but
  * the resolution this project already uses covers it. GPL-2.0-only code (Beancount, Fava,
  * CPython) lives in the `:engine` process and nothing here touches it
- * (docs/architecture.md); the app process is where Apache-2.0 AndroidX and CameraX
+ * (docs/dev/architecture.md); the app process is where Apache-2.0 AndroidX and CameraX
  * already are, and this joins them. No new exception is needed and none is claimed.
  *
  * Bundled, not downloaded: Google Play's policy forbids the Play edition fetching executable

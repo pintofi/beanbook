@@ -11,7 +11,7 @@ import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
 
 /**
- * What a `.bcaz` archive says about itself (docs/storage-and-backup.md §7).
+ * What a `.bcaz` archive says about itself (docs/dev/storage-and-backup.md §7).
  *
  * The manifest is deliberately readable: someone holding an archive years from now, with no
  * app and no passphrase, should be able to open it in a text editor and tell what it is,

@@ -96,7 +96,7 @@ def android_notices() -> list[dict]:
     with the full text of the licence they are under, which is what Apache-2.0 §4 and the
     BSD/MIT notice clauses actually require.
     """
-    sbom = (REPO / "docs/sbom.md").read_text(encoding="utf-8")
+    sbom = (REPO / "docs/dev/sbom.md").read_text(encoding="utf-8")
     section = sbom.split("## Android and JVM dependencies", 1)[1].split("\n## ", 1)[0]
     groups: dict[str, list[str]] = {}
     for coordinate, version, licence in re.findall(

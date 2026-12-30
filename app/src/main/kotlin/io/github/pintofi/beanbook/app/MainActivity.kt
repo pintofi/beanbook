@@ -133,7 +133,7 @@ class MainActivity : ComponentActivity() {
 
     /**
      * SAF pickers. These are the only way a project enters the app, and every byte they
-     * hand over is validated before anything is written (docs/storage-and-backup.md §4).
+     * hand over is validated before anything is written (docs/dev/storage-and-backup.md §4).
      */
     /**
      * A folder the user picked, with the grant taken persistably.
@@ -318,7 +318,7 @@ class MainActivity : ComponentActivity() {
 
         // The widgets' entire refresh mechanism: the app writes what it just parsed and asks
         // them to redraw. No alarm, no worker, nothing for a background limit to restrict —
-        // there is no background work (docs/ux.md §8).
+        // there is no background work (docs/dev/ux.md §8).
         widgetPublisher?.cancel() // one per open project: the last one would keep publishing under its own id
         widgetPublisher = lifecycleScope.launch {
             // Republished when the basis changes too, so the widgets follow the same switch
@@ -415,7 +415,7 @@ class MainActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             // Recovery first: an interrupted write is resolved before the ledger is shown
-            // or served, never after (docs/architecture.md 5).
+            // or served, never after (docs/dev/architecture.md 5).
             app.projectsState.activeId.value?.let { active ->
                 val report = RecoveryOnStart(app.writer).run(active)
                 if (!report.isClean) recoveryMessage = report.describe()
@@ -800,7 +800,7 @@ class MainActivity : ComponentActivity() {
             android.util.Log.i("M11", "stalling inside a plugin load; kill me now")
             // Through the binder, like everything else that touches Python. This harness
             // used to start an interpreter in the app process, which is precisely the hole
-            // the engine process split closes (docs/architecture.md).
+            // the engine process split closes (docs/dev/architecture.md).
             io.github.pintofi.beanbook.engine.local.PluginLoader(this@MainActivity).load(
                 pluginDir = store.directoryFor(installed.plugin).absolutePath,
                 modules = "stalls_forever",

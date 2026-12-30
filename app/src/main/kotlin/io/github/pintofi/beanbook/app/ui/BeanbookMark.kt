@@ -15,7 +15,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * The app's mark -- two brackets facing across a pair of rules (docs/icon.md) -- drawn in the
+ * The app's mark -- two brackets facing across a pair of rules (docs/dev/icon.md) -- drawn in the
  * theme's own colours.
  *
  * The About screen and the welcome page used to show the launcher icon's two layers, which are

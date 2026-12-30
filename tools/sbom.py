@@ -3,10 +3,10 @@
 Read from the version catalog, the Chaquopy pip declarations, and the Python packages that
 ended up in the APK — not from a hand-kept list, which is a list that silently stops being
 true. Anything it cannot determine is reported as `unverified` rather than guessed: the
-licence position of this app is load-bearing (GPL-2.0-only, see docs/architecture.md §7.1)
+licence position of this app is load-bearing (GPL-2.0-only, see docs/dev/architecture.md §7.1)
 and a plausible wrong answer is worse than an admitted gap.
 
-    python3 tools/sbom.py --apk app/build/outputs/apk/expert/release/<apk> --out docs/sbom.md
+    python3 tools/sbom.py --apk app/build/outputs/apk/expert/release/<apk> --out docs/dev/sbom.md
 """
 
 from __future__ import annotations
@@ -151,7 +151,7 @@ def licence_for(coordinate: str, table: dict) -> tuple[str, str]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apk", required=True)
-    parser.add_argument("--out", default="docs/sbom.md")
+    parser.add_argument("--out", default="docs/dev/sbom.md")
     args = parser.parse_args()
 
     apk = Path(args.apk)

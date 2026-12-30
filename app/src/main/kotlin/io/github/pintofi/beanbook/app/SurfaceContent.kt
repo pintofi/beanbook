@@ -209,7 +209,7 @@ internal fun SurfaceContent(
 
             null -> {
                 // Entry is free, always: adding entries is never gated
-                // (docs/distribution.md 4.4).
+                // (docs/dev/distribution.md 4.4).
                 if (ledger == null) {
                     LoadingOrError(engineStatus, onRetry = onEngineRetry)
                 } else {

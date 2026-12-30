@@ -263,8 +263,8 @@ class AllowlistWebViewClient(
 }
 
 /**
- * Applies every WebView hardening rule from docs/architecture.md §4 and
- * docs/threat-model.md §3.4. Kept separate from the composable so instrumentation tests
+ * Applies every WebView hardening rule from docs/dev/architecture.md §4 and
+ * docs/dev/threat-model.md §3.4. Kept separate from the composable so instrumentation tests
  * can assert the settings directly.
  */
 @SuppressLint("SetJavaScriptEnabled")

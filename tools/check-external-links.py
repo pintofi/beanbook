@@ -19,7 +19,7 @@ import urllib.request
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-DOCS = [REPO / "README.md", REPO / "CONTRIBUTING.md", *sorted((REPO / "docs").glob("*.md"))]
+DOCS = [REPO / "README.md", REPO / "CONTRIBUTING.md", *sorted((REPO / "docs").rglob("*.md"))]
 LINK = re.compile(r"\]\((https?://[^)\s]+)\)")
 SKIP = ("https://github.com/PintoFi/beanbook", "https://github.com/pintofi/beanbook", "https://ko-fi.com",
         "https://f-droid.org", "https://storage.ko-fi.com", "https://keepachangelog.com", "https://semver.org",

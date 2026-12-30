@@ -4,7 +4,7 @@ package io.github.pintofi.beanbook.core.domain
  * What third-party Python may do in this build. The loader is shared by both flavors and
  * parameterized by this policy — the differences are Play-policy compliance, not a
  * security boundary, and the UI must never imply otherwise
- * (docs/distribution.md 2.1, docs/plugin-compatibility.md 6).
+ * (docs/dev/distribution.md 2.1, docs/plugin-compatibility.md 6).
  */
 interface PluginPolicy {
     /** Whether user-supplied Python may be loaded at all. */

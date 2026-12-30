@@ -105,7 +105,7 @@ interface IEngineService {
     /** Re-parses a project. Returns the validation JSON (bounded: 50 errors max). */
     /**
      * Imports user plugins. Runs here, not in the app process: plugin code is Python, and
-     * Python lives on this side of the boundary (docs/architecture.md 7.1).
+     * Python lives on this side of the boundary (docs/dev/architecture.md 7.1).
      */
     String loadPlugins(String pluginDir, String modules, boolean allowBridge,
                        String journalPath, String journalLabel);

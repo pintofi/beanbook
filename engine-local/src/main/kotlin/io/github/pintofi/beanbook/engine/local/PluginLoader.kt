@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
  * whichever process asked. That was a hole in the process separation the app depends on: the
  * licensing position rests on keeping GPL-licensed Beancount and everything Python in `:engine`,
  * and an app process that can start an interpreter is an app process that can load Beancount
- * (docs/architecture.md §7.1).
+ * (docs/dev/architecture.md §7.1).
  *
  * So every entry point here goes through the same binder as the rest of the engine. The class
  * remains in `:engine-local` because that is the module that owns the boundary; what changed

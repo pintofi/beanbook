@@ -64,7 +64,7 @@ sealed interface RestoredNew {
 }
 
 /**
- * Restores in two deliberate steps: **stage, then activate** (docs/storage-and-backup.md §7).
+ * Restores in two deliberate steps: **stage, then activate** (docs/dev/storage-and-backup.md §7).
  *
  * Staging verifies the archive and extracts it beside the project. Activation is a pair of
  * renames, and the project that was there is *kept* as a rollback point rather than deleted.
@@ -236,7 +236,7 @@ class RestorePlan(
 }
 
 /**
- * Which backups to keep (docs/storage-and-backup.md §7).
+ * Which backups to keep (docs/dev/storage-and-backup.md §7).
  *
  * Retention deletes someone's backups, so the rules are conservative and explicit: the
  * newest [keepCount] are always kept whatever their age, and age only ever removes archives

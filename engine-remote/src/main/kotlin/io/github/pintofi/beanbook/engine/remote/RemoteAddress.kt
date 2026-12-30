@@ -12,7 +12,7 @@ import java.net.URI
  * and modifiable by anything on the path, and the app cannot tell a home LAN from a hotel
  * network. So cleartext is never a default, never silent, and never inferred — [isCleartext]
  * exists so every surface that shows an address can say what it is
- * (docs/threat-model.md section 3.5).
+ * (docs/dev/threat-model.md section 3.5).
  *
  * What has not changed: when the address *is* `https`, verification is strict and a
  * certificate error is fatal. Allowing cleartext is a different decision from accepting

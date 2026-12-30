@@ -17,7 +17,7 @@ Where a claim is checked:
   site/index.html, site/download.html          the versions list, the Android level, the structured data
   README.md, docs/assets/badges/*.svg          badge alt text and the title and label inside each badge
   CONTRIBUTING.md                              JDK, Gradle, compileSdk, host CPython
-  docs/architecture.md, docs/on-demand-packages.md   the pinned-versions table and the CPython mentions
+  docs/dev/architecture.md, docs/on-demand-packages.md   the pinned-versions table and the CPython mentions
   app/src/main/assets/licences.json            every Python component's version against the locks
 
 If a sentence is reworded so a check can no longer find it, that is reported too, so a check cannot
@@ -99,7 +99,7 @@ expect("CONTRIBUTING.md", r"\*\*Gradle ([0-9.]+)\*\*", gradle, "Gradle", "gradle
 expect("CONTRIBUTING.md", r"`compileSdk` (\d+)(?:\.\d+)?", compile_sdk, "compileSdk", LIBS)
 expect("CONTRIBUTING.md", r"platforms;android-(\d+)\.\d+", compile_sdk, "the platform package", LIBS)
 
-ARCH = "docs/architecture.md"
+ARCH = "docs/dev/architecture.md"
 expect(ARCH, r"^\|\s*Chaquopy\s*\|\s*([0-9.]+)", chaquopy, "Chaquopy in the pinned-versions table", LIBS)
 expect(ARCH, r"^\|\s*CPython\s*\|\s*(3\.\d+)", python_minor, "CPython in the pinned-versions table", LIBS)
 expect(ARCH, r"CPython (3\.\d+) \(Chaquopy\)", python_minor, "CPython in the diagram", LIBS)
@@ -121,10 +121,10 @@ for component in licences["components"]:
 
 expect(ARCH, r"^\|\s*protobuf\s*\|\s*(not pinned)", "not pinned", "protobuf in the pinned-versions table", "it is an on-demand package")
 if "protobuf" in pins:
-    errors.append("protobuf is now pinned in the lock files; state its version in docs/architecture.md instead of 'not pinned'")
+    errors.append("protobuf is now pinned in the lock files; state its version in docs/dev/architecture.md instead of 'not pinned'")
 
 # Links into Fava's own help pages are pinned to the version the app bundles, so what a person reads is what runs.
-for doc in ["README.md", "CONTRIBUTING.md", *sorted(str(f.relative_to(ROOT)) for f in (ROOT / "docs").glob("*.md")),
+for doc in ["README.md", "CONTRIBUTING.md", *sorted(str(f.relative_to(ROOT)) for f in (ROOT / "docs").rglob("*.md")),
             *sorted(str(f.relative_to(ROOT)) for f in (ROOT / "site").glob("*.html"))]:
     for m in re.finditer(r"github\.com/beancount/fava/(?:blob|tree)/v([\d.]+)/", read(doc)):
         if m.group(1) != pin("fava"):

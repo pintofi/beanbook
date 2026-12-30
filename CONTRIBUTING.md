@@ -62,7 +62,7 @@ not "or later", and they run in-process, so the combined work carries the same t
 - **GPLv3 code cannot go in.** There is no exception to this.
 - Apache-2.0 is not GPL-2.0-compatible for linked code. It is used for build-time tooling and
   for AndroidX, which an Android app cannot avoid; see
-  [docs/architecture.md](docs/architecture.md) §7.1 for how that is reconciled.
+  [docs/dev/architecture.md](docs/dev/architecture.md) §7.1 for how that is reconciled.
 - Any new dependency needs a licence check before it is added, not after.
 - **Your contribution is licensed GPL-2.0-only**, the same as the rest of the project, and you keep the
   copyright on what you wrote. There is no contributor agreement to sign and no sign-off line to add.
@@ -330,7 +330,7 @@ These are the things most likely to make an otherwise good patch unmergeable.
 **Nothing reports success before it is durable.** A write is locked, snapshotted, journalled,
 written to a temporary file and fsynced, atomically renamed, and re-parsed. Only then does the
 app say it worked. On failure the snapshot is restored.
-[docs/storage-and-backup.md](docs/storage-and-backup.md) §3 has the protocol.
+[docs/dev/storage-and-backup.md](docs/dev/storage-and-backup.md) §3 has the protocol.
 
 **A failed operation leaves the previous valid project recoverable**, and a retried write does
 not create a duplicate entry.
@@ -356,7 +356,7 @@ backups, screenshots, or diagnostics.
 ## Project layout
 
 Eight Gradle modules, with the dependency direction described in
-[docs/architecture.md](docs/architecture.md) §6:
+[docs/dev/architecture.md](docs/dev/architecture.md) §6:
 
 | Module | Contents |
 |---|---|
@@ -370,7 +370,7 @@ Eight Gradle modules, with the dependency direction described in
 | `benchmark` | On-device start and scroll timings of the release-like build; in no APK |
 
 The engine runs in its own process. That is deliberate and load-bearing for the licence
-position as well as for stability; `docs/architecture.md` §5 and §7.1 explain why.
+position as well as for stability; `docs/dev/architecture.md` §5 and §7.1 explain why.
 
 Patches to upstream Python packages live in `patches/`, one file per patch, documented and
 rebasable. The project does not fork upstream.
@@ -439,7 +439,7 @@ last check. For version `x.y.z`:
 5. Update `ROADMAP.md` and the README checklist. The F-Droid recipe is not edited by hand for a
    release: its `AutoUpdateMode: Version` and `UpdateCheckMode: Tags` (stable tags only) make F-Droid's updater add the
    new version's two builds, at the commit the tag points at, and raise `CurrentVersion` and
-   `CurrentVersionCode` itself (`docs/fdroid.md` has the details). Its builds download the APKs from the
+   `CurrentVersionCode` itself (`docs/dev/fdroid.md` has the details). Its builds download the APKs from the
    GitHub release, so that release has to be published before they can pass.
 6. Tag `vx.y.z`. The workflow builds and signs the APKs and drafts the release from
    `.github/release-notes-template.md`: your notes, a download table, the certificate fingerprint,
@@ -470,7 +470,7 @@ publishes a GitHub prerelease with the new entries as its text. No one reads a d
 | Document | Contents |
 |---|---|
 | [docs/help.md](docs/help.md) | The user guide index. The app's Help opens it, so a page or heading is never renamed |
-| [docs/architecture.md](docs/architecture.md) | Components, trust boundaries, process model, dependency direction |
-| [docs/storage-and-backup.md](docs/storage-and-backup.md) | Workspace layout, atomic writes, SAF import and export, archives |
-| [docs/threat-model.md](docs/threat-model.md) | Assets, adversaries, mitigations, accepted risk |
-| [docs/distribution.md](docs/distribution.md) | Edition matrix, update channels, the Play payment rules |
+| [docs/dev/architecture.md](docs/dev/architecture.md) | Components, trust boundaries, process model, dependency direction |
+| [docs/dev/storage-and-backup.md](docs/dev/storage-and-backup.md) | Workspace layout, atomic writes, SAF import and export, archives |
+| [docs/dev/threat-model.md](docs/dev/threat-model.md) | Assets, adversaries, mitigations, accepted risk |
+| [docs/dev/distribution.md](docs/dev/distribution.md) | Edition matrix, update channels, the Play payment rules |
