@@ -401,7 +401,8 @@ an artifact, not one that was already wrong when first downloaded. Signatures ar
 A release is a tag, but the text is written before it. Before step 1, read the tour pages (`tour_*` in `strings.xml`,
 laid out in `TourSheet.kt`), `docs/`, `site/` and the README against what the release changed, and fix what is
 stale: a change a person can see updates the pages that describe it in the same pull request, and this is the
-last check. For version `x.y.z`:
+last check. Publishing the release also copies the user pages in `docs/` to the Wiki (`tools/wiki.py`); never edit the Wiki itself.
+For version `x.y.z`:
 
 1. Raise `versionName` and `versionCode` in `app/build.gradle.kts` (the code to the next multiple of 100, so 11 is
    followed by 100 and then 200; the numbers between belong to [prereleases](#prereleases), and CI refuses one of
