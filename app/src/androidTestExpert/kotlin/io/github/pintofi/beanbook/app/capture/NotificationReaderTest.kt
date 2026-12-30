@@ -37,6 +37,10 @@ class NotificationReaderTest {
         assertTrue(NotificationReader.texts(notice(null, null)).isEmpty())
     }
 
+    @Test fun aCodeInTheTitleDropsTheBodyToo() {
+        assertTrue(NotificationReader.texts(notice("Your verification code", "482913")).isEmpty())
+    }
+
     @Test fun theServiceIsOffUntilSwitchedOnAndOnlyTheSystemMayBindIt() {
         val name = ComponentName(context, NotificationReader::class.java)
         val info = context.packageManager.getServiceInfo(name, PackageManager.MATCH_DISABLED_COMPONENTS)

@@ -9,6 +9,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -21,12 +23,16 @@ import io.github.pintofi.beanbook.core.domain.MessageLayouts
 import io.github.pintofi.beanbook.core.domain.NotificationAppRules
 import io.github.pintofi.beanbook.core.domain.SmsSenderRules
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 internal const val NOTIFICATION_SAMPLES = true
 
+private const val CONNECT_TRIES = 30
+private const val CONNECT_STEP_MS = 100L
+
 /** One thing showing now that a layout could be made from: whose it is and its text. */
-private data class Sample(val app: String, val text: String)
+private data class Sample(val packageName: String, val app: String, val text: String)
 
 /**
  * The notifications of the chosen apps that are showing now, read when this opens and held nowhere else.
@@ -37,8 +43,14 @@ internal fun NotificationSampleDialog(onPick: (String) -> Unit, onDismiss: () ->
     val app = LocalContext.current.applicationContext as BeancountApplication
     // Null until read. A null list afterwards means the listener is not connected.
     val read by produceState<Result<List<Sample>?>?>(null) {
-        value = withContext(Dispatchers.IO) { runCatching { showing(app) } }
+        value = withContext(Dispatchers.IO) {
+            // Android binds the listener a moment after the app starts or the switch is turned on.
+            var waited = 0
+            while (NotificationReader.connected == null && waited++ < CONNECT_TRIES) delay(CONNECT_STEP_MS)
+            runCatching { showing(app) }
+        }
     }
+    val icons = remember { mutableMapOf<String, ImageBitmap?>() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.layout_from_notification)) },
@@ -47,7 +59,15 @@ internal fun NotificationSampleDialog(onPick: (String) -> Unit, onDismiss: () ->
                 val result = read ?: return@Column
                 val samples = result.getOrNull()
                 when {
-                    samples == null -> Text(stringResource(R.string.layout_notifications_off))
+                    samples == null -> Text(
+                        stringResource(
+                            if (app.notificationAppStore.load().enabled) {
+                                R.string.layout_notifications_no_access
+                            } else {
+                                R.string.layout_notifications_off
+                            },
+                        ),
+                    )
                     samples.isEmpty() -> Text(stringResource(R.string.layout_notifications_none))
                     else -> FolioGroup {
                         samples.forEach { sample ->
@@ -62,6 +82,7 @@ internal fun NotificationSampleDialog(onPick: (String) -> Unit, onDismiss: () ->
                                         stringResource(R.string.layout_message_too_long, MessageLayouts.MAX_TEMPLATE)
                                     },
                                     onClick = { if (fits) onPick(sample.text) },
+                                    leading = { AppIcon(sample.packageName, icons) },
                                 )
                             }
                         }
@@ -90,9 +111,7 @@ private fun showing(app: BeancountApplication): List<Sample>? {
             val label = runCatching {
                 packages.getApplicationLabel(packages.getApplicationInfo(posted.packageName, 0)).toString()
             }.getOrDefault(posted.packageName)
-            NotificationReader.texts(posted.notification)
-                .filterNot { SmsSenderRules.carriesCode(it) }
-                .map { Sample(label, it) }
+            NotificationReader.texts(posted.notification).map { Sample(posted.packageName, label, it) }
         }
         .distinct()
 }

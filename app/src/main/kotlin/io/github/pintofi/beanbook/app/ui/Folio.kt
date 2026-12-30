@@ -299,6 +299,8 @@ fun FolioRow(
     opens: Boolean = false,
     titleColor: Color = Color.Unspecified,
     badgeShape: Shape = BeanbookShape.badge,
+    /** Drawn where [icon] would be, for a picture that is not a glyph, such as an app's own icon. */
+    leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Row(
@@ -327,6 +329,10 @@ fun FolioRow(
             .padding(horizontal = Measure.indent, vertical = Measure.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (leading != null) {
+            leading()
+            Spacer(Modifier.width(Measure.indent))
+        }
         if (icon != null) {
             FolioBadge(icon, tone, shape = badgeShape)
             Spacer(Modifier.width(Measure.indent))

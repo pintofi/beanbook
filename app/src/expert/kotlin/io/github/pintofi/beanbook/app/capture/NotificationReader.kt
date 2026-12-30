@@ -42,7 +42,7 @@ class NotificationReader : NotificationListenerService() {
         app.workScope.launch(Dispatchers.IO) {
             if (!NotificationAppRules.allows(app.notificationAppStore.load(), from, app.packageName)) return@launch
             for (text in texts(notification)) {
-                if (!SmsSenderRules.carriesCode(text) && CaptureIntake.accept(app, text)) return@launch
+                if (CaptureIntake.accept(app, text)) return@launch
             }
         }
     }
@@ -65,7 +65,9 @@ class NotificationReader : NotificationListenerService() {
             val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
             val body = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT))
                 ?.toString().orEmpty()
-            return listOf(body, "$title\n$body").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            val texts = listOf(body, "$title\n$body").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            // A code in any part, a title included, drops the whole notification.
+            return if (texts.any(SmsSenderRules::carriesCode)) emptyList() else texts
         }
 
         /** Turns the service on or off to match the switch, so a switched-off app is never bound. */

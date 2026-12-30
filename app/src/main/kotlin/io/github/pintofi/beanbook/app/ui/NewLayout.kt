@@ -2,6 +2,14 @@ package io.github.pintofi.beanbook.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentPaste
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -54,12 +62,12 @@ internal fun NewLayout(accounts: List<String>, currency: String, full: Boolean, 
                         onClick = { step = NewLayoutStep.PASTE },
                         modifier = Modifier.fillMaxWidth(),
                         shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(R.string.layout_from_text)) }
+                    ) { IconLabel(Icons.Outlined.ContentPaste, stringResource(R.string.layout_from_text)) }
                     TonalButton(
                         onClick = { step = NewLayoutStep.NOTIFICATION },
                         modifier = Modifier.fillMaxWidth(),
                         shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(R.string.layout_from_notification)) }
+                    ) { IconLabel(Icons.Outlined.Notifications, stringResource(R.string.layout_from_notification)) }
                 }
             },
             confirmButton = {},
@@ -83,6 +91,13 @@ internal fun NewLayout(accounts: List<String>, currency: String, full: Boolean, 
             },
         )
     }
+}
+
+@Composable
+private fun IconLabel(icon: ImageVector, label: String) {
+    Icon(icon, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
+    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+    Text(label)
 }
 
 @Composable

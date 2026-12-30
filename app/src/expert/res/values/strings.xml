@@ -17,7 +17,7 @@
     <string name="texts_consent_body">Beanbook reads texts from the senders you list and skips any that look like they hold a code. Only the amount, payee and date are kept, for up to 7 days or until you add or dismiss them.</string>
     <string name="texts_consent_note">Beanbook sends nothing from a message anywhere. To stop, turn this switch off, or remove SMS under Permissions in App info.</string>
     <string name="apps_consent_title">Read bank app notifications?</string>
-    <string name="apps_consent_body">Beanbook opens notifications only from the apps you choose and skips any that look like they hold a code. Only the amount, payee and date are kept, for up to 7 days or until you add or dismiss them.</string>
+    <string name="apps_consent_body">Beanbook reads notifications only from apps you choose, skipping codes. It keeps amount, payee and date for up to 7 days; a layout you make also keeps the fixed words.</string>
     <string name="apps_consent_note">Android asks you to allow Notification access next. To stop, turn this switch off, or turn Beanbook off on that page.</string>
     <string name="tour_entry_files">Choose the file each kind of entry is saved to. Templates, layouts, and reading bank texts and notifications, which stay off until you turn them on, are here too.</string>
     <string name="apps_heading">Bank app notifications</string>
@@ -36,4 +36,5 @@
     <string name="apps_full">You can choose up to %1$d apps.</string>
     <string name="layout_notifications_off">Turn on Read app notifications below first.</string>
     <string name="layout_notifications_none">Nothing from your chosen apps is showing.</string>
+    <string name="layout_notifications_no_access">Allow Beanbook under Notification access first.</string>
 </resources>
