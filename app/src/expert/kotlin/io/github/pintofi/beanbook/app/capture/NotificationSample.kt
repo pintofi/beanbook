@@ -111,7 +111,10 @@ private fun showing(app: BeancountApplication): List<Sample>? {
             val label = runCatching {
                 packages.getApplicationLabel(packages.getApplicationInfo(posted.packageName, 0)).toString()
             }.getOrDefault(posted.packageName)
-            NotificationReader.texts(posted.notification).map { Sample(posted.packageName, label, it) }
+            val texts = NotificationReader.texts(posted.notification)
+            // One row says a notification is too long; offering the parts that fit comes first.
+            texts.filter { it.length <= MessageLayouts.MAX_TEMPLATE }.ifEmpty { texts.take(1) }
+                .map { Sample(posted.packageName, label, it) }
         }
         .distinct()
 }
