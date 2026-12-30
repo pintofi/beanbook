@@ -149,8 +149,7 @@ class ScheduledBackupWorker(
         }
         val listed = manifest.files.map { "${it.path} ${it.sha256}" } +
             manifest.appData.map { "${it.path} ${it.sha256}" }
-        val mark = (listed.sorted() + (passphrase != null).toString()).joinToString("\n")
-        return BackupArchive.sha256(mark.toByteArray())
+        return contentMark(listed, BackupSettings(app.filesDir.resolve("state")).encryptionMark())
     }
 
     private inner class Folder(private val app: BeancountApplication) : BackupRecord.Files {
@@ -262,6 +261,10 @@ internal fun backUpEach(
     )
 }
 
+/** Equal for two runs only when the same files would be written under the same encryption. */
+internal fun contentMark(files: List<String>, encryption: String): String =
+    BackupArchive.sha256((files.sorted() + encryption).joinToString("\n").toByteArray())
+
 /**
  * Where scheduled backups go, how many are kept, and what happened last time.
  *
@@ -295,6 +298,9 @@ class BackupSettings(private val stateDir: File) {
 
     fun encryptsScheduled(): Boolean = encrypted
 
+    /** Changes whenever the passphrase is set, and says nothing about the passphrase itself. */
+    fun encryptionMark(): String = if (encryptedFile.isFile) encryptedFile.readText() else ""
+
     /** The saved passphrase, or null when there is none or it can no longer be decrypted. */
     fun passphrase(): CharArray? = secret.read()
 
@@ -308,7 +314,8 @@ class BackupSettings(private val stateDir: File) {
         } else {
             // The secret first: a marker with nothing behind it would make every run refuse.
             secret.store(passphrase)
-            encryptedFile.writeText("on")
+            // New each time, so the next run writes a file that opens with this passphrase.
+            encryptedFile.writeText(java.util.UUID.randomUUID().toString())
             encrypted = true
         }
     }

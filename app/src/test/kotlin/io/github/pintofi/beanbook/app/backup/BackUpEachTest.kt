@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app.backup
 
 import io.github.pintofi.beanbook.core.data.BackupRecord.Pruned
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -37,5 +38,12 @@ class BackUpEachTest {
     fun `a run where nothing changed succeeds and says so`() {
         val run = backUpEach(listOf("home"), write = { null }, prune = { Pruned() })
         assertEquals(BackupRun(success = true, detail = "no changes since the last backup", retry = false), run)
+    }
+
+    @Test
+    fun aNewPassphraseIsANewBackupOfTheSameFiles() {
+        val files = listOf("main.beancount abc")
+        assertEquals(contentMark(files, "one"), contentMark(files, "one"))
+        assertNotEquals(contentMark(files, "one"), contentMark(files, "two"))
     }
 }
