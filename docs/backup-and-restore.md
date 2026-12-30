@@ -13,7 +13,9 @@ Without a passphrase the file is an ordinary zip that anyone with it can open.
 
 ## Back up automatically
 
-Choose a folder, then turn on **Back up automatically**. Each run writes one file for every ledger. Tick **Encrypt scheduled backups** to give them a passphrase; it is stored on this phone, so it protects the folder, not an unlocked phone. Android decides the exact time, so a backup may come a little late.
+Choose a folder, then turn on **Back up automatically**. Each run writes one file for every ledger and reads it back to check it.
+
+**Backups to keep** limits how many of each ledger stay in the folder; it starts at All. Only files this phone wrote on schedule are removed, oldest first. Backups you made yourself, other phones' files and files from before you updated are left alone. Tick **Encrypt scheduled backups** to give them a passphrase; it is stored on this phone, so it protects the folder, not an unlocked phone. Android decides the exact time, so a backup may come a little late.
 
 ## Restore
 
