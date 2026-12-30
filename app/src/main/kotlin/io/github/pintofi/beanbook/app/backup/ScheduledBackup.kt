@@ -103,7 +103,9 @@ class ScheduledBackupWorker(
             val name = app.backupController.suggestedName(projectId)
             val document = folder.createFile(MIME_TYPE, name) ?: error("could not create $name in the backup folder")
             val uri = document.uri.toString()
-            val entry = BackupRecord.Entry(false, Instant.now(), name, folderUri, uri, content)
+            // The folder renames a second file of the same minute; record and report the name it got.
+            val made = document.name ?: name
+            val entry = BackupRecord.Entry(false, Instant.now(), made, folderUri, uri, content)
             try {
                 record.save(projectId, lines + entry)
                 app.contentResolver.openOutputStream(document.uri, "wt")?.use { out ->
@@ -120,9 +122,9 @@ class ScheduledBackupWorker(
             // What an earlier, killed run left goes only now that there is a good newer backup.
             val unfinished = lines.filterNot { it.done }
             unfinished.forEach { bestEffort { Folder(app).delete(it.document) } }
-            val made = checkNotNull(BackupArchive(app.workspace).peek(local)).createdAt
-            record.save(projectId, lines - unfinished.toSet() + entry.copy(done = true, createdAt = made))
-            return name
+            val createdAt = checkNotNull(BackupArchive(app.workspace).peek(local)).createdAt
+            record.save(projectId, lines - unfinished.toSet() + entry.copy(done = true, createdAt = createdAt))
+            return made
         } finally {
             local.delete()
         }

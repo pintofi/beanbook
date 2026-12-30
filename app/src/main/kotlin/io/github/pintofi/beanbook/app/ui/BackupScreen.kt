@@ -420,7 +420,6 @@ fun BackupScreen(
                     describe = "Encrypt scheduled backups",
                 )
             }
-            item { KeepBackups(scheduleKeep) }
             if (askingSchedulePassphrase) {
                 item {
                     FolioBody {
@@ -468,6 +467,7 @@ fun BackupScreen(
                     }
                 }
             }
+            item { KeepBackups(scheduleKeep) }
         }
     }
     }
