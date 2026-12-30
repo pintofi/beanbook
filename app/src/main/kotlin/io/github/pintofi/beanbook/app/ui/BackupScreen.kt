@@ -1,5 +1,8 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.material3.FilledTonalButton
+import kotlinx.coroutines.launch
+import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,6 +59,16 @@ import io.github.pintofi.beanbook.core.data.RestoreStaged
  */
 class ScheduleEncryption(val enabled: Boolean, val onChange: (CharArray?) -> Unit)
 
+/**
+ * How many scheduled backups of each ledger are kept (null: all), how to change that, and the names of the
+ * files a lower number would remove after the next backup. [wouldDelete] reads the folder's record.
+ */
+class ScheduleKeep(
+    val current: Int?,
+    val onChange: (Int?) -> Unit,
+    val wouldDelete: (Int) -> List<String>,
+)
+
 /** What the Backup page needs, handed down as one thing: its state, and what each button does. */
 data class BackupUi(
     val pendingRestore: RestoreStaged.Ready?,
@@ -74,6 +87,7 @@ data class BackupUi(
     val onChooseScheduleFolder: () -> Unit,
     val onScheduleChanged: (Boolean) -> Unit,
     val scheduleEncryption: ScheduleEncryption,
+    val scheduleKeep: ScheduleKeep,
 )
 
 /**
@@ -103,6 +117,7 @@ fun BackupScreen(
     modifier: Modifier = Modifier,
     message: String? = null,
     loadAppData: () -> AppDataUi = { AppDataUi() },
+    scheduleKeep: ScheduleKeep = ScheduleKeep(null, {}) { emptyList() },
 ) {
     // Read when this screen opens and again after a backup or a restore, never from a list made at launch: a
     // template, plugin or script made since would be missing from it.
@@ -385,6 +400,7 @@ fun BackupScreen(
                     describe = "Encrypt scheduled backups",
                 )
             }
+            item { KeepBackups(scheduleKeep) }
             if (askingSchedulePassphrase) {
                 item {
                     FolioBody {
@@ -436,6 +452,62 @@ fun BackupScreen(
     }
     }
 }
+
+/** The limit on scheduled backups. A number that would remove files is confirmed with their names first. */
+@Composable
+private fun KeepBackups(keep: ScheduleKeep) {
+    var chosen by remember { mutableStateOf(keep.current) }
+    var asking by remember { mutableStateOf<Pair<Int, List<String>>?>(null) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val set = { value: Int? ->
+        keep.onChange(value)
+        chosen = value
+    }
+    FolioBody {
+        Text(stringResource(R.string.backups_to_keep), style = MaterialTheme.typography.titleSmall)
+        ConnectedChoiceRow(
+            options = KEEP_CHOICES,
+            selected = chosen,
+            onSelect = { value ->
+                if (value == null) {
+                    set(null)
+                } else {
+                    scope.launch {
+                        val going = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            keep.wouldDelete(value)
+                        }
+                        if (going.isEmpty()) set(value) else asking = value to going
+                    }
+                }
+            },
+            label = { it?.toString() ?: "All" },
+        )
+        Text(stringResource(R.string.backups_to_keep_note), style = MaterialTheme.typography.bodySmall)
+    }
+    asking?.let { (value, names) ->
+        AlertDialog(
+            onDismissRequest = { asking = null },
+            title = { Text(pluralStringResource(R.plurals.delete_old_backups, names.size, names.size)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.delete_old_backups_note))
+                    names.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    set(value)
+                    asking = null
+                }) { Text(stringResource(R.string.keep_number, value)) }
+            },
+            dismissButton = {
+                FilledTonalButton(onClick = { asking = null }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
+}
+
+private val KEEP_CHOICES = listOf(null, 5, 10, 30, 90)
 
 /** Whether scheduled backups run, and what became of the last one. Backups made by hand are not recorded. */
 @Composable

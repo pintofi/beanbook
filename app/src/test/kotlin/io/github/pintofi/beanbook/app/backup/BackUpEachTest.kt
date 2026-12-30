@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.backup
 
+import io.github.pintofi.beanbook.core.data.BackupRecord.Pruned
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -11,9 +12,12 @@ class BackUpEachTest {
         val run = backUpEach(
             listOf("home", "shop", "trip"),
             write = { if (it == "shop") error("no space") else "$it.bcaz" },
-            prune = { pruned += it },
+            prune = {
+                pruned += it
+                Pruned(deleted = 1)
+            },
         )
-        assertEquals(BackupRun(success = false, detail = "shop: no space", retry = false), run)
+        assertEquals(BackupRun(success = false, detail = "shop: no space. Old backups deleted: 2", retry = false), run)
         assertEquals(listOf("home", "trip"), pruned)
     }
 
@@ -25,7 +29,7 @@ class BackUpEachTest {
 
     @Test
     fun `a run that wrote nothing is retried`() {
-        val run = backUpEach(listOf("home", "shop"), write = { error("folder gone") }, prune = {})
+        val run = backUpEach(listOf("home", "shop"), write = { error("folder gone") }, prune = { Pruned() })
         assertEquals(true, run.retry)
     }
 }

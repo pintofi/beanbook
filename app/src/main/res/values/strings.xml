@@ -1205,4 +1205,12 @@
     <string name="home_not_counted">Not counted: spending in %1$s.</string>
     <string name="new_account_for">Open a new account for %1$s</string>
     <string name="use_in_entry">Use %1$s in your entry</string>
+    <string name="backups_to_keep">Backups to keep</string>
+    <string name="backups_to_keep_note">Counted per ledger. Only backups this phone made on schedule are removed.</string>
+    <string name="delete_old_backups_note">These go after the next backup succeeds.</string>
+    <string name="keep_number">Keep %1$d</string>
+    <plurals name="delete_old_backups">
+        <item quantity="one">Delete %1$d old backup?</item>
+        <item quantity="other">Delete %1$d old backups?</item>
+    </plurals>
 </resources>

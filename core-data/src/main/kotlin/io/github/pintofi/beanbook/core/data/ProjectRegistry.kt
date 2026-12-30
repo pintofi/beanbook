@@ -166,6 +166,7 @@ class ProjectRegistry(
     fun moveToTrash(projectId: String): File {
         require(workspace.exists(projectId)) { "no such project: $projectId" }
         val wasActive = activeProjectId() == projectId
+        BackupRecord(stateDir).forget(projectId)
         val trash = File(stateDir, "trash").apply { mkdirs() }
         val target = File(trash, "$projectId-${System.currentTimeMillis()}")
         val source = workspace.projectDir(projectId)
