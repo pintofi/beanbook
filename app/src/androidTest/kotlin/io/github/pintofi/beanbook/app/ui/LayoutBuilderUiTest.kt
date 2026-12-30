@@ -144,4 +144,20 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Save").assertIsEnabled().performClick()
         assertEquals(listOf("Card"), saved.map { it.name })
     }
+
+    @Test
+    fun aPayeeOfTwoWordsIsMarkedWithTwoTaps() {
+        var saved = emptyList<MessageLayout>()
+        compose.setContent { MessageLayoutsSection(emptyList(), currency = "EUR") { saved = it } }
+        compose.onNodeWithText("New layout").performClick()
+        if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("You spent 12.50 EUR at Corner Shop")
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Corner").performClick()
+        compose.onNodeWithText("Shop").performClick()
+        compose.onNodeWithText("Next").performClick()
+        compose.onAllNodes(hasSetTextAction())[0].performTextInput("Card")
+        compose.onNodeWithText("Save").assertIsEnabled().performClick()
+        assertEquals("You spent {amount} EUR at {payee}", saved.single().template)
+    }
 }

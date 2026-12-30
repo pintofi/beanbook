@@ -109,12 +109,8 @@ private fun Role.style(): RoleStyle {
     }
 }
 
-/** After the amount comes the payee, after the payee the date: the order people mark a message in. */
-private fun Role.next() = when (this) {
-    Role.AMOUNT -> Role.PAYEE
-    Role.PAYEE -> Role.DATE
-    else -> this
-}
+/** After the amount comes the payee. The mark stays there, since a payee is often more than one word. */
+private fun Role.next() = if (this == Role.AMOUNT) Role.PAYEE else this
 
 /**
  * Makes a layout from a message the person has in front of them, or edits a saved one ([editing]; then [sample] is
