@@ -19,39 +19,52 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.capture.NOTIFICATION_SAMPLES
 import io.github.pintofi.beanbook.app.capture.NotificationSampleDialog
 import io.github.pintofi.beanbook.core.domain.MessageLayout
 import io.github.pintofi.beanbook.core.domain.MessageLayouts
 
-private enum class NewLayoutStep { CLOSED, CHOOSE, PASTE, NOTIFICATION }
+internal enum class NewLayoutStep { CLOSED, CHOOSE, PASTE, NOTIFICATION }
+
+/**
+ * What New layout has open. A ViewModel, because turning the phone rebuilds the page: this keeps the message
+ * in memory through that without putting it into saved state.
+ */
+internal class NewLayoutState : ViewModel() {
+    var step by mutableStateOf(NewLayoutStep.CLOSED)
+    var sample by mutableStateOf<String?>(null)
+    var pasted by mutableStateOf("")
+}
 
 /**
  * A layout from a message the person has: pasted, or in the Expert edition picked from the notifications
- * showing now. The message is held in memory only, so closing the page forgets it.
+ * showing now. The message is held in memory only, and closing the dialog forgets it.
  */
 @Composable
 internal fun NewLayout(accounts: List<String>, currency: String, full: Boolean, onSave: (MessageLayout) -> Unit) {
-    var step by remember { mutableStateOf(NewLayoutStep.CLOSED) }
-    var sample by remember { mutableStateOf<String?>(null) }
-    val close = { step = NewLayoutStep.CLOSED }
+    val state = viewModel<NewLayoutState>()
+    val close = {
+        state.step = NewLayoutStep.CLOSED
+        state.pasted = ""
+    }
     val use = { text: String ->
-        sample = text
+        state.sample = text
         close()
     }
     TonalButton(
-        onClick = { step = if (NOTIFICATION_SAMPLES) NewLayoutStep.CHOOSE else NewLayoutStep.PASTE },
+        onClick = { state.step = if (NOTIFICATION_SAMPLES) NewLayoutStep.CHOOSE else NewLayoutStep.PASTE },
         enabled = !full,
         shapes = ButtonDefaults.shapes(),
     ) { Text(stringResource(R.string.layout_new)) }
 
-    when (step) {
+    when (state.step) {
         NewLayoutStep.CLOSED -> Unit
         NewLayoutStep.CHOOSE -> AlertDialog(
             onDismissRequest = close,
@@ -59,12 +72,12 @@ internal fun NewLayout(accounts: List<String>, currency: String, full: Boolean, 
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     TonalButton(
-                        onClick = { step = NewLayoutStep.PASTE },
+                        onClick = { state.step = NewLayoutStep.PASTE },
                         modifier = Modifier.fillMaxWidth(),
                         shapes = ButtonDefaults.shapes(),
                     ) { IconLabel(Icons.Outlined.ContentPaste, stringResource(R.string.layout_from_text)) }
                     TonalButton(
-                        onClick = { step = NewLayoutStep.NOTIFICATION },
+                        onClick = { state.step = NewLayoutStep.NOTIFICATION },
                         modifier = Modifier.fillMaxWidth(),
                         shapes = ButtonDefaults.shapes(),
                     ) { IconLabel(Icons.Outlined.Notifications, stringResource(R.string.layout_from_notification)) }
@@ -75,19 +88,19 @@ internal fun NewLayout(accounts: List<String>, currency: String, full: Boolean, 
                 TonalButton(onClick = close, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.cancel)) }
             },
         )
-        NewLayoutStep.PASTE -> PasteMessage(onPick = use, onDismiss = close)
+        NewLayoutStep.PASTE -> PasteMessage(state.pasted, { state.pasted = it }, onPick = use, onDismiss = close)
         NewLayoutStep.NOTIFICATION -> NotificationSampleDialog(onPick = use, onDismiss = close)
     }
 
-    sample?.let { text ->
+    state.sample?.let { text ->
         LayoutBuilderDialog(
             sample = text,
             accounts = accounts,
             currency = currency,
-            onDismiss = { sample = null },
+            onDismiss = { state.sample = null },
             onSave = {
                 onSave(it)
-                sample = null
+                state.sample = null
             },
         )
     }
@@ -101,8 +114,7 @@ private fun IconLabel(icon: ImageVector, label: String) {
 }
 
 @Composable
-private fun PasteMessage(onPick: (String) -> Unit, onDismiss: () -> Unit) {
-    var text by remember { mutableStateOf("") }
+private fun PasteMessage(text: String, onText: (String) -> Unit, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val tooLong = text.trim().length > MessageLayouts.MAX_TEMPLATE
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -110,7 +122,7 @@ private fun PasteMessage(onPick: (String) -> Unit, onDismiss: () -> Unit) {
         text = {
             OutlinedTextField(
                 value = text,
-                onValueChange = { text = it.take(MessageLayouts.MAX_MESSAGE) },
+                onValueChange = { onText(it.take(MessageLayouts.MAX_MESSAGE)) },
                 label = { Text(stringResource(R.string.layout_message)) },
                 isError = tooLong,
                 supportingText = if (tooLong) {

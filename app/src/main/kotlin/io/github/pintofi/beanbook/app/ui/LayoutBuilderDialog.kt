@@ -44,7 +44,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -134,7 +136,11 @@ internal fun LayoutBuilderDialog(
             ?: LayoutBuilder.chips(sample).let { it to LayoutBuilder.suggest(it) }
     }
     val chips = start.first
-    val roles = remember(start) { mutableStateListOf(*start.second.toTypedArray()) }
+    // Saveable, so turning the phone keeps the marks. Roles only: the message itself is never saved.
+    val roles = rememberSaveable(
+        start,
+        saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() }),
+    ) { mutableStateListOf(*start.second.toTypedArray()) }
     var paint by rememberSaveable { mutableStateOf(if (Role.AMOUNT in start.second) Role.PAYEE else Role.AMOUNT) }
     var step by rememberSaveable { mutableStateOf(1) }
     var name by rememberSaveable { mutableStateOf(editing?.name.orEmpty()) }

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -57,6 +58,18 @@ class LayoutBuilderUiTest {
             layout.template,
         )
         assertEquals("AMAZON", MessageLayouts.read(layout, sample)?.payee)
+    }
+
+    @Test fun turningThePhoneKeepsThePastedMessageAndItsMarks() {
+        val restore = StateRestorationTester(compose)
+        restore.setContent { NewLayout(emptyList(), "USD", full = false) {} }
+        compose.onNodeWithText("New layout").performClick()
+        if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput(sample)
+        compose.onNodeWithText("Next").performClick()
+        compose.onNode(hasText("AMAZON") and hasClickAction()).performClick()
+        restore.emulateSavedInstanceStateRestore()
+        compose.onNode(hasText("AMAZON") and hasClickAction() and hasStateDescription("Payee")).assertIsDisplayed()
     }
 
     @Test fun noAmountMeansNoNextStep() {
