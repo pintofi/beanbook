@@ -59,7 +59,7 @@ MaintainerNotes: |
   published before a build can verify. The cross-built wheels (beancount, watchfiles) come
   from tools/build-wheels.sh in init:, at its fixed work folder /tmp/bca-wheels; the build
   records that path, so the folder must not change. The release workflow and this recipe are
-  described in docs/fdroid.md and CONTRIBUTING.md in the source repository.
+  described in docs/dev/fdroid.md and CONTRIBUTING.md in the source repository.
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$

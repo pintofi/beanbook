@@ -217,7 +217,7 @@ jobs:
         # Cleartext is allowed in remote mode, but only when the user typed http:// in full.
         # A scheme rewrite anywhere in the transport or client would turn "https" into a
         # suggestion, and it would look like ordinary string handling in review
-        # (docs/threat-model.md, section 3.5).
+        # (docs/dev/threat-model.md, section 3.5).
         run: |
           if grep -arnE '"https".*(replace|removePrefix).*"http"|replace\(\s*"https"|"http://" *\+ *(host|origin|address)' \
               --include='*.kt' engine-remote/src/main app/src/main ; then

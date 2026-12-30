@@ -16,7 +16,7 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
 
         ndk {
-            // arm64-v8a + x86_64 only (docs/architecture.md). Every wheel we build is
+            // arm64-v8a + x86_64 only (docs/dev/architecture.md). Every wheel we build is
             // produced for exactly these two.
             abiFilters += listOf("arm64-v8a", "x86_64")
         }

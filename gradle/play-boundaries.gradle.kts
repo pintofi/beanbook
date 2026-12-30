@@ -1,13 +1,13 @@
 // :verifyPlayFlavorBoundaries — a release gate, not a lint warning.
 //
 // The play and expert editions have feature parity except for three differences forced by
-// Google Play policy (docs/distribution.md 2.1):
+// Google Play policy (docs/dev/distribution.md 2.1):
 //
 //   D1  play must not install packages containing native code (.so)
 //   D2  play must not expose the Java/Android bridge to user plugin code
 //   D3  play must not contain self-update / APK-installer code
 //
-// plus the money rules (docs/distribution.md 4):
+// plus the money rules (docs/dev/distribution.md 4):
 //
 //   M1  no billing library in either edition. Beanbook sells nothing: every feature is
 //       free, so Play Billing would be a proprietary library with nothing to do.
@@ -92,7 +92,7 @@ val requiredPlaySourcePatterns = listOf(
  * The app is GPL-2.0-only because Beancount is, and AndroidX — most of the app process — is
  * Apache-2.0, which is not compatible with it. The resolution chosen is **separating the
  * processes**: Beancount, Fava and the whole Python runtime live in `:engine`, and the app
- * talks to them over a binder rather than linking them (docs/architecture.md 7.1).
+ * talks to them over a binder rather than linking them (docs/dev/architecture.md 7.1).
  *
  * That separation is a property of the code, not of the intent, and it broke once already —
  * a debug harness called `PluginLoader`, which started an interpreter in whichever process
@@ -341,7 +341,7 @@ val verifyPlayFlavorBoundaries = tasks.register("verifyPlayFlavorBoundaries") {
                     appendLine("Play flavor boundary violations (${violations.size}):")
                     violations.forEach { appendLine("  - $it") }
                     appendLine()
-                    appendLine("See docs/distribution.md 2.1 for why each boundary exists.")
+                    appendLine("See docs/dev/distribution.md 2.1 for why each boundary exists.")
                 }
             )
         }

@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 
 /**
  * A plugin is code, and the list saying which ones run travels with the project. Whatever a restore or
- * an import brings in, no plugin may arrive turned on (docs/threat-model.md 3.2).
+ * an import brings in, no plugin may arrive turned on (docs/dev/threat-model.md 3.2).
  */
 class RestoredPluginsTest {
 

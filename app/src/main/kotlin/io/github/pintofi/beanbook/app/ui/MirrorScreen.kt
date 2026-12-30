@@ -56,7 +56,7 @@ data class MirrorUi(
 )
 
 /**
- * Auto-mirror (docs/storage-and-backup.md §6).
+ * Auto-mirror (docs/dev/storage-and-backup.md §6).
  *
  * The screen exists mostly to make conflicts unmissable and their resolution deliberate.
  * Everything else — a file changed here, a file changed there — happens without asking,

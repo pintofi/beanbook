@@ -21,7 +21,7 @@ import java.io.OutputStream
  *
  * Failures are propagated rather than swallowed: SAF providers do fail, and a partial
  * export reported as success would be worse than an error
- * (docs/storage-and-backup.md §5).
+ * (docs/dev/storage-and-backup.md §5).
  */
 class SafExportTarget(
     private val resolver: ContentResolver,

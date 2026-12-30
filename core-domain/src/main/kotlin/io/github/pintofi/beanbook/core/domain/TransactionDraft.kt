@@ -9,7 +9,7 @@ import java.math.BigDecimal
  * quietly corrupt a ledger. Two rules the tests hold it to:
  *
  *  * **Nothing is invented.** The app never silently balances a transaction, rounds an
- *    amount, substitutes a currency, or creates an account (docs/ux.md §4). An imbalance is
+ *    amount, substitutes a currency, or creates an account (docs/dev/ux.md §4). An imbalance is
  *    shown to the user, not fixed behind their back.
  *  * **Nothing is mangled.** Payees, narrations and metadata values go through Beancount's
  *    own quoting rules, so a quote or backslash in a payee name cannot break the file.
@@ -202,7 +202,7 @@ data class TransactionDraft(
 
     /**
      * The exact text that will be written. The UI shows this before saving, so what the
-     * user approves is what lands in the file (docs/ux.md §4).
+     * user approves is what lands in the file (docs/dev/ux.md §4).
      *
      * @param currencyColumn where amounts are aligned, matching Fava's own default; 0 means not aligned, one space.
      */

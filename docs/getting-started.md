@@ -143,4 +143,4 @@ load each time, so they stay slow on a large ledger.
 - [known-limitations.md](known-limitations.md): what the app does not do
 - [editions.md](editions.md): Play against Expert, and supporting the project
 - [privacy.md](privacy.md): what stays on the device
-- [storage-and-backup.md](storage-and-backup.md): the storage model in technical detail
+- [storage-and-backup.md](dev/storage-and-backup.md): the storage model in technical detail

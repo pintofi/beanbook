@@ -13,7 +13,7 @@ import io.github.pintofi.beanbook.core.data.WidgetCache
  * **None of these starts the engine.** They read the cache the app writes after a successful
  * parse and nothing else — no Python, no Fava, no binding the `:engine` process. A home
  * screen redrawing four widgets on wake would otherwise start an interpreter four times for
- * figures that were already known (docs/ux.md §8). `WidgetEngineIsolationTest` asserts it on
+ * figures that were already known (docs/dev/ux.md §8). `WidgetEngineIsolationTest` asserts it on
  * a device rather than trusting the absence of an import.
  *
  * Updates are **opportunistic**: `updatePeriodMillis` is 0, so Android never wakes the app

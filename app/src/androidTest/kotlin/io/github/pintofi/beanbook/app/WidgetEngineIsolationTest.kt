@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
  *
  * A home screen redrawing four widgets on wake would otherwise start a Python interpreter
  * four times, on a device that has just woken up, for figures that were already known
- * (docs/ux.md §8).
+ * (docs/dev/ux.md §8).
  *
  * The assertion is possible because the engine runs in its own process — `:engine`, split
  * out in an earlier version — so "did it start" is a question with a checkable answer.

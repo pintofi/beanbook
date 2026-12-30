@@ -6,7 +6,7 @@ import io.github.pintofi.beanbook.core.domain.PluginPolicy
  * Sideloaded expert edition: arbitrary user Python, including packages with native code,
  * with the Java/Android bridge available.
  *
- * This is unsandboxed by design and documented as such (docs/threat-model.md 3.2). It is
+ * This is unsandboxed by design and documented as such (docs/dev/threat-model.md 3.2). It is
  * never described as safe, and it is gated behind an explicit warning, per-project
  * enablement, provenance display, execution logs, and a plugin-free safe mode.
  */

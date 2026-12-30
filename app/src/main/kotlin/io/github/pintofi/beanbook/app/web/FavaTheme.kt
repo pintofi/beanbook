@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.toArgb
 import io.github.pintofi.beanbook.app.ui.theme.LedgerColours
 
 /**
- * Makes Fava's reports look like the rest of the app (docs/ux.md §3).
+ * Makes Fava's reports look like the rest of the app (docs/dev/ux.md §3).
  *
  * **Re-skinned, never restructured.** Fava themes itself through CSS custom properties and
  * honours an explicit `:root[data-color-scheme=dark|light]`. Almost everything here sets one of

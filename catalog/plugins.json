@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "Curated candidates for the Expert (GitHub) edition only. Downloading and installing these is not available in the Play build: fetching executable code from a non-Play source is prohibited by the Device and Network Abuse policy (docs/distribution.md). The Play build may list them for reference, and first-party plugins may be bundled in the APK instead. Statuses here come from tools/plugin-compat/run_catalog.py against CPython 3.14 with Beancount 3.2.3; entries carrying tested.on_device were additionally loaded on an Android device.",
+  "note": "Curated candidates for the Expert (GitHub) edition only. Downloading and installing these is not available in the Play build: fetching executable code from a non-Play source is prohibited by the Device and Network Abuse policy (docs/dev/distribution.md). The Play build may list them for reference, and first-party plugins may be bundled in the APK instead. Statuses here come from tools/plugin-compat/run_catalog.py against CPython 3.14 with Beancount 3.2.3; entries carrying tested.on_device were additionally loaded on an Android device.",
   "status_meaning": {
     "supported": "install, import, execute and round-trip all passed on a real run",
     "needs-config": "works, but the plugin directive must carry a configuration string",

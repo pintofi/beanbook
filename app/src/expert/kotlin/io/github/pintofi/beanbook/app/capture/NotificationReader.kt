@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Reads the notifications of the apps the person chose (docs/threat-model.md 3.8b).
+ * Reads the notifications of the apps the person chose (docs/dev/threat-model.md 3.8b).
  *
  * Bound only by the system, off in the manifest until the person turns the feature on, and useful only once they also
  * grant Notification access. The posting app's package is checked against the list before any of the notification's

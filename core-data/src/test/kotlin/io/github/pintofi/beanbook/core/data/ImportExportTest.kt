@@ -12,7 +12,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * Import validation against hostile input (docs/storage-and-backup.md §4), and the
+ * Import validation against hostile input (docs/dev/storage-and-backup.md §4), and the
  * round-trip guarantee that includes and document links survive export and re-import
  * (invariant 5).
  */

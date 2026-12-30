@@ -309,7 +309,7 @@ data class JournalPosting(
  * A Beancount error, with the position it came from.
  *
  * Errors are a normal state of a ledger, not a crash: the app shows them and keeps
- * working (docs/ux.md §2).
+ * working (docs/dev/ux.md §2).
  */
 data class LedgerError(
     val message: String,

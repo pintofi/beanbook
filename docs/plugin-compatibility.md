@@ -2,7 +2,7 @@
 
 Applies to **both editions**. The `play` edition accepts pure-Python plugins and
 Fava extensions with the Java/Android bridge withheld; the `expert` edition accepts native
-wheels and exposes the bridge. See [distribution.md](distribution.md) §2.1 for why.
+wheels and exposes the bridge. See [distribution.md](dev/distribution.md) §2.1 for why.
 
 ---
 
@@ -118,7 +118,7 @@ fetched from the network, and CI's verify job is offline by design.
 
 ## 6. Risk model and controls
 
-Plugins are **not sandboxed**, see [threat-model.md](threat-model.md) §3.2. Controls:
+Plugins are **not sandboxed**, see [threat-model.md](dev/threat-model.md) §3.2. Controls:
 
 - Off by default, per project.
 - Enable requires an explicit warning acknowledgement stating the code can read and

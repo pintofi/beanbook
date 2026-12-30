@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
  * The single boundary between the app and whatever is serving the ledger: the embedded
  * CPython/Fava engine (local mode) or a self-hosted Fava (remote mode). Keeping this
  * interface free of Android and of Fava's URL scheme is what lets the two modes share UX
- * (docs/architecture.md section 2).
+ * (docs/dev/architecture.md section 2).
  */
 interface EngineClient {
 
@@ -31,7 +31,7 @@ interface EngineClient {
 
     /**
      * The origins the WebView is allowed to load. Anything else is blocked outright
-     * (docs/threat-model.md section 3.4).
+     * (docs/dev/threat-model.md section 3.4).
      */
     fun allowedOrigins(): Set<String>
 }

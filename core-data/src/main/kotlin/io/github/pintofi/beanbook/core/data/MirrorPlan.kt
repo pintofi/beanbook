@@ -4,7 +4,7 @@ import java.io.File
 
 /**
  * What to do about one file that exists here, there, or both
- * (docs/storage-and-backup.md §6).
+ * (docs/dev/storage-and-backup.md §6).
  *
  * The rule the whole design turns on: **never silently pick a winner.** Anything the app can
  * work out for itself, it does; anything that needs a human decision waits for one, with
@@ -115,7 +115,7 @@ data class MirrorPlanResult(
  * call site.
  *
  * Content hashes, not timestamps: `DocumentFile` last-modified is unreliable across
- * providers (docs/storage-and-backup.md §6), and a file whose contents did not change is not
+ * providers (docs/dev/storage-and-backup.md §6), and a file whose contents did not change is not
  * a change however its clock reads.
  */
 object MirrorPlan {

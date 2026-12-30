@@ -15,7 +15,7 @@ import kotlinx.coroutines.withContext
  * A self-hosted Fava, behind the same [EngineClient] interface as the embedded one.
  *
  * That shared interface is what lets the WebView, the report routes and the origin allowlist
- * be written once (docs/architecture.md section 2). The differences that matter are the ones this
+ * be written once (docs/dev/architecture.md section 2). The differences that matter are the ones this
  * class cannot hide:
  *
  *  * **"Starting" means connecting**, not launching a server. Nothing here owns a process,

@@ -19,7 +19,7 @@ Verified against upstream on **2026-08-16**.
 | simplejson | 3.20.2 | MIT/AFL-2.1 | ✅ `any` wheel (pure fallback) |
 | protobuf | not pinned | BSD-3 | ✅ `any` wheel. Only the Expert edition fetches it from PyPI, on demand, for beangrow reports; it is not shipped |
 | numpy / pandas / scipy / matplotlib | Chaquopy repo | BSD-family | ✅ prebuilt Android wheels |
-| beangrow | — | GPL-2.0 | **Not shipped in either edition; Expert installs it on demand.** It imports `scipy` for one call and no scipy build exists for CPython 3.13 on Android, so a patched copy is used ([on-demand-packages.md](on-demand-packages.md)) |
+| beangrow | — | GPL-2.0 | **Not shipped in either edition; Expert installs it on demand.** It imports `scipy` for one call and no scipy build exists for CPython 3.13 on Android, so a patched copy is used ([on-demand-packages.md](../on-demand-packages.md)) |
 
 Sources: [Chaquopy versions](https://chaquo.com/chaquopy/doc/current/versions.html),
 [Chaquopy wheel index](https://chaquo.com/pypi-13.1/), PyPI JSON API,

@@ -63,7 +63,7 @@ data class Amount(val number: BigDecimal, val currency: String) {
  * residual is zero within tolerance.
  *
  * The app never silently balances a transaction: it reports the residual and lets the
- * user decide (docs/ux.md 4).
+ * user decide (docs/dev/ux.md 4).
  */
 class Balance private constructor(private val byCurrency: Map<String, BigDecimal>) {
 

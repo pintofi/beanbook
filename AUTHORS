@@ -23,5 +23,5 @@ to their own authors and none of it is reassigned here.
 | [Fava](https://github.com/beancount/fava) | MIT |
 | CPython | PSF |
 
-The full dependency inventory, with licences, is in [docs/sbom.md](docs/sbom.md), and the
+The full dependency inventory, with licences, is in [docs/dev/sbom.md](docs/dev/sbom.md), and the
 in-app licence screen is generated from the built APK by `tools/licences.py`.
