@@ -4,7 +4,7 @@ import android.util.Log
 import io.github.pintofi.beanbook.core.data.ProjectWriter
 
 /**
- * Recovery runs before a project is shown, not after (docs/architecture.md §5).
+ * Recovery runs before a project is shown, not after (docs/dev/architecture.md §5).
  *
  * Process death mid-write is assumed, not exceptional: an interrupted write is decided by
  * re-parsing — kept if the result parses, rolled back to the snapshot if it does not —

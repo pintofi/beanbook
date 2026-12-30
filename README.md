@@ -372,7 +372,7 @@ connecting. Cleartext is never inferred and never used as a fallback after a fai
 connection; it happens only when you type `http://` yourself.
 
 [docs/privacy.md](docs/privacy.md) has the full position, and
-[docs/threat-model.md](docs/threat-model.md) has the reasoning behind it.
+[docs/dev/threat-model.md](docs/dev/threat-model.md) has the reasoning behind it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/rule-dark.svg">

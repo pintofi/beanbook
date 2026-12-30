@@ -35,7 +35,7 @@ import org.json.JSONObject
  *
  * JSON is the wire format from the engine *process*; it is decoded with the platform's own
  * `org.json`, which keeps a GPL-incompatible JSON library out of the dependency graph
- * (docs/architecture.md §7.1).
+ * (docs/dev/architecture.md §7.1).
  */
 class LedgerReader(
     private val context: Context,

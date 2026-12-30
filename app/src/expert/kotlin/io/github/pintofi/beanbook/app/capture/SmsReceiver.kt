@@ -13,7 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * Reads the text messages that arrive from the senders the person chose (docs/threat-model.md 3.8b).
+ * Reads the text messages that arrive from the senders the person chose (docs/dev/threat-model.md 3.8b).
  *
  * Protected by the permission only the system holds, and switched off in the manifest until the person turns the
  * feature on and allows it. A text is looked at only when its sender is on the list, and not when it carries a code;

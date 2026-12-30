@@ -124,7 +124,7 @@ import kotlinx.coroutines.launch
  *
  * The running imbalance is shown as you type, and **the app never balances the transaction
  * for you**: it shows the residual and offers an elided posting, which is how you ask Beancount
- * to compute it (docs/ux.md §4).
+ * to compute it (docs/dev/ux.md §4).
  */
 @Composable
 fun QuickAddScreen(
@@ -496,7 +496,7 @@ fun QuickAddScreen(
 
         // Templates come first because that is when they are useful: before anything has
         // been typed. Applying one fills the form and stops there — the entry is still
-        // previewed and validated like any other (docs/ux.md 4).
+        // previewed and validated like any other (docs/dev/ux.md 4).
         if (templates.isNotEmpty()) {
             TemplatePicker(templates, onApply = ::applyTemplate, onDelete = onDeleteTemplate, onSave = onSaveTemplate)
             FormGap()

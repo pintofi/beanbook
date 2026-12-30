@@ -19,7 +19,7 @@
     <application>
         <!--
           Reads texts from the senders the person chose. Off until they turn the feature on; exported only so the
-          system can deliver, and held to the permission only the system has (docs/threat-model.md 3.8b).
+          system can deliver, and held to the permission only the system has (docs/dev/threat-model.md 3.8b).
         -->
         <receiver
             android:name=".capture.SmsReceiver"
@@ -33,7 +33,7 @@
 
         <!--
           Reads the notifications of the apps the person chose. Off until they turn the feature on and allow
-          Notification access in the phone's settings; bound only by the system (docs/threat-model.md 3.8b).
+          Notification access in the phone's settings; bound only by the system (docs/dev/threat-model.md 3.8b).
         -->
         <service
             android:name=".capture.NotificationReader"

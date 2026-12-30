@@ -6,7 +6,7 @@ import java.io.File
 import java.time.LocalDate
 
 /**
- * The app-private workspace (docs/storage-and-backup.md §1).
+ * The app-private workspace (docs/dev/storage-and-backup.md §1).
  *
  * The ledger lives here because Fava and Beancount need real POSIX paths and Android
  * hands out `content://` URIs. Runtime state — snapshots, journal, drafts, caches — is
@@ -144,7 +144,7 @@ class ProjectWorkspace(private val root: File) {
     fun takenIds(): Set<String> = (listProjects() + projectsDir.list().orEmpty()).toSet()
 
     /**
-     * Creates the starter layout described in docs/storage-and-backup.md §2.
+     * Creates the starter layout described in docs/dev/storage-and-backup.md §2.
      *
      * These filenames are a convention for new projects only — imported projects keep
      * their own shape, and the app discovers structure from the root file's include graph.

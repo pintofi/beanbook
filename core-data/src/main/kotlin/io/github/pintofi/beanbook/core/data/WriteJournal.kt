@@ -5,7 +5,7 @@ import java.io.IOException
 import java.security.MessageDigest
 
 /**
- * The write-ahead journal and its snapshots (docs/storage-and-backup.md §3).
+ * The write-ahead journal and its snapshots (docs/dev/storage-and-backup.md §3).
  *
  * The on-disk layout *is* the format — no parser, because a half-written journal record
  * must never be the thing that loses a ledger:

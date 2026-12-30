@@ -17,7 +17,7 @@ import javax.crypto.spec.GCMParameterSpec
  * encryption and decryption but can never read the key itself: it is not in the app's
  * memory, not in its files, and not in a backup. What is on disk is ciphertext and a nonce,
  * in app-private storage, with `allowBackup=false` above it
- * (docs/threat-model.md §3.5).
+ * (docs/dev/threat-model.md §3.5).
  *
  * This is deliberately not `EncryptedSharedPreferences`: that would add a dependency whose
  * own future is uncertain, for something that is forty lines of platform API. The tradeoff

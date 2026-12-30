@@ -6,7 +6,7 @@
 #
 # Every PR it opens still needs the same two things a manual bump needs: a licence check
 # (the app is GPL-2.0-only, Apache-2.0 is fine only for build-time and AndroidX runtime
-# pieces, and GPLv3 is never acceptable — docs/architecture.md), and the gates in
+# pieces, and GPLv3 is never acceptable — docs/dev/architecture.md), and the gates in
 # CONTRIBUTING.md.
 
 version: 2

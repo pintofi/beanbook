@@ -11,7 +11,7 @@ import javax.crypto.spec.SecretKeySpec
 
 /**
  * How a backup is encrypted, as recorded in the manifest
- * (docs/storage-and-backup.md §7).
+ * (docs/dev/storage-and-backup.md §7).
  *
  * **The manifest itself is never encrypted.** Someone holding an archive they cannot open
  * must still be able to see what it is, whose project it was and when it was taken —

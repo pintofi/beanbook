@@ -2,7 +2,7 @@
 
 **Balanced Columns**: two brackets facing each other across a pair of equal rules.
 
-![the icon](store/play-icon-512.png)
+![the icon](../store/play-icon-512.png)
 
 Two brackets facing each other across a pair of equal rules. The brackets suggest a
 plain-text ledger without drawing a literal document, and the two rules of identical length

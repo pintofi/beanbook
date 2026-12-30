@@ -2,7 +2,7 @@
 
 Share on Wi-Fi lets another device on the same private Wi-Fi network, such as a laptop, open your Reports in
 its browser. It is off until you turn it on, in both editions. [Privacy](privacy.md) and the
-[threat model](threat-model.md) describe what it opens and what it does not.
+[threat model](dev/threat-model.md) describe what it opens and what it does not.
 
 ## Start sharing
 

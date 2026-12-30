@@ -19,7 +19,7 @@ import org.junit.runner.RunWith
  *
  * So the permission is now a thing to keep out rather than a thing to check for, in both
  * flavors, and the assertion is the same for both. `:verifyPlayFlavorBoundaries` covers the
- * Play half at build time (D3, docs/distribution.md 2.1); this covers both at run time, from
+ * Play half at build time (D3, docs/dev/distribution.md 2.1); this covers both at run time, from
  * the merged manifest of the installed package rather than from a source file, because what
  * matters is what the running app was actually granted.
  */

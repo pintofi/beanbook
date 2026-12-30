@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
  * The project list, the active project, and importing new ones.
  *
  * Import runs off the main thread and reports its outcome in the user's words: a refused
- * archive explains *which* rule it broke (docs/storage-and-backup.md §4), because "import
+ * archive explains *which* rule it broke (docs/dev/storage-and-backup.md §4), because "import
  * failed" tells someone nothing about a file they may have spent years building.
  */
 class ProjectsState(

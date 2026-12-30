@@ -100,7 +100,7 @@ data class BackupUi(
 )
 
 /**
- * Back up, restore, and schedule (docs/storage-and-backup.md §7).
+ * Back up, restore, and schedule (docs/dev/storage-and-backup.md §7).
  *
  * The screen's job is to make one thing impossible: restoring without seeing what it would
  * change. A staged restore always shows its diff first, and the confirmation names what is
@@ -175,7 +175,7 @@ fun BackupScreen(
                     FolioBody {
                         // The warning is deliberately blunt and sits *above* the fields, where it
                         // is read before a passphrase is chosen rather than after
-                        // (docs/storage-and-backup.md 7).
+                        // (docs/dev/storage-and-backup.md 7).
                         Notice(NoticeTone.PROBLEM) {
                             Text(
                                 stringResource(R.string.backup_passphrase_warning),

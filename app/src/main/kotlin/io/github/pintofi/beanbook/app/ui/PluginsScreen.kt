@@ -57,7 +57,7 @@ import io.github.pintofi.beanbook.core.domain.PluginPolicy
  * The screen's job is to be honest about one thing above all. A plugin is somebody else's
  * program running with this app's permissions — it can read and change the ledger, and
  * reach the network if the app can. Android offers no way to isolate it and still let Fava
- * use it in-process, so the app does not claim safety (docs/threat-model.md §3.2). That
+ * use it in-process, so the app does not claim safety (docs/dev/threat-model.md §3.2). That
  * warning sits above the list, not behind a link.
  *
  * Built from folios like every other page of controls; every installed

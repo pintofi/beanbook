@@ -13,7 +13,7 @@ import io.github.pintofi.beanbook.core.data.WidgetSnapshot
  *
  * Bound by the launcher when it draws the list, never by the app. Like every other widget
  * path it reads the cache the app writes after a successful parse and nothing else: no engine,
- * no Python, no network (docs/ux.md §8, `WidgetEngineIsolationTest`).
+ * no Python, no network (docs/dev/ux.md §8, `WidgetEngineIsolationTest`).
  */
 class WidgetRowsService : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory =

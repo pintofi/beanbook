@@ -4,7 +4,7 @@
     <!--
       Required even though local mode makes no outbound connection: Android refuses socket
       creation without it, so binding the loopback Fava server fails with EPERM
-      (docs/threat-model.md §4).
+      (docs/dev/threat-model.md §4).
     -->
     <uses-permission android:name="android.permission.INTERNET" />
 

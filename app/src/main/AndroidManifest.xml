@@ -163,7 +163,7 @@
 
         <!--
           The Quick Settings tile that opens the entry form. Exported, with the permission only the system holds, so
-          System UI can bind it and nothing else can. It takes no input (docs/threat-model.md 3.8a).
+          System UI can bind it and nothing else can. It takes no input (docs/dev/threat-model.md 3.8a).
         -->
         <service
             android:name=".NewEntryTile"

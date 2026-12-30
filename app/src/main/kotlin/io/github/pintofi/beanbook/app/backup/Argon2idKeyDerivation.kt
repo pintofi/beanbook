@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets
 
 /**
  * Argon2id, from `com.lambdapioneer.argon2kt` — the real key derivation for backup
- * encryption (docs/storage-and-backup.md §7).
+ * encryption (docs/dev/storage-and-backup.md §7).
  *
  * Argon2id rather than PBKDF2 because the threat is an attacker with the archive and a GPU:
  * memory hardness is what makes a weak passphrase expensive to guess rather than merely

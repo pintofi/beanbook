@@ -110,7 +110,7 @@ class BackupController(
      * Writes a backup of [projectId] to a document the user chose.
      *
      * Partial failure is reported as failure: if the write throws part-way, the message says
-     * so rather than claiming a backup exists (docs/storage-and-backup.md §7).
+     * so rather than claiming a backup exists (docs/dev/storage-and-backup.md §7).
      */
     fun backupTo(
         resolver: ContentResolver,

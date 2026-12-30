@@ -25,7 +25,7 @@ data class TemplatePosting(
 /**
  * A named starting point for a transaction: rent, the weekly shop, a payslip split.
  *
- * Templates **prefill, they never decide** (docs/ux.md §4). Three rules follow from that,
+ * Templates **prefill, they never decide** (docs/dev/ux.md §4). Three rules follow from that,
  * and the tests hold this class to all three:
  *
  *  * **A template has no date.** It is applied to a date the user chose; storing one would

@@ -9,7 +9,7 @@
   true of this file and made the boundary look stronger than it was.
 
   The write journal, snapshots and drafts are siblings of `projects/`,
-  not children, so they are outside this grant (docs/threat-model.md).
+  not children, so they are outside this grant (docs/dev/threat-model.md).
 -->
 <paths>
     <files-path name="project-documents" path="projects/" />
