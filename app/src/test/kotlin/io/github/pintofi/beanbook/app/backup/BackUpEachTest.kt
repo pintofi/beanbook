@@ -1,0 +1,31 @@
+package io.github.pintofi.beanbook.app.backup
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class BackUpEachTest {
+
+    @Test
+    fun `a failing ledger is named and the others are still backed up`() {
+        val pruned = mutableListOf<String>()
+        val run = backUpEach(
+            listOf("home", "shop", "trip"),
+            write = { if (it == "shop") error("no space") else "$it.bcaz" },
+            prune = { pruned += it },
+        )
+        assertEquals(BackupRun(success = false, detail = "shop: no space", retry = false), run)
+        assertEquals(listOf("home", "trip"), pruned)
+    }
+
+    @Test
+    fun `an error while pruning does not fail a written backup`() {
+        val run = backUpEach(listOf("home"), write = { "$it.bcaz" }, prune = { error("provider gone") })
+        assertEquals(BackupRun(success = true, detail = "home.bcaz", retry = false), run)
+    }
+
+    @Test
+    fun `a run that wrote nothing is retried`() {
+        val run = backUpEach(listOf("home", "shop"), write = { error("folder gone") }, prune = {})
+        assertEquals(true, run.retry)
+    }
+}

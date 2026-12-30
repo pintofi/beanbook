@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Scheduled backups cover every ledger, the switch stays on, and a new backup is no longer lost if removing old ones fails. ([#769])
+
 ## [1.1.2] - 2026-12-29
 
 ### Added
@@ -791,3 +795,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#761]: https://github.com/pintofi/beanbook/issues/761
 [#765]: https://github.com/pintofi/beanbook/issues/765
 [#767]: https://github.com/pintofi/beanbook/issues/767
+[#769]: https://github.com/pintofi/beanbook/issues/769
