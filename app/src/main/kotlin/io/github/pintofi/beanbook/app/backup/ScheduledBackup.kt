@@ -13,6 +13,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.github.pintofi.beanbook.app.BeancountApplication
+import io.github.pintofi.beanbook.core.data.AppDataGroup
 import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.BackupManifest
 import io.github.pintofi.beanbook.core.data.BackupRecord
@@ -72,14 +73,16 @@ class ScheduledBackupWorker(
         passphrase?.fill('\u0000')
         if (!run.success) Log.w(TAG, "scheduled backup failed: ${run.detail}")
         settings.recordRun(Instant.now(), success = run.success, detail = run.detail)
-        // Retried only when nothing was written, so a retry never writes a second copy of a ledger.
-        // Retried with backoff: a missing folder may come back when the provider does.
+        if (settings.shouldTellOfFailure(Instant.now())) BackupNotice.post(applicationContext)
+        // An unchanged ledger is skipped, so a retry writes no second copy. Retried with backoff:
+        // a missing folder may come back when the provider does.
         return if (run.retry) Result.retry() else Result.success()
     }
 
     /**
-     * Writes [projectId]'s backup into [folder], reads it back and returns its file name. It is recorded from
-     * the moment it exists, so a run that is killed leaves nothing the next one cannot find and remove.
+     * Writes [projectId]'s backup into [folder] and returns its file name, or null when nothing has changed
+     * since the last one there. The file is read back and compared. It is recorded from the moment it exists,
+     * so a run that is killed leaves nothing the next one cannot find and remove.
      */
     private fun write(
         app: BeancountApplication,
@@ -87,70 +90,84 @@ class ScheduledBackupWorker(
         folderUri: String,
         projectId: String,
         passphrase: CharArray?,
-    ): String {
+    ): String? {
         checkNotNull(folder) { "the backup folder is no longer reachable" }
-        val record = app.backupRecord
-        val unfinished = record.load(projectId).filterNot { it.done }
-        val name = app.backupController.suggestedName(projectId)
-        val document = folder.createFile(MIME_TYPE, name) ?: error("could not create $name in the backup folder")
-        val uri = document.uri.toString()
-        var entry = BackupRecord.Entry(false, Instant.now(), name, folderUri, uri)
+        val local = File(app.cacheDir, "scheduled-write.bcaz")
         try {
-            record.save(projectId, record.load(projectId) + entry)
-            val title = app.registry.summarise(projectId).title
-            applicationContext.contentResolver.openOutputStream(document.uri, "wt")?.use { out ->
-                BackupArchive(app.workspace).write(
-                    projectId = projectId,
-                    out = out,
-                    appVersion = app.appVersion,
-                    projectTitle = title,
-                    passphrase = passphrase,
-                    derivation = passphrase?.let { Argon2idKeyDerivation() },
-                )
-            } ?: error("Android would not let Beanbook write $name")
-            entry = entry.copy(done = true, createdAt = readBack(app, uri, passphrase).createdAt)
-        } catch (failure: Throwable) {
-            // A truncated `.bcaz` in the folder looks like a backup and is not one.
-            bestEffort { document.delete() }
-            bestEffort { record.save(projectId, record.load(projectId).filterNot { it.document == uri }) }
-            throw failure
-        }
-        // What an earlier, killed run left goes only now that there is a good newer backup.
-        unfinished.forEach { bestEffort { Folder(app).delete(it.document) } }
-        record.save(
-            projectId,
-            record.load(projectId)
-                .filterNot { line -> unfinished.any { it.document == line.document } }
-                .map { if (it.document == uri) entry else it },
-        )
-        return name
-    }
+            val content = build(app, projectId, passphrase, local)
+            val record = app.backupRecord
+            val lines = record.load(projectId)
+            val last = lines.lastOrNull { it.done && it.folder == folderUri }
+            if (last?.content == content && Folder(app).exists(last.document)) return null
 
-    /** The manifest of the file as the folder now holds it, after checking every byte it lists. */
-    private fun readBack(app: BeancountApplication, document: String, passphrase: CharArray?): BackupManifest =
-        withLocalCopy(app, document) { local ->
-            val archives = BackupArchive(app.workspace)
-            val problems = archives.verify(local, passphrase, passphrase?.let { Argon2idKeyDerivation() })
-            check(problems.isEmpty()) { "the written file does not check out: ${problems.first().describe()}" }
-            checkNotNull(archives.peek(local)) { "the written file cannot be read back" }
-        }
-
-    private fun <T> withLocalCopy(app: BeancountApplication, document: String, use: (File) -> T): T {
-        val local = File(app.cacheDir, "scheduled-check.bcaz")
-        try {
-            app.contentResolver.openInputStream(Uri.parse(document))
-                ?.use { input -> local.outputStream().use { input.copyTo(it) } }
-                ?: error("the backup folder cannot be read")
-            return use(local)
+            val name = app.backupController.suggestedName(projectId)
+            val document = folder.createFile(MIME_TYPE, name) ?: error("could not create $name in the backup folder")
+            val uri = document.uri.toString()
+            val entry = BackupRecord.Entry(false, Instant.now(), name, folderUri, uri, content)
+            try {
+                record.save(projectId, lines + entry)
+                app.contentResolver.openOutputStream(document.uri, "wt")?.use { out ->
+                    local.inputStream().use { it.copyTo(out) }
+                } ?: error("Android would not let Beanbook write $name")
+                val written = app.contentResolver.openInputStream(document.uri)?.use { BackupArchive.sha256(it) }
+                check(written == BackupArchive.sha256(local)) { "the written file does not match what was sent" }
+            } catch (failure: Throwable) {
+                // A truncated `.bcaz` in the folder looks like a backup and is not one.
+                bestEffort { document.delete() }
+                bestEffort { record.save(projectId, lines) }
+                throw failure
+            }
+            // What an earlier, killed run left goes only now that there is a good newer backup.
+            val unfinished = lines.filterNot { it.done }
+            unfinished.forEach { bestEffort { Folder(app).delete(it.document) } }
+            val made = checkNotNull(BackupArchive(app.workspace).peek(local)).createdAt
+            record.save(projectId, lines - unfinished.toSet() + entry.copy(done = true, createdAt = made))
+            return name
         } finally {
             local.delete()
         }
     }
 
+    /**
+     * Builds [projectId]'s backup in [into], with the settings that belong to the ledger: templates, entry files,
+     * share rules, layouts, colour and the list of catalogue plugins. Scripts and server addresses stay out.
+     * Returns a mark of what went in.
+     */
+    private fun build(app: BeancountApplication, projectId: String, passphrase: CharArray?, into: File): String {
+        val source = AppDataSource(app.workspace, app.filesDir.resolve("state"))
+        val chosen = source.available(projectId).filter { it.selectable && it.group in SCHEDULED_APP_DATA }
+        val manifest = into.outputStream().use { out ->
+            BackupArchive(app.workspace).write(
+                projectId = projectId,
+                out = out,
+                appVersion = app.appVersion,
+                projectTitle = app.registry.summarise(projectId).title,
+                passphrase = passphrase,
+                derivation = passphrase?.let { Argon2idKeyDerivation() },
+                appData = source.payloads(projectId, chosen.map { it.key }.toSet()),
+            )
+        }
+        val listed = manifest.files.map { "${it.path} ${it.sha256}" } +
+            manifest.appData.map { "${it.path} ${it.sha256}" }
+        val mark = (listed.sorted() + (passphrase != null).toString()).joinToString("\n")
+        return BackupArchive.sha256(mark.toByteArray())
+    }
+
     private inner class Folder(private val app: BeancountApplication) : BackupRecord.Files {
         override fun manifest(document: String): BackupManifest? = runCatching {
-            withLocalCopy(app, document) { BackupArchive(app.workspace).peek(it) }
+            val local = File(app.cacheDir, "scheduled-check.bcaz")
+            try {
+                app.contentResolver.openInputStream(Uri.parse(document))
+                    ?.use { input -> local.outputStream().use { input.copyTo(it) } }
+                    ?.let { BackupArchive(app.workspace).peek(local) }
+            } finally {
+                local.delete()
+            }
         }.getOrNull()
+
+        fun exists(document: String): Boolean = runCatching {
+            DocumentFile.fromSingleUri(app, Uri.parse(document))?.exists() == true
+        }.getOrDefault(false)
 
         override fun delete(document: String): Boolean = runCatching {
             DocumentFile.fromSingleUri(app, Uri.parse(document))?.delete() == true
@@ -160,6 +177,14 @@ class ScheduledBackupWorker(
     companion object {
         private const val TAG = "ScheduledBackup"
         private const val MIME_TYPE = "application/octet-stream"
+        private val SCHEDULED_APP_DATA = setOf(
+            AppDataGroup.TEMPLATES,
+            AppDataGroup.ENTRY_FILES,
+            AppDataGroup.SHARE_RULES,
+            AppDataGroup.MESSAGE_LAYOUTS,
+            AppDataGroup.COLOUR,
+            AppDataGroup.CATALOGUE,
+        )
         const val WORK_NAME = "scheduled-backup"
         const val FOLDER_LOST = "Beanbook can no longer open the backup folder. Choose it again."
         const val PASSPHRASE_LOST =
@@ -205,7 +230,7 @@ internal data class BackupRun(val success: Boolean, val detail: String, val retr
  */
 internal fun backUpEach(
     ledgers: List<String>,
-    write: (String) -> String,
+    write: (String) -> String?,
     prune: (String) -> BackupRecord.Pruned,
 ): BackupRun {
     var deleted = 0
@@ -215,7 +240,7 @@ internal fun backUpEach(
     ledgers.forEach { ledger ->
         runCatching { write(ledger) }
             .onSuccess { name ->
-                written += name
+                name?.let { written += it }
                 runCatching { prune(ledger) }.onSuccess {
                     deleted += it.deleted
                     refused += it.refused
@@ -225,6 +250,7 @@ internal fun backUpEach(
     }
     val what = when {
         failed.isNotEmpty() -> failed.joinToString("; ")
+        written.isEmpty() -> "no changes since the last backup"
         else -> written.singleOrNull() ?: "${written.size} ledgers"
     }
     val removed = if (deleted > 0) ". Old backups deleted: $deleted" else ""
@@ -232,7 +258,7 @@ internal fun backUpEach(
     return BackupRun(
         success = failed.isEmpty(),
         detail = what + removed + kept,
-        retry = written.isEmpty() && failed.isNotEmpty(),
+        retry = failed.isNotEmpty(),
     )
 }
 
@@ -242,12 +268,16 @@ internal fun backUpEach(
  * Stored as plain text in app-private state, outside any project: it describes this device's
  * arrangement, not the ledger.
  */
+private const val FAILING_DAYS = 3
+private const val TOLD = "told"
+
 class BackupSettings(private val stateDir: File) {
 
     private val folderFile get() = File(stateDir, "backup-folder")
     private val lastRunFile get() = File(stateDir, "backup-last-run")
     private val keepFile get() = File(stateDir, "backup-keep")
     private val encryptedFile get() = File(stateDir, "backup-encrypted")
+    private val failingFile get() = File(stateDir, "backup-failing-since")
 
     /**
      * The passphrase for scheduled backups, wrapped by an Android Keystore key like the remote
@@ -302,6 +332,19 @@ class BackupSettings(private val stateDir: File) {
     fun recordRun(at: Instant, success: Boolean, detail: String) {
         stateDir.mkdirs()
         lastRunFile.writeText("${at.epochSecond}\n$success\n$detail\n")
+        if (success) {
+            failingFile.delete()
+        } else if (!failingFile.isFile) {
+            failingFile.writeText(at.epochSecond.toString())
+        }
+    }
+
+    /** True once per run of failures, when backups have been failing for [FAILING_DAYS] days. */
+    fun shouldTellOfFailure(now: Instant): Boolean {
+        val since = failingFile.takeIf { it.isFile }?.readText()?.toLongOrNull() ?: return false
+        if (Duration.between(Instant.ofEpochSecond(since), now).toDays() < FAILING_DAYS) return false
+        failingFile.writeText(TOLD)
+        return true
     }
 
     fun lastRun(): String? {

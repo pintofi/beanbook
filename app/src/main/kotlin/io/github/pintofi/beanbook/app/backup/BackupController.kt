@@ -65,6 +65,9 @@ class BackupController(
     /** The archive a passphrase is being asked for, kept so the retry has something to open. */
     private var pendingArchive: File? = null
 
+    /** Whether the file being opened is only being checked. */
+    private var checking = false
+
     /** A restore waiting for the user to accept or discard it. */
     private val _pendingRestore = MutableStateFlow<RestoreStaged.Ready?>(null)
     val pendingRestore: StateFlow<RestoreStaged.Ready?> = _pendingRestore.asStateFlow()
@@ -188,7 +191,10 @@ class BackupController(
         uri: Uri,
         projectId: String,
         passphrase: CharArray? = null,
+        /** Only report whether the file is good; keep nothing to restore. */
+        checkOnly: Boolean = false,
     ) {
+        checking = checkOnly
         val ownStagePassphrase = passphrase?.copyOf()
         scope.launch {
             _message.value = "Checking the backup…"
@@ -209,10 +215,7 @@ class BackupController(
                 onSuccess = { outcome ->
                     when (outcome) {
                         is RestoreStaged.Ready -> {
-                            _pendingRestore.value = outcome
-                            _passphraseNeeded.value = false
-                            _message.value = outcome.diff.describe()
-                            dropArchiveCopy()
+                            ready(projectId, outcome)
                         }
                         is RestoreStaged.Refused -> {
                             _pendingRestore.value = null
@@ -237,6 +240,18 @@ class BackupController(
         }
     }
 
+    private fun ready(projectId: String, outcome: RestoreStaged.Ready) {
+        _passphraseNeeded.value = false
+        dropArchiveCopy()
+        if (checking) {
+            restores.discardStaging(projectId)
+            _message.value = "This backup is complete and can be restored."
+        } else {
+            _pendingRestore.value = outcome
+            _message.value = outcome.diff.describe()
+        }
+    }
+
     /** Retries a staged restore with the passphrase the user has now typed. */
     fun retryRestoreWithPassphrase(projectId: String, passphrase: CharArray) {
         val archive = pendingArchive ?: return
@@ -251,10 +266,7 @@ class BackupController(
                 onSuccess = { outcome ->
                     when (outcome) {
                         is RestoreStaged.Ready -> {
-                            _pendingRestore.value = outcome
-                            _passphraseNeeded.value = false
-                            _message.value = outcome.diff.describe()
-                            dropArchiveCopy()
+                            ready(projectId, outcome)
                         }
                         is RestoreStaged.Refused -> {
                             _passphraseNeeded.value = true

@@ -490,6 +490,7 @@ QuickAddScreen(
                             onScheduleChanged = backup.onScheduleChanged,
                             scheduleEncryption = backup.scheduleEncryption,
                             scheduleKeep = backup.scheduleKeep,
+                            onCheckBackupFile = backup.onCheckBackupFile,
                             message = backup.message,
                         )
 

@@ -1213,4 +1213,9 @@
         <item quantity="one">Delete %1$d old backup?</item>
         <item quantity="other">Delete %1$d old backups?</item>
     </plurals>
+    <string name="check_a_backup">Check a backup</string>
+    <string name="check_a_backup_detail">Nothing is restored.</string>
+    <string name="backup_failing_channel">Failed backups</string>
+    <string name="backup_failing_title">Scheduled backups are failing</string>
+    <string name="backup_failing_text">Open Backup to see why.</string>
 </resources>

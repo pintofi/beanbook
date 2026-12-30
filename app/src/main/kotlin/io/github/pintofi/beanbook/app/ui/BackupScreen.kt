@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.FilledTonalButton
 import kotlinx.coroutines.launch
 import androidx.compose.material3.AlertDialog
@@ -81,6 +82,7 @@ data class BackupUi(
     val lastRun: String?,
     val rollbackPoints: List<String>,
     val onChooseRestoreFile: () -> Unit,
+    val onCheckBackupFile: () -> Unit,
     val onAcceptRestore: (Set<String>, Clash) -> Unit,
     val loadAppData: () -> AppDataUi,
     val onDiscardRestore: () -> Unit,
@@ -118,6 +120,7 @@ fun BackupScreen(
     message: String? = null,
     loadAppData: () -> AppDataUi = { AppDataUi() },
     scheduleKeep: ScheduleKeep = ScheduleKeep(null, {}) { emptyList() },
+    onCheckBackupFile: () -> Unit = {},
 ) {
     // Read when this screen opens and again after a backup or a restore, never from a list made at launch: a
     // template, plugin or script made since would be missing from it.
@@ -261,6 +264,15 @@ fun BackupScreen(
                         detail = "Nothing is overwritten until you confirm. You see what would change first.",
                         icon = Icons.Outlined.SettingsBackupRestore,
                         onClick = onChooseRestoreFile,
+                        opens = true,
+                    )
+                }
+                item {
+                    FolioRow(
+                        title = stringResource(R.string.check_a_backup),
+                        detail = stringResource(R.string.check_a_backup_detail),
+                        icon = Icons.Outlined.Verified,
+                        onClick = onCheckBackupFile,
                         opens = true,
                     )
                 }

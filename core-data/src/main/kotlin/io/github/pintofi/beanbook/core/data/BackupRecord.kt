@@ -18,6 +18,8 @@ class BackupRecord(stateDir: File) {
         val name: String,
         val folder: String,
         val document: String,
+        /** What went in, so an unchanged ledger is not written again. */
+        val content: String = "",
     )
 
     private val dir = File(stateDir, "scheduled-backups")
@@ -26,9 +28,9 @@ class BackupRecord(stateDir: File) {
         val file = File(dir, projectId).takeIf { it.isFile } ?: return emptyList()
         return file.readLines().mapNotNull { line ->
             val parts = line.split('\t')
-            if (parts.size != 5) return@mapNotNull null
+            if (parts.size != 6) return@mapNotNull null
             val at = runCatching { Instant.parse(parts[1]) }.getOrNull() ?: return@mapNotNull null
-            Entry(parts[0] == "done", at, parts[2], parts[3], parts[4])
+            Entry(parts[0] == "done", at, parts[2], parts[3], parts[4], parts[5])
         }
     }
 
@@ -38,7 +40,8 @@ class BackupRecord(stateDir: File) {
         Durable.writeText(
             tmp,
             entries.joinToString("") {
-                "${if (it.done) "done" else "writing"}\t${it.createdAt}\t${it.name}\t${it.folder}\t${it.document}\n"
+                val state = if (it.done) "done" else "writing"
+                listOf(state, it.createdAt, it.name, it.folder, it.document, it.content).joinToString("\t") + "\n"
             },
         )
         check(tmp.renameTo(File(dir, projectId))) { "could not save the list of backups of $projectId" }

@@ -17,7 +17,7 @@ class BackUpEachTest {
                 Pruned(deleted = 1)
             },
         )
-        assertEquals(BackupRun(success = false, detail = "shop: no space. Old backups deleted: 2", retry = false), run)
+        assertEquals(BackupRun(success = false, detail = "shop: no space. Old backups deleted: 2", retry = true), run)
         assertEquals(listOf("home", "trip"), pruned)
     }
 
@@ -31,5 +31,11 @@ class BackUpEachTest {
     fun `a run that wrote nothing is retried`() {
         val run = backUpEach(listOf("home", "shop"), write = { error("folder gone") }, prune = { Pruned() })
         assertEquals(true, run.retry)
+    }
+
+    @Test
+    fun `a run where nothing changed succeeds and says so`() {
+        val run = backUpEach(listOf("home"), write = { null }, prune = { Pruned() })
+        assertEquals(BackupRun(success = true, detail = "no changes since the last backup", retry = false), run)
     }
 }

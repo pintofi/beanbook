@@ -219,6 +219,17 @@ class MainActivity : ComponentActivity() {
     }
 
     /** The folder scheduled backups are written into. Persisted, so the schedule survives. */
+    /** A backup to check without restoring it. */
+    internal val backupChecker = registerForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        val app = application as BeancountApplication
+        val projectId = app.projectsState.activeId.value
+        if (uri != null && projectId != null) {
+            app.backupController.stageRestore(contentResolver, uri, projectId, checkOnly = true)
+        }
+    }
+
     internal val backupFolderPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocumentTree(),
     ) { uri ->
