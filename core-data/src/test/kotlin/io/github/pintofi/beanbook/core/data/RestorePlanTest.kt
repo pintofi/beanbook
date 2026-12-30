@@ -43,7 +43,7 @@ class RestorePlanTest {
 
         assertTrue(staged.diff.isEmpty, staged.diff.describe())
         assertTrue(
-            staged.diff.describe().contains("would change nothing"),
+            staged.diff.describe().contains("already match"),
             staged.diff.describe(),
         )
         assertEquals(before, projectFile("main.beancount").readText())

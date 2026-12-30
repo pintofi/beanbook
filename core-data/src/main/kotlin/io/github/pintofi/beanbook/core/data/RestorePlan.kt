@@ -21,7 +21,7 @@ data class RestoreDiff(
 
     /** A sentence for the confirmation, in plain terms and never rounded up to "no changes". */
     fun describe(): String = when {
-        isEmpty -> "This backup matches your ledger exactly. Restoring would change nothing."
+        isEmpty -> "Your ledger files already match this backup."
         else -> buildList {
             if (added.isNotEmpty()) add("${added.size} file(s) would be added")
             if (changed.isNotEmpty()) add("${changed.size} file(s) would be replaced")
