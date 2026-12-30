@@ -3,12 +3,14 @@ package io.github.pintofi.beanbook.app.ui
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -30,9 +32,16 @@ class BackupKeepTest {
         }
     }
 
-    @Test fun eachStepSetsTheNextNumber() {
+    private fun slideTo(value: Int) = compose.onNodeWithContentDescription("Backups to keep")
+        .performSemanticsAction(SemanticsActions.SetProgress) { it(value.toFloat()) }
+
+    private fun awaitQuestion() = compose.waitUntil {
+        compose.onAllNodes(hasText("old.bcaz")).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    @Test fun anyNumberCanBeSet() {
         show(12)
-        compose.onNodeWithContentDescription("Keep more").performClick()
+        slideTo(13)
         compose.waitUntil { set.size == 1 }
         compose.onNodeWithText("13").assertIsDisplayed()
         assertEquals(listOf<Int?>(13), set)
@@ -40,17 +49,15 @@ class BackupKeepTest {
 
     @Test fun onePastTheLargestIsAll() {
         show(100)
-        compose.onNodeWithContentDescription("Keep more").performClick()
+        slideTo(101)
         compose.onNodeWithText("All").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Keep more").assertIsNotEnabled()
         assertEquals(listOf<Int?>(null), set)
     }
 
     @Test fun cancellingTheQuestionKeepsTheOldNumber() {
         show(5, going = listOf("old.bcaz"))
-        compose.onNodeWithContentDescription("Keep fewer").performClick()
-        compose.waitUntil { compose.onAllNodes(androidx.compose.ui.test.hasText("old.bcaz"))
-            .fetchSemanticsNodes().isNotEmpty() }
+        slideTo(4)
+        awaitQuestion()
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithText("5").assertIsDisplayed()
         assertEquals(emptyList<Int?>(), set)
@@ -58,9 +65,8 @@ class BackupKeepTest {
 
     @Test fun confirmingSetsTheNumber() {
         show(5, going = listOf("old.bcaz"))
-        compose.onNodeWithContentDescription("Keep fewer").performClick()
-        compose.waitUntil { compose.onAllNodes(androidx.compose.ui.test.hasText("old.bcaz"))
-            .fetchSemanticsNodes().isNotEmpty() }
+        slideTo(4)
+        awaitQuestion()
         compose.onNodeWithText("Keep 4").performClick()
         assertEquals(listOf<Int?>(4), set)
     }

@@ -1,13 +1,12 @@
 package io.github.pintofi.beanbook.app.ui
 
 import kotlin.math.roundToInt
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.Slider
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material.icons.outlined.Remove
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material3.FilledTonalButton
 import kotlinx.coroutines.launch
@@ -503,26 +502,21 @@ internal fun KeepBackups(keep: ScheduleKeep) {
     FolioBody {
         val label = if (position > KEEP_MAX) stringResource(R.string.keep_all) else position.toString()
         Text(stringResource(R.string.backups_to_keep), style = MaterialTheme.typography.titleSmall)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = { choose(position - 1) }, enabled = position > 1) {
-                Icon(Icons.Outlined.Remove, stringResource(R.string.keep_fewer))
-            }
-            Text(
-                label,
-                style = MaterialTheme.typography.headlineSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = { choose(position + 1) }, enabled = position <= KEEP_MAX) {
-                Icon(Icons.Outlined.Add, stringResource(R.string.keep_more))
-            }
-        }
+        Text(
+            label,
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
         val described = stringResource(R.string.backups_to_keep)
         Slider(
             value = position.toFloat(),
             onValueChange = { position = it.roundToInt() },
             onValueChangeFinished = { choose(position) },
             valueRange = 1f..(KEEP_MAX + 1).toFloat(),
+            // One step a number, so a screen reader moves by one; a mark for each would be a solid line.
+            steps = KEEP_MAX - 1,
+            colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
             modifier = Modifier.semantics {
                 contentDescription = described
                 stateDescription = label

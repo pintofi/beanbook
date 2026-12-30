@@ -49,7 +49,7 @@ class ScheduledBackupWorker(
         // would put the ledger in the folder in the one form the user asked not to.
         val passphrase = if (settings.encryptsScheduled()) settings.passphrase() else null
         if (settings.encryptsScheduled() && passphrase == null) {
-            settings.recordRun(Instant.now(), success = false, detail = PASSPHRASE_LOST)
+            record(settings, success = false, detail = PASSPHRASE_LOST)
             return Result.failure()
         }
 
@@ -57,7 +57,7 @@ class ScheduledBackupWorker(
         val permitted = applicationContext.contentResolver.persistedUriPermissions
             .any { it.uri == tree && it.isReadPermission && it.isWritePermission }
         if (!permitted) {
-            settings.recordRun(Instant.now(), success = false, detail = FOLDER_LOST)
+            record(settings, success = false, detail = FOLDER_LOST)
             return Result.failure()
         }
         val folder = DocumentFile.fromTreeUri(applicationContext, tree)
@@ -72,11 +72,16 @@ class ScheduledBackupWorker(
         )
         passphrase?.fill('\u0000')
         if (!run.success) Log.w(TAG, "scheduled backup failed: ${run.detail}")
-        settings.recordRun(Instant.now(), success = run.success, detail = run.detail)
-        if (settings.shouldTellOfFailure(Instant.now())) BackupNotice.post(applicationContext)
+        record(settings, run.success, run.detail)
         // An unchanged ledger is skipped, so a retry writes no second copy. Retried with backoff:
         // a missing folder may come back when the provider does.
         return if (run.retry) Result.retry() else Result.success()
+    }
+
+    /** Every run ends here, including those that could not start, so lasting failures are always told. */
+    private fun record(settings: BackupSettings, success: Boolean, detail: String) {
+        settings.recordRun(Instant.now(), success = success, detail = detail)
+        if (settings.shouldTellOfFailure(Instant.now())) BackupNotice.post(applicationContext)
     }
 
     /**
