@@ -148,7 +148,7 @@ class LayoutBuilderUiTest {
     @Test
     fun aPayeeOfTwoWordsIsMarkedWithTwoTaps() {
         var saved = emptyList<MessageLayout>()
-        compose.setContent { MessageLayoutsSection(emptyList(), currency = "EUR") { saved = it } }
+        compose.setContent { MessageLayoutsSection(emptyList(), currency = "USD") { saved = it } }
         compose.onNodeWithText("New layout").performClick()
         if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("You spent 12.50 EUR at Corner Shop")
@@ -159,5 +159,7 @@ class LayoutBuilderUiTest {
         compose.onAllNodes(hasSetTextAction())[0].performTextInput("Card")
         compose.onNodeWithText("Save").assertIsEnabled().performClick()
         assertEquals("You spent {amount} EUR at {payee}", saved.single().template)
+        // The message says EUR, though the ledger is in USD.
+        assertEquals("EUR", saved.single().currency)
     }
 }

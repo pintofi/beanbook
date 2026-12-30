@@ -67,6 +67,7 @@ import io.github.pintofi.beanbook.core.domain.AccountSuggestions
 import io.github.pintofi.beanbook.core.domain.Direction
 import io.github.pintofi.beanbook.core.domain.LayoutBuilder
 import io.github.pintofi.beanbook.core.domain.MessageLayout
+import io.github.pintofi.beanbook.core.domain.SharedText
 import io.github.pintofi.beanbook.core.domain.MessageLayouts
 import io.github.pintofi.beanbook.core.domain.Role
 
@@ -138,7 +139,10 @@ internal fun LayoutBuilderDialog(
     var step by rememberSaveable { mutableStateOf(1) }
     var name by rememberSaveable { mutableStateOf(editing?.name.orEmpty()) }
     var direction by rememberSaveable { mutableStateOf(editing?.direction ?: Direction.OUT) }
-    var code by rememberSaveable { mutableStateOf(editing?.currency ?: currency) }
+    // The currency the message names wins over the ledger's own, so a EUR message is not saved as something else.
+    var code by rememberSaveable {
+        mutableStateOf(editing?.currency ?: (SharedText.read(sample) as? SharedText.Result.Ok)?.currency ?: currency)
+    }
     var account by rememberSaveable { mutableStateOf(editing?.bankAccount.orEmpty()) }
     val layout = if (editing == null) {
         LayoutBuilder.layout(name, chips, roles.toList(), direction, code, account.trim())
