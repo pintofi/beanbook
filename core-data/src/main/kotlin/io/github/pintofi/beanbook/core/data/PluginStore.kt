@@ -119,7 +119,7 @@ sealed interface PluginIntegrity {
  *
  * Plugins are **disabled when installed**. Approving an install and approving execution are
  * different decisions, and running user code is the one that deserves its own yes
- * (docs/threat-model.md §3.2).
+ * (docs/dev/threat-model.md §3.2).
  */
 /** The list of installed plugins exists but cannot be read; [message] says what to do, in words for the person. */
 class PluginIndexDamaged(message: String) : IllegalStateException(message)

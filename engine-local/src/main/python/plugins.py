@@ -5,7 +5,7 @@ Two things this module is careful to be honest about.
 **It is not a sandbox.** User plugins run in this process with this app's permissions. They
 can read and destroy the ledger and use the network. Android offers nothing that both
 isolates them and keeps in-process Fava integration, so the app never claims safety
-(docs/threat-model.md 3.2).
+(docs/dev/threat-model.md 3.2).
 
 **The bridge guard is policy compliance, not security.** `BridgeGuard` removes the
 Java/Android bridge from the import system so that plugin code in the Play build cannot

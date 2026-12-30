@@ -9,7 +9,7 @@ import java.io.File
  * beangrow's returns reports, say. This edition cannot, and the reason is policy rather than
  * capability: retrieving executable code from anywhere other than the store is what the
  * Device and Network Abuse policy prohibits, and a pure-Python wheel is still executable code
- * (docs/distribution.md 2.1).
+ * (docs/dev/distribution.md 2.1).
  *
  * What keeps the expert version out of this edition is AGP's source-set separation, not the
  * boundary gate: `src/expert` is simply not compiled here. The gate's contribution is

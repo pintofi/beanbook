@@ -210,7 +210,7 @@ class BeancountApplication : Application() {
 
     /**
      * Receipt capture and the documents already filed. Documents live inside the project
-     * tree, so an export carries them (docs/storage-and-backup.md).
+     * tree, so an export carries them (docs/dev/storage-and-backup.md).
      */
     val documentCapture: DocumentCapture by lazy {
         DocumentCapture(
@@ -454,7 +454,7 @@ class BeancountApplication : Application() {
         super.onCreate()
         // The engine follows the *process* lifecycle, not an activity's: it must survive
         // rotation but must not keep serving once the app is in the background
-        // (docs/architecture.md §5).
+        // (docs/dev/architecture.md §5).
         io.github.pintofi.beanbook.app.storage.ContextHolder.install(this)
         // First, so a crash during start-up is still recorded, and so the app's own log
         // covers the run from its first line.

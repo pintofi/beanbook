@@ -142,5 +142,5 @@ and mirrored folders are left alone, because they live where you put them. There
 
 ## Further reading
 
-[threat-model.md](threat-model.md) sets out the assets, the adversaries considered, the
+[threat-model.md](dev/threat-model.md) sets out the assets, the adversaries considered, the
 mitigations, and the risks accepted rather than solved.

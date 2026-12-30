@@ -29,7 +29,7 @@ enum class WidgetMetric(val label: String, val provider: Class<out MetricWidget>
  * were current**. Someone glances at a balance to decide whether to buy something. So every
  * widget carries when it was taken, an old one says so before it says the figure, and a
  * ledger that failed to parse is reported rather than papered over with the last good number
- * (docs/ux.md §8).
+ * (docs/dev/ux.md §8).
  */
 object WidgetRenderer {
 
@@ -512,7 +512,7 @@ object WidgetRenderer {
      *
      * Two reasons, and the second is not a setting: the user asked for it, or the widget is
      * on the **lock screen**, where the platform says so and where anyone who picks the
-     * phone up can read it (docs/threat-model.md — no secrets in widget previews).
+     * phone up can read it (docs/dev/threat-model.md — no secrets in widget previews).
      */
     fun shouldRedact(context: Context, widgetId: Int, userPreference: Boolean): Boolean {
         if (userPreference) return true

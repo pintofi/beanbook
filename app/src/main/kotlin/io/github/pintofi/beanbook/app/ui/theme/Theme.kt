@@ -54,7 +54,7 @@ object BeancountTheme {
  *
  * Dark mode is first-class, not an afterthought: it follows the system by default and can be
  * overridden, because "follow the system" is wrong for the person who reads their ledger in
- * bed with the phone on light mode (docs/ux.md 3).
+ * bed with the phone on light mode (docs/dev/ux.md 3).
  *
  * **Dynamic colour is taken as an accent, not as the whole design.** Before, the
  * wallpaper palette replaced every role, so on an unlucky wallpaper the app was a lilac

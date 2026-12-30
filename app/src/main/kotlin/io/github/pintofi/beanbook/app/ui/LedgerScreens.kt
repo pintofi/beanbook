@@ -103,13 +103,13 @@ import kotlinx.coroutines.withContext
 
 /**
  * The native surfaces: the account balances list and the journal
- * (docs/distribution.md §4.4). Both read from a [LedgerSnapshot] that Beancount produced,
+ * (docs/dev/distribution.md §4.4). Both read from a [LedgerSnapshot] that Beancount produced,
  * so the app displays accounting facts rather than computing its own.
  */
 
 /**
  * Amounts are announced with sign and currency in words, and carry an explicit sign in
- * text — never colour alone (docs/ux.md §6).
+ * text — never colour alone (docs/dev/ux.md §6).
  */
 private fun Amount.accessibleDescription(
     format: io.github.pintofi.beanbook.core.domain.LedgerFormat =
@@ -189,7 +189,7 @@ internal fun AmountText(
 ) {
     // The helper below existed and was never applied, so every amount was announced
     // as its raw text: TalkBack reads "-12.34 USD" by pronouncing the hyphen or dropping it,
-    // which is the one thing docs/ux.md section 6 says must not happen. detekt found it as dead code.
+    // which is the one thing docs/dev/ux.md section 6 says must not happen. detekt found it as dead code.
     val spoken = amount.accessibleDescription(format)
     MoneyText(
         text = format.format(amount),
@@ -931,7 +931,7 @@ private fun JournalRow(
 
 /**
  * A ledger with errors is a normal state, so this informs rather than blocks
- * (docs/ux.md §2). Positions are shown in `file:line` form, which is what the user needs
+ * (docs/dev/ux.md §2). Positions are shown in `file:line` form, which is what the user needs
  * to fix them.
  *
  * **Collapsed by default, because it was reading as an alarm.** It used to print five

@@ -63,7 +63,7 @@ sealed interface RestoredNew {
 }
 
 /**
- * Restores in two deliberate steps: **stage, then activate** (docs/storage-and-backup.md §7).
+ * Restores in two deliberate steps: **stage, then activate** (docs/dev/storage-and-backup.md §7).
  *
  * Staging verifies the archive and extracts it beside the project. Activation is a pair of
  * renames, and the project that was there is *kept* as a rollback point rather than deleted.

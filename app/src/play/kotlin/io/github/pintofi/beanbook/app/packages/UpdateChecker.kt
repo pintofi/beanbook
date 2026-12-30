@@ -5,7 +5,7 @@ import io.github.pintofi.beanbook.core.data.UpstreamRelease
 
 /**
  * Google Play edition: nothing is looked up and nothing is downloaded. The Play edition installs no
- * plugin from the catalogue, so there is nothing to check (docs/distribution.md 2.1, D1).
+ * plugin from the catalogue, so there is nothing to check (docs/dev/distribution.md 2.1, D1).
  */
 class UpdateChecker {
     fun check(

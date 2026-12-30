@@ -308,7 +308,7 @@ class ProjectWriter(
     ): WriteResult {
         val projectDir = workspace.projectDir(projectId)
         if (!file.canonicalPath.startsWith(projectDir.canonicalPath + File.separator)) {
-            // Invariant: a write may never escape the project (docs/threat-model.md §3.1).
+            // Invariant: a write may never escape the project (docs/dev/threat-model.md §3.1).
             return WriteResult.Refused("${file.name} is outside the ledger")
         }
         if (newContent == null) {

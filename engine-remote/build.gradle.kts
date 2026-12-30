@@ -5,7 +5,7 @@ plugins {
 // The remote Fava client. Pure Kotlin on purpose: it speaks HTTPS through the JDK's own
 // stack, which Android provides too, so every rule that decides whether a connection is
 // safe can be tested on the JVM — including "a bad certificate is fatal", which is asserted
-// against a real TLS handshake rather than a mock (docs/threat-model.md section 3.5).
+// against a real TLS handshake rather than a mock (docs/dev/threat-model.md section 3.5).
 //
 // There is deliberately no HTTP library here. An early design sketched OkHttp; the
 // platform stack does what is needed, adds no dependency to audit or license, and keeps the

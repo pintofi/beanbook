@@ -34,7 +34,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Auto-mirror: the project, copied out to a folder the user chose
- * (docs/storage-and-backup.md §6).
+ * (docs/dev/storage-and-backup.md §6).
  *
  * The private workspace stays canonical. This is a copy *out*, plus the ability to take
  * changes back in — not a second source of truth, and never a merge. Every case the app

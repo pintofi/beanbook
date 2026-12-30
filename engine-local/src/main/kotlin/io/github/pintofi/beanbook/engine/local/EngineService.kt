@@ -22,7 +22,7 @@ fun interface SourceSink {
  *     Apache-2.0, which cannot be combined with GPLv2. Communicating with Beancount as a
  *     separate program is materially different from linking it into a binary full of
  *     Apache-2.0 code. This does not make the position airtight — same APK, same UID — and
- *     docs/architecture.md §7.1 says so rather than claiming victory.
+ *     docs/dev/architecture.md §7.1 says so rather than claiming victory.
  *  2. **Crash isolation.** Expert-edition plugins are unsandboxed by design. A plugin that
  *     brings down the interpreter now takes the engine process only; the UI survives and
  *     can offer safe mode.

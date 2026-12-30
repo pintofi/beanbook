@@ -118,6 +118,9 @@ jobs:
         # The app's Help opens these pages by address, so a broken or renamed one hurts installed apps.
         run: python3 tools/check-links.py
 
+      - name: The Wiki's pages build from docs/
+        run: python3 tools/wiki.py --check
+
       - name: The versions written in the README, site and docs are the ones the app uses
         # Typed by hand, so they go stale when a dependency moves. See tools/check-versions.py.
         # fontTools and brotli draw the README badges again to compare them (tools/badges.py); they
@@ -217,7 +220,7 @@ jobs:
         # Cleartext is allowed in remote mode, but only when the user typed http:// in full.
         # A scheme rewrite anywhere in the transport or client would turn "https" into a
         # suggestion, and it would look like ordinary string handling in review
-        # (docs/threat-model.md, section 3.5).
+        # (docs/dev/threat-model.md, section 3.5).
         run: |
           if grep -arnE '"https".*(replace|removePrefix).*"http"|replace\(\s*"https"|"http://" *\+ *(host|origin|address)' \
               --include='*.kt' engine-remote/src/main app/src/main ; then
