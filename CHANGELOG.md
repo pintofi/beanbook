@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **New layout** makes a bank message layout from a pasted message, or in the Expert edition from a notification that is showing. ([#776])
+
 ## [1.1.2] - 2026-12-29
 
 ### Added
@@ -791,3 +795,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#761]: https://github.com/pintofi/beanbook/issues/761
 [#765]: https://github.com/pintofi/beanbook/issues/765
 [#767]: https://github.com/pintofi/beanbook/issues/767
+[#776]: https://github.com/pintofi/beanbook/issues/776
