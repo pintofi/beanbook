@@ -39,7 +39,8 @@ class ScheduledBackupWorker(
         val app = applicationContext as? BeancountApplication ?: return Result.failure()
         val settings = app.backupSettings
         val folderUri = settings.folderUri() ?: return Result.failure()
-        val projectId = app.registry.activeProjectId() ?: return Result.success()
+        val ledgers = app.workspace.listProjects()
+        if (ledgers.isEmpty()) return Result.success()
         // Read before anything is created in the folder. If encryption is on and the passphrase
         // cannot be read, nothing is written: a plain archive where an encrypted one was promised
         // would put the ledger in the folder in the one form the user asked not to.
@@ -49,17 +50,33 @@ class ScheduledBackupWorker(
             return Result.failure()
         }
 
-        // Set once the file exists, so a failure can take the unfinished one away: a truncated
-        // `.bcaz` in the folder looks like a backup and is not one.
-        var started: DocumentFile? = null
-        return runCatching {
-            val folder = DocumentFile.fromTreeUri(applicationContext, Uri.parse(folderUri))
-                ?: error("the backup folder is no longer reachable")
-            val name = app.backupController.suggestedName(projectId)
-            val document = folder.createFile(MIME_TYPE, name)
-                ?: error("could not create $name in the backup folder")
-            started = document
+        val folder = DocumentFile.fromTreeUri(applicationContext, Uri.parse(folderUri))
+        val run = backUpEach(
+            ledgers,
+            write = { projectId -> write(app, folder, projectId, passphrase) },
+            prune = { projectId ->
+                val pruned = app.backupController.applyRetention(folder!!, projectId, settings.retention())
+                if (pruned.isNotEmpty()) Log.i(TAG, "retention removed ${pruned.size} old backup(s)")
+            },
+        )
+        passphrase?.fill('\u0000')
+        settings.recordRun(Instant.now(), success = run.success, detail = run.detail)
+        // Retried only when nothing was written, so a retry never writes a second copy of a ledger.
+        // Retried with backoff: a missing folder may come back when the provider does.
+        return if (run.retry) Result.retry() else Result.success()
+    }
 
+    /** Writes [projectId]'s backup into [folder] and returns its file name. Leaves no partial file behind. */
+    private fun write(
+        app: BeancountApplication,
+        folder: DocumentFile?,
+        projectId: String,
+        passphrase: CharArray?,
+    ): String {
+        checkNotNull(folder) { "the backup folder is no longer reachable" }
+        val name = app.backupController.suggestedName(projectId)
+        val document = folder.createFile(MIME_TYPE, name) ?: error("could not create $name in the backup folder")
+        try {
             val title = app.registry.summarise(projectId).title
             applicationContext.contentResolver.openOutputStream(document.uri, "wt")?.use { out ->
                 BackupArchive(app.workspace).write(
@@ -71,25 +88,12 @@ class ScheduledBackupWorker(
                     derivation = passphrase?.let { Argon2idKeyDerivation() },
                 )
             } ?: error("Android would not let Beanbook write $name")
-
-            settings.recordRun(Instant.now(), success = true, detail = name)
-
-            // Retention runs after a successful write, never before: pruning old backups
-            // before the new one exists could leave the user with fewer than they asked for.
-            val pruned = app.backupController.applyRetention(folder, projectId, settings.retention())
-            if (pruned.isNotEmpty()) Log.i(TAG, "retention removed ${pruned.size} old backup(s)")
-            Result.success()
-        }.getOrElse { failure ->
-            Log.w(TAG, "scheduled backup failed", failure)
-            bestEffort { started?.delete() }
-            settings.recordRun(
-                Instant.now(),
-                success = false,
-                detail = failure.message ?: failure.javaClass.simpleName,
-            )
-            // Retried with backoff: a missing folder may come back when the provider does.
-            Result.retry()
-        }.also { passphrase?.fill('\u0000') }
+        } catch (failure: Throwable) {
+            // A truncated `.bcaz` in the folder looks like a backup and is not one.
+            bestEffort { document.delete() }
+            throw failure
+        }
+        return name
     }
 
     companion object {
@@ -122,7 +126,44 @@ class ScheduledBackupWorker(
         fun cancel(context: Context) {
             WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
         }
+
+        /** Whether the schedule is on. It reads WorkManager's database, so never on the main thread. */
+        fun isScheduled(context: Context): Boolean =
+            WorkManager.getInstance(context).getWorkInfosForUniqueWork(WORK_NAME).get()
+                .any { !it.state.isFinished }
     }
+}
+
+/** What one scheduled run did, as the Backup page reports it. */
+internal data class BackupRun(val success: Boolean, val detail: String, val retry: Boolean)
+
+/**
+ * Backs up every ledger. One that fails does not stop the others, and [prune] runs only after that
+ * ledger's new backup is written: a failure there never costs the new backup or fails the run.
+ */
+internal fun backUpEach(
+    ledgers: List<String>,
+    write: (String) -> String,
+    prune: (String) -> Unit,
+): BackupRun {
+    val written = mutableListOf<String>()
+    val failed = mutableListOf<String>()
+    ledgers.forEach { ledger ->
+        runCatching { write(ledger) }
+            .onSuccess { name ->
+                written += name
+                runCatching { prune(ledger) }
+            }
+            .onFailure { failed += "$ledger: ${it.message ?: it.javaClass.simpleName}" }
+    }
+    return BackupRun(
+        success = failed.isEmpty(),
+        detail = when {
+            failed.isNotEmpty() -> failed.joinToString("; ")
+            else -> written.singleOrNull() ?: "${written.size} ledgers"
+        },
+        retry = written.isEmpty() && failed.isNotEmpty(),
+    )
 }
 
 /**

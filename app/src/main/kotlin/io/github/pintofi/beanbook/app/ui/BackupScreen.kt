@@ -354,7 +354,7 @@ fun BackupScreen(
                     detail = if (scheduleFolder == null) {
                         "Choose a folder first."
                     } else {
-                        "About once a day. Android decides the exact moment."
+                        "Every ledger, about once a day. Android decides the exact moment."
                     },
                     icon = Icons.Outlined.Schedule,
                     describe = "Back up automatically",

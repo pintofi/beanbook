@@ -400,8 +400,9 @@ kept as `<id>.previous-<time>`. The Backup screen lists these under "Kept from e
 action to prune them; a way to remove them is designed, not built.
 
 **Scheduled backups** use `WorkManager` with constraints; exact timing is not
-guaranteed by Android and the UI says so. Retention is configurable by count and age.
-Partial failures are reported per file, never summarised as success.
+guaranteed by Android and the UI says so. Each run backs up every ledger. Retention is fixed for now:
+a file is removed only when it is beyond the newest 10 for its ledger and older than a year.
+A ledger that fails is named in the last-run line, and the run is never summarised as success.
 
 Scheduled backups can be encrypted (off by default). The passphrase is kept in app-private
 state, wrapped by an Android Keystore key, because a backup made with the screen off cannot ask

@@ -13,7 +13,7 @@ Without a passphrase the file is an ordinary zip that anyone with it can open.
 
 ## Back up automatically
 
-Turn on **Back up automatically** and choose a folder and how many to keep. Tick **Encrypt scheduled backups** to give them a passphrase; it is stored on this phone, so it protects the folder, not an unlocked phone. Android decides the exact time, so a backup may come a little late.
+Choose a folder, then turn on **Back up automatically**. Each run writes one file for every ledger. Tick **Encrypt scheduled backups** to give them a passphrase; it is stored on this phone, so it protects the folder, not an unlocked phone. Android decides the exact time, so a backup may come a little late.
 
 ## Restore
 
