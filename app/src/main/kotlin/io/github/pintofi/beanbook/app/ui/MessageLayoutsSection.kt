@@ -14,15 +14,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.core.domain.MessageLayout
+import io.github.pintofi.beanbook.core.domain.MessageLayouts
 
-/** The layouts that read bank messages: a switch, Edit and Delete for each. Empty when there are none. */
+/** The layouts that read bank messages: New layout, then a switch, Edit and Delete for each. */
 @Composable
 internal fun MessageLayoutsSection(
     layouts: List<MessageLayout>,
     accounts: List<String> = emptyList(),
+    currency: String = "",
     onChange: (List<MessageLayout>) -> Unit,
 ) {
-    if (layouts.isEmpty()) return
+    FolioHeading(stringResource(R.string.layouts_heading))
+    FolioNote(stringResource(R.string.layouts_note))
+    NewLayout(accounts, currency, full = layouts.size >= MessageLayouts.MAX_LAYOUTS) { onChange(layouts + it) }
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
     layouts.getOrNull(editing ?: -1)?.let { original ->
         LayoutBuilderDialog(
@@ -41,9 +45,7 @@ internal fun MessageLayoutsSection(
             },
         )
     }
-    FolioHeading(stringResource(R.string.layouts_heading))
-    FolioNote(stringResource(R.string.layouts_note))
-    FolioGroup {
+    if (layouts.isNotEmpty()) FolioGroup {
         layouts.forEachIndexed { index, layout ->
             item {
                 Column {

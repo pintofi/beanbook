@@ -34,4 +34,6 @@
     <string name="apps_done">Done</string>
     <string name="apps_remove">Remove %1$s</string>
     <string name="apps_full">You can choose up to %1$d apps.</string>
+    <string name="layout_notifications_off">Turn on Read app notifications below first.</string>
+    <string name="layout_notifications_none">Nothing from your chosen apps is showing.</string>
 </resources>

@@ -22,6 +22,19 @@ import kotlinx.coroutines.launch
  */
 class NotificationReader : NotificationListenerService() {
 
+    override fun onListenerConnected() {
+        connected = this
+    }
+
+    override fun onListenerDisconnected() {
+        connected = null
+    }
+
+    override fun onDestroy() {
+        connected = null
+        super.onDestroy()
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val app = applicationContext as? BeancountApplication ?: return
         val from = sbn.packageName
@@ -35,6 +48,11 @@ class NotificationReader : NotificationListenerService() {
     }
 
     companion object {
+        /** The listener while the system has it bound, for reading what is showing when the person asks. */
+        @Volatile
+        var connected: NotificationReader? = null
+            private set
+
         /**
          * What to try a layout on: the body of the notification, then its title and body together. An ongoing
          * notification and a group summary carry no single message, so they give nothing.

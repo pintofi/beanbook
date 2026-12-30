@@ -90,6 +90,7 @@ internal fun MainActivity.entryFilesSettings(
 ): io.github.pintofi.beanbook.app.ui.EntryFilesSettings? {
     val targets = saveTargets(app, projectId, ledger) ?: return null
     val dir = app.workspace.mainFile(projectId).parentFile ?: return null
+    val vocabulary = ledger?.let { io.github.pintofi.beanbook.core.domain.LedgerVocabulary.from(it) }
     return io.github.pintofi.beanbook.app.ui.EntryFilesSettings(
         targets = targets.copy(defaultFor = { kind -> builtinDefault(app, projectId, ledger!!, dir, kind) }),
         defaults = entryDefaults(app, projectId),
@@ -97,7 +98,8 @@ internal fun MainActivity.entryFilesSettings(
         onShareRules = app.shareRulesState::replace,
         messageLayouts = layouts,
         onMessageLayouts = app.messageLayoutsState::replace,
-        accounts = ledger?.let { io.github.pintofi.beanbook.core.domain.LedgerVocabulary.from(it).accounts }.orEmpty(),
+        accounts = vocabulary?.accounts.orEmpty(),
+        currency = vocabulary?.defaultCurrency ?: vocabulary?.currencies?.firstOrNull().orEmpty(),
         onSet = { kind, path ->
             app.workScope.launch {
                 val saved = runCatching {
