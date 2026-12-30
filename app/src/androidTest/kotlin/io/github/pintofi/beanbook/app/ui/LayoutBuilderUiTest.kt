@@ -72,6 +72,21 @@ class LayoutBuilderUiTest {
         compose.onNode(hasText("AMAZON") and hasClickAction() and hasStateDescription("Payee")).assertIsDisplayed()
     }
 
+    @Test fun leavingThePageForgetsThePastedMessage() {
+        var onPage by mutableStateOf(true)
+        compose.setContent { if (onPage) NewLayout(emptyList(), "USD", full = false) {} }
+        compose.onNodeWithText("New layout").performClick()
+        if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput(sample)
+        compose.onNodeWithText("Next").performClick()
+        onPage = false
+        compose.waitForIdle()
+        Thread.sleep(1500)
+        onPage = true
+        compose.onNodeWithText("New layout").assertIsDisplayed()
+        compose.onNodeWithText("Next").assertDoesNotExist()
+    }
+
     @Test fun noAmountMeansNoNextStep() {
         var saved: MessageLayout? = null
         show { saved = it }

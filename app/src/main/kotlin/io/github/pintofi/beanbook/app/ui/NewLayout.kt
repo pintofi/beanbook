@@ -3,33 +3,37 @@ package io.github.pintofi.beanbook.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.capture.NOTIFICATION_SAMPLES
 import io.github.pintofi.beanbook.app.capture.NotificationSampleDialog
 import io.github.pintofi.beanbook.core.domain.MessageLayout
 import io.github.pintofi.beanbook.core.domain.MessageLayouts
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 internal enum class NewLayoutStep { CLOSED, CHOOSE, PASTE, NOTIFICATION }
 
@@ -41,15 +45,39 @@ internal class NewLayoutState : ViewModel() {
     var step by mutableStateOf(NewLayoutStep.CLOSED)
     var sample by mutableStateOf<String?>(null)
     var pasted by mutableStateOf("")
+    private var onScreen = 0
+
+    fun shown() {
+        onScreen++
+    }
+
+    /** The page is also rebuilt when the phone turns, so the message is forgotten only if it stays gone. */
+    fun left() {
+        onScreen--
+        viewModelScope.launch {
+            delay(REBUILD_MILLIS)
+            if (onScreen == 0) {
+                step = NewLayoutStep.CLOSED
+                sample = null
+                pasted = ""
+            }
+        }
+    }
 }
+
+private const val REBUILD_MILLIS = 500L
 
 /**
  * A layout from a message the person has: pasted, or in the Expert edition picked from the notifications
- * showing now. The message is held in memory only, and closing the dialog forgets it.
+ * showing now. The message is held in memory only; closing the dialog or leaving the page forgets it.
  */
 @Composable
 internal fun NewLayout(accounts: List<String>, currency: String, full: Boolean, onSave: (MessageLayout) -> Unit) {
     val state = viewModel<NewLayoutState>()
+    DisposableEffect(state) {
+        state.shown()
+        onDispose { state.left() }
+    }
     val close = {
         state.step = NewLayoutStep.CLOSED
         state.pasted = ""
