@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.capture.NOTIFICATION_SAMPLES
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -126,5 +127,16 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("One").assertIsDisplayed()
         compose.onAllNodesWithText("Delete")[0].performClick()
         assertEquals(listOf(two), layouts)
+    }
+
+    @Test
+    fun newLayoutOpensTheBuilderOnAPastedMessage() {
+        compose.setContent { MessageLayoutsSection(emptyList()) {} }
+        compose.onNodeWithText("New layout").performClick()
+        if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
+        compose.onNodeWithText("Next").assertIsNotEnabled()
+        compose.onNode(hasSetTextAction()).performTextInput("Rs.12 paid to Corner Shop")
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Make a layout").assertIsDisplayed()
     }
 }

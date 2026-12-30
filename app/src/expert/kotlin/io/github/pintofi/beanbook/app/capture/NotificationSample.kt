@@ -17,6 +17,7 @@ import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioRow
 import io.github.pintofi.beanbook.app.ui.TonalButton
+import io.github.pintofi.beanbook.core.domain.MessageLayouts
 import io.github.pintofi.beanbook.core.domain.NotificationAppRules
 import io.github.pintofi.beanbook.core.domain.SmsSenderRules
 import kotlinx.coroutines.Dispatchers
@@ -51,7 +52,17 @@ internal fun NotificationSampleDialog(onPick: (String) -> Unit, onDismiss: () ->
                     else -> FolioGroup {
                         samples.forEach { sample ->
                             item {
-                                FolioRow(title = sample.app, detail = sample.text, onClick = { onPick(sample.text) })
+                                // A layout cannot hold more than this, and a shortened one would not fit the message.
+                                val fits = sample.text.length <= MessageLayouts.MAX_TEMPLATE
+                                FolioRow(
+                                    title = sample.app,
+                                    detail = if (fits) {
+                                        sample.text
+                                    } else {
+                                        stringResource(R.string.layout_message_too_long, MessageLayouts.MAX_TEMPLATE)
+                                    },
+                                    onClick = { if (fits) onPick(sample.text) },
+                                )
                             }
                         }
                     }
