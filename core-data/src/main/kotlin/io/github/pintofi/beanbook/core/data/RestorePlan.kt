@@ -2,7 +2,6 @@ package io.github.pintofi.beanbook.core.data
 
 import io.github.pintofi.beanbook.core.domain.PluginPolicy
 import java.io.File
-import java.time.Duration
 import java.time.Instant
 
 /**
@@ -233,30 +232,4 @@ class RestorePlan(
         private const val STAGING_SUFFIX = ".restoring"
         const val PREVIOUS_SUFFIX = ".previous-"
     }
-}
-
-/**
- * Which backups to keep (docs/dev/storage-and-backup.md §7).
- *
- * Retention deletes someone's backups, so the rules are conservative and explicit: the
- * newest [keepCount] are always kept whatever their age, and age only ever removes archives
- * beyond that. A configuration that would delete everything keeps the newest one anyway —
- * "no backups at all" is never the right answer to a retention setting.
- */
-data class BackupRetention(
-    val keepCount: Int = 10,
-    val keepFor: Duration = Duration.ofDays(365),
-) {
-    data class Archive(val name: String, val createdAt: Instant)
-
-    fun expired(archives: List<Archive>, now: Instant): List<Archive> {
-        if (archives.isEmpty()) return emptyList()
-        val newestFirst = archives.sortedByDescending { it.createdAt }
-        // The newest few are always kept, however old; age only removes what is beyond them.
-        val rest = newestFirst.drop(maxOf(keepCount, 1))
-        return rest.filter { Duration.between(it.createdAt, now) > keepFor }
-    }
-
-    fun keep(archives: List<Archive>, now: Instant): List<Archive> =
-        archives - expired(archives, now).toSet()
 }

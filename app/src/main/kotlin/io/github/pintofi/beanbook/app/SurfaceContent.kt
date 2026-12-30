@@ -489,6 +489,7 @@ QuickAddScreen(
                             onChooseScheduleFolder = backup.onChooseScheduleFolder,
                             onScheduleChanged = backup.onScheduleChanged,
                             scheduleEncryption = backup.scheduleEncryption,
+                            scheduleKeep = backup.scheduleKeep,
                             message = backup.message,
                         )
 

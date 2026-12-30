@@ -2,7 +2,6 @@ package io.github.pintofi.beanbook.core.data
 
 import java.io.File
 import java.nio.file.Files
-import java.time.Duration
 import java.time.Instant
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -156,52 +155,5 @@ class RestorePlanTest {
 
         assertIs<WriteResult.Refused>(writer.undoLast("p"), "the history of the replaced project is gone")
         assertFalse(transactions.readText().contains("before the restore"), "the restored file is untouched")
-    }
-}
-
-class BackupRetentionTest {
-
-    private val now = Instant.parse("2026-08-24T10:00:00Z")
-
-    private fun archive(name: String, daysAgo: Long) =
-        BackupRetention.Archive(name, now.minus(Duration.ofDays(daysAgo)))
-
-    @Test
-    fun `the newest are kept whatever their age`() {
-        val retention = BackupRetention(keepCount = 3, keepFor = Duration.ofDays(7))
-        val archives = (1..5).map { archive("backup-$it", daysAgo = it * 100L) }
-
-        val kept = retention.keep(archives, now).map { it.name }
-
-        assertEquals(listOf("backup-1", "backup-2", "backup-3"), kept.sorted())
-    }
-
-    @Test
-    fun `older archives beyond the count are dropped only once they age out`() {
-        val retention = BackupRetention(keepCount = 2, keepFor = Duration.ofDays(30))
-        val archives = listOf(
-            archive("today", 0),
-            archive("yesterday", 1),
-            archive("last-week", 7),
-            archive("last-year", 365),
-        )
-
-        val expired = retention.expired(archives, now).map { it.name }
-
-        assertEquals(listOf("last-year"), expired)
-    }
-
-    @Test
-    fun `a retention setting can never delete every backup`() {
-        val retention = BackupRetention(keepCount = 0, keepFor = Duration.ZERO)
-        val archives = listOf(archive("only-one", 10_000))
-
-        assertEquals(emptyList(), retention.expired(archives, now))
-        assertEquals(listOf("only-one"), retention.keep(archives, now).map { it.name })
-    }
-
-    @Test
-    fun `nothing to retain is not an error`() {
-        assertEquals(emptyList(), BackupRetention().expired(emptyList(), now))
     }
 }

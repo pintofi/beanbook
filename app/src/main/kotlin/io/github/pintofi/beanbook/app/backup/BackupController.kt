@@ -5,14 +5,12 @@ import android.content.ContentResolver
 import android.net.Uri
 import android.provider.DocumentsContract
 import android.util.Log
-import androidx.documentfile.provider.DocumentFile
 import io.github.pintofi.beanbook.app.storage.ContextHolder
 import io.github.pintofi.beanbook.app.ui.AppDataUi
 import io.github.pintofi.beanbook.core.data.ArchiveEncryption
 import io.github.pintofi.beanbook.core.data.ArchiveProblem
 import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.BackupManifest
-import io.github.pintofi.beanbook.core.data.BackupRetention
 import io.github.pintofi.beanbook.core.data.ProjectRegistry
 import io.github.pintofi.beanbook.core.data.ProjectWorkspace
 import io.github.pintofi.beanbook.core.data.RestorePlan
@@ -341,43 +339,6 @@ class BackupController(
 
     fun rollbackPoints(projectId: String): List<String> =
         restores.rollbackPoints(projectId).map { it.name }
-
-    /**
-     * Applies retention to the backups in a folder the user chose.
-     *
-     * Only files this app wrote are considered — a `.bcaz` with a manifest naming this
-     * project. Nothing else in that folder is ever touched, because it is the user's folder
-     * and may hold anything.
-     */
-    fun applyRetention(
-        folder: DocumentFile,
-        projectId: String,
-        retention: BackupRetention,
-        now: Instant = Instant.now(),
-    ): List<String> {
-        val candidates = folder.listFiles()
-            .filter { it.isFile && it.name?.endsWith(".bcaz") == true }
-            .mapNotNull { document ->
-                val name = document.name ?: return@mapNotNull null
-                val local = File(ContextHolder.require().cacheDir, "retention-check.bcaz")
-                try {
-                    runCatching {
-                        ContextHolder.require().contentResolver.openInputStream(document.uri)
-                            ?.use { input -> local.outputStream().use { input.copyTo(it) } }
-                        val manifest = archives.peek(local) ?: return@mapNotNull null
-                        if (manifest.projectId != projectId) return@mapNotNull null
-                        document to BackupRetention.Archive(name, manifest.createdAt)
-                    }.getOrNull()
-                } finally {
-                    local.delete()
-                }
-            }
-
-        val expired = retention.expired(candidates.map { it.second }, now).map { it.name }.toSet()
-        return candidates
-            .filter { it.second.name in expired }
-            .mapNotNull { (document, archive) -> archive.name.takeIf { document.delete() } }
-    }
 
     fun clearMessage() {
         _message.value = null
