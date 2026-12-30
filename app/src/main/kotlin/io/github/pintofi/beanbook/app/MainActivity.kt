@@ -410,6 +410,11 @@ class MainActivity : ComponentActivity() {
         app.projectsState.refresh()
         hideWidgetAmounts = io.github.pintofi.beanbook.app.widget.WidgetPreferences(this).hideAmounts()
         backupFolder = app.backupSettings.folderUri()
+        lifecycleScope.launch {
+            scheduleEnabled = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                io.github.pintofi.beanbook.app.backup.ScheduledBackupWorker.isScheduled(this@MainActivity)
+            }
+        }
         mirrorFolder = app.mirror.folderUri
         mirrorEnabled = app.mirror.enabled
 
