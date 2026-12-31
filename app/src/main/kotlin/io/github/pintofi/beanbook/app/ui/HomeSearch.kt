@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -46,15 +46,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.FullPage
 import io.github.pintofi.beanbook.app.R
@@ -169,22 +172,24 @@ internal fun SearchPill(
     // White on the page, like the cards under it.
     val white = folioContainer()
     Surface(
-        onClick = { open = true },
         shape = RoundedCornerShape(PILL_CORNER),
         color = white,
-        modifier = modifier.fillMaxWidth().height(SearchBarDefaults.InputFieldHeight)
-            .opensPage(white, PILL_CORNER)
-            .then(if (open) Modifier.clearAndSetSemantics {} else Modifier.semantics { contentDescription = describe }),
+        modifier = modifier.fillMaxWidth().opensPage(white, PILL_CORNER),
     ) {
-        // The same inset and gap as Material's own search field, which this pill stands in for.
-        Row(Modifier.padding(horizontal = Measure.indent), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Search, contentDescription = null)
-            Text(
-                placeholder,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                modifier = Modifier.padding(start = Measure.gap),
+        Box {
+            PillFace(placeholder)
+            // Over the face, so a tap opens the search and never reaches the field under it.
+            Box(
+                Modifier.matchParentSize().then(
+                    if (open) {
+                        Modifier
+                    } else {
+                        Modifier.clickable(role = Role.Button) { open = true }.semantics {
+                            contentDescription = describe
+                            this.text = AnnotatedString(placeholder)
+                        }
+                    },
+                ),
             )
         }
     }
@@ -208,6 +213,27 @@ internal fun SearchPill(
                 }
             }
         }
+    }
+}
+
+/**
+ * What a closed pill shows: Material's own search field, so its insets and its height with large text are
+ * Material's. It is only looked at: it takes no focus and says nothing to a screen reader.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PillFace(placeholder: String) {
+    val state = rememberContainedSearchBarState()
+    Box(Modifier.clearAndSetSemantics {}) {
+        SearchBarDefaults.InputField(
+            textFieldState = rememberTextFieldState(),
+            searchBarState = state,
+            colors = SearchBarDefaults.containedColors(state).inputFieldColors,
+            onSearch = {},
+            modifier = Modifier.fillMaxWidth().focusProperties { canFocus = false },
+            placeholder = { Text(placeholder, maxLines = 1) },
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        )
     }
 }
 
