@@ -32,11 +32,14 @@ import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberContainedSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -78,7 +81,7 @@ internal fun HomeSearch(
             SearchResults(list, bar = months.size < SCROLLER_MONTHS) {
                 months.forEach { run ->
                     stickyHeader {
-                        MonthHeading(run.first(), background = SearchBarDefaults.fullScreenContainedSearchBarColor)
+                        MonthHeading(run.first(), background = LocalHeadingFill.current)
                     }
                     itemsIndexed(run) { index, entry ->
                         EntryRow(
@@ -137,6 +140,9 @@ internal fun NoMatch(title: String) {
         modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Measure.gutter),
     )
 }
+
+/** What a heading stuck in a search fills itself with: the open page's colour, and nothing once it is closing. */
+private val LocalHeadingFill = compositionLocalOf { Color.Transparent }
 
 /** A search pill that opens a full-screen search, with [results] for what is typed under it. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -198,6 +204,14 @@ internal fun SearchPill(
         inputField = input,
         colors = colors,
     ) {
-        results(text.text.toString()) { state.animateToCollapsed() }
+        // The surface under the results changes colour as it closes, and a fill would show as a bar on it.
+        val fill = if (state.targetValue == SearchBarValue.Expanded) {
+            SearchBarDefaults.fullScreenContainedSearchBarColor
+        } else {
+            Color.Transparent
+        }
+        CompositionLocalProvider(LocalHeadingFill provides fill) {
+            results(text.text.toString()) { state.animateToCollapsed() }
+        }
     }
 }
