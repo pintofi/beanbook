@@ -189,6 +189,12 @@ data class JournalEntry(
     /** The user's own metadata keys. Beancount's bookkeeping is filtered out upstream. */
     val metadata: Map<String, String> = emptyMap(),
 ) {
+    /**
+     * A row a period filter made up: an opening balance (`S`) or a currency conversion (`C`). It is in no
+     * file, and like Fava's journal, lists leave it out unless other flags are asked for.
+     */
+    val addedByFilter: Boolean get() = file == null && (flag == "S" || flag == "C")
+
     /** What to show as the entry's headline, mirroring how Beancount reads on paper. */
     val description: String
         get() = listOfNotNull(payee, narration).filter { it.isNotBlank() }.joinToString(" · ")

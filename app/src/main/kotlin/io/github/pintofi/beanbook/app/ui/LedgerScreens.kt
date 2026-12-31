@@ -329,7 +329,7 @@ fun JournalScreen(
                     JournalFilter.ERRORS -> all.filter { JournalErrors.keyOf(it) in faults }
                     JournalFilter.PENDING -> all.filter { markForFlag(it.flag) == LedgerMark.PENDING }
                     JournalFilter.OTHER_FLAGS -> all.filter { markForFlag(it.flag) == LedgerMark.FLAGGED }
-                    null -> all
+                    null -> all.filterNot { it.addedByFilter }
                 }
             }
             .let { rows -> if (query.isBlank()) rows else rows.filter { it.matches(query) } }
@@ -349,16 +349,9 @@ fun JournalScreen(
         }
         keys
     }
-    // Neighbouring entries of one month, under one heading.
-    val months = remember(visible) {
-        val runs = mutableListOf<MutableList<JournalEntry>>()
-        for (e in visible) {
-            val last = runs.lastOrNull()
-            val sameMonth = last?.first()?.date?.take(MONTH) == e.date.take(MONTH)
-            if (sameMonth) last.add(e) else runs.add(mutableListOf(e))
-        }
-        runs
-    }
+    val months = remember(visible) { headingRuns(visible) }
+    // A period can hold nothing but the rows the filter made up, which are not listed.
+    val nothingToList = remember(snapshot.journal) { snapshot.journal.all { it.addedByFilter } }
     // What no entry owns. The rest is shown on the entries themselves, and repeating it here
     // would say the same thing twice at the top of the screen.
     val loose = remember(snapshot.journal, snapshot.errors) {
@@ -516,7 +509,9 @@ fun JournalScreen(
                 )
             }
         }
-        if (snapshot.journal.isEmpty() && sharedFilter.filter.isActive) {
+        // A search that found nothing already says so above.
+        val searchSaidIt = found.isEmpty() && query.isNotBlank()
+        if (nothingToList && !searchSaidIt && filter == null && sharedFilter.filter.isActive) {
             item {
                 EmptyState(
                     title = stringResource(R.string.no_entries_match_these_filters),
@@ -562,7 +557,9 @@ fun JournalScreen(
         }
         months.forEach { run ->
             // The key carries the first entry's, because a generated journal can return to a month it has left.
-            stickyHeader(key = "month:${rowKeys[run.first()]}") { MonthHeading(run.first().date) }
+            stickyHeader(key = "month:${rowKeys[run.first()]}") {
+                MonthHeading(run.first(), Modifier.padding(horizontal = Measure.gutter))
+            }
             items(run, key = { rowKeys[it] ?: "${it.file}:${it.line}" }) { entry ->
                 // No placement animation. Filtering moved the surviving rows up while the rows
                 // that left vanished and the rows that stayed slid past each other, so for a
@@ -666,19 +663,41 @@ private class ScrollAway(private val threshold: Float, private val hasRoom: () -
 /** How far a list moves one way before the search row follows. */
 private val SEARCH_ROW_TRAVEL = 24.dp
 
+/** Neighbouring entries under one heading: one month's, or the balances a period filter opens with. */
+internal fun headingRuns(entries: List<JournalEntry>): List<List<JournalEntry>> {
+    val runs = mutableListOf<MutableList<JournalEntry>>()
+    for (e in entries) {
+        val last = runs.lastOrNull()
+        val same = last != null && last.first().underOpening == e.underOpening &&
+            (e.underOpening || last.first().date.take(MONTH) == e.date.take(MONTH))
+        if (same) last?.add(e) else runs.add(mutableListOf(e))
+    }
+    return runs
+}
+
+/** An opening balance is dated the day before its period, so a month's name over it would mislead. */
+private val JournalEntry.underOpening: Boolean get() = addedByFilter && flag == "S"
+
 /** "July 2023" over the entries of that month; it stays at the top while they scroll under it. */
 @Composable
-private fun MonthHeading(date: String) {
+internal fun MonthHeading(
+    first: JournalEntry,
+    modifier: Modifier = Modifier,
+    background: Color = MaterialTheme.colorScheme.background,
+) {
+    val date = first.date
+    val month = remember(date) {
+        runCatching { LocalDate.parse(date).format(DateTimeFormatter.ofPattern("LLLL yyyy")) }.getOrDefault(date)
+    }
     Text(
-        text = remember(date) {
-            runCatching { LocalDate.parse(date).format(DateTimeFormatter.ofPattern("LLLL yyyy")) }.getOrDefault(date)
-        },
+        text = if (first.underOpening) stringResource(R.string.journal_opening_balances) else month,
         style = MaterialTheme.typography.titleSmallEmphasized,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = Measure.gutter, vertical = Measure.snug)
+            .background(background)
+            .then(modifier)
+            .padding(vertical = Measure.snug)
             .semantics { heading() },
     )
 }

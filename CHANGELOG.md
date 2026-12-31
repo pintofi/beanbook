@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A one-time code on the line after its code word is recognised. ([#780])
 - A share rule still matches when a bank message layout has read the message. ([#780])
 - Balances groups can be folded while a period, tag or payee filter is on. ([#785])
+- A period filter no longer lists Fava's opening balances as entries of the month before; they show under Opening balances with Other flags. Search groups its results by month. ([#784])
 
 ## [1.1.2] - 2026-12-29
 
@@ -827,4 +828,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#780]: https://github.com/pintofi/beanbook/issues/780
 [#781]: https://github.com/pintofi/beanbook/issues/781
 [#783]: https://github.com/pintofi/beanbook/issues/783
+[#784]: https://github.com/pintofi/beanbook/issues/784
 [#785]: https://github.com/pintofi/beanbook/issues/785

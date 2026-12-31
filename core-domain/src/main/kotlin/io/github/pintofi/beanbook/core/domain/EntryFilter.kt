@@ -114,7 +114,7 @@ fun LedgerSnapshot.matchCount(filter: EntryFilter, answer: ViewAnswer? = null): 
         answer is ViewAnswer.Ready && answer.request == filter.view && answer.describes(this) -> viewed(answer).journal
         else -> return null
     }
-    return base.count(filter::matches)
+    return base.count { !it.addedByFilter && filter.matches(it) }
 }
 
 private fun LedgerSnapshot.viewed(answer: ViewAnswer.Ready): LedgerSnapshot {

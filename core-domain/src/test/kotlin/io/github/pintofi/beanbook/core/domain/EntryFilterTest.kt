@@ -48,11 +48,15 @@ class EntryFilterTest {
         assertEquals(ledger.filteredBy(search).journal.size, ledger.matchCount(search))
         assertNull(ledger.matchCount(EntryFilter(view = ViewRequest(time = "2020"))))
 
-        val opening = entry("", "Opening balance", amount = "5.00").copy(file = null, line = null)
+        val opening = entry("", "Opening balance", amount = "5.00").copy(flag = "S", file = null, line = null)
         val request = ViewRequest(time = "2026-08")
         val period = EntryFilter(view = request)
         val answer = ready(request, 0, summary = listOf(opening))
-        assertEquals(hashed.filteredBy(period, answer).journal.size, hashed.matchCount(period, answer))
+        // As in Fava's journal, the made-up row is in the answer but not among what is listed.
+        val shown = hashed.filteredBy(period, answer)
+        assertEquals(2, shown.journal.size)
+        assertEquals(1, hashed.matchCount(period, answer))
+        assertEquals(listOf("Taxi"), shown.recentEntries(5).map { it.narration })
     }
 
     @Test fun `an inactive filter is the ledger itself`() {
@@ -85,11 +89,18 @@ class EntryFilterTest {
     }
 
     @Test fun `the opening rows Fava makes up for a period come last and have no file or line`() {
-        val opening = entry("", "Opening balance", amount = "5.00").copy(file = null, line = null)
+        val opening = entry("", "Opening balance", amount = "5.00").copy(flag = "S", file = null, line = null)
         val request = ViewRequest(time = "2026-08")
         val shown = hashed.filteredBy(EntryFilter(view = request), ready(request, 0, summary = listOf(opening)))
         assertEquals(listOf("Taxi", "Opening balance"), shown.journal.map { it.narration })
         assertEquals(null, shown.journal.last().file)
+    }
+
+    @Test fun `only a row with no file is taken for one the filter made`() {
+        val written = entry("", "Flagged S by hand").copy(flag = "S")
+        assertEquals(false, written.addedByFilter)
+        assertEquals(true, written.copy(file = null, line = null).addedByFilter)
+        assertEquals(false, written.copy(flag = "*", file = null, line = null).addedByFilter)
     }
 
     @Test fun `a search and a request both have to match`() {

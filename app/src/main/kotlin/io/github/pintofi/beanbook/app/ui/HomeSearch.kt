@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberContainedSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,25 +63,32 @@ internal fun HomeSearch(
         placeholder = stringResource(R.string.search_entries),
     ) { query, close ->
         val found = rememberSearched(ledger.journal.size, ledger.journal, query) {
-            if (query.isBlank()) ledger.journal else ledger.journal.filter { it.matches(query) }
+            val listed = ledger.journal.filterNot { it.addedByFilter }
+            if (query.isBlank()) listed else listed.filter { it.matches(query) }
         }
         if (found.isEmpty()) {
             NoMatch(stringResource(R.string.no_entries_match))
         }
+        val months = remember(found) { headingRuns(found) }
         SearchResults {
-            itemsIndexed(found) { index, entry ->
-                EntryRow(
-                    entry,
-                    hideAmounts,
-                    onOpen = {
-                        scope.launch {
-                            close()
-                            onOpenEntry(it)
-                        }
-                    },
-                    format = ledger.format,
-                    modifier = Modifier.resultRow(index, found.size),
-                )
+            months.forEach { run ->
+                stickyHeader {
+                    MonthHeading(run.first(), background = MaterialTheme.colorScheme.surfaceContainerHigh)
+                }
+                itemsIndexed(run) { index, entry ->
+                    EntryRow(
+                        entry,
+                        hideAmounts,
+                        onOpen = {
+                            scope.launch {
+                                close()
+                                onOpenEntry(it)
+                            }
+                        },
+                        format = ledger.format,
+                        modifier = Modifier.resultRow(index, run.size),
+                    )
+                }
             }
         }
     }

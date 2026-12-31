@@ -1235,4 +1235,5 @@
     <string name="backup_failing_channel">Failed backups</string>
     <string name="backup_failing_title">Scheduled backups are failing</string>
     <string name="backup_failing_text">Open Backup to see why.</string>
+    <string name="journal_opening_balances">Opening balances</string>
 </resources>
