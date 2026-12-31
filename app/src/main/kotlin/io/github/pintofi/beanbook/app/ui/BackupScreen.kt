@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.geometry.Offset
@@ -541,6 +543,7 @@ internal fun KeepBackups(keep: ScheduleKeep) {
         state.shouldAutoSnap = false
         SideEffect { state.value = shown }
         val notch = MaterialTheme.colorScheme.onSurfaceVariant
+        val reach = with(LocalDensity.current) { EDGE_REACH.toPx() }
         val passed = MaterialTheme.colorScheme.onPrimary
         Slider(
             state = state,
@@ -555,7 +558,11 @@ internal fun KeepBackups(keep: ScheduleKeep) {
             colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
             // Room above, or the bubble covers the number it repeats. Its ends are near the screen's edges, where a
             // drag would otherwise be taken for Back.
-            modifier = Modifier.padding(top = 24.dp).systemGestureExclusion().drawWithContent {
+            modifier = Modifier.padding(top = 24.dp).systemGestureExclusion { at ->
+                // Out to the screen's edges: the thumb is wider than the track's end.
+                val beyond = reach
+                Rect(-beyond, 0f, at.size.width + beyond, at.size.height.toFloat())
+            }.drawWithContent {
                 drawContent()
                 // A notch at every ten; one for each number would be a solid line. None under the thumb.
                 for (number in NOTCH until KEEP_MAX step NOTCH) {
@@ -604,6 +611,7 @@ internal fun KeepBackups(keep: ScheduleKeep) {
 /** The largest limit the slider offers; one step past it keeps every backup. */
 private const val KEEP_MAX = 100
 private const val NOTCH = 10
+private val EDGE_REACH = 32.dp
 
 private fun positionOf(keep: Int?) = keep?.coerceAtMost(KEEP_MAX) ?: (KEEP_MAX + 1)
 
