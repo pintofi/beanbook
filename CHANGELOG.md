@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Buttons that delete or remove something are filled red. ([#777])
+- Deleting an entry asks in a pop-up instead of at the foot of the page. ([#777])
 
 ### Fixed
 
