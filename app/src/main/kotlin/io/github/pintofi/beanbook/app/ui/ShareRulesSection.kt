@@ -40,10 +40,6 @@ internal fun ShareRulesSection(
     FolioHeading(stringResource(R.string.share_rules_heading))
     FolioNote(stringResource(R.string.share_rules_note))
     val full = set.rules.size >= ShareRules.MAX_RULES
-    TonalButton(onClick = { editing = -1 }, enabled = !full, shapes = ButtonDefaults.shapes()) {
-        Text(stringResource(R.string.share_rule_add))
-    }
-    if (full) FolioNote(stringResource(R.string.share_rule_limit, ShareRules.MAX_RULES))
     FolioGroup {
         item {
             FolioSwitchRow(
@@ -66,6 +62,10 @@ internal fun ShareRulesSection(
             }
         }
     }
+    TonalButton(onClick = { editing = -1 }, enabled = !full, shapes = ButtonDefaults.shapes()) {
+        Text(stringResource(R.string.share_rule_add))
+    }
+    if (full) FolioNote(stringResource(R.string.share_rule_limit, ShareRules.MAX_RULES))
     editing?.let { index ->
         RuleDialog(
             start = set.rules.getOrNull(index),

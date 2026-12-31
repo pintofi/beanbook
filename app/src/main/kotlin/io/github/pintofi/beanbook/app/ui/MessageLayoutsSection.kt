@@ -22,7 +22,6 @@ internal fun MessageLayoutsSection(
 ) {
     FolioHeading(stringResource(R.string.layouts_heading))
     FolioNote(stringResource(R.string.layouts_note))
-    NewLayout(accounts, currency, full = layouts.size >= MessageLayouts.MAX_LAYOUTS) { onChange(layouts + it) }
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
     var deleting by rememberSaveable { mutableStateOf<Int?>(null) }
     layouts.getOrNull(editing ?: -1)?.let { original ->
@@ -74,4 +73,5 @@ internal fun MessageLayoutsSection(
             }
         }
     }
+    NewLayout(accounts, currency, full = layouts.size >= MessageLayouts.MAX_LAYOUTS) { onChange(layouts + it) }
 }
