@@ -58,7 +58,7 @@ class MonthScrollerDeviceTest {
                             items(run) { entry ->
                                 Text(
                                     entry.narration.orEmpty(),
-                                    Modifier.fillParentMaxWidth().height(48.dp).clickable { tapped++ },
+                                    Modifier.fillParentMaxWidth().height(if (entry.date.endsWith("3")) 96.dp else 48.dp).clickable { tapped++ },
                                 )
                             }
                         }
@@ -109,6 +109,26 @@ class MonthScrollerDeviceTest {
         compose.waitForIdle()
         // Some rows further on, but not on to the next month's start.
         assertTrue(list.firstVisibleItemIndex - before in 1..20)
+    }
+
+    // A row not yet measured was once placed by a guess, so the list jumped back and forth under a slow finger.
+    @Test fun draggedUpAPixelAtATimeTheListOnlyEverGoesUp() {
+        render()
+        compose.mainClock.autoAdvance = false
+        compose.onRoot().performTouchInput { swipeUp() }
+        compose.mainClock.advanceTimeBy(3_000)
+        compose.onRoot().performTouchInput { swipeUp(durationMillis = 100) }
+        compose.mainClock.advanceTimeBy(300)
+        handle.performTouchInput { down(center) }
+        var last = Int.MAX_VALUE
+        repeat(150) { step ->
+            handle.performTouchInput { moveBy(Offset(0f, -1f)) }
+            compose.mainClock.advanceTimeByFrame()
+            val at = list.firstVisibleItemIndex * 100_000 + list.firstVisibleItemScrollOffset
+            assertTrue("step $step went back from $last to $at", at <= last)
+            last = at
+        }
+        handle.performTouchInput { up() }
     }
 
     @Test fun aScreenReaderCanStepToAMonth() {

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.JournalEntry
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
@@ -140,9 +141,12 @@ internal fun MonthScroller(
     fun follow() {
         val row = rowAt(dragged / range, span, rows)
         val index = headers + row.toInt()
-        val items = list.layoutInfo.visibleItemsInfo
-        val size = items.firstOrNull { it.index == index }?.size ?: items.map { it.size }.average().toInt()
-        list.requestScrollToItem(index, ((row - row.toInt()) * size).toInt())
+        fun size() = list.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.size
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            // A row off screen has no height to go by: putting it at the top measures it before anything is drawn.
+            if (size() == null) list.scrollToItem(index)
+            list.scrollToItem(index, ((row - row.toInt()) * (size() ?: 0)).toInt())
+        }
     }
 
     LaunchedEffect(starts) {
