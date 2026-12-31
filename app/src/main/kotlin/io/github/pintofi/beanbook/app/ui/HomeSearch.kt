@@ -78,7 +78,7 @@ internal fun HomeSearch(
             SearchResults(list, bar = months.size < SCROLLER_MONTHS) {
                 months.forEach { run ->
                     stickyHeader {
-                        MonthHeading(run.first(), background = MaterialTheme.colorScheme.surfaceContainerHigh)
+                        MonthHeading(run.first(), background = SearchBarDefaults.fullScreenContainedSearchBarColor)
                     }
                     itemsIndexed(run) { index, entry ->
                         EntryRow(

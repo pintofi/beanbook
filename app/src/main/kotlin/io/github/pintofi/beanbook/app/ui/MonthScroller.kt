@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
@@ -38,13 +40,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.JournalEntry
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** Fewer months than this and a plain bar says enough. */
 internal const val SCROLLER_MONTHS = 3
@@ -61,8 +65,38 @@ internal fun runOf(index: Int, starts: IntArray): Int {
     return if (found >= 0) found else (-found - 2).coerceAtLeast(0)
 }
 
-/** The run at [fraction] of the track, on which every month has the same share however many entries it has. */
-internal fun runAt(fraction: Float, count: Int): Int = (fraction * count).toInt().coerceIn(0, count - 1)
+/**
+ * How far down its track the handle is: [first] is the row at the top of the view and [bottom] the one at its
+ * foot, both with the part of the row already passed. It reaches 0 and 1 by itself and only ever moves one way.
+ */
+internal fun handleAt(first: Float, bottom: Float, rows: Int): Float {
+    val left = (rows - bottom).coerceAtLeast(0f)
+    val passed = first.coerceAtLeast(0f)
+    return if (passed + left <= 0f) 0f else passed / (passed + left)
+}
+
+/** The row to put at the top for the handle at [fraction] of its track, [span] rows being in view. */
+internal fun rowAt(fraction: Float, span: Float, rows: Int): Float = fraction * (rows - span).coerceAtLeast(0f)
+
+/** The row, and the part of it passed, at the top of the list and at its foot, counted from [headers]. */
+private fun LazyListLayoutInfo.view(index: Int, offset: Int, headers: Int): Pair<Float, Float> {
+    val top = visibleItemsInfo.firstOrNull { it.index == index } ?: return 0f to 0f
+    val foot = viewportEndOffset - afterContentPadding
+    val last = visibleItemsInfo.lastOrNull { it.offset < foot } ?: top
+    return (index - headers + offset.toFloat() / top.size.coerceAtLeast(1)) to
+        (last.index - headers + ((foot - last.offset).toFloat() / last.size.coerceAtLeast(1)).coerceIn(0f, 1f))
+}
+
+/** The month that has most of the view. */
+private fun LazyListLayoutInfo.mostShown(starts: IntArray, headers: Int): Int {
+    val foot = viewportEndOffset - afterContentPadding
+    val height = IntArray(starts.size)
+    visibleItemsInfo.filter { it.index >= headers }.forEach {
+        val shown = minOf(it.offset + it.size, foot) - maxOf(it.offset, 0)
+        if (shown > 0) height[runOf(it.index, starts)] += shown
+    }
+    return height.indices.maxByOrNull { height[it] } ?: 0
+}
 
 /**
  * A handle at the end edge of a dated list, to drag through it a month at a time. It shows while the list moves,
@@ -81,20 +115,38 @@ internal fun MonthScroller(
     val haptics = rememberOutcomeHaptics()
     var dragging by remember { mutableStateOf(false) }
     var dragged by remember { mutableFloatStateOf(0f) }
+    var span by remember { mutableFloatStateOf(0f) }
+    var track by remember { mutableStateOf(IntSize.Zero) }
     var height by remember { mutableIntStateOf(0) }
     val thumb = with(LocalDensity.current) { THUMB.roundToPx() }
-    val range = (height - thumb).coerceAtLeast(1)
-    val run by remember(starts) { derivedStateOf { runOf(list.firstVisibleItemIndex, starts) } }
-
-    // How far down the track the list is; the two ends are exact, and a month in between moves with its rows.
-    fun place(): Float = when {
-        !list.canScrollBackward -> 0f
-        !list.canScrollForward -> 1f
-        else -> {
-            val here = runOf(list.firstVisibleItemIndex, starts)
-            val into = (list.firstVisibleItemIndex - starts[here]).coerceAtLeast(0)
-            (here + into / (months[here].size + 1f)) / months.size
+    val sway = with(LocalDensity.current) { SWAY.roundToPx() }
+    val range = (track.height - thumb).coerceAtLeast(1)
+    val rows = months.sumOf { it.size + 1 }
+    val month by remember(starts) {
+        derivedStateOf {
+            when {
+                !list.canScrollBackward -> 0
+                !list.canScrollForward -> starts.lastIndex
+                else -> list.layoutInfo.mostShown(starts, headers)
+            }
         }
+    }
+
+    fun view() = list.layoutInfo.view(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset, headers)
+
+    fun place(): Float = view().let { (first, bottom) -> handleAt(first, bottom, rows) }
+
+    // Straight to the place under the finger, part of a row included, so the list moves as the handle does.
+    fun follow() {
+        val row = rowAt(dragged / range, span, rows)
+        val index = headers + row.toInt()
+        val items = list.layoutInfo.visibleItemsInfo
+        val size = items.firstOrNull { it.index == index }?.size ?: items.map { it.size }.average().toInt()
+        list.requestScrollToItem(index, ((row - row.toInt()) * size).toInt())
+    }
+
+    LaunchedEffect(starts) {
+        snapshotFlow { month }.drop(1).collect { if (dragging) haptics.choose() }
     }
 
     var shown by remember { mutableStateOf(false) }
@@ -108,13 +160,23 @@ internal fun MonthScroller(
         }
     }
     val alpha by animateFloatAsState(if (shown) 1f else 0f, label = "month scroller")
-    val label = monthLabel(months[run.coerceIn(months.indices)].first())
+    val label = monthLabel(months[month.coerceIn(months.indices)].first())
     val name = stringResource(R.string.month_scroller)
 
-    Box(modifier.onSizeChanged { height = it.height }) {
+    // The row above a list comes and goes as it scrolls. The track keeps the shorter height, measured up from
+    // the foot, so the handle does not jump with it; a bigger change, a keyboard or a turn, is taken.
+    Box(
+        modifier.onSizeChanged {
+            height = it.height
+            if (it.width != track.width || it.height < track.height || it.height - track.height > sway) track = it
+        },
+    ) {
         Row(
             Modifier.align(Alignment.TopEnd)
-                .offset { IntOffset(0, if (dragging) dragged.roundToInt() else (place() * range).roundToInt()) },
+                .offset {
+                    val along = if (dragging) dragged else place() * range
+                    IntOffset(0, height - track.height + along.roundToInt())
+                },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
         ) {
@@ -133,11 +195,7 @@ internal fun MonthScroller(
             }
             val drag = rememberDraggableState { delta ->
                 dragged = (dragged + delta).coerceIn(0f, range.toFloat())
-                val next = runAt(dragged / range, months.size)
-                if (next != runOf(list.firstVisibleItemIndex, starts)) {
-                    haptics.choose()
-                    scope.launch { list.scrollToItem(starts[next]) }
-                }
+                follow()
             }
             Box(
                 Modifier.size(THUMB)
@@ -149,12 +207,14 @@ internal fun MonthScroller(
                                 orientation = Orientation.Vertical,
                                 startDragImmediately = true,
                                 onDragStarted = {
+                                    span = view().let { (first, bottom) -> bottom - first }
                                     dragged = place() * range
                                     dragging = true
                                 },
                                 onDragStopped = {
-                                    // The very top also holds what is above the first month.
-                                    if (runAt(dragged / range, months.size) == 0) list.scrollToItem(0)
+                                    // The very top also holds what is above the first month. Not while dragging:
+                                    // reaching it brings the row above the list back.
+                                    if (dragged <= 0f) list.requestScrollToItem(0)
                                     dragging = false
                                 },
                             )
@@ -166,7 +226,7 @@ internal fun MonthScroller(
                         contentDescription = name
                         stateDescription = label
                         progressBarRangeInfo = ProgressBarRangeInfo(
-                            run.toFloat(),
+                            month.toFloat(),
                             0f..(months.size - 1).toFloat(),
                             (months.size - 2).coerceAtLeast(0),
                         )
@@ -195,3 +255,6 @@ private val THUMB = 48.dp
 private val HANDLE_WIDTH = 8.dp
 private val HANDLE_HEIGHT = 40.dp
 private const val LINGER_MS = 1500L
+
+/** The most the list's height changes without the track changing with it. */
+private val SWAY = 160.dp

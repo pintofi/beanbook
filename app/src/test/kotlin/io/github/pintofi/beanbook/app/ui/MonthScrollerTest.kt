@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app.ui
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MonthScrollerTest {
@@ -15,7 +16,20 @@ class MonthScrollerTest {
         assertEquals(listOf(0, 0, 0, 1, 1, 2, 2), listOf(0, 2, 4, 5, 6, 7, 40).map { runOf(it, starts) })
     }
 
-    @Test fun `every month has the same share of the track, and both ends are reachable`() {
-        assertEquals(listOf(0, 0, 1, 2, 3, 3), listOf(0f, 0.24f, 0.26f, 0.6f, 0.99f, 1f).map { runAt(it, 4) })
+    @Test fun `the handle is at an end only when the list is`() {
+        assertEquals(0f, handleAt(first = -0.5f, bottom = 8f, rows = 100))
+        assertEquals(1f, handleAt(first = 92f, bottom = 100f, rows = 100))
+    }
+
+    @Test fun `a little scrolling moves the handle a little, one way`() {
+        val places = (0..920).map { handleAt(first = it / 10f, bottom = it / 10f + 8f, rows = 100) }
+        places.zipWithNext().forEach { (a, b) -> assertTrue(b > a && b - a < 0.002f) }
+    }
+
+    @Test fun `dragging to a place and reading it back agree`() {
+        listOf(0f, 0.001f, 0.37f, 0.5f, 0.99f, 1f).forEach {
+            val first = rowAt(it, span = 8f, rows = 100)
+            assertEquals(it, handleAt(first, first + 8f, rows = 100), 0.0001f)
+        }
     }
 }

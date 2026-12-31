@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.core.domain.JournalEntry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,11 +45,12 @@ class MonthScrollerDeviceTest {
         }
     }
     private var tapped = 0
+    private lateinit var list: LazyListState
 
     private fun render() {
         compose.setContent {
             MaterialTheme {
-                val list = rememberLazyListState()
+                list = rememberLazyListState()
                 Box(Modifier.fillMaxSize()) {
                     LazyColumn(state = list, modifier = Modifier.fillMaxSize()) {
                         months.forEach { run ->
@@ -79,7 +82,7 @@ class MonthScrollerDeviceTest {
             up()
         }
         compose.mainClock.autoAdvance = true
-        compose.onNodeWithText("Heading 2025-01").assertIsDisplayed()
+        compose.onNodeWithText("1/20").assertIsDisplayed()
 
         compose.mainClock.autoAdvance = false
         handle.performTouchInput {
@@ -89,6 +92,23 @@ class MonthScrollerDeviceTest {
         }
         compose.mainClock.autoAdvance = true
         compose.onNodeWithText("Heading 2025-12").assertIsDisplayed()
+    }
+
+    @Test fun aShortDragMovesTheListWithinItsMonth() {
+        render()
+        compose.mainClock.autoAdvance = false
+        compose.onRoot().performTouchInput { swipeUp(durationMillis = 2_000) }
+        compose.mainClock.advanceTimeBy(300)
+        val before = list.firstVisibleItemIndex
+        handle.performTouchInput {
+            down(center)
+            moveBy(Offset(0f, 40f))
+            up()
+        }
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        // Some rows further on, but not on to the next month's start.
+        assertTrue(list.firstVisibleItemIndex - before in 1..20)
     }
 
     @Test fun aScreenReaderCanStepToAMonth() {
