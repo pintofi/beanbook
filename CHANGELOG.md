@@ -11,11 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Scheduled backups skip unchanged ledgers, include templates and layouts, and tell you when they keep failing; a backup can be checked without restoring it. ([#775])
 - Backups to keep: choose how many scheduled backups of each ledger stay in the folder, any number up to 100. ([#772], [#775])
-<<<<<<< HEAD
 - Rules, layouts and bank senders each have a switch and a menu to edit or delete, and leaving a half-made layout asks first. ([#783])
 - Switching app notifications off and on again now asks for Notification access, instead of reading nothing. ([#783])
-=======
->>>>>>> capture/new-layout
 - **New layout** makes a bank message layout from a pasted message, or in the Expert edition from a notification that is showing. ([#776])
 
 ### Changed
@@ -26,10 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Backup page writes dates and file counts in words you would use. ([#775])
 - Clearer icons, headings and wording across several pages, and large text no longer cuts off the ledger name line. ([#781])
 - The Save button on the entry forms has the same space above and below. ([#781])
-<<<<<<< HEAD
 - Choosing apps is a full page that saves on Done, adding a bank text sender opens a sheet, and the layout builder moves as other pages do. ([#783])
-=======
->>>>>>> capture/new-layout
 
 ### Fixed
 
