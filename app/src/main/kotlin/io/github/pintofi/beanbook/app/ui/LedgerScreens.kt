@@ -513,7 +513,9 @@ fun JournalScreen(
                 )
             }
         }
-        if (nothingToList && filter == null && sharedFilter.filter.isActive) {
+        // A search that found nothing already says so above.
+        val searchSaidIt = found.isEmpty() && query.isNotBlank()
+        if (nothingToList && !searchSaidIt && filter == null && sharedFilter.filter.isActive) {
             item {
                 EmptyState(
                     title = stringResource(R.string.no_entries_match_these_filters),
