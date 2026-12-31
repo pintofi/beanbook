@@ -44,9 +44,10 @@ internal fun NotificationSampleDialog(onPick: (String) -> Unit, onDismiss: () ->
     // Null until read. A null list afterwards means the listener is not connected.
     val read by produceState<Result<List<Sample>?>?>(null) {
         value = withContext(Dispatchers.IO) {
-            // Android binds the listener a moment after the app starts or the switch is turned on.
+            // Android binds the listener a moment after the app starts or the switch is turned on. Off, it never does.
+            val on = app.notificationAppStore.load().enabled
             var waited = 0
-            while (NotificationReader.connected == null && waited++ < CONNECT_TRIES) delay(CONNECT_STEP_MS)
+            while (on && NotificationReader.connected == null && waited++ < CONNECT_TRIES) delay(CONNECT_STEP_MS)
             runCatching { showing(app) }
         }
     }
