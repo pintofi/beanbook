@@ -100,8 +100,8 @@ private fun LazyListLayoutInfo.mostShown(starts: IntArray, headers: Int): Int {
 }
 
 /**
- * A handle at the end edge of a dated list, to drag through it, showing the month it is at. It shows while the list moves,
- * and only the handle takes touches. TalkBack reads it as a slider of months.
+ * A handle at the end edge of a dated list, to drag through it, showing the month it is at.
+ * It shows while the list moves, and only the handle takes touches. TalkBack reads it as a slider of months.
  */
 @Composable
 internal fun MonthScroller(
