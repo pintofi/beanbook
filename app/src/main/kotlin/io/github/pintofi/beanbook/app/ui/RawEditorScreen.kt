@@ -439,7 +439,7 @@ private fun Editor(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                 kind = if (state.draftIsStale) NoticeKind.ERROR else NoticeKind.INFO,
             )
-            TonalButton(
+            TonalButton(colors = destructiveButtonColors(),
                 onClick = onDiscardDraft,
                 modifier = Modifier.padding(horizontal = 12.dp),
                 shapes = ButtonDefaults.shapes(),

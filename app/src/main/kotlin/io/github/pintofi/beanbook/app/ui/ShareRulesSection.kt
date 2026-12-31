@@ -56,7 +56,7 @@ internal fun ShareRulesSection(
                             TonalButton(onClick = { editing = index }, shapes = ButtonDefaults.shapes()) {
                                 Text(stringResource(R.string.share_rule_edit))
                             }
-                            TonalButton(
+                            TonalButton(colors = destructiveButtonColors(),
                                 onClick = { onChange(set.without(index)) },
                                 shapes = ButtonDefaults.shapes(),
                             ) {

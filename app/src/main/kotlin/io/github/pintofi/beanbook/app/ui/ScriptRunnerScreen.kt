@@ -192,7 +192,7 @@ private fun SavedScriptCard(
                 },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.run)) }
-            TonalButton(
+            TonalButton(colors = destructiveButtonColors(),
                 onClick = { confirming = true },
                 modifier = Modifier.semantics {
                     contentDescription = "Remove the saved script ${script.name}"

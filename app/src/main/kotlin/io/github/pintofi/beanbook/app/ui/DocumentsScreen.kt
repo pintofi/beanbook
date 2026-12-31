@@ -246,7 +246,7 @@ fun DocumentsScreen(
                         shapes = ButtonDefaults.shapes(),
                     ) { Text(stringResource(R.string.tidy_as_a_scan)) }
                 }
-                TonalButton(
+                TonalButton(colors = destructiveButtonColors(),
                     onClick = { capture.onRemoveFile(index) },
                     modifier = Modifier.semantics { contentDescription = "Remove the attached file $name" },
                     shapes = ButtonDefaults.shapes(),
@@ -316,7 +316,7 @@ fun DocumentsScreen(
                 shapes = ButtonDefaults.shapes(),
             ) { Text(if (capture.pages.isEmpty) "File under this account" else "Save as PDF and file") }
 
-            TonalButton(onClick = onDiscard, shapes = ButtonDefaults.shapes()) {
+            TonalButton(colors = destructiveButtonColors(), onClick = onDiscard, shapes = ButtonDefaults.shapes()) {
                 Text(if (attachedFiles.isEmpty()) "Discard these pages" else "Discard")
             }
         }
@@ -571,6 +571,8 @@ fun DocumentsScreen(
             },
             confirmButton = {
                 androidx.compose.material3.Button(
+                    colors = if (removal == DocumentRemoval.DELETE_FILE) destructiveButtonColors() else
+                        androidx.compose.material3.ButtonDefaults.buttonColors(),
                     onClick = {
                         when (removal) {
                             DocumentRemoval.UNLINK -> onUnlink(path, row.account)
@@ -705,6 +707,7 @@ private fun DocumentMenu(
                     DropdownMenuItem(
                         onClick = { choose { onRemove(DocumentRemoval.DELETE_FILE) } },
                         text = { Text(stringResource(R.string.delete_file)) },
+                        colors = MenuDefaults.itemColors(textColor = MaterialTheme.colorScheme.error),
                         shape = MenuDefaults.standaloneItemShape,
                         modifier = Modifier.semantics { contentDescription = "Delete the file $path" },
                     )
@@ -800,7 +803,7 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
             title = { Text(stringResource(R.string.delete_this_document_for_good)) },
             text = { Text("${item.trashed.relativePath} will be deleted and cannot be brought back.") },
             confirmButton = {
-                Button(
+                Button(colors = destructiveButtonColors(),
                     onClick = { trash.onDeleteForever(item.trashed); pendingForever = null },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -824,9 +827,11 @@ internal fun DocumentTrashSection(trash: DocumentTrash) {
                 Text(pluralStringResource(R.plurals.documents_trash_empty, trash.items.size, trash.items.size))
             },
             confirmButton = {
-                Button(onClick = { trash.onEmpty(); confirmEmpty = false }, shapes = ButtonDefaults.shapes()) { Text(
-                    stringResource(R.string.empty_the_trash),
-                ) }
+                Button(
+                    onClick = { trash.onEmpty(); confirmEmpty = false },
+                    colors = destructiveButtonColors(),
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(R.string.empty_the_trash)) }
             },
             dismissButton = { TonalButton(
                 onClick = { confirmEmpty = false },

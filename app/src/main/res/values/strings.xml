@@ -51,6 +51,8 @@
     <string name="layout_reads">Reads %1$s %2$s, date %3$s, payee %4$s.</string>
     <string name="layout_cannot_read">This does not read the message yet. Mark an amount, name the layout and give a currency.</string>
     <string name="layout_edit_title">Edit layout</string>
+    <string name="layout_delete_title">Delete the layout %1$s?</string>
+    <string name="layout_delete_body">Bank messages will no longer be read with it.</string>
     <string name="layout_edit">Edit</string>
     <string name="layout_step_line">Step %1$d of 2: %2$s</string>
     <string name="layout_step_mark">Mark the message</string>

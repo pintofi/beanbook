@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app
 
+import io.github.pintofi.beanbook.app.ui.destructiveButtonColors
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -984,7 +985,7 @@ internal fun LedgerApp(
                 )
             },
             confirmButton = {
-                androidx.compose.material3.Button(
+                androidx.compose.material3.Button(colors = destructiveButtonColors(),
                     onClick = {
                         confirmingLeave = null
                         addDirty = false
