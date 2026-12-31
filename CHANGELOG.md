@@ -497,7 +497,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [1.0.2]: https://github.com/pintofi/beanbook/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/pintofi/beanbook/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/pintofi/beanbook/releases/tag/v1.0.0
-
 [#24]: https://github.com/pintofi/beanbook/issues/24
 [#47]: https://github.com/pintofi/beanbook/issues/47
 [#48]: https://github.com/pintofi/beanbook/issues/48
