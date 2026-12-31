@@ -49,15 +49,18 @@ class TourSheetTest {
         compose.waitForIdle()
     }
 
-    @Test fun skipIsOnEveryPageAndNextWalksToDone() {
+    @Test fun skipIsOnEveryPageButTheLastAndNextWalksToDone() {
         show(mutableListOf())
         val pages = TourPage.entries.size
         repeat(pages) { i ->
             compose.onNodeWithText("${i + 1} of $pages").assertIsDisplayed()
-            compose.onNode(hasContentDescription("Skip the tour", substring = true)).assertIsDisplayed()
-            if (i < pages - 1) compose.onNodeWithText("Next").performClick()
+            if (i < pages - 1) {
+                compose.onNode(hasContentDescription("Skip the tour", substring = true)).assertIsDisplayed()
+                compose.onNodeWithText("Next").performClick()
+            }
         }
         compose.onNodeWithText("Done").assertIsDisplayed()
+        compose.onNode(hasContentDescription("Skip the tour", substring = true)).assertDoesNotExist()
     }
 
     @Test fun backIsMissingOnTheFirstPageAndPagesBackAfterwards() {

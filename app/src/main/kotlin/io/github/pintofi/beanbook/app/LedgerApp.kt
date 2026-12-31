@@ -718,16 +718,6 @@ internal fun LedgerApp(
                             )
                         }
 
-                    val largeTitle = if (hasLargeTitle(selected, false, rootSection)) {
-                        // Keyed by page, so a page opens with its title at full size.
-                        androidx.compose.material3.TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
-                            androidx.compose.runtime.key(rootSection) {
-                                androidx.compose.material3.rememberTopAppBarState()
-                            },
-                        )
-                    } else {
-                        null
-                    }
                     val clearance = remember { io.github.pintofi.beanbook.app.ui.UndoClearance() }
                     Scaffold(
                         // The keyboard is handled once, here, for every screen inside. Each form used
@@ -760,7 +750,6 @@ internal fun LedgerApp(
                                 healthy = ledgerHealthy(ledger),
                                 sectionTitle = if (selected == Surface.MORE) rootSection?.label else null,
                                 help = helpLink(selected, rootSection.takeIf { selected == Surface.MORE }, false),
-                                largeTitle = largeTitle,
                                 onBack = { openSection(null) },
                                 onSwitchProject = { showSection(MoreSection.PROJECTS) },
                             )
@@ -804,8 +793,7 @@ internal fun LedgerApp(
                         Column(
                             modifier = Modifier
                                 .padding(padding)
-                                .nestedScroll(actionScroll)
-                                .then(largeTitle?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
+                                .nestedScroll(actionScroll),
                         ) {
                             // The banner makes room for itself rather than appearing in place, so the page
                             // under it is pushed down by something arriving instead of being covered by

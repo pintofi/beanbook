@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Scheduled backups cover every ledger, the switch stays on, and a new backup is no longer lost if removing old ones fails. ([#769])
 
+### Changed
+
+- Clearer icons, headings and wording across several pages, and large text no longer cuts off the ledger name line. ([#781])
+
 ## [1.1.2] - 2026-12-29
 
 ### Added
@@ -801,3 +805,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#767]: https://github.com/pintofi/beanbook/issues/767
 [#769]: https://github.com/pintofi/beanbook/issues/769
 [#772]: https://github.com/pintofi/beanbook/issues/772
+[#781]: https://github.com/pintofi/beanbook/issues/781
