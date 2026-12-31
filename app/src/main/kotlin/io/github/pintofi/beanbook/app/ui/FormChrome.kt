@@ -5,6 +5,7 @@ import io.github.pintofi.beanbook.app.R
 import androidx.compose.ui.res.stringResource
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -59,9 +60,10 @@ fun FormSaveBar(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = Measure.gutter, vertical = Measure.gap),
-                verticalArrangement = Arrangement.spacedBy(Measure.snug),
             ) {
-                FormProblems(problems, problemActions)
+                // No spacedBy: an empty slot would still take its space, and the button would sit low.
+                val below = Modifier.padding(bottom = if (problems.isEmpty()) 0.dp else Measure.snug)
+                FormProblems(problems, problemActions, below)
                 val haptics = rememberOutcomeHaptics()
                 LaunchedEffect(message) { if (message?.startsWith("Not saved") == true) haptics.reject() }
                 LedgerReveal(
@@ -69,7 +71,7 @@ fun FormSaveBar(
                     label = stringResource(R.string.formmessage),
                 ) {
                     val shown = remember(message) { message }.orEmpty()
-                    StatusLine(shown)
+                    Box(Modifier.padding(bottom = Measure.snug)) { StatusLine(shown) }
                 }
                 Column(modifier = Modifier.heightIn(min = 52.dp), content = button)
             }

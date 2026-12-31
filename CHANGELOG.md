@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Clearer icons, headings and wording across several pages, and large text no longer cuts off the ledger name line. ([#781])
+- The Save button on the entry forms has the same space above and below. ([#781])
 
 ## [1.1.2] - 2026-12-29
 
