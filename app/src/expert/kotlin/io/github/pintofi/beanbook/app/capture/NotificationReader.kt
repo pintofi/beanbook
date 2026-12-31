@@ -66,8 +66,10 @@ class NotificationReader : NotificationListenerService() {
             val body = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT))
                 ?.toString().orEmpty()
             val texts = listOf(body, "$title\n$body").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-            // A code in any part drops the whole notification. Lines are joined, as the code word may be the title.
-            return if (texts.any { SmsSenderRules.carriesCode(it.replace('\n', ' ')) }) emptyList() else texts
+            // A code in any part drops the whole notification. The code word may be the title, so title and body
+            // are also read as one line. The body's own lines stay apart, or a warning above an amount looks like a code.
+            val code = (texts + "$title $body").any(SmsSenderRules::carriesCode)
+            return if (code) emptyList() else texts
         }
 
         /** Turns the service on or off to match the switch, so a switched-off app is never bound. */
