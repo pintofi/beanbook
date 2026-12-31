@@ -1,6 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.FullPage
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,8 +46,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,15 +63,16 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.FullPage
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.core.domain.AccountSuggestions
 import io.github.pintofi.beanbook.core.domain.Direction
 import io.github.pintofi.beanbook.core.domain.LayoutBuilder
 import io.github.pintofi.beanbook.core.domain.MessageLayout
-import io.github.pintofi.beanbook.core.domain.SharedText
 import io.github.pintofi.beanbook.core.domain.MessageLayouts
 import io.github.pintofi.beanbook.core.domain.Role
+import io.github.pintofi.beanbook.core.domain.SharedText
 
 private val PAINTS = listOf(Role.AMOUNT, Role.PAYEE, Role.DATE, Role.SKIP, Role.TEXT)
 
@@ -159,7 +160,13 @@ internal fun LayoutBuilderDialog(
     val eachTime = stringResource(R.string.layout_read_each_time)
     val notMarked = stringResource(R.string.layout_not_marked)
     val marked = LayoutBuilder.assemble(chips, roles.toList()) != null
+    // A new layout would take its message with it, so it always asks; an edit asks only when something changed.
+    val dirty = editing == null || roles.toList() != start.second || name != editing.name ||
+        account != editing.bankAccount || direction != editing.direction || code != editing.currency
+    var asking by rememberSaveable { mutableStateOf(false) }
     FullPage(onDismiss) { close ->
+        BackHandler(enabled = dirty || step == 2) { if (step == 2) step = 1 else asking = true }
+        if (asking) DiscardQuestion(onDiscard = { asking = false; close() }, onKeep = { asking = false })
         Surface(
             modifier = Modifier.fillMaxSize().clearFocusOnBlankTap(),
             color = MaterialTheme.colorScheme.surface,
@@ -362,7 +369,9 @@ internal fun LayoutBuilderDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                 ) {
                     TonalButton(
-                        onClick = if (step == 1) close else ({ step = 1 }),
+                        onClick = {
+                                if (step == 2) step = 1 else if (dirty) asking = true else close()
+                            },
                         shapes = ButtonDefaults.shapes(),
                     ) {
                         Text(stringResource(if (step == 1) R.string.share_rule_cancel else R.string.layout_back))

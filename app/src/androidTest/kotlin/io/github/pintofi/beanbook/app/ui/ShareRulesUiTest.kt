@@ -9,6 +9,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -27,10 +28,19 @@ class ShareRulesUiTest {
     @Test fun aRuleIsDeletedOnlyAfterTheQuestion() {
         var set by mutableStateOf(ShareRuleSet(rules = listOf(ShareRule("coffee", "Expenses:Food"))))
         compose.setContent { MaterialTheme { ShareRulesSection(set) { set = it } } }
+        compose.onNodeWithContentDescription("More for Text containing “coffee”").performClick()
         compose.onNodeWithText("Delete").performClick()
         assertEquals(1, set.rules.size)
         compose.onNodeWithText("Delete the rule for coffee?").assertIsDisplayed()
         compose.onNode(hasText("Delete") and hasAnyAncestor(isDialog())).performClick()
         assertEquals(0, set.rules.size)
+    }
+
+    @Test fun theMenuStillEditsWhileAllRulesAreOff() {
+        val set = ShareRuleSet(enabled = false, rules = listOf(ShareRule("coffee", "Expenses:Food")))
+        compose.setContent { MaterialTheme { ShareRulesSection(set) {} } }
+        compose.onNodeWithContentDescription("More for Text containing “coffee”").performClick()
+        compose.onNodeWithText("Edit").performClick()
+        compose.onNodeWithText("When the text contains").assertIsDisplayed()
     }
 }

@@ -15,12 +15,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.pintofi.beanbook.app.BeancountApplication
@@ -104,12 +100,6 @@ internal fun NotificationAppsSection() {
                 },
             )
         }
-        rules.packages.forEach { pkg ->
-            item {
-                val label = installed.firstOrNull { it.packageName == pkg }?.label ?: pkg
-                AppRow(label) { change(rules.copy(packages = rules.packages - pkg)) }
-            }
-        }
         item {
             FolioBody {
                 TonalButton(
@@ -132,20 +122,9 @@ internal fun NotificationAppsSection() {
         }
     }
     if (picking) {
-        AppPicker(installed, rules.packages, onDone = { picking = false }) { change(rules.copy(packages = it)) }
-    }
-}
-
-@Composable
-private fun AppRow(label: String, onRemove: () -> Unit) {
-    FolioBody {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, modifier = Modifier.weight(1f))
-            val remove = stringResource(R.string.apps_remove, label)
-            TonalButton(onClick = onRemove, modifier = Modifier.semantics { contentDescription = remove }) {
-                Text(stringResource(R.string.share_rule_delete))
-            }
-        }
+        // An app since uninstalled has no row to untick, so it must not hold one of the places.
+        val present = rules.packages.filter { pkg -> installed.any { it.packageName == pkg } }
+        AppPicker(installed, present, onDone = { picking = false }) { change(rules.copy(packages = it)) }
     }
 }
 

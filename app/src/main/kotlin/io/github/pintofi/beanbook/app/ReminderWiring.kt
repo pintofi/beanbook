@@ -97,7 +97,7 @@ private fun Context.withLayoutOffer(
     onMakeRule: (ShareRule) -> Unit,
     layouts: MessageLayoutsState,
 ): SharedPrefill {
-    val prefill = withShareRule(entry, rules, ledger, onMakeRule, layouts.layouts.value)
+    val prefill = withShareRule(entry, rules, ledger, onMakeRule, layouts.active)
     val sample = entry.narration?.takeIf { MessageLayouts.firstMatch(layouts.layouts.value, it) == null }
     if (sample.isNullOrBlank()) return prefill
     return SharedPrefill(

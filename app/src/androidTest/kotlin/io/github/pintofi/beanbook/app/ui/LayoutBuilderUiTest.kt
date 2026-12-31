@@ -20,10 +20,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.core.domain.MessageLayout
 import io.github.pintofi.beanbook.core.domain.MessageLayouts
@@ -140,7 +142,8 @@ class LayoutBuilderUiTest {
         val two = MessageLayout("Two", "Rs.{amount} sent", currency = "USD")
         var layouts by mutableStateOf(listOf(one, two))
         compose.setContent { MessageLayoutsSection(layouts, listOf("Assets:Bank")) { layouts = it } }
-        compose.onAllNodesWithText("Edit")[0].performClick()
+        compose.onNodeWithContentDescription("More for One").performClick()
+        compose.onNodeWithText("Edit").performClick()
         compose.onNodeWithText("Edit layout").assertIsDisplayed()
         compose.onNodeWithText("Next").performClick()
         compose.onAllNodes(hasSetTextAction())[0].performTextReplacement("Renamed")
@@ -155,12 +158,49 @@ class LayoutBuilderUiTest {
         compose.setContent { MessageLayoutsSection(layouts) { layouts = it } }
         compose.onNodeWithText("Two").assertIsDisplayed()
         compose.onNodeWithText("One").assertIsDisplayed()
-        compose.onAllNodesWithText("Delete")[0].performClick()
+        compose.onNodeWithContentDescription("More for One").performClick()
+        compose.onNodeWithText("Delete").performClick()
         // Nothing goes until the question is answered.
         assertEquals(listOf(one, two), layouts)
         compose.onNodeWithText("Delete the layout One?").assertIsDisplayed()
         compose.onNode(hasText("Delete") and hasAnyAncestor(isDialog())).performClick()
         assertEquals(listOf(two), layouts)
+    }
+
+    @Test fun backAndCancelAskBeforeANewLayoutIsLost() {
+        var dismissed = false
+        compose.setContent {
+            LayoutBuilderDialog(sample, emptyList(), "USD", { dismissed = true }, {})
+        }
+        compose.onNodeWithText("Next").performClick()
+        // Back from the second step goes to the first, not out.
+        Espresso.pressBack()
+        compose.onNodeWithText("Pick a mark").assertIsDisplayed()
+        Espresso.pressBack()
+        compose.onNodeWithText("Discard what you changed?").assertIsDisplayed()
+        compose.onNodeWithText("Keep editing").performClick()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Discard").performClick()
+        compose.waitUntil(5_000) { dismissed }
+    }
+
+    @Test fun anUntouchedEditClosesWithoutAsking() {
+        val layout = MessageLayout("One", "Rs.{amount} paid", currency = "USD")
+        var dismissed = false
+        compose.setContent { LayoutBuilderDialog("", emptyList(), "USD", { dismissed = true }, {}, editing = layout) }
+        Espresso.pressBack()
+        compose.waitUntil(5_000) { dismissed }
+    }
+
+    @Test fun aChangedEditAsksOnBack() {
+        val layout = MessageLayout("One", "Rs.{amount} paid", currency = "USD")
+        compose.setContent { LayoutBuilderDialog("", emptyList(), "USD", {}, {}, editing = layout) }
+        compose.onNodeWithText("Next").performClick()
+        compose.onAllNodes(hasSetTextAction())[0].performTextReplacement("Renamed")
+        Espresso.closeSoftKeyboard()
+        Espresso.pressBack()
+        Espresso.pressBack()
+        compose.onNodeWithText("Discard what you changed?").assertIsDisplayed()
     }
 
     @Test

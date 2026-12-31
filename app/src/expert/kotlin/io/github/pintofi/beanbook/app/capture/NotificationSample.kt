@@ -1,24 +1,17 @@
 package io.github.pintofi.beanbook.app.capture
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioRow
-import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.core.domain.MessageLayouts
 import io.github.pintofi.beanbook.core.domain.NotificationAppRules
 import io.github.pintofi.beanbook.core.domain.SmsSenderRules
@@ -39,7 +32,7 @@ private data class Sample(val packageName: String, val app: String, val text: St
  * The text is what the reader itself tries layouts on, so a layout made from it fits the real notification.
  */
 @Composable
-internal fun NotificationSampleDialog(onPick: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun NotificationSamples(onPick: (String) -> Unit) {
     val app = LocalContext.current.applicationContext as BeancountApplication
     // Null until read. A null list afterwards means the listener is not connected.
     val read by produceState<Result<List<Sample>?>?>(null) {
@@ -52,52 +45,38 @@ internal fun NotificationSampleDialog(onPick: (String) -> Unit, onDismiss: () ->
         }
     }
     val icons = remember { mutableMapOf<String, ImageBitmap?>() }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.layout_from_notification)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                val result = read ?: return@Column
-                val samples = result.getOrNull()
-                when {
-                    samples == null -> Text(
-                        stringResource(
-                            if (app.notificationAppStore.load().enabled) {
-                                R.string.layout_notifications_no_access
-                            } else {
-                                R.string.layout_notifications_off
-                            },
-                        ),
+    val result = read ?: return
+    val samples = result.getOrNull()
+    when {
+        samples == null -> Text(
+            stringResource(
+                if (app.notificationAppStore.load().enabled) {
+                    R.string.layout_notifications_no_access
+                } else {
+                    R.string.layout_notifications_off
+                },
+            ),
+        )
+        samples.isEmpty() -> Text(stringResource(R.string.layout_notifications_none))
+        else -> FolioGroup {
+            samples.forEach { sample ->
+                item {
+                    // A layout cannot hold more than this, and a shortened one would not fit the message.
+                    val fits = sample.text.length <= MessageLayouts.MAX_TEMPLATE
+                    FolioRow(
+                        title = sample.app,
+                        detail = if (fits) {
+                            sample.text
+                        } else {
+                            stringResource(R.string.layout_message_too_long, MessageLayouts.MAX_TEMPLATE)
+                        },
+                        onClick = { if (fits) onPick(sample.text) },
+                        leading = { AppIcon(sample.packageName, icons) },
                     )
-                    samples.isEmpty() -> Text(stringResource(R.string.layout_notifications_none))
-                    else -> FolioGroup {
-                        samples.forEach { sample ->
-                            item {
-                                // A layout cannot hold more than this, and a shortened one would not fit the message.
-                                val fits = sample.text.length <= MessageLayouts.MAX_TEMPLATE
-                                FolioRow(
-                                    title = sample.app,
-                                    detail = if (fits) {
-                                        sample.text
-                                    } else {
-                                        stringResource(R.string.layout_message_too_long, MessageLayouts.MAX_TEMPLATE)
-                                    },
-                                    onClick = { if (fits) onPick(sample.text) },
-                                    leading = { AppIcon(sample.packageName, icons) },
-                                )
-                            }
-                        }
-                    }
                 }
             }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TonalButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(R.string.cancel))
-            }
-        },
-    )
+        }
+    }
 }
 
 /**

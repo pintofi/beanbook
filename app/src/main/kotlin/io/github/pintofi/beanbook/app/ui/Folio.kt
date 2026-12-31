@@ -496,6 +496,8 @@ fun FolioSwitchRow(
     describe: String = title,
     /** False for a change that only asks first, so nothing ticks for a switch that stays as it was. */
     tick: (Boolean) -> Boolean = { true },
+    /** A control of its own between the words and the switch. */
+    beforeSwitch: (@Composable () -> Unit)? = null,
 ) {
     val haptics = rememberOutcomeHaptics()
     Row(
@@ -535,6 +537,7 @@ fun FolioSwitchRow(
             }
         }
         Spacer(Modifier.width(Measure.gap))
+        beforeSwitch?.invoke()
         // Not focusable or clickable on its own: the row is the control.
         Switch(
             checked = checked,

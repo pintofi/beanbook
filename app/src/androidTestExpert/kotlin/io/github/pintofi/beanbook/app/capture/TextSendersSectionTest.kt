@@ -2,6 +2,10 @@ package io.github.pintofi.beanbook.app.capture
 
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -63,12 +67,31 @@ class TextSendersSectionTest {
         assertTrue(app.smsSenderStore.load().enabled)
         assertTrue(receiverOn())
 
+        // The sender's own switch, on the row under the sender's name.
+        compose.onNodeWithText("HDFCBK").performClick()
+        assertEquals(setOf("HDFCBK"), app.smsSenderStore.load().off)
+        compose.onNodeWithText("HDFCBK").performClick()
+        assertTrue(app.smsSenderStore.load().off.isEmpty())
+
         compose.onNodeWithText("Read bank texts").performClick()
         compose.waitForIdle()
         assertFalse(app.smsSenderStore.load().enabled)
         assertFalse(receiverOn())
 
-        compose.onNodeWithContentDescription("Remove HDFCBK").performClick()
+        compose.onNodeWithContentDescription("More for HDFCBK").performClick()
+        compose.onNodeWithText("Edit").performClick()
+        compose.onNodeWithText("Edit sender").assertExists()
+        compose.onNode(hasText("HDFCBK") and hasSetTextAction()).performTextReplacement("ICICIB")
+        compose.onNodeWithText("Save").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("ICICIB"), app.smsSenderStore.load().senders)
+
+        compose.onNodeWithContentDescription("More for ICICIB").performClick()
+        compose.onNodeWithText("Delete").performClick()
+        compose.onNodeWithText("Delete ICICIB?").assertExists()
+        assertEquals(listOf("ICICIB"), app.smsSenderStore.load().senders)
+        compose.onNode(hasText("Delete") and hasAnyAncestor(isDialog())).performClick()
+        compose.waitForIdle()
         assertTrue(app.smsSenderStore.load().senders.isEmpty())
     }
 }

@@ -1,8 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -15,7 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.core.domain.AccountSuggestions
 import io.github.pintofi.beanbook.core.domain.ShareRule
@@ -43,6 +39,11 @@ internal fun ShareRulesSection(
     }
     FolioHeading(stringResource(R.string.share_rules_heading))
     FolioNote(stringResource(R.string.share_rules_note))
+    val full = set.rules.size >= ShareRules.MAX_RULES
+    TonalButton(onClick = { editing = -1 }, enabled = !full, shapes = ButtonDefaults.shapes()) {
+        Text(stringResource(R.string.share_rule_add))
+    }
+    if (full) FolioNote(stringResource(R.string.share_rule_limit, ShareRules.MAX_RULES))
     FolioGroup {
         item {
             FolioSwitchRow(
@@ -53,38 +54,16 @@ internal fun ShareRulesSection(
         }
         set.rules.forEachIndexed { index, rule ->
             item {
-                Column {
-                    FolioSwitchRow(
-                        title = stringResource(R.string.share_rule_title, rule.text),
-                        detail = rule.account,
-                        checked = rule.enabled,
-                        enabled = set.enabled,
-                        onCheckedChange = { on -> onChange(set.replacing(index, rule.copy(enabled = on))) },
-                    )
-                    FolioBody {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TonalButton(onClick = { editing = index }, shapes = ButtonDefaults.shapes()) {
-                                Text(stringResource(R.string.share_rule_edit))
-                            }
-                            TonalButton(colors = destructiveButtonColors(),
-                                onClick = { deleting = index },
-                                shapes = ButtonDefaults.shapes(),
-                            ) {
-                                Text(stringResource(R.string.share_rule_delete))
-                            }
-                        }
-                    }
-                }
+                ManagedSwitchRow(
+                    title = stringResource(R.string.share_rule_title, rule.text),
+                    detail = rule.account,
+                    checked = rule.enabled,
+                    enabled = set.enabled,
+                    onCheckedChange = { on -> onChange(set.replacing(index, rule.copy(enabled = on))) },
+                    onEdit = { editing = index },
+                    onDelete = { deleting = index },
+                )
             }
-        }
-        item {
-            val full = set.rules.size >= ShareRules.MAX_RULES
-            FolioRow(
-                title = stringResource(R.string.share_rule_add),
-                detail = if (full) stringResource(R.string.share_rule_limit, ShareRules.MAX_RULES) else null,
-                enabled = !full,
-                onClick = { editing = -1 },
-            )
         }
     }
     editing?.let { index ->

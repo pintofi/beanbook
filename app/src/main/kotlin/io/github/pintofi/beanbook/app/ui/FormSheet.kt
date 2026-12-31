@@ -82,24 +82,32 @@ internal fun FormSheet(
     }
     if (asking) {
         // Keeping brings the sheet back, with everything still in it.
-        val keep: () -> Unit = {
-            asking = false
-            scope.launch { sheet.show() }
-        }
-        AlertDialog(
-            modifier = Modifier.clearFocusOnBlankTap(),
-            onDismissRequest = keep,
-            title = { Text(stringResource(R.string.discard_typed_title)) },
-            confirmButton = {
-                Button(colors = destructiveButtonColors(), onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.discard))
-                }
-            },
-            dismissButton = {
-                TonalButton(onClick = keep, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.keep_editing))
-                }
+        DiscardQuestion(
+            onDiscard = onDismiss,
+            onKeep = {
+                asking = false
+                scope.launch { sheet.show() }
             },
         )
     }
+}
+
+/** Asks before what was typed or marked is lost. */
+@Composable
+internal fun DiscardQuestion(onDiscard: () -> Unit, onKeep: () -> Unit) {
+    AlertDialog(
+        modifier = Modifier.clearFocusOnBlankTap(),
+        onDismissRequest = onKeep,
+        title = { Text(stringResource(R.string.discard_typed_title)) },
+        confirmButton = {
+            Button(colors = destructiveButtonColors(), onClick = onDiscard, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.discard))
+            }
+        },
+        dismissButton = {
+            TonalButton(onClick = onKeep, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.keep_editing))
+            }
+        },
+    )
 }

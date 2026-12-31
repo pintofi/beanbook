@@ -8,8 +8,9 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,25 +20,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.diagnostics.orLog
+import io.github.pintofi.beanbook.app.ui.ConfirmRemoval
 import io.github.pintofi.beanbook.app.ui.FolioBody
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioHeading
 import io.github.pintofi.beanbook.app.ui.FolioNote
 import io.github.pintofi.beanbook.app.ui.FolioSwitchRow
+import io.github.pintofi.beanbook.app.ui.FormSheet
+import io.github.pintofi.beanbook.app.ui.ManagedSwitchRow
 import io.github.pintofi.beanbook.app.ui.MessageBox
 import io.github.pintofi.beanbook.app.ui.NoticeKind
-import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.OutlinedTextField
+import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.core.domain.SmsSenderRules
 import io.github.pintofi.beanbook.core.domain.SmsSenders
 
@@ -52,6 +53,8 @@ internal fun TextSendersSection() {
     var resumed by remember { mutableIntStateOf(0) }
     var typed by remember { mutableStateOf("") }
     var invalid by remember { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    var deleting by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun change(next: SmsSenders) {
         app.smsSenderStore.save(next)
@@ -90,6 +93,21 @@ internal fun TextSendersSection() {
             onNotNow = { consent = false },
         )
     }
+    deleting?.let { sender ->
+        ConfirmRemoval(
+            title = stringResource(R.string.texts_sender_delete_title, sender),
+            body = stringResource(R.string.texts_sender_delete_body),
+            action = stringResource(R.string.share_rule_delete),
+            onConfirm = { change(rules.copy(senders = rules.senders - sender, off = rules.off - sender)) },
+            onDismiss = { deleting = null },
+        )
+    }
+    editing?.let { sender ->
+        SenderSheet(sender, onDismiss = { editing = null }) { name ->
+            change(rules.renamed(sender, name))
+            editing = null
+        }
+    }
     FolioHeading(stringResource(R.string.texts_heading))
     FolioNote(stringResource(R.string.texts_note))
     FolioGroup {
@@ -118,16 +136,16 @@ internal fun TextSendersSection() {
         }
         rules.senders.forEach { sender ->
             item {
-                FolioBody {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(sender, modifier = Modifier.weight(1f))
-                        val remove = stringResource(R.string.texts_sender_remove, sender)
-                        TonalButton(
-                            onClick = { change(rules.copy(senders = rules.senders - sender)) },
-                            modifier = Modifier.semantics { contentDescription = remove },
-                        ) { Text(stringResource(R.string.share_rule_delete)) }
-                    }
-                }
+                ManagedSwitchRow(
+                    title = sender,
+                    checked = sender !in rules.off,
+                    enabled = rules.enabled && hasPermission,
+                    onCheckedChange = { on ->
+                        change(rules.copy(off = if (on) rules.off - sender else rules.off + sender))
+                    },
+                    onEdit = { editing = sender },
+                    onDelete = { deleting = sender },
+                )
             }
         }
         item {
@@ -164,6 +182,42 @@ internal fun TextSendersSection() {
         }
     }
     NotificationAppsSection()
+}
+
+/** [sender] under a new name, in its place and still on or off. A name already listed is kept once. */
+private fun SmsSenders.renamed(sender: String, name: String) = copy(
+    senders = senders.map { if (it == sender) name else it }.distinctBy { it.lowercase() },
+    off = if (sender in off) off - sender + name else off,
+)
+
+@Composable
+private fun SenderSheet(sender: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by rememberSaveable { mutableStateOf(sender) }
+    val clean = SmsSenderRules.clean(name)
+    FormSheet(
+        title = stringResource(R.string.texts_sender_edit),
+        dirty = name != sender,
+        onDismiss = onDismiss,
+        confirm = {
+            Button(enabled = clean != null, onClick = { onSave(clean!!) }, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.share_rule_save))
+            }
+        },
+    ) {
+        OutlinedTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text(stringResource(R.string.texts_sender_label)) },
+            isError = clean == null,
+            supportingText = if (clean == null) {
+                { Text(stringResource(R.string.texts_sender_invalid)) }
+            } else {
+                null
+            },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 /** Opens this app's page in Android's settings, where Allow restricted settings and Permissions are. */

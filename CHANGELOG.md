@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Rules, layouts and bank senders each have a switch and a menu to edit or delete, and leaving a half-made layout asks first. ([#783])
 - **New layout** makes a bank message layout from a pasted message, or in the Expert edition from a notification that is showing. ([#776])
 - Backups to keep: choose how many scheduled backups of each ledger stay in the folder. ([#772])
 
@@ -809,3 +810,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#772]: https://github.com/pintofi/beanbook/issues/772
 [#776]: https://github.com/pintofi/beanbook/issues/776
 [#777]: https://github.com/pintofi/beanbook/issues/777
+[#783]: https://github.com/pintofi/beanbook/issues/783

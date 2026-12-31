@@ -7,5 +7,5 @@ internal const val NOTIFICATION_SAMPLES = false
 
 @Composable
 @Suppress("EmptyFunctionBlock", "UnusedParameter")
-internal fun NotificationSampleDialog(onPick: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun NotificationSamples(onPick: (String) -> Unit) {
 }
