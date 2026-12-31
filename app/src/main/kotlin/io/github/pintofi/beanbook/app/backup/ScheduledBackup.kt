@@ -122,14 +122,16 @@ class ScheduledBackupWorker(
                 val written = app.contentResolver.openInputStream(document.uri)?.use { BackupArchive.sha256(it) }
                 check(written == BackupArchive.sha256(local)) { "the written file does not match what was sent" }
             } catch (failure: Throwable) {
-                // A truncated `.bcaz` in the folder looks like a backup and is not one.
-                bestEffort { document.delete() }
-                bestEffort { record.save(projectId, lines) }
+                // A truncated `.bcaz` in the folder looks like a backup and is not one. If it cannot be deleted
+                // now, it stays recorded as unfinished, so a later run removes it.
+                if (runCatching { document.delete() }.getOrDefault(false)) bestEffort { record.save(projectId, lines) }
                 throw failure
             }
             // What an earlier, killed run left goes only now that there is a good newer backup.
-            val unfinished = lines.filterNot { it.done }
-            unfinished.forEach { bestEffort { Folder(app).delete(it.document) } }
+            val unfinished = lines.filterNot { it.done }.filter { line ->
+                runCatching { Folder(app).delete(line.document) || !Folder(app).exists(line.document) }
+                    .getOrDefault(false)
+            }
             val createdAt = checkNotNull(BackupArchive(app.workspace).peek(local)).createdAt
             record.save(projectId, lines - unfinished.toSet() + entry.copy(done = true, createdAt = createdAt))
             return made
