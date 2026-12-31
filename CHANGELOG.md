@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Balances groups can be folded while a period, tag or payee filter is on. ([#785])
 - Scheduled backups cover every ledger, the switch stays on, and a new backup is no longer lost if removing old ones fails. ([#769])
 
 ## [1.1.2] - 2026-12-29
@@ -801,3 +802,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#767]: https://github.com/pintofi/beanbook/issues/767
 [#769]: https://github.com/pintofi/beanbook/issues/769
 [#772]: https://github.com/pintofi/beanbook/issues/772
+[#785]: https://github.com/pintofi/beanbook/issues/785
