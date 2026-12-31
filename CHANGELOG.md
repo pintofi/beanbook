@@ -9,13 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Backups to keep: choose how many scheduled backups of each ledger stay in the folder. ([#772])
+- Scheduled backups skip unchanged ledgers, include templates and layouts, and tell you when they keep failing; a backup can be checked without restoring it. ([#775])
+- Backups to keep: choose how many scheduled backups of each ledger stay in the folder, any number up to 100. ([#772], [#775])
 
 ### Changed
 
 - Help opens the user guide on the Wiki. ([#778])
 - Buttons that remove, discard or delete are filled red, and deleting a share rule or a bank message layout asks first. ([#777])
 - Deleting an entry asks in a pop-up instead of at the foot of the page. ([#777])
+- The Backup page writes dates and file counts in words you would use. ([#775])
 
 ### Fixed
 
@@ -812,6 +814,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#767]: https://github.com/pintofi/beanbook/issues/767
 [#769]: https://github.com/pintofi/beanbook/issues/769
 [#772]: https://github.com/pintofi/beanbook/issues/772
+[#775]: https://github.com/pintofi/beanbook/issues/775
 [#777]: https://github.com/pintofi/beanbook/issues/777
 [#778]: https://github.com/pintofi/beanbook/issues/778
 [#780]: https://github.com/pintofi/beanbook/issues/780
