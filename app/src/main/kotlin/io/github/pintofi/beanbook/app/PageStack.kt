@@ -147,8 +147,8 @@ private class PageLayer<P>(
 ) {
     val open = Animatable(start)
 
-    /** The paper and accent the page opened on. */
-    var colours: Pair<Color, Color>? = null
+    /** The paper, ink and accent the page opened on. */
+    var colours: List<Color>? = null
     var pulled by mutableStateOf(false)
     var picture by mutableStateOf<ImageBitmap?>(null)
 }
@@ -227,7 +227,10 @@ internal fun <P : Any> PageStack(
                     if (!drawing.isReleased && drawing.size != IntSize.Zero) layer.picture = drawing.toImageBitmap()
                 }
                 // Changed on the page itself, as Appearance does: Back must not return into the old colours.
-                val colours = MaterialTheme.colorScheme.run { background to primary }
+                // Ink too: Higher contrast changes nothing else.
+                val colours = MaterialTheme.colorScheme.run {
+                    listOf(background, primary, onSurface, onSurfaceVariant)
+                }
                 SideEffect {
                     if (layer.colours == null) layer.colours = colours
                     if (layer.colours != colours) layer.control?.recoloured = true
