@@ -82,6 +82,7 @@ class TextSendersSectionTest {
         compose.onNodeWithText("Edit").performClick()
         compose.onNodeWithText("Edit sender").assertExists()
         compose.onNode(hasText("HDFCBK") and hasSetTextAction()).performTextReplacement("ICICIB")
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Save").performClick()
         compose.waitForIdle()
         assertEquals(listOf("ICICIB"), app.smsSenderStore.load().senders)

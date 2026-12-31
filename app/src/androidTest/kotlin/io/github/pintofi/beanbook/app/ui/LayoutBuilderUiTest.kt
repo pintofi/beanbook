@@ -2,6 +2,7 @@ package io.github.pintofi.beanbook.app.ui
 
 import io.github.pintofi.beanbook.app.capture.NOTIFICATION_SAMPLES
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -70,6 +71,7 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("New layout").performClick()
         if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
         compose.onNode(hasSetTextAction()).performTextInput(sample)
+        Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Next").performClick()
         compose.onNode(hasText("AMAZON") and hasClickAction()).performClick()
         restore.emulateSavedInstanceStateRestore()
@@ -82,6 +84,7 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("New layout").performClick()
         if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
         compose.onNode(hasSetTextAction()).performTextInput(sample)
+        Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Next").performClick()
         onPage = false
         compose.waitForIdle()
@@ -141,7 +144,7 @@ class LayoutBuilderUiTest {
         val one = MessageLayout("One", "Rs.{amount} paid to {payee}", currency = "USD", enabled = false)
         val two = MessageLayout("Two", "Rs.{amount} sent", currency = "USD")
         var layouts by mutableStateOf(listOf(one, two))
-        compose.setContent { MessageLayoutsSection(layouts, listOf("Assets:Bank")) { layouts = it } }
+        compose.setContent { Column { MessageLayoutsSection(layouts, listOf("Assets:Bank")) { layouts = it } } }
         compose.onNodeWithContentDescription("More for One").performClick()
         compose.onNodeWithText("Edit").performClick()
         compose.onNodeWithText("Edit layout").assertIsDisplayed()
@@ -155,7 +158,7 @@ class LayoutBuilderUiTest {
         val one = MessageLayout("One", "Rs.{amount} paid", currency = "USD")
         val two = MessageLayout("Two", "Rs.{amount} sent", currency = "USD")
         var layouts by mutableStateOf(listOf(one, two))
-        compose.setContent { MessageLayoutsSection(layouts) { layouts = it } }
+        compose.setContent { Column { MessageLayoutsSection(layouts) { layouts = it } } }
         compose.onNodeWithText("Two").assertIsDisplayed()
         compose.onNodeWithText("One").assertIsDisplayed()
         compose.onNodeWithContentDescription("More for One").performClick()
@@ -206,11 +209,12 @@ class LayoutBuilderUiTest {
     @Test
     fun newLayoutOpensTheBuilderOnAPastedMessage() {
         var saved = emptyList<MessageLayout>()
-        compose.setContent { MessageLayoutsSection(emptyList(), currency = "EUR") { saved = it } }
+        compose.setContent { Column { MessageLayoutsSection(emptyList(), currency = "EUR") { saved = it } } }
         compose.onNodeWithText("New layout").performClick()
         if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
         compose.onNodeWithText("Next").assertIsNotEnabled()
         compose.onNode(hasSetTextAction()).performTextInput("You spent 12.50 EUR at Corner Shop")
+        Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Next").performClick()
         compose.onNodeWithText("Make a layout").assertIsDisplayed()
         compose.onNodeWithText("Next").performClick()
@@ -222,10 +226,11 @@ class LayoutBuilderUiTest {
     @Test
     fun aPayeeOfTwoWordsIsMarkedWithTwoTaps() {
         var saved = emptyList<MessageLayout>()
-        compose.setContent { MessageLayoutsSection(emptyList(), currency = "USD") { saved = it } }
+        compose.setContent { Column { MessageLayoutsSection(emptyList(), currency = "USD") { saved = it } } }
         compose.onNodeWithText("New layout").performClick()
         if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
         compose.onNode(hasSetTextAction()).performTextInput("You spent 12.50 EUR at Corner Shop")
+        Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Next").performClick()
         compose.onNodeWithText("Corner").performClick()
         compose.onNodeWithText("Shop").performClick()

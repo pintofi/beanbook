@@ -214,7 +214,8 @@ internal fun NewFeaturesScreen(
                 }
                 FlowRow(
                     Modifier.fillMaxWidth()
-                        .padding(start = Measure.gutter, end = Measure.gutter, top = Measure.gap, bottom = Measure.snug),
+                        .padding(horizontal = Measure.gutter)
+                        .padding(top = Measure.gap, bottom = Measure.snug),
                     horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(Measure.snug),
                 ) {
@@ -242,7 +243,8 @@ private fun TopBar(title: String, page: Int, count: Int, progress: () -> Float, 
     val skipDescription = stringResource(R.string.new_features_skip_describe)
     Row(
         Modifier.fillMaxWidth()
-                        .padding(start = Measure.gutter, end = Measure.gutter, top = Measure.gap, bottom = Measure.snug),
+                        .padding(horizontal = Measure.gutter)
+                        .padding(top = Measure.gap, bottom = Measure.snug),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Measure.snug)) {

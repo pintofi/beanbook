@@ -103,7 +103,8 @@ internal fun NotificationAppsSection() {
         item {
             FolioBody {
                 TonalButton(
-                    enabled = installed.isNotEmpty() && rules.packages.size < NotificationAppRules.MAX_APPS,
+                    // A full list still opens: the picker is the only place an app is unticked.
+                    enabled = installed.isNotEmpty(),
                     onClick = { picking = true },
                 ) { Text(stringResource(R.string.apps_choose)) }
                 if (rules.packages.size >= NotificationAppRules.MAX_APPS) {

@@ -15,6 +15,7 @@ import androidx.compose.ui.test.assertAny
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
@@ -113,8 +114,11 @@ class NotificationAppsSectionTest {
         val apps = List(21) { LaunchableApp("com.fake.bank$it", "Bank ${it + 10}") }
         var chosen by mutableStateOf(apps.take(19).map { it.packageName })
         compose.setContent { AppPicker(apps, chosen, onDone = {}) { chosen = it } }
+        val list = compose.onNode(hasScrollAction() and hasAnyAncestor(isDialog()))
+        list.performScrollToNode(hasText("Bank 29"))
         compose.onNodeWithText("Bank 29").performClick()
         compose.onNodeWithText("20 of 20 chosen").assertExists()
+        list.performScrollToNode(hasText("Bank 30"))
         compose.onNodeWithText("Bank 30").assertIsNotEnabled()
         compose.onAllNodesWithText("You can choose up to 20 apps.").assertAny(hasAnyAncestor(isDialog()))
     }
