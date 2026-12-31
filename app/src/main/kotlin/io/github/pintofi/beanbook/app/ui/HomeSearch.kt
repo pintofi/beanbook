@@ -75,7 +75,7 @@ internal fun HomeSearch(
         }
         val list = rememberLazyListState()
         Box {
-            SearchResults(list) {
+            SearchResults(list, bar = months.size < SCROLLER_MONTHS) {
                 months.forEach { run ->
                     stickyHeader {
                         MonthHeading(run.first(), background = MaterialTheme.colorScheme.surfaceContainerHigh)
@@ -101,13 +101,19 @@ internal fun HomeSearch(
     }
 }
 
-/** What a search found, as one group of rows with seams between them. */
+/** What a search found, as one group of rows with seams between them. [bar] is off where the caller draws its own. */
 @Composable
-internal fun SearchResults(list: LazyListState = rememberLazyListState(), rows: LazyListScope.() -> Unit) {
+internal fun SearchResults(
+    list: LazyListState = rememberLazyListState(),
+    bar: Boolean = true,
+    rows: LazyListScope.() -> Unit,
+) {
     LazyColumn(
         state = list,
-        modifier = Modifier.fillMaxWidth().clearFocusOnBlankTap().scrollbar(list),
-        contentPadding = PaddingValues(horizontal = Measure.gutter, vertical = Measure.gap),
+        // The top gap is outside the list, or rows would show in it above a heading stuck there.
+        modifier = Modifier.fillMaxWidth().clearFocusOnBlankTap().padding(top = Measure.gap)
+            .then(if (bar) Modifier.scrollbar(list) else Modifier),
+        contentPadding = PaddingValues(start = Measure.gutter, end = Measure.gutter, bottom = Measure.gap),
         verticalArrangement = Arrangement.spacedBy(Measure.seam),
         content = rows,
     )
