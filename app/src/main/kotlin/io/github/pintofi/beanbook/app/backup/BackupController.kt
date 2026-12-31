@@ -248,6 +248,8 @@ class BackupController(
         dropArchiveCopy()
         if (checking) {
             restores.discardStaging(projectId)
+            // The check reused the staging folder, so a preview that was open has nothing behind it.
+            _pendingRestore.value = null
             _message.value = "This backup is complete and can be restored."
         } else {
             _pendingRestore.value = outcome

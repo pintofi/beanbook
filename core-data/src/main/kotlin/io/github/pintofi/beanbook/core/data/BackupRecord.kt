@@ -28,9 +28,10 @@ class BackupRecord(stateDir: File) {
         val file = File(dir, projectId).takeIf { it.isFile } ?: return emptyList()
         return file.readLines().mapNotNull { line ->
             val parts = line.split('\t')
-            if (parts.size != 6) return@mapNotNull null
+            // Five fields is a line from before the content mark.
+            if (parts.size !in 5..6) return@mapNotNull null
             val at = runCatching { Instant.parse(parts[1]) }.getOrNull() ?: return@mapNotNull null
-            Entry(parts[0] == "done", at, parts[2], parts[3], parts[4], parts[5])
+            Entry(parts[0] == "done", at, parts[2], parts[3], parts[4], parts.getOrElse(5) { "" })
         }
     }
 

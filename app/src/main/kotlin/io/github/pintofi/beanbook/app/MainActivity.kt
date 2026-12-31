@@ -218,7 +218,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** The folder scheduled backups are written into. Persisted, so the schedule survives. */
     /** A backup to check without restoring it. */
     internal val backupChecker = registerForActivityResult(
         ActivityResultContracts.OpenDocument(),
@@ -230,6 +229,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** The folder scheduled backups are written into. Persisted, so the schedule survives. */
     internal val backupFolderPicker = registerForActivityResult(
         ActivityResultContracts.OpenDocumentTree(),
     ) { uri ->
