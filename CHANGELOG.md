@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Scheduled backups skip unchanged ledgers, include templates and layouts, and tell you when they keep failing; a backup can be checked without restoring it. ([#775])
+- The backups slider moves as soon as your finger does, even a little. ([#775])
 - Backups to keep: choose how many scheduled backups of each ledger stay in the folder, any number up to 100. ([#772], [#775])
 
 ### Fixed

@@ -1,41 +1,12 @@
 package io.github.pintofi.beanbook.app.ui
 
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.foundation.systemGestureExclusion
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
-import androidx.compose.ui.graphics.Color
-import androidx.compose.runtime.SideEffect
-import androidx.compose.material3.rememberSliderState
-import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.Label
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import io.github.pintofi.beanbook.app.ui.theme.motionSpec
-import io.github.pintofi.beanbook.app.ui.theme.MotionRole
-import androidx.compose.foundation.layout.Box
 import androidx.compose.animation.core.animateFloatAsState
-import io.github.pintofi.beanbook.core.data.setAsideAt
-import java.time.Instant
-import io.github.pintofi.beanbook.app.backup.readableMoment
-import kotlin.math.abs
-import kotlin.math.roundToInt
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material.icons.outlined.Verified
-import androidx.compose.material3.FilledTonalButton
-import kotlinx.coroutines.launch
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Folder
@@ -52,15 +24,26 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SettingsBackupRestore
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Verified
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Label
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,22 +51,42 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.backup.AppDataItem
 import io.github.pintofi.beanbook.app.backup.Clash
 import io.github.pintofi.beanbook.app.backup.RestoreItem
 import io.github.pintofi.beanbook.app.backup.RestoreStatus
+import io.github.pintofi.beanbook.app.backup.readableMoment
 import io.github.pintofi.beanbook.app.ui.theme.Measure
+import io.github.pintofi.beanbook.app.ui.theme.MotionRole
+import io.github.pintofi.beanbook.app.ui.theme.motionSpec
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 import io.github.pintofi.beanbook.core.data.AppDataGroup
 import io.github.pintofi.beanbook.core.data.RestoreStaged
+import io.github.pintofi.beanbook.core.data.setAsideAt
+import java.time.Instant
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * Whether scheduled backups are encrypted, and how to change it: [onChange] gets the passphrase
@@ -551,38 +554,51 @@ internal fun KeepBackups(keep: ScheduleKeep, onTouched: (Boolean) -> Unit = {}) 
         val notch = MaterialTheme.colorScheme.onSurfaceVariant
         val reach = with(LocalDensity.current) { EDGE_REACH.toPx() }
         val passed = MaterialTheme.colorScheme.onPrimary
-        Slider(
-            state = state,
-            onValueChange = { position = it.roundToInt() },
-            onValueChangeFinished = { choose(position) },
-            interactionSource = held,
-            thumb = {
-                Label(label = { PlainTooltip { Text(label) } }, interactionSource = held) {
-                    SliderDefaults.Thumb(held)
-                }
-            },
-            colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
-            // Room above, or the bubble covers the number it repeats. Its ends are near the screen's edges, where a
-            // drag would otherwise be taken for Back.
-            modifier = Modifier.padding(top = 24.dp).reportsTouch(onTouched).systemGestureExclusion { at ->
-                // Out to the screen's edges: the thumb is wider than the track's end.
-                val beyond = reach
-                Rect(-beyond, 0f, at.size.width + beyond, at.size.height.toFloat())
-            }.drawWithContent {
-                drawContent()
-                // A notch at every ten; one for each number would be a solid line. None under the thumb.
-                for (number in NOTCH until KEEP_MAX step NOTCH) {
-                    if (abs(number - shown) < 2f) continue
-                    val inset = 2.dp.toPx()
-                    val across = inset + (size.width - 2 * inset) * (number - 1f) / KEEP_MAX
-                    val x = if (layoutDirection == LayoutDirection.Rtl) size.width - across else across
-                    drawCircle(if (number < shown) passed else notch, 2.dp.toPx(), Offset(x, center.y))
-                }
-            }.semantics {
-                contentDescription = described
-                stateDescription = label
-            },
-        )
+        // A number is picked by sliding a little, so a drag starts at the first move. The page's scroll is
+        // already held while the slider is touched, so nothing else is waiting to claim the finger.
+        val touch = LocalViewConfiguration.current
+        val eager = remember(touch) {
+            object : ViewConfiguration by touch {
+                override val touchSlop = 0f
+            }
+        }
+        CompositionLocalProvider(LocalViewConfiguration provides eager) {
+            Slider(
+                state = state,
+                onValueChange = { position = it.roundToInt() },
+                onValueChangeFinished = { choose(position) },
+                interactionSource = held,
+                thumb = {
+                    Label(label = { PlainTooltip { Text(label) } }, interactionSource = held) {
+                        SliderDefaults.Thumb(held)
+                    }
+                },
+                colors = SliderDefaults.colors(
+                    activeTickColor = Color.Transparent,
+                    inactiveTickColor = Color.Transparent,
+                ),
+                // Room above, or the bubble covers the number it repeats. Its ends are near the screen's edges, where a
+                // drag would otherwise be taken for Back.
+                modifier = Modifier.padding(top = 24.dp).reportsTouch(onTouched).systemGestureExclusion { at ->
+                    // Out to the screen's edges: the thumb is wider than the track's end.
+                    val beyond = reach
+                    Rect(-beyond, 0f, at.size.width + beyond, at.size.height.toFloat())
+                }.drawWithContent {
+                    drawContent()
+                    // A notch at every ten; one for each number would be a solid line. None under the thumb.
+                    for (number in NOTCH until KEEP_MAX step NOTCH) {
+                        if (abs(number - shown) < 2f) continue
+                        val inset = 2.dp.toPx()
+                        val across = inset + (size.width - 2 * inset) * (number - 1f) / KEEP_MAX
+                        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - across else across
+                        drawCircle(if (number < shown) passed else notch, 2.dp.toPx(), Offset(x, center.y))
+                    }
+                }.semantics {
+                    contentDescription = described
+                    stateDescription = label
+                },
+            )
+        }
         Text(stringResource(R.string.backups_to_keep_note), style = MaterialTheme.typography.bodySmall)
     }
     asking?.let { (value, names) ->

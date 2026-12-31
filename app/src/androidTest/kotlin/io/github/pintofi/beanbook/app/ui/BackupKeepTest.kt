@@ -63,6 +63,19 @@ class BackupKeepTest {
         compose.waitUntil { set.size == 1 }
     }
 
+    @Test fun theThumbFollowsASmallMoveOfTheFinger() {
+        show(12)
+        val slider = compose.onNodeWithContentDescription("Backups to keep")
+        // Well inside the distance Android usually waits before it calls a touch a drag.
+        slider.performTouchInput {
+            down(center)
+            moveBy(Offset(6.dp.toPx(), 0f))
+        }
+        compose.onNodeWithText("12").assertDoesNotExist()
+        slider.performTouchInput { up() }
+        compose.waitUntil { set.size == 1 }
+    }
+
     @Test fun anyNumberCanBeSet() {
         show(12)
         slideTo(13)
