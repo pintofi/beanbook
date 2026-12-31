@@ -44,6 +44,18 @@ class LayoutBuilderUiTest {
 
     private val sample = "Rs.99.50 spent on card ending 4321 at AMAZON on 15-Dec-26. Avl bal Rs.1000.00"
 
+    /**
+     * Presses Back and waits for [text]. The page is a window of its own: until it has the focus, Back goes to the
+     * screen under it, and a keyboard left up by an earlier test would take the press.
+     */
+    private fun backTo(text: String) {
+        Espresso.closeSoftKeyboard()
+        compose.waitUntil(5_000) { !compose.activity.hasWindowFocus() }
+        compose.waitForIdle()
+        Espresso.pressBack()
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    }
+
     private fun show(onSave: (MessageLayout) -> Unit) = compose.setContent {
         LayoutBuilderDialog(sample, accounts = listOf("Assets:Bank"), currency = "USD", onDismiss = {}, onSave = onSave)
     }
@@ -55,7 +67,10 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Next").performClick()
         compose.onNodeWithText("Save").assertIsNotEnabled()
         compose.onNodeWithText("Name of this layout").performTextInput("Card spend")
+        // The keyboard moving would move the button under the tap.
+        Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Save").assertIsEnabled().performClick()
+        compose.waitUntil(5_000) { saved != null }
         val layout = saved!!
         assertEquals("Card spend", layout.name)
         assertEquals(
@@ -150,7 +165,9 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Edit layout").assertIsDisplayed()
         compose.onNodeWithText("Next").performClick()
         compose.onAllNodes(hasSetTextAction())[0].performTextReplacement("Renamed")
+        Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Save").assertIsEnabled().performClick()
+        compose.waitForIdle()
         assertEquals(listOf(one.copy(name = "Renamed"), two), layouts)
     }
 
@@ -177,10 +194,8 @@ class LayoutBuilderUiTest {
         }
         compose.onNodeWithText("Next").performClick()
         // Back from the second step goes to the first, not out.
-        Espresso.pressBack()
-        compose.onNodeWithText("Pick a mark").assertExists()
-        Espresso.pressBack()
-        compose.onNodeWithText("Discard what you changed?").assertIsDisplayed()
+        backTo("Pick a mark")
+        backTo("Discard what you changed?")
         compose.onNodeWithText("Keep editing").performClick()
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithText("Discard").performClick()
@@ -201,9 +216,8 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Next").performClick()
         compose.onAllNodes(hasSetTextAction())[0].performTextReplacement("Renamed")
         Espresso.closeSoftKeyboard()
-        Espresso.pressBack()
-        Espresso.pressBack()
-        compose.onNodeWithText("Discard what you changed?").assertIsDisplayed()
+        backTo("Pick a mark")
+        backTo("Discard what you changed?")
     }
 
     @Test
@@ -237,6 +251,7 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Next").performClick()
         compose.onAllNodes(hasSetTextAction())[0].performTextInput("Card")
         compose.onNodeWithText("Save").assertIsEnabled().performClick()
+        compose.waitUntil(5_000) { saved.isNotEmpty() }
         assertEquals("You spent {amount} EUR at {payee}", saved.single().template)
         // The message says EUR, though the ledger is in USD.
         assertEquals("EUR", saved.single().currency)

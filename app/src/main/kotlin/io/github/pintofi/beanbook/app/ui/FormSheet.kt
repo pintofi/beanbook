@@ -49,6 +49,8 @@ internal fun FormSheet(
     cancel: String = stringResource(R.string.cancel),
     /** Stays put above the part that scrolls. */
     pinned: (@Composable ColumnScope.() -> Unit)? = null,
+    /** Full height whatever is in it, for a sheet whose content changes under the reader. */
+    fill: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sheet = rememberFullSheetState()
@@ -56,6 +58,7 @@ internal fun FormSheet(
     var asking by rememberSaveable { mutableStateOf(false) }
     // The sheet may hold on to the first callback it was given, so it reads the latest value.
     val typed by rememberUpdatedState(dirty)
+    val leave: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { onDismiss() } }
     ModalBottomSheet(
         modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = { if (typed) asking = true else onDismiss() },
@@ -70,7 +73,7 @@ internal fun FormSheet(
             }
             Column(
                 modifier = Modifier
-                    .weight(1f, fill = false)
+                    .weight(1f, fill = fill)
                     .verticalScroll(rememberScrollState())
                     .padding(top = Measure.snug),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -80,7 +83,7 @@ internal fun FormSheet(
                 modifier = Modifier.fillMaxWidth().padding(top = Measure.gap),
                 horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
             ) {
-                TonalButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(cancel) }
+                TonalButton(onClick = leave, shapes = ButtonDefaults.shapes()) { Text(cancel) }
                 confirm()
             }
         }
@@ -88,7 +91,10 @@ internal fun FormSheet(
     if (asking) {
         // Keeping brings the sheet back, with everything still in it.
         DiscardQuestion(
-            onDiscard = onDismiss,
+            onDiscard = {
+                asking = false
+                leave()
+            },
             onKeep = {
                 asking = false
                 scope.launch { sheet.show() }

@@ -51,8 +51,7 @@ internal fun TextSendersSection() {
     var consent by rememberSaveable { mutableStateOf(false) }
     var waiting by rememberSaveable { mutableStateOf(false) }
     var resumed by remember { mutableIntStateOf(0) }
-    var typed by remember { mutableStateOf("") }
-    var invalid by remember { mutableStateOf(false) }
+    var adding by rememberSaveable { mutableStateOf(false) }
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -148,37 +147,18 @@ internal fun TextSendersSection() {
                 )
             }
         }
-        item {
-            FolioBody {
-                OutlinedTextField(
-                    value = typed,
-                    onValueChange = { typed = it; invalid = false },
-                    label = { Text(stringResource(R.string.texts_sender_label)) },
-                    placeholder = { Text(stringResource(R.string.texts_sender_hint)) },
-                    isError = invalid,
-                    supportingText = if (invalid) {
-                        { Text(stringResource(R.string.texts_sender_invalid)) }
-                    } else if (rules.senders.size >= SmsSenderRules.MAX_SENDERS) {
-                        { Text(stringResource(R.string.texts_sender_full, SmsSenderRules.MAX_SENDERS)) }
-                    } else {
-                        null
-                    },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                TonalButton(
-                    enabled = rules.senders.size < SmsSenderRules.MAX_SENDERS,
-                    onClick = {
-                        val name = SmsSenderRules.clean(typed)
-                        if (name == null) {
-                            invalid = true
-                        } else {
-                            change(rules.copy(senders = (rules.senders + name).distinctBy { it.lowercase() }))
-                            typed = ""
-                        }
-                    },
-                ) { Text(stringResource(R.string.texts_sender_add)) }
-            }
+    }
+    TonalButton(
+        enabled = rules.senders.size < SmsSenderRules.MAX_SENDERS,
+        onClick = { adding = true },
+    ) { Text(stringResource(R.string.texts_sender_add)) }
+    if (rules.senders.size >= SmsSenderRules.MAX_SENDERS) {
+        FolioNote(stringResource(R.string.texts_sender_full, SmsSenderRules.MAX_SENDERS))
+    }
+    if (adding) {
+        SenderSheet("", onDismiss = { adding = false }) { name ->
+            change(rules.copy(senders = (rules.senders + name).distinctBy { it.lowercase() }))
+            adding = false
         }
     }
     NotificationAppsSection()
@@ -195,7 +175,7 @@ private fun SenderSheet(sender: String, onDismiss: () -> Unit, onSave: (String) 
     var name by rememberSaveable { mutableStateOf(sender) }
     val clean = SmsSenderRules.clean(name)
     FormSheet(
-        title = stringResource(R.string.texts_sender_edit),
+        title = stringResource(if (sender.isEmpty()) R.string.texts_sender_add else R.string.texts_sender_edit),
         dirty = name != sender,
         onDismiss = onDismiss,
         confirm = {
@@ -208,8 +188,9 @@ private fun SenderSheet(sender: String, onDismiss: () -> Unit, onSave: (String) 
             value = name,
             onValueChange = { name = it },
             label = { Text(stringResource(R.string.texts_sender_label)) },
-            isError = clean == null,
-            supportingText = if (clean == null) {
+            placeholder = { Text(stringResource(R.string.texts_sender_hint)) },
+            isError = clean == null && name.isNotEmpty(),
+            supportingText = if (clean == null && name.isNotEmpty()) {
                 { Text(stringResource(R.string.texts_sender_invalid)) }
             } else {
                 null

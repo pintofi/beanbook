@@ -22,7 +22,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.diagnostics.orLog
-import io.github.pintofi.beanbook.app.ui.FolioBody
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioHeading
 import io.github.pintofi.beanbook.app.ui.FolioNote
@@ -103,18 +102,14 @@ internal fun NotificationAppsSection() {
                 },
             )
         }
-        item {
-            FolioBody {
-                TonalButton(
-                    // A full list still opens: the picker is the only place an app is unticked.
-                    enabled = installed.isNotEmpty(),
-                    onClick = { picking = true },
-                ) { Text(stringResource(R.string.apps_choose)) }
-                if (rules.packages.size >= NotificationAppRules.MAX_APPS) {
-                    Text(stringResource(R.string.apps_full, NotificationAppRules.MAX_APPS))
-                }
-            }
-        }
+    }
+    TonalButton(
+        // A full list still opens: the picker is the only place an app is unticked.
+        enabled = installed.isNotEmpty(),
+        onClick = { picking = true },
+    ) { Text(stringResource(R.string.apps_choose)) }
+    if (rules.packages.size >= NotificationAppRules.MAX_APPS) {
+        FolioNote(stringResource(R.string.apps_full, NotificationAppRules.MAX_APPS))
     }
     if (rules.enabled && !access) {
         MessageBox(stringResource(R.string.apps_access), kind = NoticeKind.ERROR)
@@ -125,10 +120,19 @@ internal fun NotificationAppsSection() {
             TonalButton(onClick = { openAppInfo(context) }) { Text(stringResource(R.string.capture_app_info)) }
         }
     }
-    if (picking) {
+    // After the phone turns the list of apps takes a moment; the page waits for it.
+    if (picking && installed.isNotEmpty()) {
         // An app since uninstalled has no row to untick, so it must not hold one of the places.
         val present = rules.packages.filter { pkg -> installed.any { it.packageName == pkg } }
-        AppPicker(installed, present, onDone = { picking = false }) { change(rules.copy(packages = it)) }
+        AppPicker(
+            installed,
+            present,
+            onSave = {
+                picking = false
+                change(rules.copy(packages = it))
+            },
+            onDismiss = { picking = false },
+        )
     }
 }
 

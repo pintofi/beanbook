@@ -4,6 +4,7 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -51,13 +52,16 @@ class TextSendersSectionTest {
 
     @Test fun sendersAreAddedValidatedAndRemovedAndTheSwitchTurnsTheReceiverOnAndOff() {
         compose.setContent { androidx.compose.foundation.layout.Column { TextSendersSection() } }
+        compose.onNodeWithText("Add a sender").performClick()
         compose.onNodeWithText("Sender or number").performTextInput("A".repeat(31))
-        compose.onNodeWithText("Add").performClick()
         compose.onNodeWithText("Type a name of up to 30 characters.").assertExists()
+        compose.onNodeWithText("Save").assertIsNotEnabled()
         assertTrue(app.smsSenderStore.load().senders.isEmpty())
 
         compose.onNodeWithText("Sender or number").performTextReplacement("HDFCBK")
-        compose.onNodeWithText("Add").performClick()
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
+        compose.onNodeWithText("Save").performClick()
+        compose.waitForIdle()
         assertEquals(listOf("HDFCBK"), app.smsSenderStore.load().senders)
         compose.onNodeWithText("HDFCBK").assertExists()
 

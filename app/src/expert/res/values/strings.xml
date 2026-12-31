@@ -8,7 +8,7 @@
     <string name="texts_sender_label">Sender or number</string>
     <string name="texts_sender_hint">MYBANK or 1234</string>
     <string name="texts_sender_invalid">Type a name of up to 30 characters.</string>
-    <string name="texts_sender_add">Add</string>
+    <string name="texts_sender_add">Add a sender</string>
     <string name="texts_sender_edit">Edit sender</string>
     <string name="texts_sender_delete_title">Delete %1$s?</string>
     <string name="texts_sender_delete_body">Its texts will no longer be read.</string>

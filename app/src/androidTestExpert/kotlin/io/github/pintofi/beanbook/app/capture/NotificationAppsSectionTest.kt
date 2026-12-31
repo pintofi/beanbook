@@ -20,7 +20,6 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
@@ -64,8 +63,15 @@ class NotificationAppsSectionTest {
         compose.onNodeWithText("Search apps").performTextInput(settings.label)
         compose.onAllNodes(isToggleable() and hasAnyAncestor(isDialog()))[0].performClick()
         compose.waitForIdle()
+        // Nothing is saved until Done.
+        assertTrue(app.notificationAppStore.load().packages.isEmpty())
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
+        compose.onNodeWithText("Done").performClick()
+        compose.waitForIdle()
         assertEquals(listOf("com.android.settings"), app.notificationAppStore.load().packages)
+        compose.onNodeWithText("Choose apps").performClick()
         compose.onAllNodes(isToggleable() and hasAnyAncestor(isDialog()))[0].performClick()
+        compose.onNodeWithText("Done").performClick()
         compose.waitForIdle()
         assertTrue(app.notificationAppStore.load().packages.isEmpty())
     }
@@ -91,7 +97,6 @@ class NotificationAppsSectionTest {
         val field = compose.onNodeWithText("Search apps").getBoundsInRoot()
         val list = compose.onNode(hasScrollAction() and hasAnyAncestor(isDialog())).getBoundsInRoot()
         assertTrue("list ${list.width} vs field ${field.width}", list.width >= field.width - 1.dp)
-        assertTrue("list is ${list.height} tall", list.height <= 353.dp)
     }
 
     @Test fun everyRowIsACheckboxAtLeast48dpTall() {
@@ -113,7 +118,7 @@ class NotificationAppsSectionTest {
     @Test fun aFullListDisablesTheOtherRows() {
         val apps = List(21) { LaunchableApp("com.fake.bank$it", "Bank ${it + 10}") }
         var chosen by mutableStateOf(apps.take(19).map { it.packageName })
-        compose.setContent { AppPicker(apps, chosen, onDone = {}) { chosen = it } }
+        compose.setContent { AppPicker(apps, chosen, onSave = { chosen = it }, onDismiss = {}) }
         val list = compose.onNode(hasScrollAction() and hasAnyAncestor(isDialog()))
         list.performScrollToNode(hasText("Bank 29"))
         compose.onNodeWithText("Bank 29").performClick()
@@ -121,6 +126,19 @@ class NotificationAppsSectionTest {
         list.performScrollToNode(hasText("Bank 30"))
         compose.onNodeWithText("Bank 30").assertIsNotEnabled()
         compose.onAllNodesWithText("You can choose up to 20 apps.").assertAny(hasAnyAncestor(isDialog()))
+    }
+
+    @Test fun backWithChangedTicksAsksAndDiscardingKeepsTheOldList() {
+        open()
+        rows[0].performClick()
+        androidx.test.espresso.Espresso.pressBack()
+        compose.onNodeWithText("Discard what you changed?").assertExists()
+        compose.onNodeWithText("Keep editing").performClick()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Discard").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithText("Search apps").assertDoesNotExist()
+        assertTrue(app.notificationAppStore.load().packages.isEmpty())
     }
 
     @Test fun anUninstalledAppDoesNotHoldAPlace() {

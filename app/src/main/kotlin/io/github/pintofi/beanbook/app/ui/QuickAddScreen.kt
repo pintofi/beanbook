@@ -722,7 +722,6 @@ fun QuickAddScreen(
                     onSave = {
                         sharedNote.onMakeLayout?.invoke(it)
                         layoutMade = true
-                        layoutOpen = false
                     },
                 )
             }

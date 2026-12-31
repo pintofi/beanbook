@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Choosing apps is a full page that saves on Done, adding a bank text sender opens a sheet, and the layout builder moves as other pages do. ([#783])
 - Buttons that remove, discard or delete are filled red, and deleting a share rule or a bank message layout asks first. ([#777])
 - Deleting an entry asks in a pop-up instead of at the foot of the page. ([#777])
 

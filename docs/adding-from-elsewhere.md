@@ -86,7 +86,7 @@ read texts.
 
 Some banks send a notification instead of a text.
 
-1. Under **Bank app notifications**, in the same place, press **Choose apps** and tick the banking apps. Each row
+1. Under **Bank app notifications**, in the same place, press **Choose apps**, tick the banking apps and press **Done**. Each row
    shows the app's icon, and chosen apps come first.
 2. Turn on **Read app notifications**. Android sends you to its Notification access page.
 3. Allow Beanbook there. Without that, nothing is read.

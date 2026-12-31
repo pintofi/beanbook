@@ -38,7 +38,6 @@ internal fun MessageLayoutsSection(
                 if (at != null && layouts.getOrNull(at) == original) {
                     onChange(layouts.toMutableList().also { it[at] = saved })
                 }
-                editing = null
             },
         )
     }

@@ -1,10 +1,14 @@
 package io.github.pintofi.beanbook.app.capture
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -12,6 +16,7 @@ import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioRow
+import io.github.pintofi.beanbook.app.ui.LedgerLoadingIndicator
 import io.github.pintofi.beanbook.core.domain.MessageLayouts
 import io.github.pintofi.beanbook.core.domain.NotificationAppRules
 import io.github.pintofi.beanbook.core.domain.SmsSenderRules
@@ -51,7 +56,10 @@ internal fun NotificationSamples(onPick: (String) -> Unit) {
         }
     }
     val icons = remember { mutableMapOf<String, ImageBitmap?>() }
-    val result = read ?: return
+    val result = read ?: run {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { LedgerLoadingIndicator() }
+        return
+    }
     val samples = result.getOrNull()
     when {
         samples == null -> Text(

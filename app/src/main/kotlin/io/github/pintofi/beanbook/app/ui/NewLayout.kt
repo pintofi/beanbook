@@ -1,12 +1,12 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModel
@@ -23,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.capture.NOTIFICATION_SAMPLES
 import io.github.pintofi.beanbook.app.capture.NotificationSamples
+import io.github.pintofi.beanbook.app.ui.theme.MotionRole
 import io.github.pintofi.beanbook.core.domain.MessageLayout
 import io.github.pintofi.beanbook.core.domain.MessageLayouts
 import kotlinx.coroutines.delay
@@ -97,10 +99,7 @@ internal fun NewLayout(accounts: List<String>, currency: String, full: Boolean, 
             accounts = accounts,
             currency = currency,
             onDismiss = { state.sample = null },
-            onSave = {
-                onSave(it)
-                state.sample = null
-            },
+            onSave = onSave,
         )
     }
 }
@@ -113,8 +112,15 @@ private fun NewLayoutSheet(state: NewLayoutState, onPick: (String) -> Unit, onDi
     // Held above the list only where that leaves the list room: not on a phone on its side or with very large text.
     val density = LocalDensity.current
     val tall = LocalWindowInfo.current.containerSize.height / density.density / density.fontScale
-    val pinChoices = !pasting && tall >= MIN_HEIGHT_TO_PIN
-    val choices: @Composable ColumnScope.() -> Unit = { SourceChoices(pasting) { state.step = it } }
+    val pinChoices = NOTIFICATION_SAMPLES && tall >= MIN_HEIGHT_TO_PIN
+    val focus = LocalFocusManager.current
+    val choices: @Composable ColumnScope.() -> Unit = {
+        SourceChoices(pasting) {
+            // The keyboard leaving while the list arrives would move everything twice.
+            focus.clearFocus()
+            state.step = it
+        }
+    }
     FormSheet(
         title = stringResource(R.string.layout_new),
         dirty = state.pasted.isNotEmpty(),
@@ -130,24 +136,27 @@ private fun NewLayoutSheet(state: NewLayoutState, onPick: (String) -> Unit, onDi
             }
         },
         pinned = choices.takeIf { pinChoices },
+        fill = NOTIFICATION_SAMPLES,
     ) {
         if (NOTIFICATION_SAMPLES && !pinChoices) choices()
-        if (pasting) {
-            OutlinedTextField(
-                value = state.pasted,
-                onValueChange = { state.pasted = it.take(MessageLayouts.MAX_MESSAGE) },
-                label = { Text(stringResource(R.string.layout_message)) },
-                isError = tooLong,
-                supportingText = if (tooLong) {
-                    { Text(stringResource(R.string.layout_message_too_long, MessageLayouts.MAX_TEMPLATE)) }
-                } else {
-                    null
-                },
-                minLines = 3,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        } else {
-            NotificationSamples(onPick)
+        Crossfade(targetState = pasting, animationSpec = MotionRole.fade(), label = "source") { paste ->
+            if (paste) {
+                OutlinedTextField(
+                    value = state.pasted,
+                    onValueChange = { state.pasted = it.take(MessageLayouts.MAX_MESSAGE) },
+                    label = { Text(stringResource(R.string.layout_message)) },
+                    isError = tooLong,
+                    supportingText = if (tooLong) {
+                        { Text(stringResource(R.string.layout_message_too_long, MessageLayouts.MAX_TEMPLATE)) }
+                    } else {
+                        null
+                    },
+                    minLines = 3,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                NotificationSamples(onPick)
+            }
         }
     }
 }
