@@ -6,6 +6,9 @@ import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonShapes
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.IconButtonColors
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
@@ -33,3 +36,16 @@ internal fun TonalButton(
         content = content,
     )
 }
+
+/** A button that removes something is filled red, the same everywhere. */
+@Composable
+internal fun destructiveButtonColors(): ButtonColors = ButtonDefaults.buttonColors(
+    containerColor = MaterialTheme.colorScheme.error,
+    contentColor = MaterialTheme.colorScheme.onError,
+)
+
+@Composable
+internal fun destructiveIconButtonColors(): IconButtonColors = IconButtonDefaults.filledIconButtonColors(
+    containerColor = MaterialTheme.colorScheme.error,
+    contentColor = MaterialTheme.colorScheme.onError,
+)

@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
@@ -154,6 +156,10 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Two").assertIsDisplayed()
         compose.onNodeWithText("One").assertIsDisplayed()
         compose.onAllNodesWithText("Delete")[0].performClick()
+        // Nothing goes until the question is answered.
+        assertEquals(listOf(one, two), layouts)
+        compose.onNodeWithText("Delete the layout One?").assertIsDisplayed()
+        compose.onNode(hasText("Delete") and hasAnyAncestor(isDialog())).performClick()
         assertEquals(listOf(two), layouts)
     }
 

@@ -28,6 +28,7 @@ internal fun MessageLayoutsSection(
     FolioNote(stringResource(R.string.layouts_note))
     NewLayout(accounts, currency, full = layouts.size >= MessageLayouts.MAX_LAYOUTS) { onChange(layouts + it) }
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
+    var deleting by rememberSaveable { mutableStateOf<Int?>(null) }
     layouts.getOrNull(editing ?: -1)?.let { original ->
         LayoutBuilderDialog(
             sample = "",
@@ -43,6 +44,15 @@ internal fun MessageLayoutsSection(
                 }
                 editing = null
             },
+        )
+    }
+    layouts.getOrNull(deleting ?: -1)?.let { doomed ->
+        ConfirmRemoval(
+            title = stringResource(R.string.layout_delete_title, doomed.name),
+            body = stringResource(R.string.layout_delete_body),
+            action = stringResource(R.string.share_rule_delete),
+            onConfirm = { onChange(layouts - doomed) },
+            onDismiss = { deleting = null },
         )
     }
     if (layouts.isNotEmpty()) FolioGroup {
@@ -62,8 +72,8 @@ internal fun MessageLayoutsSection(
                             TonalButton(onClick = { editing = index }, shapes = ButtonDefaults.shapes()) {
                                 Text(stringResource(R.string.layout_edit))
                             }
-                            TonalButton(
-                                onClick = { onChange(layouts.filterIndexed { i, _ -> i != index }) },
+                            TonalButton(colors = destructiveButtonColors(),
+                                onClick = { deleting = index },
                                 shapes = ButtonDefaults.shapes(),
                             ) {
                                 Text(stringResource(R.string.share_rule_delete))

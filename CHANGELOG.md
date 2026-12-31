@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **New layout** makes a bank message layout from a pasted message, or in the Expert edition from a notification that is showing. ([#776])
 - Backups to keep: choose how many scheduled backups of each ledger stay in the folder. ([#772])
 
+### Changed
+
+- Buttons that remove, discard or delete are filled red, and deleting a share rule or a bank message layout asks first. ([#777])
+- Deleting an entry asks in a pop-up instead of at the foot of the page. ([#777])
+
 ### Fixed
 
 - Scheduled backups cover every ledger, the switch stays on, and a new backup is no longer lost if removing old ones fails. ([#769])
@@ -803,3 +808,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#769]: https://github.com/pintofi/beanbook/issues/769
 [#772]: https://github.com/pintofi/beanbook/issues/772
 [#776]: https://github.com/pintofi/beanbook/issues/776
+[#777]: https://github.com/pintofi/beanbook/issues/777

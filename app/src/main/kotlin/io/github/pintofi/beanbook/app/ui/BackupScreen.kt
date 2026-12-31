@@ -495,7 +495,7 @@ private fun KeepBackups(keep: ScheduleKeep) {
                 }
             },
             confirmButton = {
-                Button(onClick = {
+                Button(colors = destructiveButtonColors(), onClick = {
                     set(value)
                     asking = null
                 }) { Text(stringResource(R.string.keep_number, value)) }
