@@ -164,11 +164,16 @@ internal fun TextSendersSection() {
     NotificationAppsSection()
 }
 
-/** [sender] under a new name, in its place and still on or off. A name already listed is kept once. */
-private fun SmsSenders.renamed(sender: String, name: String) = copy(
-    senders = senders.map { if (it == sender) name else it }.distinctBy { it.lowercase() },
-    off = if (sender in off) off - sender + name else off,
-)
+/** [sender] under a new name, in its place and still on or off. Renamed to one already listed, it just goes. */
+private fun SmsSenders.renamed(sender: String, name: String) =
+    if (senders.any { it != sender && it.equals(name, ignoreCase = true) }) {
+        copy(senders = senders - sender, off = off - sender)
+    } else {
+        copy(
+            senders = senders.map { if (it == sender) name else it },
+            off = if (sender in off) off - sender + name else off,
+        )
+    }
 
 @Composable
 private fun SenderSheet(sender: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {

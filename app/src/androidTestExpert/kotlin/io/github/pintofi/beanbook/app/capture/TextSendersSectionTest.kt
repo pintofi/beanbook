@@ -99,4 +99,17 @@ class TextSendersSectionTest {
         compose.waitForIdle()
         assertTrue(app.smsSenderStore.load().senders.isEmpty())
     }
+
+    @Test fun renamingASwitchedOffSenderToAListedOneLeavesThatOneOn() {
+        app.smsSenderStore.save(SmsSenders(senders = listOf("AAA", "BBB"), off = setOf("AAA")))
+        compose.setContent { androidx.compose.foundation.layout.Column { TextSendersSection() } }
+        compose.onNodeWithContentDescription("More for AAA").performClick()
+        compose.onNodeWithText("Edit").performClick()
+        compose.onNode(hasText("AAA") and hasSetTextAction()).performTextReplacement("bbb")
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
+        compose.onNodeWithText("Save").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("BBB"), app.smsSenderStore.load().senders)
+        assertTrue(app.smsSenderStore.load().off.isEmpty())
+    }
 }
