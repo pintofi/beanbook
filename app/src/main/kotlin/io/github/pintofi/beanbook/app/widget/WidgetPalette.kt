@@ -120,7 +120,7 @@ internal data class WidgetPalette(
                     label = 0xFF4A5754.toInt(),
                     value = 0xFF16201E.toInt(),
                     footnote = 0xFF5E6B66.toInt(), // 4.9:1 on the paper; #6B7873 was 4.2 (WCAG 1.4.3 asks 4.5)
-                    segment = 0xFFE2E8E3.toInt(),
+                    segment = 0xFFE6E8E8.toInt(),
                     segmentOn = 0xFFCFE4DE.toInt(),
                     segmentOnText = 0xFF05201C.toInt(),
                 )
@@ -153,7 +153,7 @@ internal data class WidgetPalette(
             context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
                 Configuration.UI_MODE_NIGHT_YES
 
-        private const val LIGHT_PAPER = 0xFFF3F5F2.toInt()
+        private const val LIGHT_PAPER = 0xFFF4F5F5.toInt()
         private const val DARK_PAPER = 0xFF141A19.toInt()
         private const val BLACK = 0xFF000000.toInt()
     }

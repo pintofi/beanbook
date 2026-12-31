@@ -3,8 +3,8 @@
      change them. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.Beancount.Light">
-        <item name="android:windowBackground">#F3F5F2</item>
-        <item name="android:windowSplashScreenBackground">#F3F5F2</item>
+        <item name="android:windowBackground">#F4F5F5</item>
+        <item name="android:windowSplashScreenBackground">#F4F5F5</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
         <item name="android:colorAccent">#0B5F5B</item>
         <item name="android:windowLightStatusBar">true</item>
