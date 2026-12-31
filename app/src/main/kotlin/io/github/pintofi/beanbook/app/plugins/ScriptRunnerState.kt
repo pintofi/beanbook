@@ -59,7 +59,7 @@ data class ScriptOutcome(
  * capture and redaction — and nothing in the app called it, so a paid feature shipped dead.
  *
  * Every call goes through [PluginLoader] to the `:engine` process. Nothing here starts Python,
- * which is the property the engine process split exists to keep (docs/architecture.md).
+ * which is the property the engine process split exists to keep (docs/dev/architecture.md).
  */
 class ScriptRunnerState(
     private val context: Context,

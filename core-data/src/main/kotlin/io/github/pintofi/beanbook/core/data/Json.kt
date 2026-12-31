@@ -5,7 +5,7 @@ package io.github.pintofi.beanbook.core.data
  *
  * Why not a library: `org.json` is Android-only and stubbed in JVM unit tests, and the two
  * obvious third-party choices are Apache-2.0 — a licence question this project takes
- * seriously (docs/architecture.md §7.1) — for a file we define ourselves and both write and
+ * seriously (docs/dev/architecture.md §7.1) — for a file we define ourselves and both write and
  * read. What is here covers exactly that file: objects, arrays, strings, numbers, booleans
  * and null, with no streaming, no reflection and no schema inference.
  *

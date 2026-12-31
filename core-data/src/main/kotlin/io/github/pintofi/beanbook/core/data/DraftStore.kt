@@ -3,7 +3,7 @@ package io.github.pintofi.beanbook.core.data
 import java.io.File
 
 /**
- * Unsaved editor buffers, kept on disk (docs/architecture.md §5).
+ * Unsaved editor buffers, kept on disk (docs/dev/architecture.md §5).
  *
  * Android kills backgrounded processes without warning, and losing half an hour of typed
  * corrections would be indistinguishable from data loss to the person it happens to. So a

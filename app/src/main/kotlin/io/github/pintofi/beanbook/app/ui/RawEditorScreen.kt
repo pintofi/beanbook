@@ -101,7 +101,7 @@ sealed interface EditorState {
 
 /**
  * Raw editing of every file in the project — free forever, and the reason this app can
- * claim not to lock anyone in (docs/distribution.md §4.4).
+ * claim not to lock anyone in (docs/dev/distribution.md §4.4).
  *
  * Three rules are visible here:
  *

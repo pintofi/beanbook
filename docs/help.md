@@ -1,6 +1,6 @@
 # Beanbook help
 
-The guide to using Beanbook. The app's **Help** row (More, Help) opens this page, and the **?** at the top of most screens opens the page for that screen.
+The guide to using Beanbook. In the app, **Help** (More, Help) opens the guide's front page, and the **?** at the top of most screens opens the page for that screen.
 
 The app also has a short tour, under **Take the tour** in More, for a quick look at every part before the details here. A release that adds a lot also has a short page of what it adds, under its own row in About, next to What's new.
 
@@ -31,6 +31,6 @@ The app also has a short tour, under **Take the tour** in More, for a quick look
 
 ## For contributors
 
-[Architecture](architecture.md), [storage and backup](storage-and-backup.md), [threat model](threat-model.md), [distribution](distribution.md), [UX rules](ux.md), [F-Droid](fdroid.md), [SBOM](sbom.md) and the [icon](icon.md).
+The developer documents are in [dev](dev/): [architecture](dev/architecture.md), [storage and backup](dev/storage-and-backup.md), [threat model](dev/threat-model.md), [distribution](dev/distribution.md), [UX rules](dev/ux.md), [F-Droid](dev/fdroid.md), [SBOM](dev/sbom.md) and the [icon](dev/icon.md).
 
-The addresses of these pages are permanent: the app links to them by name, so a page or heading is never renamed.
+The addresses of the guide pages are permanent: the app links to them by name, so a page or heading is never renamed.

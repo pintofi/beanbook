@@ -102,13 +102,13 @@ import kotlinx.coroutines.withContext
 
 /**
  * The native surfaces: the account balances list and the journal
- * (docs/distribution.md §4.4). Both read from a [LedgerSnapshot] that Beancount produced,
+ * (docs/dev/distribution.md §4.4). Both read from a [LedgerSnapshot] that Beancount produced,
  * so the app displays accounting facts rather than computing its own.
  */
 
 /**
  * Amounts are announced with sign and currency in words, and carry an explicit sign in
- * text — never colour alone (docs/ux.md §6).
+ * text — never colour alone (docs/dev/ux.md §6).
  */
 private fun Amount.accessibleDescription(
     format: io.github.pintofi.beanbook.core.domain.LedgerFormat =
@@ -188,7 +188,7 @@ internal fun AmountText(
 ) {
     // The helper below existed and was never applied, so every amount was announced
     // as its raw text: TalkBack reads "-12.34 USD" by pronouncing the hyphen or dropping it,
-    // which is the one thing docs/ux.md section 6 says must not happen. detekt found it as dead code.
+    // which is the one thing docs/dev/ux.md section 6 says must not happen. detekt found it as dead code.
     val spoken = amount.accessibleDescription(format)
     MoneyText(
         text = format.format(amount),
@@ -462,7 +462,7 @@ fun JournalScreen(
         contentPadding = PaddingValues(bottom = Measure.actionClearance),
     ) {
         if (loose.isNotEmpty()) {
-            item { ErrorBanner(loose) }
+            item { ErrorBanner(loose, others = loose.size < snapshot.errors.size) }
         }
         // Always shown. The filters used to appear only when an error landed on an entry,
         // which made them look like a feature that had gone; they are part of the Journal.
@@ -928,7 +928,7 @@ private fun JournalRow(
 
 /**
  * A ledger with errors is a normal state, so this informs rather than blocks
- * (docs/ux.md §2). Positions are shown in `file:line` form, which is what the user needs
+ * (docs/dev/ux.md §2). Positions are shown in `file:line` form, which is what the user needs
  * to fix them.
  *
  * **Collapsed by default, because it was reading as an alarm.** It used to print five
@@ -943,9 +943,11 @@ private fun JournalRow(
  * was shouting the same fact underneath it.
  */
 @Composable
-fun ErrorBanner(errors: List<LedgerError>, modifier: Modifier = Modifier) {
+fun ErrorBanner(errors: List<LedgerError>, modifier: Modifier = Modifier, others: Boolean = false) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val count = if (errors.size == 1) "1 error in this ledger" else "${errors.size} errors in this ledger"
+    // [others]: some errors are shown on their entries, so these are not the ledger's whole count.
+    val where = if (others) "not on an entry" else "in this ledger"
+    val count = if (errors.size == 1) "1 error $where" else "${errors.size} errors $where"
 
     // A notice, inset and rounded like every other time the app speaks,
     // with the attention mark leading and the count in the error colour. It was a full-width

@@ -1,6 +1,6 @@
 """The embedded Fava engine: in-process, loopback-only, token-gated.
 
-Security properties (docs/architecture.md 4, docs/threat-model.md 3.3):
+Security properties (docs/dev/architecture.md 4, docs/dev/threat-model.md 3.3):
   * binds 127.0.0.1 on an ephemeral port, never 0.0.0.0 and never a LAN interface. The one
     exception is sharing on Wi-Fi, a separate server in `sharing.py` that exists only
     while the user has turned it on, and answers only a signed-in browser on a private

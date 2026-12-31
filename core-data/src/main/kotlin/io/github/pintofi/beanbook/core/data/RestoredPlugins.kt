@@ -14,7 +14,7 @@ import java.io.File
  * project, together with the checksum it is compared against. A backup from another device, another
  * edition or somebody else would otherwise bring a plugin that is already on and already passes its
  * own check, and it would run at the next load. Turning one on is its own decision
- * (docs/threat-model.md 3.2), so every restored plugin is off, and each is judged again under this
+ * (docs/dev/threat-model.md 3.2), so every restored plugin is off, and each is judged again under this
  * edition's policy so one it does not allow can be said so instead of being turned on later.
  *
  * Also removed: the safe-mode flag and the crash marker, which describe the device they were made on.

@@ -6,7 +6,7 @@ import io.github.pintofi.beanbook.core.domain.PluginPolicy
  * Google Play edition.
  *
  * User Python is allowed — the app never *downloads* code, it loads files the user
- * already has, which the Device and Network Abuse policy permits (docs/distribution.md
+ * already has, which the Device and Network Abuse policy permits (docs/dev/distribution.md
  * 2.2). The three restrictions below are Play-policy compliance, **not** a security
  * boundary: user code still runs with the app's privileges, and the UI must say so.
  */

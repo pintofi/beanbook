@@ -104,6 +104,13 @@ class JournalErrorMarkingTest {
         compose.onAllNodesWithText("Transaction does not balance: (-1.00 USD)").assertCountEquals(0)
     }
 
+    @Test fun theBannerDoesNotPassOffSomeErrorsAsAll() {
+        compose.setContent { MaterialTheme { JournalScreen(snapshot(listOf(onEntry, onNothing))) } }
+
+        compose.onNodeWithText("1 error not on an entry").assertIsDisplayed()
+        compose.onNodeWithText("1 error is on an entry.").assertIsDisplayed()
+    }
+
     @Test fun theEntryWithAnErrorStaysInDateOrder() {
         compose.setContent { MaterialTheme { JournalScreen(snapshot(listOf(onEntry))) } }
 

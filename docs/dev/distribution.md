@@ -143,7 +143,7 @@ issued to) and the old welcome marker.
 
 The Play build describes the Expert edition at the top of More: what it adds (native Python
 packages, on-demand package fetching, the Java bridge) and a link to
-[editions.md](editions.md) in the public repository. It does not download or install anything
+[editions.md](../editions.md) in the public repository. It does not download or install anything
 -- the [Device and Network Abuse policy](https://support.google.com/googleplay/android-developer/answer/9888379)
 forbids an app updating itself or fetching executable code outside Play, and a link to a
 document is neither -- and it is not a payment page, since both editions are free.

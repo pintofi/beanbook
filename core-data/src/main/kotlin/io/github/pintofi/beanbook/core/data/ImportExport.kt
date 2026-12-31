@@ -39,7 +39,7 @@ interface ExportTarget {
 }
 
 /**
- * Caps on untrusted input (docs/storage-and-backup.md §4). Defaults are generous for real
+ * Caps on untrusted input (docs/dev/storage-and-backup.md §4). Defaults are generous for real
  * ledgers — the golden corpus's largest case is 7.7 MB — and still refuse an archive
  * designed to exhaust the device.
  */
@@ -102,7 +102,7 @@ sealed interface ImportResult {
  *
  * Validation happens **before anything is written**, and an import always targets a fresh
  * project id, so a malicious or malformed archive can never overwrite an existing ledger
- * (docs/storage-and-backup.md §4).
+ * (docs/dev/storage-and-backup.md §4).
  */
 class ProjectImporter(
     private val workspace: ProjectWorkspace,
@@ -357,7 +357,7 @@ class DirectoryExportTarget(private val root: File) : ExportTarget {
  * Exports the portable project tree — and nothing else.
  *
  * Caches, journals, snapshots and drafts live outside the project directory by design
- * (docs/storage-and-backup.md §1), so "everything under the project" is already the right
+ * (docs/dev/storage-and-backup.md §1), so "everything under the project" is already the right
  * answer, and export stays free in every edition.
  */
 class ProjectExporter(private val workspace: ProjectWorkspace) {

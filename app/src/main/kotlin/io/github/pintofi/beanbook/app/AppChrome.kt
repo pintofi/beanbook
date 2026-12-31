@@ -97,7 +97,7 @@ internal fun RemoteReportProblem(message: String, modifier: Modifier = Modifier)
     }
 }
 
-/** Which of the three layouts in docs/ux.md §7 the current window calls for. */
+/** Which of the three layouts in docs/dev/ux.md §7 the current window calls for. */
 internal enum class PaneLayout { COMPACT, MEDIUM, EXPANDED }
 
 /**
@@ -376,7 +376,7 @@ private fun Modifier.androidHeight(): Modifier = this.then(Modifier.height(20.dp
  *
  * Parse errors are an ordinary state for a plain-text ledger, not a failure — you get them
  * halfway through typing an entry in the raw editor — so they are reported as a count, in
- * the same quiet line as everything else, and never as an error screen (docs/ux.md §2).
+ * the same quiet line as everything else, and never as an error screen (docs/dev/ux.md §2).
  */
 internal fun ledgerHealth(status: EngineStatus, ledger: LedgerSnapshot?): String? = when {
     ledger == null && status is EngineStatus.Failed -> "Could not read the ledger"

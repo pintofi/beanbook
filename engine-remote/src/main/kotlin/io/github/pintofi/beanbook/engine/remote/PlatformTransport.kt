@@ -93,7 +93,7 @@ interface Transport {
  * is not an omission: when a request is `https`, the default verification is the strict one,
  * and every mechanism for weakening it is simply absent from this class, so no future call
  * site can pass a flag that turns it off. A certificate that does not verify raises
- * [RemoteFailure.CertificateRejected] and the request ends there (docs/threat-model.md
+ * [RemoteFailure.CertificateRejected] and the request ends there (docs/dev/threat-model.md
  * section 3.5).
  *
  * Cleartext is a separate matter and a separate decision. `http` is carried because a user

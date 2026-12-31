@@ -372,7 +372,7 @@ connecting. Cleartext is never inferred and never used as a fallback after a fai
 connection; it happens only when you type `http://` yourself.
 
 [docs/privacy.md](docs/privacy.md) has the full position, and
-[docs/threat-model.md](docs/threat-model.md) has the reasoning behind it.
+[docs/dev/threat-model.md](docs/dev/threat-model.md) has the reasoning behind it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/rule-dark.svg">
@@ -610,6 +610,7 @@ accessibility checks. [CONTRIBUTING.md](CONTRIBUTING.md) lists the commands and 
 
 | Document | Contents |
 |---|---|
+| [Wiki](https://github.com/pintofi/beanbook/wiki) | The user guide as of the latest release, the same pages the app's Help opens |
 | [docs/help.md](docs/help.md) | The user guide: every page below, in order |
 | [docs/getting-started.md](docs/getting-started.md) | First ledger, adding an entry from outside the app, importing an existing ledger, moving data, troubleshooting |
 | [docs/install-and-updates.md](docs/install-and-updates.md) | Which APK to take, checking a download, updating and uninstalling |

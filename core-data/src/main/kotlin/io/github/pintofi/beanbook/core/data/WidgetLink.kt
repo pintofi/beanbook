@@ -6,7 +6,7 @@ package io.github.pintofi.beanbook.core.data
  * A widget is a long-lived thing on someone's home screen, and the intent it carries was
  * built whenever it was last drawn — possibly before the project it names was deleted,
  * renamed, or replaced by a different one. So the id in the intent is a *request*, never an
- * instruction, and this decides whether to honour it (docs/ux.md §8).
+ * instruction, and this decides whether to honour it (docs/dev/ux.md §8).
  *
  * Pure Kotlin so the rule is unit-testable without a device: the interesting cases are all
  * about what a string is allowed to be, and none of them need Android to be true.

@@ -125,7 +125,7 @@ echo "android sdk: $sdk"
 # library; the Android `std` comes from `rustup target add` and nothing else (s3).
 #
 # The compiler version is pinned, because a different rustc produces a different binary and
-# the wheels are meant to be byte-for-byte reproducible (docs/fdroid.md). Whatever "stable" is
+# the wheels are meant to be byte-for-byte reproducible (docs/dev/fdroid.md). Whatever "stable" is
 # on the day would make two builds of the same sources differ.
 rust_version="1.99.0"
 if command -v rustup >/dev/null 2>&1; then

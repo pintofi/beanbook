@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
  *     so an engine that is never stopped keeps the process alive.
  *  2. **The engine must not run when the app is not in front of the user.** It serves a
  *     local HTTP port; leaving it listening in the background is both a battery cost and
- *     an unnecessary attack surface (docs/threat-model.md §3.3). Widgets never start it.
+ *     an unnecessary attack surface (docs/dev/threat-model.md §3.3). Widgets never start it.
  *
  * A short grace period avoids restarting the engine across a rotation or a quick app
  * switch, which would otherwise cost a full re-parse.

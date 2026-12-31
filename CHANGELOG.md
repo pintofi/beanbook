@@ -13,12 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Help opens the user guide on the Wiki. ([#778])
 - Buttons that remove, discard or delete are filled red, and deleting a share rule or a bank message layout asks first. ([#777])
 - Deleting an entry asks in a pop-up instead of at the foot of the page. ([#777])
 
 ### Fixed
 
 - Scheduled backups cover every ledger, the switch stays on, and a new backup is no longer lost if removing old ones fails. ([#769])
+- A bank message stays in Ready to add when an unsaved entry is in the way. ([#780])
+- The Journal no longer words some of the errors as all of them. ([#780])
+- A one-time code on the line after its code word is recognised. ([#780])
+- A share rule still matches when a bank message layout has read the message. ([#780])
+- Balances groups can be folded while a period, tag or payee filter is on. ([#785])
 
 ## [1.1.2] - 2026-12-29
 
@@ -807,3 +813,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#769]: https://github.com/pintofi/beanbook/issues/769
 [#772]: https://github.com/pintofi/beanbook/issues/772
 [#777]: https://github.com/pintofi/beanbook/issues/777
+[#778]: https://github.com/pintofi/beanbook/issues/778
+[#780]: https://github.com/pintofi/beanbook/issues/780
+[#785]: https://github.com/pintofi/beanbook/issues/785

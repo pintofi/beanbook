@@ -53,7 +53,7 @@ connect.
 or package, check for updates, or turn on update checks. Fava is bound to `127.0.0.1` on an ephemeral port
 behind a per-process token. The one exception to "nothing listens on the network" is Share on Wi-Fi, which is
 off until you turn it on, answers only private addresses behind a sign-in, and shows a notification while it
-runs (see [threat-model.md](threat-model.md) §3.3a). It is read only unless you choose Can edit when you start
+runs (see [threat-model.md](dev/threat-model.md) §3.3a). It is read only unless you choose Can edit when you start
 it. Can edit covers Fava's file editor, editing or deleting one entry and the add-entry form, and nothing else
 (no documents, no importers), lasts for that share only (it ends when you stop, when Reports restart and when
 the network changes), and cannot add or change `include`, `plugin`, `option`, `document` or Fava settings

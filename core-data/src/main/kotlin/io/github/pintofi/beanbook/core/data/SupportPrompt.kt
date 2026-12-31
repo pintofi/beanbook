@@ -10,7 +10,7 @@ import java.time.Instant
  * Beanbook is free: no trial, no tiers, no keys. The only thing it asks is nothing, and after a
  * week of use it says -- once -- that people who find it useful can support it. A week because
  * by then a person knows whether the app is worth anything to them, and once because a request
- * repeated is a nag, which docs/ux.md §10 rules out.
+ * repeated is a nag, which docs/dev/ux.md §10 rules out.
  *
  * Kept in the app's state folder, outside every project, so it is never exported or backed up
  * with a ledger. Two lines: when the app was first seen, and whether the notice was answered.

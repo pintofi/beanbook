@@ -5,7 +5,7 @@
   The brackets suggest a plain-text ledger without drawing a literal document, and the two
   equal rules between them say double entry — the thing this app is actually about — rather
   than "a list", which is what the previous mark said and what every finance app's icon says.
-  Chosen from the concepts in the design lab; see docs/icon.md.
+  Chosen from the concepts in the design lab; see docs/dev/icon.md.
 
   The viewport is the source's own 512x512 rather than 108x108, so the geometry is the
   designer's numbers unaltered and no arithmetic of mine sits between the two. The drawable is

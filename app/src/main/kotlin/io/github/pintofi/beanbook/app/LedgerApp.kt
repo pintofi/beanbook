@@ -147,7 +147,7 @@ internal enum class Surface(val label: String, val icon: androidx.compose.ui.gra
     JOURNAL("Journal", Icons.AutoMirrored.Outlined.List),
     BALANCES("Balances", Icons.Outlined.AccountBalance),
     REPORTS("Reports", Icons.Outlined.BarChart),
-    // The hub docs/ux.md 2 asks for: documents now, backup and settings as they arrive.
+    // The hub docs/dev/ux.md 2 asks for: documents now, backup and settings as they arrive.
     // Projects lives here rather than in the bar so six destinations still fit a phone.
     MORE("More", Icons.Outlined.MoreHoriz),
 }
@@ -400,7 +400,7 @@ internal fun LedgerApp(
             if (adding) add(Overlay.AddEntry)
         },
     )
-    // Breakpoints from docs/ux.md §7. Measured from the window, not the device: a phone in
+    // Breakpoints from docs/dev/ux.md §7. Measured from the window, not the device: a phone in
     // landscape, a foldable half-open and a freeform window are all "how wide is the window
     // right now", and asking the device instead gets every one of them wrong.
     val windowWidth = LocalConfiguration.current.screenWidthDp
