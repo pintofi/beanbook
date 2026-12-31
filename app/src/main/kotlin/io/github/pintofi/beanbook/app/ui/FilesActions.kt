@@ -453,7 +453,11 @@ internal fun TrashList(actions: FilesActions, modifier: Modifier = Modifier) {
                             onClick = { actions.onRestore(item) },
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.restore)) }
-                        TonalButton(onClick = { actions.onDeleteForever(item) }, shapes = ButtonDefaults.shapes()) {
+                        Button(
+                            onClick = { actions.onDeleteForever(item) },
+                            colors = destructiveButtonColors(),
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
                             Text(stringResource(R.string.files_delete_forever))
                         }
                     }

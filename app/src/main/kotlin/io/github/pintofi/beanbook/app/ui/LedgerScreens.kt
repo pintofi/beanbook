@@ -29,7 +29,6 @@ import androidx.compose.material.icons.outlined.Circle
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -441,9 +440,7 @@ fun JournalScreen(
                         picked = emptySet()
                         onDeleteEntries(chosen)
                     },
-                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
+                    colors = destructiveButtonColors(),
                     modifier = Modifier.semantics {
                         contentDescription = if (count == 1) "Delete this entry" else "Delete these $count entries"
                     },
@@ -465,7 +462,7 @@ fun JournalScreen(
         contentPadding = PaddingValues(bottom = Measure.actionClearance),
     ) {
         if (loose.isNotEmpty()) {
-            item { ErrorBanner(loose) }
+            item { ErrorBanner(loose, others = loose.size < snapshot.errors.size) }
         }
         // Always shown. The filters used to appear only when an error landed on an entry,
         // which made them look like a feature that had gone; they are part of the Journal.
@@ -946,9 +943,11 @@ private fun JournalRow(
  * was shouting the same fact underneath it.
  */
 @Composable
-fun ErrorBanner(errors: List<LedgerError>, modifier: Modifier = Modifier) {
+fun ErrorBanner(errors: List<LedgerError>, modifier: Modifier = Modifier, others: Boolean = false) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val count = if (errors.size == 1) "1 error in this ledger" else "${errors.size} errors in this ledger"
+    // [others]: some errors are shown on their entries, so these are not the ledger's whole count.
+    val where = if (others) "not on an entry" else "in this ledger"
+    val count = if (errors.size == 1) "1 error $where" else "${errors.size} errors $where"
 
     // A notice, inset and rounded like every other time the app speaks,
     // with the attention mark leading and the count in the error colour. It was a full-width

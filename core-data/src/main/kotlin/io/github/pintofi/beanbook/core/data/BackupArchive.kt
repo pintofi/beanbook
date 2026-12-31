@@ -935,7 +935,7 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
         fun sha256(bytes: ByteArray): String =
             MessageDigest.getInstance("SHA-256").digest(bytes).toHex()
 
-        private fun sha256(input: InputStream): String {
+        fun sha256(input: InputStream): String {
             val digest = MessageDigest.getInstance("SHA-256")
             val buffer = ByteArray(64 * 1024)
             while (true) {

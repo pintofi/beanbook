@@ -148,7 +148,7 @@ internal fun CapturedEntriesCard(
     modifier: Modifier = Modifier,
 ) {
     if (items.isEmpty()) return
-    Notice(NoticeTone.ATTENTION, modifier = modifier) {
+    Notice(NoticeTone.ACTION, modifier = modifier) {
         Text(
             stringResource(R.string.captured_heading),
             style = MaterialTheme.typography.titleMedium,

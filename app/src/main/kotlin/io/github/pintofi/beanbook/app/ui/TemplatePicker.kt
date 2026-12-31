@@ -243,7 +243,7 @@ internal fun TemplateActionButtons(template: EntryTemplate, editing: TemplateEdi
             shapes = IconButtonDefaults.shapes(),
         ) { Icon(Icons.Filled.Edit, contentDescription = null) }
         val describe = "Delete the template ${template.name}"
-        IconButton(
+        androidx.compose.material3.FilledIconButton(colors = destructiveIconButtonColors(),
             onClick = { editing.deleting = template },
             modifier = Modifier.semantics { contentDescription = describe },
             shapes = IconButtonDefaults.shapes(),
@@ -294,7 +294,7 @@ internal fun TemplateEditingDialogs(
                 Text(if (template.repeat == null) note else "$note ${stringResource(R.string.reminder_delete_note)}")
             },
             confirmButton = {
-                Button(onClick = {
+                Button(colors = destructiveButtonColors(), onClick = {
                     onDelete(template.name)
                     editing.deleting = null
                 },

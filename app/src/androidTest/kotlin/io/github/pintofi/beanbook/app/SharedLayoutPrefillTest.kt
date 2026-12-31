@@ -4,6 +4,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.pintofi.beanbook.core.domain.Amount
 import io.github.pintofi.beanbook.core.domain.MessageLayout
+import io.github.pintofi.beanbook.core.domain.ShareRule
+import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import io.github.pintofi.beanbook.core.domain.ShareRuleSet
 import io.github.pintofi.beanbook.core.domain.TransactionDraft
 import java.math.BigDecimal
@@ -45,6 +47,19 @@ class SharedLayoutPrefillTest {
 
         assertEquals("Lunch 12 EUR", prefill.draft.narration)
         assertNull(prefill.ruleNote)
+    }
+
+    @Test fun aRuleStillMatchesWordsTheLayoutDidNotKeep() {
+        val rules = ShareRuleSet(rules = listOf(ShareRule("a/c **1234", "Expenses:Food")))
+        val empty = LedgerSnapshot(
+            title = "", operatingCurrencies = emptyList(), entryCount = 0, entryCounts = emptyMap(),
+            accounts = emptyList(), journal = emptyList(), errors = emptyList(), includedFiles = emptyList(),
+            loadMillis = 0,
+        )
+        // The ledger has no such account, so the note names it: proof the rule was found.
+        val prefill = context.withShareRule(shared, rules, empty, null, listOf(layout))
+
+        assertTrue(prefill.ruleNote.orEmpty().contains("Expenses:Food"))
     }
 
     @Test fun aSwitchedOffLayoutIsNotUsed() {

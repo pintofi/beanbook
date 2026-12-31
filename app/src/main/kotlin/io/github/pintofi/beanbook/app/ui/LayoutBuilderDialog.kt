@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.foundation.layout.widthIn
 import io.github.pintofi.beanbook.app.FullPage
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -285,7 +286,7 @@ internal fun LayoutBuilderDialog(
                                 Text(
                                     role.label(),
                                     style = MaterialTheme.typography.titleSmall,
-                                    modifier = Modifier.width(RESULT_LABEL_WIDTH),
+                                    modifier = Modifier.widthIn(min = RESULT_LABEL_WIDTH),
                                 )
                                 Text(
                                     value.ifEmpty { notMarked },

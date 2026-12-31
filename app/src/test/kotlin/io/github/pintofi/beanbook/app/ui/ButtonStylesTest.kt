@@ -43,6 +43,12 @@ class ButtonStylesTest {
     }
 
     @Test
+    fun `a button that removes is filled red, never red words`() {
+        val words = main.walkTopDown().filter { it.isFile && "textButtonColors" in it.readText() }
+        assertEquals("Use destructiveButtonColors().", emptyList<String>(), words.map { it.name }.toList())
+    }
+
+    @Test
     fun `every exception still uses the style it is excused for`() {
         val stale = allowed.keys.filter { path ->
             val source = File(main, path).takeIf { it.isFile }?.readText().orEmpty()
