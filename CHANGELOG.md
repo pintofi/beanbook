@@ -25,6 +25,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clearer icons, headings and wording across several pages, and large text no longer cuts off the ledger name line. ([#781])
 - The Save button on the entry forms has the same space above and below. ([#781])
 - Choosing apps is a full page that saves on Done, adding a bank text sender opens a sheet, and the layout builder moves as other pages do. ([#783])
+- With dynamic colour on, the whole app takes the wallpaper's colours, and cards stand off the page more clearly. ([#782])
+- Light mode has a neutral grey page, and dialogs, buttons and search fields no longer blend into what is behind them. ([#782])
+- Going back after changing the theme no longer animates in the old colours. ([#782])
+- The file picker's menu shows its whole shadow. ([#782])
+- A change of theme or colour fades across the screen, and the Appearance preview follows every setting. ([#782])
 
 ### Fixed
 
@@ -828,6 +833,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#778]: https://github.com/pintofi/beanbook/issues/778
 [#780]: https://github.com/pintofi/beanbook/issues/780
 [#781]: https://github.com/pintofi/beanbook/issues/781
+[#782]: https://github.com/pintofi/beanbook/issues/782
 [#783]: https://github.com/pintofi/beanbook/issues/783
 [#784]: https://github.com/pintofi/beanbook/issues/784
 [#785]: https://github.com/pintofi/beanbook/issues/785

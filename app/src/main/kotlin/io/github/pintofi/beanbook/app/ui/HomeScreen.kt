@@ -323,6 +323,7 @@ private fun FiguresCard(
                         resources.getString(R.string.valuation_show_figures, resources.getString(it.labelRes)
                     ) },
                     modifier = Modifier.fillMaxWidth(),
+                    colors = connectedChoiceColours(unchosen = folioContainer()),
                 )
             }
         }
@@ -349,7 +350,7 @@ private fun FiguresCard(
             )
         }
         // Two tonal tiles under the cover, a pair even when one figure takes two lines.
-        val tile = Modifier.clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.surfaceContainerLow)
+        val tile = Modifier.clip(MaterialTheme.shapes.medium).background(folioContainer())
         if (stacked) {
             Column(verticalArrangement = Arrangement.spacedBy(Measure.snug)) {
                 income(tile.fillMaxWidth())

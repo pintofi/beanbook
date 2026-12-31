@@ -147,8 +147,8 @@ internal fun EntryFilterBar(
                         shape = SearchBarDefaults.inputFieldShape,
                         // The fill and the missing underline are what the search bar draws around these.
                         colors = SearchBarDefaults.inputFieldColors().copy(
-                            focusedContainerColor = SearchBarDefaults.colors().containerColor,
-                            unfocusedContainerColor = SearchBarDefaults.colors().containerColor,
+                            focusedContainerColor = folioContainer(),
+                            unfocusedContainerColor = folioContainer(),
                             focusedIndicatorColor = Color.Transparent,
                             unfocusedIndicatorColor = Color.Transparent,
                         ),
@@ -224,7 +224,7 @@ internal fun FiltersButton(active: Int, onClick: () -> Unit, modifier: Modifier 
             .semantics { contentDescription = describe },
         shapes = ButtonDefaults.shapes(),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (active == 0) scheme.surfaceContainerHigh else scheme.primary,
+            containerColor = if (active == 0) folioContainer() else scheme.primary,
             contentColor = if (active == 0) scheme.onSurface else scheme.onPrimary,
         ),
         content = content,

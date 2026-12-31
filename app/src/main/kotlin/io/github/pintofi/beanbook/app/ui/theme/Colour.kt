@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 /**
  * The palette: paper, ink, and one teal rule.
@@ -70,17 +71,17 @@ internal val LightColours = lightColorScheme(
     onErrorContainer = Color(0xFF410003),
 
     // Paper, and a hair cooler than cream on purpose.
-    background = Color(0xFFF3F5F2),
+    background = Color(0xFFF4F5F5),
     onBackground = Color(0xFF16201E),
-    surface = Color(0xFFF3F5F2),
+    surface = Color(0xFFF4F5F5),
     onSurface = Color(0xFF16201E),
-    surfaceVariant = Color(0xFFE2E8E3),
+    surfaceVariant = Color(0xFFE6E8E8),
     onSurfaceVariant = Color(0xFF44534E),
 
     // Hairlines. `outlineVariant` is the rule the whole layout is built on, so it is a real
     // colour rather than a near-invisible grey: a rule that cannot be seen is not structure.
     outline = Color(0xFF79847E),
-    outlineVariant = Color(0xFFC3CDC7),
+    outlineVariant = Color(0xFFC4C7C6),
     inverseSurface = Color(0xFF1E2927),
     inverseOnSurface = Color(0xFFEDF1EE),
     inversePrimary = Color(0xFF6FD3CA),
@@ -91,10 +92,10 @@ internal val LightColours = lightColorScheme(
     surfaceBright = Color(0xFFF8FAF7),
     surfaceDim = Color(0xFFD8DED9),
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFEDF1EC),
-    surfaceContainer = Color(0xFFE7ECE7),
-    surfaceContainerHigh = Color(0xFFE1E7E1),
-    surfaceContainerHighest = Color(0xFFDBE2DC),
+    surfaceContainerLow = Color(0xFFEFF1F1),
+    surfaceContainer = Color(0xFFE9EBEB),
+    surfaceContainerHigh = Color(0xFFE4E6E6),
+    surfaceContainerHighest = Color(0xFFDEE0E0),
     surfaceTint = Color(0xFF0B5F5B),
     primaryFixed = PrimaryFixed,
     primaryFixedDim = PrimaryFixedDim,
@@ -193,6 +194,20 @@ internal fun ColorScheme.onBlack(): ColorScheme = copy(
     surfaceDim = Color(0xFF000000),
     outlineVariant = Color(0xFF37433F),
 )
+
+/** [onBlack] for a wallpaper's scheme: its own greys, dimmed, where the app's own would bring their tint with them. */
+internal fun ColorScheme.dimmedOnBlack(): ColorScheme {
+    fun dim(colour: Color) = lerp(colour, Color.Black, DIM)
+    return onBlack().copy(
+        surfaceContainerLow = dim(surfaceContainerLow),
+        surfaceContainer = dim(surfaceContainer),
+        surfaceContainerHigh = dim(surfaceContainerHigh),
+        surfaceContainerHighest = dim(surfaceContainerHighest),
+        outlineVariant = outlineVariant,
+    )
+}
+
+private const val DIM = 0.3f
 
 /**
  * Colours for money and for the marks beside it, which are *not* Material roles on purpose.

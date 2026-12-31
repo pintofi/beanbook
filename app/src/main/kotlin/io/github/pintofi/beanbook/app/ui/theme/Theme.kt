@@ -1,5 +1,11 @@
 package io.github.pintofi.beanbook.app.ui.theme
 
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
@@ -56,13 +62,8 @@ object BeancountTheme {
  * overridden, because "follow the system" is wrong for the person who reads their ledger in
  * bed with the phone on light mode (docs/dev/ux.md 3).
  *
- * **Dynamic colour is taken as an accent, not as the whole design.** Before, the
- * wallpaper palette replaced every role, so on an unlucky wallpaper the app was a lilac
- * dashboard and nothing of its own composition survived. Now the wallpaper supplies the
- * accents -- primary, secondary, tertiary and their containers, which is where a person
- * actually sees "this matches my phone" -- and the app keeps its own paper, ink, rules and
- * raised surfaces. The result still changes visibly with the wallpaper and still looks like
- * this app.
+ * **Dynamic colour is the whole wallpaper set**, so the page and the accent never clash, with the light page set a
+ * step down so cards stand off it. A change of theme or colour fades across the screen.
  *
  * **Material 3 Expressive.** The theme is
  * [MaterialExpressiveTheme], so components take the expressive shapes, springs and type
@@ -84,19 +85,28 @@ fun BeancountTheme(
     val context = LocalContext.current
     val own = if (dark) DarkColours else LightColours
 
+    val wallpapered = dynamicColour && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val base: ColorScheme = when {
         dynamicColour && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val wallpaper =
                 if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            own.withAccentsFrom(wallpaper)
+            // The whole set, so the page and the accent never clash.
+            if (dark) wallpaper else wallpaper.separated()
         }
         accent != AccentPalette.TEAL -> own.withAccent(accent, dark)
         else -> own
     }
+    val apart = if (dark) base else base.apart()
     // Applied over whichever dark scheme won above, so pure black composes with the wallpaper
     // accents instead of cancelling them.
-    val blacked = if (choice == ThemeChoice.BLACK) base.onBlack() else base
-    val colours = if (comfort.highContrast) blacked.withHigherContrast(dark) else blacked
+    val blacked = when {
+        choice != ThemeChoice.BLACK -> apart
+        wallpapered -> apart.dimmedOnBlack()
+        else -> apart.onBlack()
+    }
+    val target = if (comfort.highContrast) blacked.withHigherContrast(dark) else blacked
+    val still = !animationsEnabled() || comfort.reduceMotion
+    val colours = faded(target, listOf(choice, dark, dynamicColour, accent, comfort.highContrast), still)
 
     // The rules follow the accent, so a wallpaper palette moves the whole page together
     // instead of leaving teal rules under a lilac button. Without dynamic colour this is the
@@ -158,40 +168,96 @@ fun BeancountTheme(
 }
 
 /**
- * This app's paper and rules, wearing the wallpaper's accents.
- *
- * Only the roles a person reads as "my phone's colour" are taken: the three accent families
- * -- including their fixed variants, which stay one tone in light and dark -- and the tint.
- * Backgrounds, surfaces, outlines and the inverse roles stay as designed,
- * because those are the composition -- the paper the figures sit on and the rules that
- * organise them -- and handing them to a wallpaper is how an app loses its identity on
- * somebody else's home screen.
+ * A light wallpaper scheme with its page one step down, so that a white card stands off it. As the system hands it
+ * over, page and card are all but the same tone.
  */
-private fun ColorScheme.withAccentsFrom(dynamic: ColorScheme): ColorScheme = copy(
-    primary = dynamic.primary,
-    onPrimary = dynamic.onPrimary,
-    primaryContainer = dynamic.primaryContainer,
-    onPrimaryContainer = dynamic.onPrimaryContainer,
-    secondary = dynamic.secondary,
-    onSecondary = dynamic.onSecondary,
-    secondaryContainer = dynamic.secondaryContainer,
-    onSecondaryContainer = dynamic.onSecondaryContainer,
-    tertiary = dynamic.tertiary,
-    onTertiary = dynamic.onTertiary,
-    tertiaryContainer = dynamic.tertiaryContainer,
-    onTertiaryContainer = dynamic.onTertiaryContainer,
-    primaryFixed = dynamic.primaryFixed,
-    primaryFixedDim = dynamic.primaryFixedDim,
-    onPrimaryFixed = dynamic.onPrimaryFixed,
-    onPrimaryFixedVariant = dynamic.onPrimaryFixedVariant,
-    secondaryFixed = dynamic.secondaryFixed,
-    secondaryFixedDim = dynamic.secondaryFixedDim,
-    onSecondaryFixed = dynamic.onSecondaryFixed,
-    onSecondaryFixedVariant = dynamic.onSecondaryFixedVariant,
-    tertiaryFixed = dynamic.tertiaryFixed,
-    tertiaryFixedDim = dynamic.tertiaryFixedDim,
-    onTertiaryFixed = dynamic.onTertiaryFixed,
-    onTertiaryFixedVariant = dynamic.onTertiaryFixedVariant,
-    inversePrimary = dynamic.inversePrimary,
-    surfaceTint = dynamic.surfaceTint,
+internal fun ColorScheme.separated(): ColorScheme = copy(
+    background = surfaceContainerLow,
+    surface = surfaceContainerLow,
+    surfaceContainerLow = surfaceContainer,
+    surfaceContainer = surfaceContainerHigh,
+    surfaceContainerHigh = surfaceContainerHighest,
 )
+
+/**
+ * Light mode's dialogs and tonal buttons, told apart: as designed by Material they are all but one shade, so the
+ * dialog (and everything else on [ColorScheme.surfaceContainerHigh]) goes a step lighter and the tonal ground a
+ * step deeper.
+ */
+internal fun ColorScheme.apart(): ColorScheme = copy(
+    surfaceContainerHigh = surfaceContainerLow,
+    secondaryContainer = lerp(secondaryContainer, secondary, TONAL_DEEPEN),
+)
+
+private const val TONAL_DEEPEN = 0.12f
+
+/**
+ * [target], reached by a fade from whatever was showing when [key] last changed, so a change of theme or colour
+ * passes over the whole screen instead of jumping.
+ */
+@Composable
+private fun faded(target: ColorScheme, key: Any, still: Boolean): ColorScheme {
+    val shown = remember { arrayOf(target) }
+    val from = remember(key) { shown[0] }
+    val progress = remember(key) { Animatable(0f) }
+    LaunchedEffect(progress) { progress.animateTo(1f, tween(FADE_MILLIS)) }
+    val now = if (still || progress.value >= 1f) target else from.towards(target, progress.value)
+    shown[0] = now
+    return now
+}
+
+private const val FADE_MILLIS = 350
+
+private fun ColorScheme.towards(to: ColorScheme, at: Float): ColorScheme {
+    fun mix(a: Color, b: Color) = lerp(a, b, at)
+    return to.copy(
+        primary = mix(primary, to.primary),
+        onPrimary = mix(onPrimary, to.onPrimary),
+        primaryContainer = mix(primaryContainer, to.primaryContainer),
+        onPrimaryContainer = mix(onPrimaryContainer, to.onPrimaryContainer),
+        inversePrimary = mix(inversePrimary, to.inversePrimary),
+        secondary = mix(secondary, to.secondary),
+        onSecondary = mix(onSecondary, to.onSecondary),
+        secondaryContainer = mix(secondaryContainer, to.secondaryContainer),
+        onSecondaryContainer = mix(onSecondaryContainer, to.onSecondaryContainer),
+        tertiary = mix(tertiary, to.tertiary),
+        onTertiary = mix(onTertiary, to.onTertiary),
+        tertiaryContainer = mix(tertiaryContainer, to.tertiaryContainer),
+        onTertiaryContainer = mix(onTertiaryContainer, to.onTertiaryContainer),
+        background = mix(background, to.background),
+        onBackground = mix(onBackground, to.onBackground),
+        surface = mix(surface, to.surface),
+        onSurface = mix(onSurface, to.onSurface),
+        surfaceVariant = mix(surfaceVariant, to.surfaceVariant),
+        onSurfaceVariant = mix(onSurfaceVariant, to.onSurfaceVariant),
+        surfaceTint = mix(surfaceTint, to.surfaceTint),
+        inverseSurface = mix(inverseSurface, to.inverseSurface),
+        inverseOnSurface = mix(inverseOnSurface, to.inverseOnSurface),
+        error = mix(error, to.error),
+        onError = mix(onError, to.onError),
+        errorContainer = mix(errorContainer, to.errorContainer),
+        onErrorContainer = mix(onErrorContainer, to.onErrorContainer),
+        outline = mix(outline, to.outline),
+        outlineVariant = mix(outlineVariant, to.outlineVariant),
+        scrim = mix(scrim, to.scrim),
+        surfaceBright = mix(surfaceBright, to.surfaceBright),
+        surfaceDim = mix(surfaceDim, to.surfaceDim),
+        surfaceContainer = mix(surfaceContainer, to.surfaceContainer),
+        surfaceContainerHigh = mix(surfaceContainerHigh, to.surfaceContainerHigh),
+        surfaceContainerHighest = mix(surfaceContainerHighest, to.surfaceContainerHighest),
+        surfaceContainerLow = mix(surfaceContainerLow, to.surfaceContainerLow),
+        surfaceContainerLowest = mix(surfaceContainerLowest, to.surfaceContainerLowest),
+        primaryFixed = mix(primaryFixed, to.primaryFixed),
+        primaryFixedDim = mix(primaryFixedDim, to.primaryFixedDim),
+        onPrimaryFixed = mix(onPrimaryFixed, to.onPrimaryFixed),
+        onPrimaryFixedVariant = mix(onPrimaryFixedVariant, to.onPrimaryFixedVariant),
+        secondaryFixed = mix(secondaryFixed, to.secondaryFixed),
+        secondaryFixedDim = mix(secondaryFixedDim, to.secondaryFixedDim),
+        onSecondaryFixed = mix(onSecondaryFixed, to.onSecondaryFixed),
+        onSecondaryFixedVariant = mix(onSecondaryFixedVariant, to.onSecondaryFixedVariant),
+        tertiaryFixed = mix(tertiaryFixed, to.tertiaryFixed),
+        tertiaryFixedDim = mix(tertiaryFixedDim, to.tertiaryFixedDim),
+        onTertiaryFixed = mix(onTertiaryFixed, to.onTertiaryFixed),
+        onTertiaryFixedVariant = mix(onTertiaryFixedVariant, to.onTertiaryFixedVariant),
+    )
+}

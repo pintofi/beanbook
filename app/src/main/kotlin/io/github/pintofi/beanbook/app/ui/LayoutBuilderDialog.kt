@@ -24,9 +24,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Autorenew
 import androidx.compose.material.icons.filled.DateRange
@@ -259,7 +257,7 @@ internal fun LayoutBuilderDialog(
                             val describe = stringResource(R.string.layout_message_describe)
                             Surface(
                                 shape = MaterialTheme.shapes.medium,
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                color = folioContainer(),
                                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = describe },
                             ) {
                                 FlowRow(modifier = Modifier.padding(12.dp)) {

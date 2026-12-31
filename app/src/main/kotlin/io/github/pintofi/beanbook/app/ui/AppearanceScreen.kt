@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.app.ui.theme.LocalComfort
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -54,6 +55,7 @@ import io.github.pintofi.beanbook.app.ui.theme.AccentPalette
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.ChangeMarks
 import io.github.pintofi.beanbook.app.ui.theme.DarkColours
+import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.LightColours
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.MotionRole
@@ -88,20 +90,7 @@ fun AppearanceScreen(
         // A preview, because a colour choice you cannot see the effect of is a colour choice
         // people make once and never revisit.
         FolioHeading("Preview")
-        FolioGroup {
-            item {
-                FolioBody {
-                    // Both sides of one entry in ink: the minus sign says which way the money
-                    // went. Colour is kept for a difference -- this month
-                    // against the last -- which is the one place the app paints a figure.
-                    AmountRow("Expenses:Food:Groceries", "262.00", Color.Unspecified)
-                    AmountRow("Assets:Bank:Checking", "-262.00", Color.Unspecified)
-                    LedgerHairline()
-                    AmountRow("More than last month", "+40.00", BeancountTheme.ledger.positive)
-                    AmountRow("Less than last month", "-15.00", BeancountTheme.ledger.negative)
-                }
-            }
-        }
+        AppearancePreview()
         FolioNote(
             stringResource(R.string.appearance_figures_note),
         )
@@ -128,25 +117,25 @@ fun AppearanceScreen(
         FolioHeading(if (projectName != null) "Colour for $projectName" else "Colour")
         FolioGroup {
             item {
-                if (dynamicColourSupported) {
-                    FolioSwitchRow(
-                        title = stringResource(R.string.dynamic_colour),
-                        detail = "Take this ledger's accent colours from your wallpaper.",
-                        checked = dynamicColour,
-                        onCheckedChange = onDynamicColour,
-                        icon = Icons.Outlined.Palette,
-                        describe = "Dynamic colour. Take this ledger's accent colours from your wallpaper",
-                    )
-                } else {
-                    FolioRow(
-                        title = stringResource(R.string.dynamic_colour),
-                        detail = "Dynamic colour needs Android 12 or newer. Choose an accent below.",
-                        icon = Icons.Outlined.Palette,
-                    )
+                Column {
+                    if (dynamicColourSupported) {
+                        FolioSwitchRow(
+                            title = stringResource(R.string.dynamic_colour),
+                            detail = "Take this ledger's colours from your wallpaper.",
+                            checked = dynamicColour,
+                            onCheckedChange = onDynamicColour,
+                            icon = Icons.Outlined.Palette,
+                            describe = "Dynamic colour. Take this ledger's colours from your wallpaper",
+                        )
+                    } else {
+                        FolioRow(
+                            title = stringResource(R.string.dynamic_colour),
+                            detail = "Dynamic colour needs Android 12 or newer. Choose an accent below.",
+                            icon = Icons.Outlined.Palette,
+                        )
+                    }
+                    Unfold(visible = !dynamicColour || !dynamicColourSupported) { PaletteChoices() }
                 }
-            }
-            if (!dynamicColour || !dynamicColourSupported) {
-                item { PaletteChoices() }
             }
         }
         FolioNote(
@@ -311,7 +300,12 @@ private fun AccentChoices(selected: AccentPalette?, onSelect: (AccentPalette) ->
                     ),
                     modifier = Modifier.size(48.dp),
                 ) {
-                    if (picked) {
+                    // The mark grows in and shrinks away, so picking reads as a movement, not a swap.
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = picked,
+                        enter = androidx.compose.animation.scaleIn(motionSpec { MotionRole.press() }),
+                        exit = androidx.compose.animation.scaleOut(motionSpec { MotionRole.press() }),
+                    ) {
                         Icon(
                             Icons.Filled.CheckCircle,
                             contentDescription = null,
@@ -423,10 +417,55 @@ private fun DrawScope.page(paper: Color, ink: Color, rule: Color) {
 /** The swatch's shape: a little taller than wide, like a page. */
 private const val SWATCH_ASPECT = 0.82f
 
+/**
+ * A small page that answers to every choice below: the card takes the accent, the rows their spacing and figure
+ * size, and the two changes are marked the way chosen.
+ */
+@Composable
+private fun AppearancePreview() {
+    val marks = LocalComfort.current.changeMarks
+    val coloured = marks != ChangeMarks.OFF
+    val ink = MaterialTheme.colorScheme.onSurface
+    FolioGroup {
+        item {
+            FolioBody {
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(Measure.indent)) {
+                        MoneyText(
+                            "1,234.00",
+                            style = LedgerType.figure,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
+                        Text(stringResource(R.string.net_worth), style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+                // Both sides of one entry in ink: the minus sign says which way the money went.
+                AmountRow("Expenses:Food:Groceries", "262.00", Color.Unspecified)
+                AmountRow("Assets:Bank:Checking", "-262.00", Color.Unspecified)
+                LedgerHairline()
+                AmountRow(
+                    "More than last month",
+                    if (marks == ChangeMarks.CLEAR) "\u25B2 +40.00" else "+40.00",
+                    if (coloured) BeancountTheme.ledger.positive else ink,
+                )
+                AmountRow(
+                    "Less than last month",
+                    if (marks == ChangeMarks.CLEAR) "\u25BC -15.00" else "-15.00",
+                    if (coloured) BeancountTheme.ledger.negative else ink,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun AmountRow(account: String, amount: String, colour: Color) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(vertical = Measure.rowPadding / 2),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -437,6 +476,6 @@ private fun AmountRow(account: String, amount: String, colour: Color) {
         )
         // The same composable the journal draws with, so this preview cannot drift from what
         // it claims to preview.
-        MoneyText(amount, color = colour)
+        MoneyText(amount, style = LedgerType.row, color = colour)
     }
 }

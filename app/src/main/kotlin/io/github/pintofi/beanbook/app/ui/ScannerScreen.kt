@@ -743,7 +743,7 @@ fun ScannerScreen(
                         DropdownMenuPopup(
                             expanded = photoMenu,
                             onDismissRequest = { photoMenu = false },
-                            modifier = Modifier.verticalScroll(rememberScrollState()),
+                            modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                         ) {
                             DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
                             photoSizes.forEachIndexed { index, size ->

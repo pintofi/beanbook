@@ -1,6 +1,7 @@
 package io.github.pintofi.beanbook.app
 
 import androidx.compose.animation.core.animate
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -77,7 +78,11 @@ internal class PageControl(
     private val window: IntSize,
 ) {
     /** Whether a page [this] size can still turn into it, and not only fade from its old place. */
-    fun fits(page: Size) = ground.isSpecified && window == IntSize(page.width.toInt(), page.height.toInt())
+    fun fits(page: Size) =
+        !recoloured && ground.isSpecified && window == IntSize(page.width.toInt(), page.height.toInt())
+
+    /** The theme or colour has changed since the press, so [ground] and [drawing] show the old one. */
+    var recoloured by mutableStateOf(false)
 }
 
 /** The last pressed control that opens a page, so the page can grow out of it. */
@@ -141,6 +146,9 @@ private class PageLayer<P>(
     val sideways: Boolean,
 ) {
     val open = Animatable(start)
+
+    /** The paper, ink and accent the page opened on. */
+    var colours: List<Color>? = null
     var pulled by mutableStateOf(false)
     var picture by mutableStateOf<ImageBitmap?>(null)
 }
@@ -218,6 +226,15 @@ internal fun <P : Any> PageStack(
                     // The press has to have been drawn. A control already gone has let its drawing go.
                     withFrameNanos {}
                     if (!drawing.isReleased && drawing.size != IntSize.Zero) layer.picture = drawing.toImageBitmap()
+                }
+                // Changed on the page itself, as Appearance does: Back must not return into the old colours.
+                // Ink too: Higher contrast changes nothing else.
+                val colours = MaterialTheme.colorScheme.run {
+                    listOf(background, primary, onSurface, onSurfaceVariant)
+                }
+                SideEffect {
+                    if (layer.colours == null) layer.colours = colours
+                    if (layer.colours != colours) layer.control?.recoloured = true
                 }
                 // Before the page's content, so that whatever inside the page handles Back is asked first.
                 PageBack(layer, enabled = layer.page == top, preview = preview, leaves = leaves, onBack = onBack)

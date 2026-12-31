@@ -40,6 +40,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -155,7 +156,19 @@ internal fun SearchPill(
 ) {
     val state = rememberContainedSearchBarState()
     // The Expressive "contained" style: a filled field on the page, with no divider under it.
-    val colors = SearchBarDefaults.containedColors(state)
+    // White on the page while closed, like the cards under it.
+    val contained = SearchBarDefaults.containedColors(state)
+    val white = folioContainer()
+    // Blended by how far it is open: switched at once, the whole page flashed white as Back was let go.
+    val open = state.progress.coerceIn(0f, 1f)
+    val field = lerp(white, contained.inputFieldColors.unfocusedContainerColor, open)
+    val colors = contained.copy(
+        containerColor = lerp(white, SearchBarDefaults.fullScreenContainedSearchBarColor, open),
+        inputFieldColors = contained.inputFieldColors.copy(
+            focusedContainerColor = field,
+            unfocusedContainerColor = field,
+        ),
+    )
     val text = rememberTextFieldState()
     val scope = rememberCoroutineScope()
     val back = stringResource(R.string.close_search)
