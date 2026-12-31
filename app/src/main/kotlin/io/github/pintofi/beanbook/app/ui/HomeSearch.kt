@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -228,7 +229,11 @@ private fun PillFace(placeholder: String) {
         SearchBarDefaults.InputField(
             textFieldState = rememberTextFieldState(),
             searchBarState = state,
-            colors = SearchBarDefaults.containedColors(state).inputFieldColors,
+            // The pill under it is the colour; the field's own fill would grey it.
+            colors = SearchBarDefaults.containedColors(state).inputFieldColors.copy(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+            ),
             onSearch = {},
             modifier = Modifier.fillMaxWidth().focusProperties { canFocus = false },
             placeholder = { Text(placeholder, maxLines = 1) },
