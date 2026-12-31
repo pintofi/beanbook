@@ -1213,4 +1213,5 @@
         <item quantity="one">Delete %1$d old backup?</item>
         <item quantity="other">Delete %1$d old backups?</item>
     </plurals>
+    <string name="journal_opening_balances">Opening balances</string>
 </resources>
