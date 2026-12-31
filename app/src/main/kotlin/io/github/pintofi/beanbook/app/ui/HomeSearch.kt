@@ -65,14 +65,14 @@ internal fun HomeSearch(
         describe = stringResource(R.string.search_entries_describe),
         placeholder = stringResource(R.string.search_entries),
     ) { query, close ->
-        val found = rememberSearched(ledger.journal.size, ledger.journal, query) {
+        val (found, months) = rememberSearched(ledger.journal.size, ledger.journal, query) {
             val listed = ledger.journal.filterNot { it.addedByFilter }
-            if (query.isBlank()) listed else listed.filter { it.matches(query) }
+            val hits = if (query.isBlank()) listed else listed.filter { it.matches(query) }
+            hits to headingRuns(hits)
         }
         if (found.isEmpty()) {
             NoMatch(stringResource(R.string.no_entries_match))
         }
-        val months = remember(found) { headingRuns(found) }
         val list = rememberLazyListState()
         Box {
             SearchResults(list) {

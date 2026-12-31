@@ -318,33 +318,23 @@ fun JournalScreen(
     var filter by sharedFilter::chip
     // The chips are always on screen; a filter that is on with nothing to match simply shows
     // an empty list and says why, rather than hiding.
-    val found = rememberSearched(snapshot.journal.size, snapshot.journal, faults, query, filter) {
-        snapshot.journal
-            .let { all ->
-                when (filter) {
-                    JournalFilter.ERRORS -> all.filter { JournalErrors.keyOf(it) in faults }
-                    JournalFilter.PENDING -> all.filter { markForFlag(it.flag) == LedgerMark.PENDING }
-                    JournalFilter.OTHER_FLAGS -> all.filter { markForFlag(it.flag) == LedgerMark.FLAGGED }
-                    null -> all.filterNot { it.addedByFilter }
+    val listing = rememberSearched(snapshot.journal.size, snapshot.journal, faults, query, filter) {
+        JournalListing(
+            snapshot.journal
+                .let { all ->
+                    when (filter) {
+                        JournalFilter.ERRORS -> all.filter { JournalErrors.keyOf(it) in faults }
+                        JournalFilter.PENDING -> all.filter { markForFlag(it.flag) == LedgerMark.PENDING }
+                        JournalFilter.OTHER_FLAGS -> all.filter { markForFlag(it.flag) == LedgerMark.FLAGGED }
+                        null -> all.filterNot { it.addedByFilter }
+                    }
                 }
-            }
-            .let { rows -> if (query.isBlank()) rows else rows.filter { it.matches(query) } }
+                .let { rows -> if (query.isBlank()) rows else rows.filter { it.matches(query) } },
+        )
     }
-    // Two entries can share a position (a plugin that generates entries points them at the
-    // line that caused them), and a lazy list throws on a repeated key, which crashed the
-    // search. The first keeps its plain key; later ones get a suffix. Identity-keyed so equal
-    // entries are still told apart.
-    val rowKeys = remember(found) {
-        val seen = HashMap<String, Int>()
-        val keys = java.util.IdentityHashMap<JournalEntry, String>()
-        for (e in found) {
-            val base = "${e.file}:${e.line}"
-            val n = seen.merge(base, 1, Int::plus)!!
-            keys[e] = if (n == 1) base else "$base#$n"
-        }
-        keys
-    }
-    val months = remember(found) { headingRuns(found) }
+    val found = listing.found
+    val rowKeys = listing.rowKeys
+    val months = listing.months
     // A period can hold nothing but the rows the filter made up, which are not listed.
     val nothingToList = remember(snapshot.journal) { snapshot.journal.all { it.addedByFilter } }
     // What no entry owns. The rest is shown on the entries themselves, and repeating it here
@@ -1048,6 +1038,22 @@ internal fun DisclosureChevron(
         tint = tint,
         modifier = modifier.graphicsLayer { rotationZ = turn },
     )
+}
+
+/** What the Journal lists, with what the list needs of it, so none of it is worked out on the main thread. */
+private class JournalListing(val found: List<JournalEntry>) {
+    // Two entries can share a position (a plugin that generates entries points them at the line that caused
+    // them), and a lazy list throws on a repeated key, which crashed the search. The first keeps its plain
+    // key; later ones get a suffix. Identity-keyed so equal entries are still told apart.
+    val rowKeys = java.util.IdentityHashMap<JournalEntry, String>().also { keys ->
+        val seen = HashMap<String, Int>()
+        for (e in found) {
+            val base = "${e.file}:${e.line}"
+            val n = seen.merge(base, 1, Int::plus)!!
+            keys[e] = if (n == 1) base else "$base#$n"
+        }
+    }
+    val months = headingRuns(found)
 }
 
 /**
