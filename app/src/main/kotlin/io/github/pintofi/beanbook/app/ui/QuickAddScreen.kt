@@ -1,8 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import androidx.compose.material.icons.outlined.Sms
-import io.github.pintofi.beanbook.app.FullPage
-import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -34,6 +31,7 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Tag
+import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
@@ -69,6 +67,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -80,6 +79,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.FullPage
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
@@ -98,6 +98,7 @@ import io.github.pintofi.beanbook.core.domain.PostingDraft
 import io.github.pintofi.beanbook.core.domain.ShareRule
 import io.github.pintofi.beanbook.core.domain.ShareRules
 import io.github.pintofi.beanbook.core.domain.TransactionDraft
+import android.Manifest
 import java.time.LocalDate
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -823,10 +824,16 @@ fun QuickAddScreen(
         // What is wrong, in the scroll beside the boxes it is about; only Save stays pinned. Not before anything
         // has been typed: an empty form is not wrong, it is empty. A refused Save brings the box into view.
         val problemsInView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+        var problemsHeight by remember { mutableIntStateOf(0) }
         LaunchedEffect(refusedSaves) {
             if (refusedSaves > 0) {
-                androidx.compose.runtime.withFrameNanos { }
-                problemsInView.bringIntoView()
+                // The box grows open, so it is followed while it does; no longer, or typing would move the page.
+                kotlinx.coroutines.withTimeoutOrNull(REVEAL_MS) {
+                    androidx.compose.runtime.snapshotFlow { problemsHeight }.collectLatest {
+                        androidx.compose.runtime.withFrameNanos { }
+                        problemsInView.bringIntoView()
+                    }
+                }
             }
         }
         FormProblems(
@@ -857,7 +864,8 @@ fun QuickAddScreen(
                 }
             }
             },
-            modifier = Modifier.bringIntoViewRequester(problemsInView).padding(top = Measure.gap),
+            modifier = Modifier.bringIntoViewRequester(problemsInView)
+                .onSizeChanged { problemsHeight = it.height }.padding(top = Measure.gap),
         )
 
         FormGap()
@@ -1646,3 +1654,6 @@ private val DATE_SHAPE = Regex("""\d{4}-\d{2}-\d{2}""")
 
 /** How long typing must pause before the entry is kept. */
 private const val DRAFT_WAIT_MS = 300L
+
+/** Longer than the box takes to open. */
+private const val REVEAL_MS = 500L
