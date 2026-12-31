@@ -153,6 +153,8 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Bank account").performTextInput("Ass")
         compose.waitForIdle()
         assertEquals(before, compose.onNodeWithText("Currency").getUnclippedBoundsInRoot())
+        // Left open, the keyboard outlives this test and takes the next one's first Back press.
+        Espresso.closeSoftKeyboard()
     }
 
     @Test fun editingChangesALayoutInPlaceAndKeepsItsSwitch() {
