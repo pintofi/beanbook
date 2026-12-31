@@ -1,5 +1,9 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.foundation.systemGestureExclusion
@@ -175,7 +179,9 @@ fun BackupScreen(
 
     val passphrasesMatch = passphrase.isNotEmpty() && passphrase == confirmation
 
-    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+    // Held still while a finger is on the slider, or a drag that starts a little up or down scrolls instead.
+    var sliding by remember { mutableStateOf(false) }
+    Column(modifier = modifier.verticalScroll(rememberScrollState(), enabled = !sliding)) {
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
         BackupHero(scheduleEnabled, lastRun)
 
@@ -486,7 +492,7 @@ fun BackupScreen(
                     }
                 }
             }
-            item { KeepBackups(scheduleKeep) }
+            item { KeepBackups(scheduleKeep) { sliding = it } }
         }
     }
     }
@@ -495,7 +501,7 @@ fun BackupScreen(
 /** The limit on scheduled backups. A number that would remove files is confirmed with their names first. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-internal fun KeepBackups(keep: ScheduleKeep) {
+internal fun KeepBackups(keep: ScheduleKeep, onTouched: (Boolean) -> Unit = {}) {
     var chosen by remember { mutableStateOf(keep.current) }
     // Where the thumb is while it is dragged; nothing is set until it is let go.
     var position by remember { mutableStateOf(positionOf(keep.current)) }
@@ -558,7 +564,7 @@ internal fun KeepBackups(keep: ScheduleKeep) {
             colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
             // Room above, or the bubble covers the number it repeats. Its ends are near the screen's edges, where a
             // drag would otherwise be taken for Back.
-            modifier = Modifier.padding(top = 24.dp).systemGestureExclusion { at ->
+            modifier = Modifier.padding(top = 24.dp).reportsTouch(onTouched).systemGestureExclusion { at ->
                 // Out to the screen's edges: the thumb is wider than the track's end.
                 val beyond = reach
                 Rect(-beyond, 0f, at.size.width + beyond, at.size.height.toFloat())
@@ -614,6 +620,21 @@ private const val NOTCH = 10
 private val EDGE_REACH = 32.dp
 
 private fun positionOf(keep: Int?) = keep?.coerceAtMost(KEEP_MAX) ?: (KEEP_MAX + 1)
+
+/** Tells [onTouched] while a finger is down here, before anything has decided what the finger is doing. */
+private fun Modifier.reportsTouch(onTouched: (Boolean) -> Unit) = pointerInput(Unit) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        onTouched(true)
+        try {
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+            } while (event.changes.any { it.pressed })
+        } finally {
+            onTouched(false)
+        }
+    }
+}
 
 /** Whether scheduled backups run, and what became of the last one. Backups made by hand are not recorded. */
 @Composable

@@ -1,8 +1,16 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
@@ -11,6 +19,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -26,8 +36,11 @@ class BackupKeepTest {
 
     private fun show(current: Int?, going: List<String> = emptyList()) {
         compose.setContent {
-            androidx.compose.foundation.layout.Column(Modifier.verticalScroll(rememberScrollState())) {
-                KeepBackups(ScheduleKeep(current, { set += it }) { going })
+            // Wired as BackupScreen does it, on a page long enough to scroll.
+            var sliding by remember { mutableStateOf(false) }
+            Column(Modifier.verticalScroll(rememberScrollState(), enabled = !sliding)) {
+                KeepBackups(ScheduleKeep(current, { set += it }) { going }) { sliding = it }
+                Spacer(Modifier.height(2000.dp))
             }
         }
     }
@@ -37,6 +50,17 @@ class BackupKeepTest {
 
     private fun awaitQuestion() = compose.waitUntil {
         compose.onAllNodes(hasText("old.bcaz")).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    @Test fun aDragThatStartsUpwardsStillMovesTheThumb() {
+        show(12)
+        compose.onNodeWithContentDescription("Backups to keep").performTouchInput {
+            down(center)
+            repeat(5) { moveBy(Offset(0f, -12f)) }
+            repeat(20) { moveBy(Offset(12f, 0f)) }
+            up()
+        }
+        compose.waitUntil { set.size == 1 }
     }
 
     @Test fun anyNumberCanBeSet() {
