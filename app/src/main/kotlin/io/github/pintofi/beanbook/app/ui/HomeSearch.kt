@@ -127,7 +127,20 @@ internal fun SearchPill(
 ) {
     val state = rememberContainedSearchBarState()
     // The Expressive "contained" style: a filled field on the page, with no divider under it.
-    val colors = SearchBarDefaults.containedColors(state)
+    // White on the page while closed, like the cards under it.
+    val contained = SearchBarDefaults.containedColors(state)
+    val white = folioContainer()
+    val colors = if (state.targetValue == SearchBarValue.Expanded) {
+        contained
+    } else {
+        contained.copy(
+            containerColor = white,
+            inputFieldColors = contained.inputFieldColors.copy(
+                focusedContainerColor = white,
+                unfocusedContainerColor = white,
+            ),
+        )
+    }
     val text = rememberTextFieldState()
     val scope = rememberCoroutineScope()
     val back = stringResource(R.string.close_search)
