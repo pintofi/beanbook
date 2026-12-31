@@ -47,6 +47,9 @@ class SmsSenderRulesTest {
             "Use code 482913 as your one time password",
             "Your one-time password is 55120943",
             "Security code: 4455",
+            "Your OTP is\n482913",
+            "Verification code:\r\n123456",
+            "123456 is your\nverification code",
         ).forEach { assertTrue(SmsSenderRules.carriesCode(it), it) }
     }
 
@@ -55,6 +58,7 @@ class SmsSenderRulesTest {
             "Rs.450.00 debited from a/c **1234 on 12-Dec-26 to VPA zomato@upi Ref 998877. Never share OTP/PIN.",
             "Rs.99.50 spent on card ending 4321 at AMAZON on 15-Dec-26. Avl bal Rs.1000.00",
             "Do not share your OTP or CVV with anyone, including bank staff.",
+            "Never share your PIN.\n5000 debited from a/c **1234",
         ).forEach { assertFalse(SmsSenderRules.carriesCode(it), it) }
     }
 

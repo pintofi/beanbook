@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Scheduled backups cover every ledger, the switch stays on, and a new backup is no longer lost if removing old ones fails. ([#769])
+- A bank message stays in Ready to add when an unsaved entry is in the way. ([#780])
+- The Journal no longer words some of the errors as all of them. ([#780])
+- A one-time code on the line after its code word is recognised. ([#780])
 
 ## [1.1.2] - 2026-12-29
 
@@ -801,3 +804,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#767]: https://github.com/pintofi/beanbook/issues/767
 [#769]: https://github.com/pintofi/beanbook/issues/769
 [#772]: https://github.com/pintofi/beanbook/issues/772
+[#780]: https://github.com/pintofi/beanbook/issues/780
