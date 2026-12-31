@@ -141,7 +141,7 @@ internal fun NoMatch(title: String) {
     )
 }
 
-/** What a heading stuck in a search fills itself with: the colour of the search's surface, open or closing. */
+/** What a heading stuck in a search fills itself with: the colour of the search's surface. */
 private val LocalHeadingFill = compositionLocalOf { Color.Transparent }
 
 /** A search pill that opens a full-screen search, with [results] for what is typed under it. */
@@ -204,13 +204,8 @@ internal fun SearchPill(
         inputField = input,
         colors = colors,
     ) {
-        // The surface under the results changes colour as it closes, and a heading has to change with it.
-        val fill = if (state.targetValue == SearchBarValue.Expanded) {
-            SearchBarDefaults.fullScreenContainedSearchBarColor
-        } else {
-            colors.containerColor
-        }
-        CompositionLocalProvider(LocalHeadingFill provides fill) {
+        // Headings take the colour of the surface under them, which changes as the search closes.
+        CompositionLocalProvider(LocalHeadingFill provides colors.containerColor) {
             results(text.text.toString()) { state.animateToCollapsed() }
         }
     }
