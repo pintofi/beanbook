@@ -183,7 +183,7 @@ fun BackupScreen(
 
     // Held still while a finger is on the slider, or a drag that starts a little up or down scrolls instead.
     var sliding by remember { mutableStateOf(false) }
-    Column(modifier = modifier.verticalScroll(rememberScrollState(), enabled = !sliding)) {
+    Column(modifier = modifier.scrollsWithBar(enabled = !sliding)) {
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
         BackupHero(scheduleEnabled, lastRun)
 

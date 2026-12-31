@@ -56,7 +56,7 @@ fun ScriptRunnerScreen(
     onRunSaved: (String) -> Unit = {},
     onForgetSaved: (String) -> Unit = {},
 ) {
-    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier = modifier.scrollsWithBar()) {
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
         Text(
             stringResource(R.string.scripts_intro),

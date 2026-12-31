@@ -1236,4 +1236,5 @@
     <string name="backup_failing_title">Scheduled backups are failing</string>
     <string name="backup_failing_text">Open Backup to see why.</string>
     <string name="journal_opening_balances">Opening balances</string>
+    <string name="month_scroller">Scroll by month</string>
 </resources>

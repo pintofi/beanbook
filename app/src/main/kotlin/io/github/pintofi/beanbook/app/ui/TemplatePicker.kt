@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -128,8 +129,10 @@ private fun TemplateSheet(
                 Text("No template matches \"${query.trim()}\".", modifier = Modifier.padding(vertical = Measure.indent))
             }
             val start = "Start the entry from this template"
+            val list = rememberLazyListState()
             LazyColumn(
-                modifier = Modifier.heightIn(max = 480.dp),
+                state = list,
+                modifier = Modifier.heightIn(max = 480.dp).scrollbar(list),
                 verticalArrangement = Arrangement.spacedBy(Measure.seam),
             ) {
                 itemsIndexed(shown, key = { _, template -> template.name }) { index, template ->

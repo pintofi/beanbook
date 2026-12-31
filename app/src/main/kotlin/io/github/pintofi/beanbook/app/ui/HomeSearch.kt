@@ -3,12 +3,15 @@ package io.github.pintofi.beanbook.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -29,11 +32,14 @@ import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberContainedSearchBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -62,44 +68,55 @@ internal fun HomeSearch(
         describe = stringResource(R.string.search_entries_describe),
         placeholder = stringResource(R.string.search_entries),
     ) { query, close ->
-        val found = rememberSearched(ledger.journal.size, ledger.journal, query) {
+        val (found, months) = rememberSearched(ledger.journal.size, ledger.journal, query) {
             val listed = ledger.journal.filterNot { it.addedByFilter }
-            if (query.isBlank()) listed else listed.filter { it.matches(query) }
+            val hits = if (query.isBlank()) listed else listed.filter { it.matches(query) }
+            hits to headingRuns(hits)
         }
         if (found.isEmpty()) {
             NoMatch(stringResource(R.string.no_entries_match))
         }
-        val months = remember(found) { headingRuns(found) }
-        SearchResults {
-            months.forEach { run ->
-                stickyHeader {
-                    MonthHeading(run.first(), background = MaterialTheme.colorScheme.surfaceContainerHigh)
-                }
-                itemsIndexed(run) { index, entry ->
-                    EntryRow(
-                        entry,
-                        hideAmounts,
-                        onOpen = {
-                            scope.launch {
-                                close()
-                                onOpenEntry(it)
-                            }
-                        },
-                        format = ledger.format,
-                        modifier = Modifier.resultRow(index, run.size),
-                    )
+        val list = rememberLazyListState()
+        Box {
+            SearchResults(list, bar = months.size < SCROLLER_MONTHS) {
+                months.forEach { run ->
+                    stickyHeader {
+                        MonthHeading(run.first(), background = LocalHeadingFill.current)
+                    }
+                    itemsIndexed(run) { index, entry ->
+                        EntryRow(
+                            entry,
+                            hideAmounts,
+                            onOpen = {
+                                scope.launch {
+                                    close()
+                                    onOpenEntry(it)
+                                }
+                            },
+                            format = ledger.format,
+                            modifier = Modifier.resultRow(index, run.size),
+                        )
+                    }
                 }
             }
+            MonthScroller(list, months, headers = 0, modifier = Modifier.matchParentSize())
         }
     }
 }
 
-/** What a search found, as one group of rows with seams between them. */
+/** What a search found, as one group of rows with seams between them. [bar] is off where the caller draws its own. */
 @Composable
-internal fun SearchResults(rows: LazyListScope.() -> Unit) {
+internal fun SearchResults(
+    list: LazyListState = rememberLazyListState(),
+    bar: Boolean = true,
+    rows: LazyListScope.() -> Unit,
+) {
     LazyColumn(
-        modifier = Modifier.fillMaxWidth().clearFocusOnBlankTap(),
-        contentPadding = PaddingValues(horizontal = Measure.gutter, vertical = Measure.gap),
+        state = list,
+        // The top gap is outside the list, or rows would show in it above a heading stuck there.
+        modifier = Modifier.fillMaxWidth().clearFocusOnBlankTap().padding(top = Measure.gap)
+            .then(if (bar) Modifier.scrollbar(list) else Modifier),
+        contentPadding = PaddingValues(start = Measure.gutter, end = Measure.gutter, bottom = Measure.gap),
         verticalArrangement = Arrangement.spacedBy(Measure.seam),
         content = rows,
     )
@@ -123,6 +140,9 @@ internal fun NoMatch(title: String) {
         modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = Measure.gutter),
     )
 }
+
+/** What a heading stuck in a search fills itself with: the colour of the search's surface. */
+private val LocalHeadingFill = compositionLocalOf { Color.Transparent }
 
 /** A search pill that opens a full-screen search, with [results] for what is typed under it. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -184,6 +204,9 @@ internal fun SearchPill(
         inputField = input,
         colors = colors,
     ) {
-        results(text.text.toString()) { state.animateToCollapsed() }
+        // Headings take the colour of the surface under them, which changes as the search closes.
+        CompositionLocalProvider(LocalHeadingFill provides colors.containerColor) {
+            results(text.text.toString()) { state.animateToCollapsed() }
+        }
     }
 }

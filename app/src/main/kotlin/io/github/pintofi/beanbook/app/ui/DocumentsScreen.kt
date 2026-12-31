@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ExpandLess
@@ -170,7 +169,7 @@ fun DocumentsScreen(
 
     Column(
         modifier = modifier
-            .verticalScroll(rememberScrollState())
+            .scrollsWithBar()
             .padding(horizontal = Measure.gutter)
             .padding(top = Measure.gap, bottom = Measure.section),
         verticalArrangement = Arrangement.spacedBy(Measure.gap),

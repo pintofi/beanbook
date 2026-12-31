@@ -249,7 +249,7 @@ internal fun LayoutBuilderDialog(
                         )
                     }
                     Column(
-                        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())
+                        modifier = Modifier.weight(1f).scrollsWithBar()
                             .animateContentSize(moving(MotionRole.local())).padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {

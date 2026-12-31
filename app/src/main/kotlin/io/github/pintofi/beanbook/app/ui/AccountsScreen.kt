@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -101,7 +99,7 @@ fun AccountsScreen(
     val formState = rememberSaveableStateHolder()
     val collapsed = collapsedGroups.split('\n').filter { it.isNotEmpty() }.toSet()
     val (closed, open) = accounts.filter { it.matchesQuery(query) }.partition { it.isClosed }
-    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(modifier = modifier.fillMaxSize().scrollsWithBar()) {
         FolioPage(modifier = Modifier.readableMeasureCentred()) {
             // While an account is being opened the answer is beside the button that asked, where it cannot be
             // scrolled out of sight; success is said by the Undo bar.

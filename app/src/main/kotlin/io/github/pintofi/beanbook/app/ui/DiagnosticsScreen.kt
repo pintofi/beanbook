@@ -133,7 +133,8 @@ fun DiagnosticsScreen(
         state = listState,
         modifier = Modifier
             .fillMaxWidth()
-            .readableMeasureCentred(),
+            .readableMeasureCentred()
+            .scrollbar(listState),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
             start = Measure.gutter,
             end = Measure.gutter,

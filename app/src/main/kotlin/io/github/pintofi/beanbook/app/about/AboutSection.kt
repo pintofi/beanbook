@@ -1,7 +1,5 @@
 package io.github.pintofi.beanbook.app.about
 
-import io.github.pintofi.beanbook.app.FullPage
-import io.github.pintofi.beanbook.app.opensPage
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.Image
@@ -14,9 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Info
@@ -43,10 +39,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.FullPage
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.diagnostics.orLog
+import io.github.pintofi.beanbook.app.opensPage
 import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.loadLicences
+import io.github.pintofi.beanbook.app.ui.scrollsWithBar
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
 
 /** Where the source lives. The repository is public; nothing here is fetched from it. */
@@ -119,7 +118,7 @@ internal fun AboutSection(
             orLog("open a link") { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(uri))) }
         }
 
-        Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+        Column(modifier = modifier.scrollsWithBar()) {
             io.github.pintofi.beanbook.app.ui.FolioPage(modifier = Modifier.readableMeasureCentred()) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),

@@ -10,8 +10,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Gavel
@@ -121,8 +121,10 @@ fun LicencesScreen(modifier: Modifier = Modifier) {
         if (needle.isEmpty()) components else components.filter { it.name.contains(needle, ignoreCase = true) }
     }
 
+    val list = rememberLazyListState()
     LazyColumn(
-        modifier = modifier.readableMeasureCentred(),
+        state = list,
+        modifier = modifier.readableMeasureCentred().scrollbar(list),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
             start = Measure.gutter,
             end = Measure.gutter,
@@ -221,7 +223,7 @@ private fun LicenceText(entry: LicenceEntry, onBack: () -> Unit, modifier: Modif
             )
         }
 
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        Column(Modifier.scrollsWithBar()) {
             Text(
                 entry.text,
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),

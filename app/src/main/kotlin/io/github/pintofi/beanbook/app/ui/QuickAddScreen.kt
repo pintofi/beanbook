@@ -435,7 +435,7 @@ fun QuickAddScreen(
         // above the keyboard, and a last field that could not be scrolled into view.
         modifier = Modifier
             .weight(1f)
-            .verticalScroll(rememberScrollState())
+            .scrollsWithBar()
             .padding(horizontal = Measure.gutter)
             .padding(top = Measure.snug, bottom = Measure.section),
     ) {

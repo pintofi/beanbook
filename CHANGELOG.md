@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rules, layouts and bank senders each have a switch and a menu to edit or delete, and leaving a half-made layout asks first. ([#783])
 - Switching app notifications off and on again now asks for Notification access, instead of reading nothing. ([#783])
 - **New layout** makes a bank message layout from a pasted message, or in the Expert edition from a notification that is showing. ([#776])
+- Long pages show a scroll bar, and the Journal and entry search get a handle to drag through months. ([#786])
 
 ### Changed
 
@@ -830,3 +831,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#783]: https://github.com/pintofi/beanbook/issues/783
 [#784]: https://github.com/pintofi/beanbook/issues/784
 [#785]: https://github.com/pintofi/beanbook/issues/785
+[#786]: https://github.com/pintofi/beanbook/issues/786
