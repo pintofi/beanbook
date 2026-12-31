@@ -37,6 +37,7 @@ internal fun BasisChoice(
         onSelect = { store.write(it) },
         label = valuationLabel(),
         describe = describe,
+        colors = connectedChoiceColours(unchosen = folioContainer()),
         // The filled segment says which is on; a tick beside it pushed "Market value" onto two lines.
         modifier = modifier
             .fillMaxWidth()
