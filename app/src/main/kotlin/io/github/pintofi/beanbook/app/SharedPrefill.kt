@@ -43,7 +43,8 @@ internal fun Context.withShareRule(
     val read = draft.narration?.let { MessageLayouts.firstMatch(layouts, it) }
     val laid = read?.let { (layout, match) -> MessageLayouts.toDraft(layout, match, LocalDate.now()) } ?: draft
     val layoutNote = read?.let { getString(R.string.share_layout_applied, it.first.name) }
-    val text = listOfNotNull(laid.payee, laid.narration).joinToString(" ")
+    // The words as shared, too: a layout keeps only the payee and its own name, and a rule may be on any word.
+    val text = listOfNotNull(draft.payee, draft.narration, laid.payee, laid.narration).distinct().joinToString(" ")
     val rule = ShareRules.match(rules, text)
     if (rule == null || ledger == null) return SharedPrefill(laid, layoutNote, onMakeRule)
     if (rule.account !in LedgerVocabulary.from(ledger).accounts) {
