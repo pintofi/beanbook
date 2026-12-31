@@ -43,7 +43,7 @@ class RestorePlanTest {
 
         assertTrue(staged.diff.isEmpty, staged.diff.describe())
         assertTrue(
-            staged.diff.describe().contains("would change nothing"),
+            staged.diff.describe().contains("already match"),
             staged.diff.describe(),
         )
         assertEquals(before, projectFile("main.beancount").readText())
@@ -62,7 +62,7 @@ class RestorePlanTest {
         assertEquals(listOf("files/new-since-backup.beancount"), staged.diff.removed)
         assertEquals(emptyList(), staged.diff.added)
         val described = staged.diff.describe()
-        assertTrue(described.contains("1 file(s) would be replaced"), described)
+        assertTrue(described.contains("1 file would be replaced"), described)
         assertTrue(
             described.contains("not in this backup"),
             "the diff must say what would be lost: $described",

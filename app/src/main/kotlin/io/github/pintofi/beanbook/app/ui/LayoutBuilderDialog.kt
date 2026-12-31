@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -310,7 +310,7 @@ internal fun LayoutBuilderDialog(
                                     Text(
                                         role.label(),
                                         style = MaterialTheme.typography.titleSmall,
-                                        modifier = Modifier.width(RESULT_LABEL_WIDTH),
+                                        modifier = Modifier.widthIn(min = RESULT_LABEL_WIDTH),
                                     )
                                     Text(
                                         value.ifEmpty { notMarked },

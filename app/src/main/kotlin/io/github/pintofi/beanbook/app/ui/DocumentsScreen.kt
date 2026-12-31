@@ -75,7 +75,7 @@ import java.io.File
 /** The two jobs the documents screen does, kept apart so neither is in the other's way. */
 enum class DocumentsMode(val label: String) {
     ADD("Add"),
-    ORGANIZE("Organize"),
+    ORGANIZE("Organise"),
 }
 
 /**
@@ -183,11 +183,11 @@ fun DocumentsScreen(
             selected = shownMode,
             onSelect = { showMode(it) },
             label = { it.label },
-            // Two choices with the colour to tell them apart; a tick would break "Organize" at large text.
+            // Two choices with the colour to tell them apart; a tick would break "Organise" at large text.
         )
 
         if (shownMode == DocumentsMode.ADD) {
-        Text(stringResource(R.string.attach_a_document), style = MaterialTheme.typography.titleMedium)
+        FolioHeading(stringResource(R.string.attach_a_document))
 
         val attachFile = { pickFile.launch(arrayOf("application/pdf", "image/*")) }
         if (!granted) {

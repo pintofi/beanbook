@@ -213,19 +213,6 @@ private const val EXPANDED_RAIL_MIN_WIDTH_DP = 840
 internal fun railHoldsAdd(): Boolean =
     androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp >= SHORT_RAIL_DP
 
-/**
- * Whether the page's name is set large: More, and the pages under it that are only read. Not in a short
- * window or at large text, where the title would take the room of the page.
- */
-@Composable
-internal fun hasLargeTitle(selected: Surface, adding: Boolean, section: MoreSection?): Boolean {
-    val page = selected == Surface.MORE && !adding && section in LARGE_TITLES
-    return railHoldsAdd() && LocalDensity.current.fontScale <= LARGE_TITLE_TEXT_CAP && page
-}
-
-private val LARGE_TITLES = setOf<MoreSection?>(MoreSection.LICENCES, MoreSection.ABOUT)
-private const val LARGE_TITLE_TEXT_CAP = 1.3f
-
 /** The window height below which the add button leaves the rail. */
 private const val SHORT_RAIL_DP = 480
 

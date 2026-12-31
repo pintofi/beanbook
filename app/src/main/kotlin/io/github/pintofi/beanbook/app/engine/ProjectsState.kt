@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.engine
 
+import io.github.pintofi.beanbook.core.data.files
 import android.content.ContentResolver
 import android.net.Uri
 import android.util.Log
@@ -216,7 +217,7 @@ class ProjectsState(
                                 refresh()
                                 if (!firstRun) open(result.projectId)
                                 onOpened(result.projectId)
-                                _message.value = "Restored ${result.manifest.files.size} file(s) as " +
+                                _message.value = "Restored ${files(result.manifest.files.size)} as " +
                                     "${result.manifest.projectTitle}." +
                                     (result.plugins.describe()?.let { " $it" } ?: "") + appDataNote
                             }
@@ -274,7 +275,7 @@ class ProjectsState(
             }
             _message.value = outcome.fold(
                 onSuccess = { count ->
-                    "Exported $count file(s). This copy is not kept in step with the " +
+                    "Exported ${files(count)}. This copy is not kept in step with the " +
                         "original; use Mirror for that."
                 },
                 onFailure = {
@@ -283,7 +284,7 @@ class ProjectsState(
                     val why = it.message ?: it::class.simpleName
                     val written = (it as? io.github.pintofi.beanbook.core.data.ProjectExporter.Stopped)?.written ?: 0
                     if (written > 0) {
-                        "Export stopped after $written file(s): $why. The folder holds a partial copy."
+                        "Export stopped after ${files(written)}: $why. The folder holds a partial copy."
                     } else {
                         "Nothing was exported: $why"
                     }
