@@ -20,10 +20,11 @@ object SmsSenderRules {
 
     private val CODE_AFTER_WORD = Regex(
         "(?i)\\b(otp|one[- ]?time (?:password|code|pin)|verification code|security code|passcode|password|pin|cvv)\\b" +
-            "[^\\d\\n]{0,20}\\d{4,8}\\b",
+            // A line break may stand between the word and its code, but not one that ends a sentence.
+            "(?:[^\\d\\n]{0,20}|[^\\d\\n.!?]{0,12}\\n\\s*)\\d{4,8}\\b",
     )
     private val CODE_BEFORE_WORD = Regex(
-        "(?i)\\b\\d{4,8}\\s+(?:is|=|as)\\s+(?:your|the|ur)\\b[^\\n]{0,30}?" +
+        "(?i)\\b\\d{4,8}\\s+(?:is|=|as)\\s+(?:your|the|ur)\\b(?:[^.!?]|\\.(?=\\w)){0,30}?" +
             "\\b(otp|one[- ]?time|verification|security code|passcode|password|pin)\\b",
     )
 

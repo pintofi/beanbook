@@ -173,9 +173,9 @@ fun BalancesScreen(
                     if (accounts.isEmpty()) return@forEach
 
                     val tree = AccountTree.of(accounts, root)
-                    // A filter is a search, and a search that hides its own results behind a
-                    // fold has not answered anything: while one is typed every branch is open.
-                    val open = needle.isNotEmpty() || shared.filter.isActive
+                    // Looking for an account: a match hidden behind a fold answers nothing, so every branch is
+                    // open. A period, tag or payee filter only changes the figures, and folding stays.
+                    val open = needle.isNotEmpty() || shared.filter.account.isNotBlank()
                     fun collect(nodes: List<AccountNode>): List<AccountNode> = nodes.flatMap { node ->
                         listOf(node) + if (open || node.name in expanded) collect(node.children) else emptyList()
                     }

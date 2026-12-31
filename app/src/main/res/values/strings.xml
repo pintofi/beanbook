@@ -110,6 +110,7 @@
     <string name="tidy_as_a_scan">Tidy as a scan</string>
     <string name="tidy_file_description">Tidy %1$s as a scan: crop it to the page and choose how it is drawn</string>
     <string name="share_not_used">Finish or discard the entry you have open first. The share was not used.</string>
+    <string name="captured_not_used">Finish or discard the entry you have open first. The message is still in Ready to add.</string>
     <string name="share_files_none">Nothing in that share could be used.</string>
     <string name="share_files_no_project">Open or create a ledger first, then share the file again.</string>
     <string name="share_files_remote">Files cannot be added while connected to a server.</string>

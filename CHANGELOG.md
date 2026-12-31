@@ -9,13 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Backups to keep: choose how many scheduled backups of each ledger stay in the folder. ([#772])
 - Rules, layouts and bank senders each have a switch and a menu to edit or delete, and leaving a half-made layout asks first. ([#783])
 - Switching app notifications off and on again now asks for Notification access, instead of reading nothing. ([#783])
 - **New layout** makes a bank message layout from a pasted message, or in the Expert edition from a notification that is showing. ([#776])
-- Backups to keep: choose how many scheduled backups of each ledger stay in the folder. ([#772])
 
 ### Changed
 
+- Help opens the user guide on the Wiki. ([#778])
 - Choosing apps is a full page that saves on Done, adding a bank text sender opens a sheet, and the layout builder moves as other pages do. ([#783])
 - Buttons that remove, discard or delete are filled red, and deleting a share rule or a bank message layout asks first. ([#777])
 - Deleting an entry asks in a pop-up instead of at the foot of the page. ([#777])
@@ -23,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Scheduled backups cover every ledger, the switch stays on, and a new backup is no longer lost if removing old ones fails. ([#769])
+- A bank message stays in Ready to add when an unsaved entry is in the way. ([#780])
+- The Journal no longer words some of the errors as all of them. ([#780])
+- A one-time code on the line after its code word is recognised. ([#780])
+- A share rule still matches when a bank message layout has read the message. ([#780])
+- Balances groups can be folded while a period, tag or payee filter is on. ([#785])
 
 ## [1.1.2] - 2026-12-29
 
@@ -812,4 +818,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#772]: https://github.com/pintofi/beanbook/issues/772
 [#776]: https://github.com/pintofi/beanbook/issues/776
 [#777]: https://github.com/pintofi/beanbook/issues/777
+[#778]: https://github.com/pintofi/beanbook/issues/778
+[#780]: https://github.com/pintofi/beanbook/issues/780
 [#783]: https://github.com/pintofi/beanbook/issues/783
+[#785]: https://github.com/pintofi/beanbook/issues/785

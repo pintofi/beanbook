@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.app.LedgerTopBar
 import io.github.pintofi.beanbook.app.MoreMenu
+import io.github.pintofi.beanbook.app.currentPluginPolicy
 import io.github.pintofi.beanbook.app.onboarding.NewLedgerSetup
 import io.github.pintofi.beanbook.app.ui.ListAndPage
 import io.github.pintofi.beanbook.app.ui.onboarding.OnboardingFlow
@@ -156,7 +157,10 @@ class ScreenshotTest {
 
     @Test fun balances() = shoot("balances") { BalancesScreen(snapshot = ledger) }
 
-    @Test fun more() = shoot("more") { MoreMenu(onOpen = {}) }
+    @Test fun more() {
+        assumeExpertMore()
+        shoot("more") { MoreMenu(onOpen = {}) }
+    }
 
     @Test fun addEntry() = shoot("add-entry") {
         QuickAddScreen(vocabulary = vocabulary, onSave = {}, today = LocalDate.of(2026, 10, 25))
@@ -321,7 +325,10 @@ class ScreenshotTest {
 
     @Test fun journalMirrored() = shoot("journal", mirrored) { JournalScreen(snapshot = ledger) }
 
-    @Test fun moreMirrored() = shoot("more", mirrored) { MoreMenu(onOpen = {}) }
+    @Test fun moreMirrored() {
+        assumeExpertMore()
+        shoot("more", mirrored) { MoreMenu(onOpen = {}) }
+    }
 
     @Test fun journalTwoPanes() = shoot("journal", wide) {
         ListAndPage(
@@ -383,6 +390,10 @@ class ScreenshotTest {
     }
 
     /** Draws [content] once per variant and compares each with its kept picture. */
+    /** Play's More page starts with a card about its edition, and the kept pictures are Expert's. */
+    private fun assumeExpertMore() =
+        Assume.assumeTrue("the kept More pictures are Expert's", currentPluginPolicy().allowsPackageDownload)
+
     private fun shoot(screen: String, drawn: List<Variant> = variants, content: @Composable () -> Unit) {
         // One Android version draws them all: another one draws text and some controls a little
         // differently, and a picture that is right on one is wrong on the other.

@@ -37,7 +37,10 @@ internal fun MainActivity.sharedPrefill(
         remote -> SharedPrefill(entry)
         share.captured != null -> withShareRule(entry, rules, ledger, onMakeRule).let {
             val read = getString(R.string.share_layout_applied, share.captured)
-            SharedPrefill(it.draft, listOfNotNull(read, it.ruleNote).joinToString(" "), it.onMakeRule, captured = true)
+            SharedPrefill(
+                it.draft, listOfNotNull(read, it.ruleNote).joinToString(" "), it.onMakeRule, captured = true,
+                notUsed = getString(R.string.captured_not_used),
+            )
         }
         else -> withLayoutOffer(
             entry, rules, ledger, onMakeRule, (application as BeancountApplication).messageLayoutsState,
@@ -51,7 +54,7 @@ internal fun MainActivity.openShareState(app: BeancountApplication, projectId: S
     app.messageLayoutsState.open(projectId)
 }
 
-/** Opens the form for a bank message the person asked to add, in its own project; it leaves the inbox now. */
+/** Opens the form for a bank message the person asked to add, in its own project. It leaves the inbox once taken. */
 @Composable
 internal fun MainActivity.FollowCaptured(app: BeancountApplication, activeId: String?) {
     val requested by app.captureInboxState.requested.collectAsStateWithLifecycle()
@@ -59,10 +62,13 @@ internal fun MainActivity.FollowCaptured(app: BeancountApplication, activeId: St
         val asked = requested ?: return@LaunchedEffect
         app.captureInboxState.requested.value = null
         if (asked.projectId != activeId) openProject(app, asked.projectId)
-        share.takeCaptured(asked)
-        app.captureInboxState.remove(asked.id)
-        if (app.captureInboxState.items.value.isEmpty()) {
-            io.github.pintofi.beanbook.app.capture.CaptureNotice.clear(app)
+        share.takeCaptured(asked) {
+            app.workScope.launch {
+                app.captureInboxState.remove(asked.id)
+                if (app.captureInboxState.items.value.isEmpty()) {
+                    io.github.pintofi.beanbook.app.capture.CaptureNotice.clear(app)
+                }
+            }
         }
     }
 }

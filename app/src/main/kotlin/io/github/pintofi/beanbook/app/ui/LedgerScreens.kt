@@ -461,7 +461,7 @@ fun JournalScreen(
         contentPadding = PaddingValues(bottom = Measure.actionClearance),
     ) {
         if (loose.isNotEmpty()) {
-            item { ErrorBanner(loose) }
+            item { ErrorBanner(loose, others = loose.size < snapshot.errors.size) }
         }
         // Always shown. The filters used to appear only when an error landed on an entry,
         // which made them look like a feature that had gone; they are part of the Journal.
@@ -942,9 +942,11 @@ private fun JournalRow(
  * was shouting the same fact underneath it.
  */
 @Composable
-fun ErrorBanner(errors: List<LedgerError>, modifier: Modifier = Modifier) {
+fun ErrorBanner(errors: List<LedgerError>, modifier: Modifier = Modifier, others: Boolean = false) {
     var expanded by rememberSaveable { mutableStateOf(false) }
-    val count = if (errors.size == 1) "1 error in this ledger" else "${errors.size} errors in this ledger"
+    // [others]: some errors are shown on their entries, so these are not the ledger's whole count.
+    val where = if (others) "not on an entry" else "in this ledger"
+    val count = if (errors.size == 1) "1 error $where" else "${errors.size} errors $where"
 
     // A notice, inset and rounded like every other time the app speaks,
     // with the attention mark leading and the count in the error colour. It was a full-width
