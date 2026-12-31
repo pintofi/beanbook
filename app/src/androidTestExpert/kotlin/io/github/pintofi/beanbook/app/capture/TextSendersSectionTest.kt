@@ -2,6 +2,11 @@ package io.github.pintofi.beanbook.app.capture
 
 import android.content.ComponentName
 import android.content.pm.PackageManager
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -47,13 +52,16 @@ class TextSendersSectionTest {
 
     @Test fun sendersAreAddedValidatedAndRemovedAndTheSwitchTurnsTheReceiverOnAndOff() {
         compose.setContent { androidx.compose.foundation.layout.Column { TextSendersSection() } }
+        compose.onNodeWithText("Add a sender").performClick()
         compose.onNodeWithText("Sender or number").performTextInput("A".repeat(31))
-        compose.onNodeWithText("Add").performClick()
         compose.onNodeWithText("Type a name of up to 30 characters.").assertExists()
+        compose.onNodeWithText("Save").assertIsNotEnabled()
         assertTrue(app.smsSenderStore.load().senders.isEmpty())
 
         compose.onNodeWithText("Sender or number").performTextReplacement("HDFCBK")
-        compose.onNodeWithText("Add").performClick()
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
+        compose.onNodeWithText("Save").performClick()
+        compose.waitForIdle()
         assertEquals(listOf("HDFCBK"), app.smsSenderStore.load().senders)
         compose.onNodeWithText("HDFCBK").assertExists()
 
@@ -63,12 +71,45 @@ class TextSendersSectionTest {
         assertTrue(app.smsSenderStore.load().enabled)
         assertTrue(receiverOn())
 
+        // The sender's own switch, on the row under the sender's name.
+        compose.onNodeWithText("HDFCBK").performClick()
+        assertEquals(setOf("HDFCBK"), app.smsSenderStore.load().off)
+        compose.onNodeWithText("HDFCBK").performClick()
+        assertTrue(app.smsSenderStore.load().off.isEmpty())
+
         compose.onNodeWithText("Read bank texts").performClick()
         compose.waitForIdle()
         assertFalse(app.smsSenderStore.load().enabled)
         assertFalse(receiverOn())
 
-        compose.onNodeWithContentDescription("Remove HDFCBK").performClick()
+        compose.onNodeWithContentDescription("More for HDFCBK").performClick()
+        compose.onNodeWithText("Edit").performClick()
+        compose.onNodeWithText("Edit sender").assertExists()
+        compose.onNode(hasText("HDFCBK") and hasSetTextAction()).performTextReplacement("ICICIB")
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
+        compose.onNodeWithText("Save").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("ICICIB"), app.smsSenderStore.load().senders)
+
+        compose.onNodeWithContentDescription("More for ICICIB").performClick()
+        compose.onNodeWithText("Delete").performClick()
+        compose.onNodeWithText("Delete ICICIB?").assertExists()
+        assertEquals(listOf("ICICIB"), app.smsSenderStore.load().senders)
+        compose.onNode(hasText("Delete") and hasAnyAncestor(isDialog())).performClick()
+        compose.waitForIdle()
         assertTrue(app.smsSenderStore.load().senders.isEmpty())
+    }
+
+    @Test fun renamingASwitchedOffSenderToAListedOneLeavesThatOneOn() {
+        app.smsSenderStore.save(SmsSenders(senders = listOf("AAA", "BBB"), off = setOf("AAA")))
+        compose.setContent { androidx.compose.foundation.layout.Column { TextSendersSection() } }
+        compose.onNodeWithContentDescription("More for AAA").performClick()
+        compose.onNodeWithText("Edit").performClick()
+        compose.onNode(hasText("AAA") and hasSetTextAction()).performTextReplacement("bbb")
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
+        compose.onNodeWithText("Save").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("BBB"), app.smsSenderStore.load().senders)
+        assertTrue(app.smsSenderStore.load().off.isEmpty())
     }
 }

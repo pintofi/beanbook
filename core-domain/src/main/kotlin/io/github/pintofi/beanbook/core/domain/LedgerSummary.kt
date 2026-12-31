@@ -112,4 +112,5 @@ data class LedgerSummary(
  * used `takeLast(count).asReversed()`, which on an already-reversed list returns the oldest
  * entries in the ledger under a heading that says "Recent".
  */
-fun LedgerSnapshot.recentEntries(count: Int): List<JournalEntry> = journal.take(count)
+fun LedgerSnapshot.recentEntries(count: Int): List<JournalEntry> =
+    journal.asSequence().filterNot { it.addedByFilter }.take(count).toList()

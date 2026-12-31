@@ -16,14 +16,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -60,6 +58,7 @@ import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import io.github.pintofi.beanbook.core.domain.LedgerSummary
 import io.github.pintofi.beanbook.core.domain.Valuation
 import io.github.pintofi.beanbook.core.domain.shareOfParent
+import kotlinx.coroutines.launch
 
 // The account balances surface, split out of LedgerScreens.kt.
 
@@ -146,8 +145,10 @@ fun BalancesScreen(
         // A ledger's table: account names and figures that read left to right in every language.
         // Mirrored, the figures no longer lined up and the branch rule ran into them.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            val list = rememberLazyListState()
             LazyColumn(
-                modifier = Modifier.fillMaxSize().readableMeasure(),
+                state = list,
+                modifier = Modifier.fillMaxSize().readableMeasure().scrollbar(list),
                 contentPadding = PaddingValues(bottom = Measure.actionClearance),
             ) {
                 if (snapshot.hasErrors) {
@@ -174,9 +175,9 @@ fun BalancesScreen(
                     if (accounts.isEmpty()) return@forEach
 
                     val tree = AccountTree.of(accounts, root)
-                    // A filter is a search, and a search that hides its own results behind a
-                    // fold has not answered anything: while one is typed every branch is open.
-                    val open = needle.isNotEmpty() || shared.filter.isActive
+                    // Looking for an account: a match hidden behind a fold answers nothing, so every branch is
+                    // open. A period, tag or payee filter only changes the figures, and folding stays.
+                    val open = needle.isNotEmpty() || shared.filter.account.isNotBlank()
                     fun collect(nodes: List<AccountNode>): List<AccountNode> = nodes.flatMap { node ->
                         listOf(node) + if (open || node.name in expanded) collect(node.children) else emptyList()
                     }

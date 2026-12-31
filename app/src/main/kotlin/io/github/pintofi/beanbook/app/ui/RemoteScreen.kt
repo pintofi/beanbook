@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.LinkOff
@@ -115,7 +113,7 @@ fun RemoteScreen(
         RemoteAddress.parse(address).getOrNull()?.isCleartext == true
     }
 
-    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier = modifier.scrollsWithBar()) {
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
         Text(
             stringResource(R.string.remote_intro),
@@ -173,7 +171,7 @@ fun RemoteScreen(
                             },
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.try_again)) }
-                        TonalButton(
+                        TonalButton(colors = destructiveButtonColors(),
                             onClick = onDiscardPending,
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.discard_it)) }

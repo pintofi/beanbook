@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Sync
@@ -76,7 +74,7 @@ fun MirrorScreen(
     modifier: Modifier = Modifier,
     message: String? = null,
 ) {
-    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier = modifier.scrollsWithBar()) {
         FolioPage(modifier = Modifier.readableMeasureCentred()) {
             // The state first, before any control. A screen whose top half is settings cannot
             // answer the question people open it to ask -- is my folder current right now -- and

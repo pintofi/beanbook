@@ -3,8 +3,6 @@ package io.github.pintofi.beanbook.app.ui
 import io.github.pintofi.beanbook.app.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
@@ -30,6 +28,10 @@ data class EntryFilesSettings(
     val onMessageLayouts: (List<io.github.pintofi.beanbook.core.domain.MessageLayout>) -> Unit = {},
     /** The ledger's accounts, offered when a rule's account is typed. */
     val accounts: List<String> = emptyList(),
+    /** The currency a new layout starts with. */
+    val currency: String = "",
+    val layoutsEnabled: Boolean = true,
+    val onLayoutsEnabled: (Boolean) -> Unit = {},
 )
 
 /** Every kind of entry that can be saved from the Add page, in the order the page offers them. */
@@ -39,7 +41,7 @@ private val KIND_LABELS = listOf(TRANSACTION_KIND to "Transaction") +
 /** The settings page: one choice of file per kind of entry. */
 @Composable
 fun EntryFilesScreen(settings: EntryFilesSettings, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier = modifier.scrollsWithBar()) {
         FolioPage(modifier = Modifier.readableMeasureCentred()) {
             FolioNote(
                 stringResource(R.string.entry_files_note, settings.targets.mainFile),
@@ -62,7 +64,10 @@ fun EntryFilesScreen(settings: EntryFilesSettings, modifier: Modifier = Modifier
                 }
             }
             ShareRulesSection(settings.shareRules, settings.accounts, settings.onShareRules)
-            MessageLayoutsSection(settings.messageLayouts, settings.accounts, settings.onMessageLayouts)
+            MessageLayoutsSection(
+                settings.messageLayouts, settings.accounts, settings.currency,
+                settings.layoutsEnabled, settings.onLayoutsEnabled, settings.onMessageLayouts,
+            )
             io.github.pintofi.beanbook.app.capture.TextSendersSection()
             TemplatesSection()
         }

@@ -165,7 +165,7 @@ fun HomeScreen(
         Column(
             modifier = Modifier
                 .then(if (twoColumns) Modifier.widthIn(max = WIDE_MEASURE) else Modifier.readableMeasure())
-                .verticalScroll(rememberScrollState())
+                .scrollsWithBar()
                 .padding(horizontal = Measure.gutter)
                 .padding(top = Measure.gap, bottom = Measure.actionClearance),
             verticalArrangement = Arrangement.spacedBy(Measure.section),
@@ -659,7 +659,7 @@ private fun AttentionCard(
             }
             Row(
                 modifier = Modifier
-                    .opensPage(noticeContainer(NoticeTone.ATTENTION))
+                    .opensPage(noticeContainer(NoticeTone.ACTION))
                     .fillMaxWidth()
                     .clickable(role = Role.Button, onClick = go)
                     .semantics { contentDescription = "${item.headline}. ${item.detail}" }

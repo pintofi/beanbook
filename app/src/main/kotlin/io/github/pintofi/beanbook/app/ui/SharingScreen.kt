@@ -1,12 +1,14 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material3.AlertDialog
@@ -67,7 +69,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
     val editEnded by sharing.editEnded.collectAsStateWithLifecycle()
     val start = { if (access == ShareAccess.CAN_EDIT) confirmEdit = true else sharing.start() }
 
-    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier = modifier.scrollsWithBar()) {
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
         Text(
             stringResource(R.string.sharing_intro),
@@ -77,10 +79,13 @@ fun SharingScreen(modifier: Modifier = Modifier) {
         )
         // The risk before the control, every time.
         Notice(NoticeTone.ATTENTION) {
-            Text(
-                stringResource(R.string.sharing_warning),
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(Measure.snug)) {
+                Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error)
+                Text(
+                    stringResource(R.string.sharing_warning),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
         }
 
         if (editEnded) {
@@ -196,7 +201,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
         }
 
         when (val current = status) {
-            is SharingStatus.On -> TonalButton(
+            is SharingStatus.On -> TonalButton(colors = destructiveButtonColors(),
                 onClick = { sharing.stop() },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 shapes = ButtonDefaults.shapes(),

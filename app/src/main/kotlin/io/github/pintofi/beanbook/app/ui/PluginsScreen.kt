@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Search
@@ -97,7 +95,7 @@ fun PluginsScreen(
         replacingId = null
         if (uri != null && id != null) app?.pluginsState?.replaceFrom(id, uri, displayNameOf(context, uri))
     }
-    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier = modifier.scrollsWithBar()) {
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
 
         UnsandboxedWarning(policy)
@@ -285,7 +283,7 @@ private fun PluginCard(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
+                    Button(colors = destructiveButtonColors(),
                         onClick = { confirming = false; onRemove(plugin.id) },
                         modifier = Modifier.semantics { contentDescription = "Confirm removing ${plugin.name}" },
                         shapes = ButtonDefaults.shapes(),
@@ -545,7 +543,7 @@ private fun PackagesSection(
                 onDismiss = { confirmingRemoval = false },
             )
         }
-        TonalButton(
+        TonalButton(colors = destructiveButtonColors(),
             onClick = { confirmingRemoval = true },
             modifier = Modifier.semantics {
                 contentDescription = "Remove every fetched package"
@@ -827,7 +825,7 @@ private fun PluginSource(plugin: io.github.pintofi.beanbook.core.data.InstalledP
             modifier = Modifier.semantics { contentDescription = "Check ${plugin.name} for a newer version" },
             shapes = ButtonDefaults.shapes(),
         ) { Text(if (source.working) "Checking…" else "Check for a newer version") }
-        TonalButton(
+        TonalButton(colors = destructiveButtonColors(),
             onClick = source.onForget,
             modifier = Modifier.semantics { contentDescription = "Forget the source of ${plugin.name}" },
             shapes = ButtonDefaults.shapes(),

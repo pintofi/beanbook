@@ -17,9 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -34,7 +32,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -111,7 +108,7 @@ fun ProjectPickerScreen(
     var pendingRename by remember { mutableStateOf<ProjectSummary?>(null) }
     var newTitle by remember { mutableStateOf("") }
 
-    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(modifier = modifier.fillMaxSize().scrollsWithBar()) {
         FolioPage(modifier = Modifier.readableMeasureCentred()) {
             busyMessage?.let { StatusLine(it, modifier = Modifier.padding(horizontal = Measure.indent)) }
 
@@ -220,9 +217,7 @@ fun ProjectPickerScreen(
                         onDelete(project.id)
                         pendingDelete = null
                     },
-                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
+                    colors = destructiveButtonColors(),
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.move_to_trash)) }
             },
@@ -422,18 +417,15 @@ internal fun TrashSection(trash: ProjectTrash) {
                         onClick = { trash.onRestore(item.folder) },
                         describe = "Restore ${item.title}, ${item.describe()}",
                     ) {
-                        IconButton(
+                        androidx.compose.material3.FilledIconButton(
                             onClick = { pendingForever = item },
                             modifier = Modifier.semantics {
                                 contentDescription = "Delete ${item.title} for good"
                             },
                             shapes = IconButtonDefaults.shapes(),
+                            colors = destructiveIconButtonColors(),
                         ) {
-                            Icon(
-                                Icons.Outlined.Delete,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                            )
+                            Icon(Icons.Outlined.Delete, contentDescription = null)
                         }
                     }
                 }
@@ -474,9 +466,7 @@ internal fun TrashSection(trash: ProjectTrash) {
             confirmButton = {
                 androidx.compose.material3.Button(
                     onClick = { trash.onDeleteForever(item.folder); pendingForever = null },
-                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
+                    colors = destructiveButtonColors(),
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.delete_for_good)) }
             },
@@ -510,9 +500,7 @@ internal fun TrashSection(trash: ProjectTrash) {
             confirmButton = {
                 androidx.compose.material3.Button(
                     onClick = { trash.onEmpty(); confirmEmpty = false },
-                    colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
+                    colors = destructiveButtonColors(),
                     shapes = ButtonDefaults.shapes(),
                 ) { Text(stringResource(R.string.empty_the_trash)) }
             },

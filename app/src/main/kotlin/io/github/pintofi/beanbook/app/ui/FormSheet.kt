@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -47,6 +45,10 @@ internal fun FormSheet(
     onDismiss: () -> Unit,
     confirm: @Composable () -> Unit,
     cancel: String = stringResource(R.string.cancel),
+    /** Stays put above the part that scrolls. */
+    pinned: (@Composable ColumnScope.() -> Unit)? = null,
+    /** Full height whatever is in it, for a sheet whose content changes under the reader. */
+    fill: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sheet = rememberFullSheetState()
@@ -54,6 +56,7 @@ internal fun FormSheet(
     var asking by rememberSaveable { mutableStateOf(false) }
     // The sheet may hold on to the first callback it was given, so it reads the latest value.
     val typed by rememberUpdatedState(dirty)
+    val leave: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { onDismiss() } }
     ModalBottomSheet(
         modifier = Modifier.clearFocusOnBlankTap(),
         onDismissRequest = { if (typed) asking = true else onDismiss() },
@@ -63,43 +66,57 @@ internal fun FormSheet(
     ) {
         Column(Modifier.imePadding().padding(horizontal = Measure.gutter).padding(bottom = Measure.gap)) {
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            if (pinned != null) {
+                Column(Modifier.padding(top = Measure.snug, bottom = Measure.snug), content = pinned)
+            }
             Column(
                 modifier = Modifier
-                    .weight(1f, fill = false)
-                    .verticalScroll(rememberScrollState())
-                    .padding(vertical = Measure.snug),
+                    .weight(1f, fill = fill)
+                    .scrollsWithBar()
+                    .padding(top = Measure.snug),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 content = content,
             )
             FlowRow(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = Measure.gap),
                 horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
             ) {
-                TonalButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(cancel) }
+                TonalButton(onClick = leave, shapes = ButtonDefaults.shapes()) { Text(cancel) }
                 confirm()
             }
         }
     }
     if (asking) {
         // Keeping brings the sheet back, with everything still in it.
-        val keep: () -> Unit = {
-            asking = false
-            scope.launch { sheet.show() }
-        }
-        AlertDialog(
-            modifier = Modifier.clearFocusOnBlankTap(),
-            onDismissRequest = keep,
-            title = { Text(stringResource(R.string.discard_typed_title)) },
-            confirmButton = {
-                Button(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.discard))
-                }
+        DiscardQuestion(
+            onDiscard = {
+                asking = false
+                leave()
             },
-            dismissButton = {
-                TonalButton(onClick = keep, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(R.string.keep_editing))
-                }
+            onKeep = {
+                asking = false
+                scope.launch { sheet.show() }
             },
         )
     }
+}
+
+/** Asks before what was typed or marked is lost. */
+@Composable
+internal fun DiscardQuestion(onDiscard: () -> Unit, onKeep: () -> Unit) {
+    AlertDialog(
+        modifier = Modifier.clearFocusOnBlankTap(),
+        onDismissRequest = onKeep,
+        title = { Text(stringResource(R.string.discard_typed_title)) },
+        confirmButton = {
+            Button(colors = destructiveButtonColors(), onClick = onDiscard, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.discard))
+            }
+        },
+        dismissButton = {
+            TonalButton(onClick = onKeep, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(R.string.keep_editing))
+            }
+        },
+    )
 }

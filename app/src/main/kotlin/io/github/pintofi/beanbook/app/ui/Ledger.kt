@@ -292,7 +292,7 @@ fun KeyFigure(
 }
 
 /** How loudly a notice speaks. */
-enum class NoticeTone { QUIET, ATTENTION, PROBLEM, SUCCESS }
+enum class NoticeTone { QUIET, ATTENTION, ACTION, PROBLEM, SUCCESS }
 
 /** What a [Notice] of this tone is painted, for a page that grows out of something inside one. */
 @Composable
@@ -306,6 +306,7 @@ internal fun noticeContainer(tone: NoticeTone): androidx.compose.ui.graphics.Col
         // notice in the page's own lightness in every theme, with ink that always reads.
         NoticeTone.ATTENTION -> scheme.tertiary.copy(alpha = ATTENTION_TINT)
             .compositeOver(scheme.surfaceContainerLow)
+        NoticeTone.ACTION -> scheme.primary.copy(alpha = ACTION_TINT).compositeOver(scheme.surfaceContainerLow)
         NoticeTone.PROBLEM -> scheme.errorContainer
         // A tint of the ledger's own "good" green over the band, like attention's tint of the accent.
         NoticeTone.SUCCESS -> BeancountTheme.ledger.positive.copy(alpha = ATTENTION_TINT)
@@ -332,6 +333,7 @@ fun Notice(
     val onContainer = when (tone) {
         NoticeTone.QUIET -> scheme.onSurface
         NoticeTone.ATTENTION -> scheme.onSurface
+        NoticeTone.ACTION -> scheme.onSurface
         NoticeTone.SUCCESS -> scheme.onSurface
         NoticeTone.PROBLEM -> scheme.onErrorContainer
     }
@@ -351,6 +353,7 @@ fun Notice(
 
 /** How much of the accent an attention notice carries over the band. */
 private const val ATTENTION_TINT = 0.16f
+private const val ACTION_TINT = 0.18f
 
 /** The receiver [Notice] hands its content, aliased so callers need no extra import. */
 typealias ColumnScopeAlias = androidx.compose.foundation.layout.ColumnScope

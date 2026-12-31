@@ -42,9 +42,9 @@ account when it has one, and the payee and date read from the message. You still
 
 ### Edit, switch off or delete
 
-Layouts are kept per ledger and listed in More → Entry files, each with a switch, **Edit** and **Delete**. Edit opens
-the same two steps with the marks already in place; it changes the marks, name, account, direction and currency, and
-leaves the number and date styles as they were.
+Layouts are kept per ledger and listed in More → Entry files. One switch turns them all off, each has its own, and the
+menu beside it holds **Edit** and **Delete**. Edit opens the same two steps with the marks already in place; it changes
+the marks, name, account, direction and currency, and leaves the number and date styles as they were.
 
 ### Good to know
 
@@ -53,7 +53,8 @@ leaves the number and date styles as they were.
 
 ### Texts from your bank (Expert edition)
 
-1. Open **More → Entry files**. Under **Bank texts**, type a sender and tap **Add**.
+1. Open **More → Entry files**. Under **Bank texts**, press **Add a sender**, type it and press **Save**. Each sender has a switch, and a
+   menu to edit or delete it.
 2. Turn on **Read bank texts**. Beanbook explains what it reads, then Android asks to allow texts.
 3. If the switch stays off, the app says so and offers **App info**. A build installed from a file may need **Allow
    restricted settings** from that page's top menu first, then SMS under Permissions. The switch turns on by itself
@@ -85,7 +86,7 @@ read texts.
 
 Some banks send a notification instead of a text.
 
-1. Under **Bank app notifications**, in the same place, press **Choose apps** and tick the banking apps. Each row
+1. Under **Bank app notifications**, in the same place, press **Choose apps**, tick the banking apps and press **Done**. Each row
    shows the app's icon, and chosen apps come first.
 2. Turn on **Read app notifications**. Android sends you to its Notification access page.
 3. Allow Beanbook there. Without that, nothing is read.
@@ -100,6 +101,11 @@ Then:
 - A bank that sends both a text and a notification for one payment is added once (same amount, currency, direction
   and date within 15 minutes).
 - To stop, switch it off, or take Beanbook off the Notification access page.
+- Switching it off also takes away Notification access, so switching it on again asks you to allow it again.
+
+To make a layout from a notification, open **More → Entry files** and press **New layout**, then choose **From a
+notification**. It lists what your chosen apps are showing now; a notification you have swiped away is not there. In
+either edition, **New layout** also takes a message you paste, followed by **Next**.
 
 The Play edition does not read notifications.
 

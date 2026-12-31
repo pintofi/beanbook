@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,8 +61,9 @@ import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.ui.Notice
 import io.github.pintofi.beanbook.app.ui.NoticeTone
-import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.RuledColumn
+import io.github.pintofi.beanbook.app.ui.TonalButton
+import io.github.pintofi.beanbook.app.ui.scrollsWithBar
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
@@ -135,13 +138,7 @@ internal fun LedgerTopBar(
     healthy: Boolean = health?.contains("no errors") == true,
     /** The guide page for what is on screen, or null where there is none. */
     help: io.github.pintofi.beanbook.app.about.HelpLink? = null,
-    /** Set on a page whose name is set large and folds into the bar as the page scrolls ([hasLargeTitle]). */
-    largeTitle: androidx.compose.material3.TopAppBarScrollBehavior? = null,
 ) {
-    if (largeTitle != null && sectionTitle != null) {
-        LargeTitleBar(sectionTitle, onBack, help, largeTitle)
-        return
-    }
     androidx.compose.material3.TopAppBar(
         // The band: a tint one step off the paper, so the chrome reads as a strip laid over
         // the page rather than as more page. The rule below starts here and continues
@@ -218,7 +215,7 @@ internal fun LedgerTopBar(
                             shown.orEmpty(),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
+                            maxLines = if (LocalDensity.current.fontScale > HEALTH_ONE_LINE_SCALE) 2 else 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         )
                     }
@@ -282,30 +279,6 @@ private fun BackToMore(onBack: () -> Unit) {
 }
 
 /** The bar of the More pages that are read. */
-@OptIn(
-    androidx.compose.material3.ExperimentalMaterial3Api::class,
-    androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class,
-)
-@Composable
-private fun LargeTitleBar(
-    sectionTitle: String,
-    onBack: () -> Unit,
-    help: io.github.pintofi.beanbook.app.about.HelpLink?,
-    scrollBehavior: androidx.compose.material3.TopAppBarScrollBehavior,
-) {
-    val band = MaterialTheme.colorScheme.surfaceContainerLow
-    androidx.compose.material3.MediumFlexibleTopAppBar(
-        title = { Text(sectionTitle, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
-        navigationIcon = { BackToMore(onBack) },
-        actions = { help?.let { HelpAction(it) } },
-        colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-            containerColor = band,
-            scrolledContainerColor = band,
-        ),
-        scrollBehavior = scrollBehavior,
-    )
-}
-
 /** Opens the guide page for the screen in the browser. Nothing is fetched until it is tapped. */
 @Composable
 internal fun HelpAction(
@@ -370,6 +343,9 @@ private fun HealthRule(healthy: Boolean) {
 
 /** The glyph's own height: tall enough to carry two rules and their gap, no taller. */
 private fun Modifier.androidHeight(): Modifier = this.then(Modifier.height(20.dp))
+
+/** The largest text at which the ledger's state still fits on one line. */
+private const val HEALTH_ONE_LINE_SCALE = 1.3f
 
 /**
  * One line saying whether the ledger is in good order.
@@ -475,7 +451,7 @@ internal fun MoreMenu(
     val grouped = groups.flatMap { it.second }.toSet()
     val leftOver = sections.filterNot { it in grouped }
 
-    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier = Modifier.scrollsWithBar()) {
         // What this edition is, and what the other one adds. Said in More, where people
         // go looking for what the app can do, rather than over their ledger.
         io.github.pintofi.beanbook.app.about.EditionNotice()
@@ -511,7 +487,7 @@ internal fun MoreMenu(
                             io.github.pintofi.beanbook.app.ui.FolioRow(
                                 title = stringResource(R.string.tour_row),
                                 detail = stringResource(R.string.tour_row_detail),
-                                icon = Icons.AutoMirrored.Filled.HelpOutline,
+                                icon = Icons.Filled.Explore,
                                 badgeShape = badge,
                                 onClick = { touring = true },
                             )

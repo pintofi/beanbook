@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.pintofi.beanbook.core.domain.AccountBalance
 import io.github.pintofi.beanbook.core.domain.Amount
+import io.github.pintofi.beanbook.core.domain.JournalEntry
+import io.github.pintofi.beanbook.core.domain.JournalPosting
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
 import java.math.BigDecimal
 import org.junit.Assert.assertEquals
@@ -82,6 +84,23 @@ class BalancesTreeTest {
         compose.onNodeWithText("Food").assertDoesNotExist()
         // The root's own total stays: the money is folded out of sight, not out of the books.
         compose.onNodeWithText("Expenses").assertIsDisplayed()
+    }
+
+    @Test fun aBranchStillFoldsUnderAFilterThatIsNotOnAccounts() {
+        val spent = JournalEntry(
+            date = "2026-08-01", flag = "*", payee = "Grocer", narration = null, tags = emptyList(),
+            links = emptyList(), file = "main.beancount", line = 1,
+            postings = listOf(
+                JournalPosting("Assets:Bank:Checking", Amount(BigDecimal("-5.00"), "USD")),
+                JournalPosting("Expenses:Food", Amount(BigDecimal("5.00"), "USD")),
+            ),
+        )
+        compose.setContent { MaterialTheme { BalancesScreen(snapshot.copy(journal = listOf(spent))) } }
+        compose.onNodeWithContentDescription("Filters: period, text, tags, amount and account").performClick()
+        compose.onNodeWithContentDescription("Filter by payee").performScrollTo().performTextInput("Grocer")
+        compose.onNodeWithText("Done").performClick()
+        compose.onNodeWithContentDescription("Expenses, expanded").performClick()
+        compose.onNodeWithText("Food").assertDoesNotExist()
     }
 
     @Test fun filteringOpensEveryBranchItMatches() {

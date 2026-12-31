@@ -487,8 +487,10 @@ class BeancountApplication : Application() {
         )
         NewEntryShortcut.install(this)
         // A saved interval is scheduled again after an app update; off, or the Play edition, cancels it.
-        orLog("schedule update checks") {
-            io.github.pintofi.beanbook.app.plugins.UpdateWorker.apply(this, updateSettings)
+        if (!getProcessName().endsWith(":engine")) {
+            orLog("schedule update checks") {
+                io.github.pintofi.beanbook.app.plugins.UpdateWorker.apply(this, updateSettings)
+            }
         }
         // Fava's file editor saves through the write protocol, not by writing the file itself.
         engine.favaWrites = { write ->

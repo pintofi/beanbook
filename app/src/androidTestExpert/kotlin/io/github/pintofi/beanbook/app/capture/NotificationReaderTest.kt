@@ -5,7 +5,9 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,6 +39,15 @@ class NotificationReaderTest {
         assertTrue(NotificationReader.texts(notice(null, null)).isEmpty())
     }
 
+    @Test fun aCodeInTheTitleDropsTheBodyToo() {
+        assertTrue(NotificationReader.texts(notice("Your verification code", "482913")).isEmpty())
+    }
+
+    @Test fun aWarningOnItsOwnLineAboveAnAmountIsNotACode() {
+        val texts = NotificationReader.texts(notice("Bank", "Never share your PIN.\n5000 debited from a/c **1234"))
+        assertFalse(texts.isEmpty())
+    }
+
     @Test fun theServiceIsOffUntilSwitchedOnAndOnlyTheSystemMayBindIt() {
         val name = ComponentName(context, NotificationReader::class.java)
         val info = context.packageManager.getServiceInfo(name, PackageManager.MATCH_DISABLED_COMPONENTS)
@@ -51,5 +62,12 @@ class NotificationReaderTest {
             PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
             context.packageManager.getComponentEnabledSetting(name),
         )
+    }
+
+    @Test fun aNotificationIsListedOnce() {
+        assertEquals("Rs.450 paid", offered(listOf("Rs.450 paid", "Bank\nRs.450 paid")))
+        assertEquals("Rs.450 spent\nat Shop", offered(listOf("at Shop", "Rs.450 spent\nat Shop")))
+        assertEquals("Hello", offered(listOf("Hello", "Bank\nHello")))
+        assertNull(offered(emptyList()))
     }
 }

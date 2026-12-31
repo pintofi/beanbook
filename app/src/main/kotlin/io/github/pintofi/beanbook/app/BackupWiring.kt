@@ -29,6 +29,7 @@ internal fun MainActivity.backupUi(
     lastRun = app.backupSettings.lastRun(),
     rollbackPoints = app.backupController.rollbackPoints(activeId!!),
     onChooseRestoreFile = { backupReader.launch(arrayOf("application/octet-stream", "*/*")) },
+    onCheckBackupFile = { backupChecker.launch(arrayOf("application/octet-stream", "*/*")) },
     onAcceptRestore = { keys, clash ->
         app.backupController.acceptRestore(activeId, keys, clash) { openProject(app, activeId) }
     },

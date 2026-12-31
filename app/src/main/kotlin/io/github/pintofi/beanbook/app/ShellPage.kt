@@ -9,13 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScaffoldDefaults
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import io.github.pintofi.beanbook.app.about.helpLink
 import io.github.pintofi.beanbook.app.ui.LocalUndoClearance
 import io.github.pintofi.beanbook.app.ui.UndoClearance
@@ -40,11 +37,6 @@ internal fun ShellPage(
     if (current) held[0] = editSession
     val form = shown is Shown.Form
     val section = (shown as? Shown.Section)?.section
-    val largeTitle = if (section != null && hasLargeTitle(Surface.MORE, false, section)) {
-        TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-    } else {
-        null
-    }
     val clearance = remember { UndoClearance() }
     Scaffold(
         modifier = Modifier.fillMaxSize().keyboardPadding(),
@@ -62,7 +54,6 @@ internal fun ShellPage(
                     adding = form,
                     editing = form && held[0] != null,
                     help = helpLink(Surface.MORE.takeIf { section != null } ?: Surface.HOME, section, form),
-                    largeTitle = largeTitle,
                     onBack = onClose,
                     onSwitchProject = {},
                 )
@@ -71,8 +62,7 @@ internal fun ShellPage(
     ) { padding ->
         Column(
             Modifier
-                .padding(padding)
-                .then(largeTitle?.let { Modifier.nestedScroll(it.nestedScrollConnection) } ?: Modifier),
+                .padding(padding),
         ) {
             CompositionLocalProvider(LocalUndoClearance provides clearance) { content(held[0]) }
         }

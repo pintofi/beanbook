@@ -7,7 +7,8 @@ import kotlin.test.assertEquals
 
 class BackupRecordTest {
 
-    private val record = BackupRecord(File.createTempFile("state", "").also { it.delete() })
+    private val state = File.createTempFile("state", "").also { it.delete() }
+    private val record = BackupRecord(state)
 
     /** The folder: what each document claims to be, and whether it can be deleted. */
     private class Folder : BackupRecord.Files {
@@ -33,6 +34,14 @@ class BackupRecordTest {
         val at = Instant.parse("2026-01-%02dT00:00:00Z".format(day))
         folder.held[document] = manifest(project, at)
         record.save(project, record.load(project) + BackupRecord.Entry(done, at, "$document.bcaz", "tree", document))
+    }
+
+    @Test
+    fun `a line written before the content mark is still on the list`() {
+        File(state, "scheduled-backups").mkdirs()
+        File(state, "scheduled-backups/home").writeText("done\t2026-01-01T00:00:00Z\ta.bcaz\ttree\tdoc\n")
+
+        assertEquals(listOf("doc"), record.load("home").map { it.document })
     }
 
     @Test

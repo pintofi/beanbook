@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui.onboarding
 
+import io.github.pintofi.beanbook.app.ui.destructiveIconButtonColors
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.launch
 import androidx.compose.ui.geometry.Rect
@@ -391,7 +392,7 @@ private fun AccountChoiceRow(choice: AccountChoice, everyAccountUsesMain: Boolea
         // Only an account the person added can be taken out again; the starter list is switched off instead.
         trailing = if (choice.user) {
             {
-                androidx.compose.material3.IconButton(
+                androidx.compose.material3.FilledIconButton(colors = destructiveIconButtonColors(),
                     onClick = {
                         update { d ->
                             d.copy(
@@ -406,7 +407,6 @@ private fun AccountChoiceRow(choice: AccountChoice, everyAccountUsesMain: Boolea
                     androidx.compose.material3.Icon(
                         androidx.compose.material.icons.Icons.Outlined.Delete,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

@@ -34,7 +34,7 @@ object Measure {
     /** Between two lines of the same block. */
     val snug: Dp = 8.dp
 
-    /** Between two blocks. */
+    /** Between two blocks, and above the buttons at the foot of a page, sheet or panel. */
     val gap: Dp = 12.dp
 
     /** Between two sections of a screen. */
