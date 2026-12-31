@@ -4,6 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 /**
  * The palette: paper, ink, and one teal rule.
@@ -193,6 +194,20 @@ internal fun ColorScheme.onBlack(): ColorScheme = copy(
     surfaceDim = Color(0xFF000000),
     outlineVariant = Color(0xFF37433F),
 )
+
+/** [onBlack] for a wallpaper's scheme: its own greys, dimmed, where the app's own would bring their tint with them. */
+internal fun ColorScheme.dimmedOnBlack(): ColorScheme {
+    fun dim(colour: Color) = lerp(colour, Color.Black, DIM)
+    return onBlack().copy(
+        surfaceContainerLow = dim(surfaceContainerLow),
+        surfaceContainer = dim(surfaceContainer),
+        surfaceContainerHigh = dim(surfaceContainerHigh),
+        surfaceContainerHighest = dim(surfaceContainerHighest),
+        outlineVariant = outlineVariant,
+    )
+}
+
+private const val DIM = 0.3f
 
 /**
  * Colours for money and for the marks beside it, which are *not* Material roles on purpose.

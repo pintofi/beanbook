@@ -85,6 +85,7 @@ fun BeancountTheme(
     val context = LocalContext.current
     val own = if (dark) DarkColours else LightColours
 
+    val wallpapered = dynamicColour && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val base: ColorScheme = when {
         dynamicColour && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val wallpaper =
@@ -98,7 +99,11 @@ fun BeancountTheme(
     val apart = if (dark) base else base.apart()
     // Applied over whichever dark scheme won above, so pure black composes with the wallpaper
     // accents instead of cancelling them.
-    val blacked = if (choice == ThemeChoice.BLACK) apart.onBlack() else apart
+    val blacked = when {
+        choice != ThemeChoice.BLACK -> apart
+        wallpapered -> apart.dimmedOnBlack()
+        else -> apart.onBlack()
+    }
     val target = if (comfort.highContrast) blacked.withHigherContrast(dark) else blacked
     val still = !animationsEnabled() || comfort.reduceMotion
     val colours = faded(target, listOf(choice, dark, dynamicColour, accent, comfort.highContrast), still)
