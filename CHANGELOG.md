@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - With dynamic colour on, the whole app takes the wallpaper's colours, and cards stand off the page more clearly. ([#782])
+- The file picker's menu shows its whole shadow. ([#782])
 - A change of theme or colour fades across the screen, and the Appearance preview follows every setting. ([#782])
 
 ## [1.1.2] - 2026-12-29

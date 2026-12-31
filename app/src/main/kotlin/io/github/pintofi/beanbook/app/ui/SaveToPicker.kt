@@ -103,7 +103,8 @@ fun SaveToMenu(targets: SaveTargets, kind: String, open: Boolean, onDismiss: () 
     DropdownMenuPopup(
         expanded = open,
         onDismissRequest = onDismiss,
-        modifier = Modifier.verticalScroll(rememberScrollState()),
+        // A scroll clips at its ends, so the groups' shadows need room inside it.
+        modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
     ) {
         val count = targets.files.size + 1
         DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 2)) {
