@@ -28,7 +28,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -115,8 +114,7 @@ internal fun MonthScroller(
     Box(modifier.onSizeChanged { height = it.height }) {
         Row(
             Modifier.align(Alignment.TopEnd)
-                .offset { IntOffset(0, if (dragging) dragged.roundToInt() else (place() * range).roundToInt()) }
-                .alpha(alpha),
+                .offset { IntOffset(0, if (dragging) dragged.roundToInt() else (place() * range).roundToInt()) },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
         ) {
@@ -182,7 +180,11 @@ internal fun MonthScroller(
                 Box(
                     Modifier.padding(end = Measure.tight)
                         .size(width = HANDLE_WIDTH, height = HANDLE_HEIGHT)
-                        .background(MaterialTheme.colorScheme.primary, MaterialTheme.shapes.extraLarge),
+                        // Only the drawing fades: a see-through node would also be hidden from TalkBack.
+                        .background(
+                            MaterialTheme.colorScheme.primary.copy(alpha = alpha),
+                            MaterialTheme.shapes.extraLarge,
+                        ),
                 )
             }
         }
