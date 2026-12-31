@@ -175,6 +175,7 @@ internal fun LayoutBuilderDialog(
     FullPage(
         onDismiss = onDismiss,
         onBack = { close -> if (dirty) asking = true else close() },
+        leaves = !dirty,
     ) { close ->
         if (asking) DiscardQuestion(onDiscard = { asking = false; close() }, onKeep = { asking = false })
         // Each step is a page of its own, so Next and Back move as the app's pages do.

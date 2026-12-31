@@ -81,7 +81,11 @@ internal fun AppPicker(
     val icons = remember { mutableMapOf<String, ImageBitmap?>() }
     val changed = ticked.toSet() != chosen.toSet()
     val back = { close: () -> Unit -> if (changed) asking = true else close() }
-    FullPage(onDismiss = { if (done) onSave(ticked) else onDismiss() }, onBack = back) { close ->
+    FullPage(
+        onDismiss = { if (done) onSave(ticked) else onDismiss() },
+        onBack = back,
+        leaves = !changed,
+    ) { close ->
         if (asking) {
             DiscardQuestion(onDiscard = { asking = false; close() }, onKeep = { asking = false })
         }

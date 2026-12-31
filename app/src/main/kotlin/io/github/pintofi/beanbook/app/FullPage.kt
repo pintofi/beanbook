@@ -29,6 +29,8 @@ internal fun FullPage(
     dark: Boolean = false,
     /** What Back does. A page that stays, to ask about what would be lost, springs open again. */
     onBack: (close: () -> Unit) -> Unit = { it() },
+    /** Off while [onBack] would ask rather than close. */
+    leaves: Boolean = true,
     content: @Composable (close: () -> Unit) -> Unit,
 ) {
     val motion = LocalMotionEnabled.current
@@ -71,6 +73,7 @@ internal fun FullPage(
             pages = if (shown && !leaving) listOf(Unit) else emptyList(),
             onBack = { onBack(close) },
             preview = { true },
+            leaves = leaves,
             base = {},
         ) { content(close) }
     }
