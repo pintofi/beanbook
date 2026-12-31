@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.backup
 
+import io.github.pintofi.beanbook.core.data.files
 import io.github.pintofi.beanbook.app.plainReason
 import android.content.ContentResolver
 import android.net.Uri
@@ -176,8 +177,10 @@ class BackupController(
             else -> "${manifest.totalBytes} B"
         }
         val sealed = if (manifest.encryption is ArchiveEncryption.None) "" else ", encrypted"
-        val extra = manifest.appData.size.takeIf { it > 0 }?.let { " and $it app-data file(s)" }.orEmpty()
-        return "Backed up ${manifest.files.size} file(s)$extra, $size$sealed."
+        val extra = manifest.appData.size.takeIf { it > 0 }
+            ?.let { " and $it app-data ${if (it == 1) "file" else "files"}" }
+            .orEmpty()
+        return "Backed up ${files(manifest.files.size)}$extra, $size$sealed."
     }
 
     /**
@@ -248,7 +251,7 @@ class BackupController(
             _message.value = "This backup is complete and can be restored."
         } else {
             _pendingRestore.value = outcome
-            _message.value = outcome.diff.describe()
+            _message.value = null // the preview below says what would change
         }
     }
 

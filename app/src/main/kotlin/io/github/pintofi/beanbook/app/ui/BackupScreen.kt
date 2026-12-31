@@ -1,5 +1,8 @@
 package io.github.pintofi.beanbook.app.ui
 
+import io.github.pintofi.beanbook.core.data.setAsideAt
+import java.time.Instant
+import io.github.pintofi.beanbook.app.backup.readableMoment
 import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
@@ -348,7 +351,7 @@ fun BackupScreen(
             FolioHeading("Kept from earlier restores")
             FolioGroup {
                 rollbackPoints.forEach { name ->
-                    item { FolioRow(title = name, icon = Icons.Outlined.History) }
+                    item { FolioRow(title = rollbackTitle(name), icon = Icons.Outlined.History) }
                 }
             }
         }
@@ -530,7 +533,7 @@ internal fun KeepBackups(keep: ScheduleKeep) {
                 asking = null
                 position = positionOf(chosen)
             },
-            title = { Text(pluralStringResource(R.plurals.delete_old_backups, names.size, names.size)) },
+            title = { Text(pluralStringResource(R.plurals.keep_only_backups, value, value)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     Text(stringResource(R.string.delete_old_backups_note))
@@ -590,7 +593,7 @@ private fun RestoreSummary(staged: RestoreStaged.Ready) {
                 pluralStringResource(
                     R.plurals.backup_taken,
                     staged.manifest.files.size,
-                    staged.manifest.createdAt,
+                    readableMoment(staged.manifest.createdAt),
                     staged.manifest.files.size,
                 ),
                 style = MaterialTheme.typography.bodySmall,
@@ -761,7 +764,7 @@ private fun RestoreAppData(
     onClash: (Clash) -> Unit,
 ) {
     if (items.isEmpty()) return
-    FolioHeading("App data in this backup")
+    FolioNote(stringResource(R.string.app_data_in_backup))
     AppDataSections(items.map { it.asRow() }, ticked, onTicked)
     if (items.any { it.status == RestoreStatus.CLASH }) {
         FolioNote("When a template or script has the same name as one here:")
@@ -783,6 +786,13 @@ private fun RestoreAppData(
     if (items.any { it.group == AppDataGroup.SCRIPTS }) {
         FolioNote("Scripts come back saved. None runs until you run it.")
     }
+}
+
+/** The folder a restore set aside is named after the ledger and the moment; the person is shown the moment. */
+@Composable
+private fun rollbackTitle(name: String): String {
+    val at = setAsideAt(name) ?: return name
+    return stringResource(R.string.kept_before_restore, readableMoment(Instant.ofEpochMilli(at)))
 }
 
 private fun formatBytes(bytes: Long): String = when {

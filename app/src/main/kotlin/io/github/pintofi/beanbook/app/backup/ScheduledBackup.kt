@@ -21,6 +21,9 @@ import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import java.time.Duration
 import java.time.Instant
+import java.time.format.FormatStyle
+import java.time.format.DateTimeFormatter
+import java.time.ZoneId
 
 /**
  * Scheduled backups, through `WorkManager`.
@@ -366,7 +369,7 @@ class BackupSettings(private val stateDir: File) {
         val at = lines.getOrNull(0)?.toLongOrNull() ?: return null
         val success = lines.getOrNull(1)?.toBooleanStrictOrNull() ?: return null
         val detail = lines.getOrNull(2).orEmpty()
-        val moment = Instant.ofEpochSecond(at)
+        val moment = readableMoment(Instant.ofEpochSecond(at))
         return if (success) {
             "Last backup: $moment ($detail)."
         } else {
@@ -374,3 +377,9 @@ class BackupSettings(private val stateDir: File) {
         }
     }
 }
+
+/** An instant as the person's own locale writes a date and a time. */
+internal fun readableMoment(at: Instant): String =
+    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.SHORT)
+        .withZone(ZoneId.systemDefault())
+        .format(at)

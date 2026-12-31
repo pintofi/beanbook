@@ -23,14 +23,22 @@ data class RestoreDiff(
     fun describe(): String = when {
         isEmpty -> "Your ledger files already match this backup."
         else -> buildList {
-            if (added.isNotEmpty()) add("${added.size} file(s) would be added")
-            if (changed.isNotEmpty()) add("${changed.size} file(s) would be replaced")
+            if (added.isNotEmpty()) add("${files(added.size)} would be added")
+            if (changed.isNotEmpty()) add("${files(changed.size)} would be replaced")
             if (removed.isNotEmpty()) {
-                add("${removed.size} file(s) in your ledger are not in this backup")
+                val verb = if (removed.size == 1) "is" else "are"
+                add("${files(removed.size)} in your ledger $verb not in this backup")
             }
         }.joinToString(", ") + "."
     }
 }
+
+/** "1 file" or "3 files". */
+fun files(count: Int): String = if (count == 1) "1 file" else "$count files"
+
+/** When a restore set this folder aside, in epoch milliseconds, or null when its name does not say. */
+fun setAsideAt(folder: String): Long? =
+    folder.substringAfterLast(RestorePlan.PREVIOUS_SUFFIX, "").toLongOrNull()
 
 /** The outcome of staging a restore. Nothing live has been touched in any of these cases. */
 sealed interface RestoreStaged {

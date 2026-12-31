@@ -1210,9 +1210,11 @@
     <string name="delete_old_backups_note">These go as newer backups replace them.</string>
     <string name="keep_all">All</string>
     <string name="keep_number">Keep %1$d</string>
-    <plurals name="delete_old_backups">
-        <item quantity="one">Delete %1$d old backup?</item>
-        <item quantity="other">Delete %1$d old backups?</item>
+    <string name="app_data_in_backup">App data in this backup</string>
+    <string name="kept_before_restore">Before the restore of %1$s</string>
+    <plurals name="keep_only_backups">
+        <item quantity="one">Keep only %1$d backup?</item>
+        <item quantity="other">Keep only %1$d backups?</item>
     </plurals>
     <string name="check_a_backup">Check a backup</string>
     <string name="check_a_backup_detail">Nothing is restored.</string>

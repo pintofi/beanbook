@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Scheduled backups cover every ledger, the switch stays on, and a new backup is no longer lost if removing old ones fails. ([#769])
 
+### Changed
+
+- The Backup page writes dates and file counts in words you would use. ([#775])
+
 ## [1.1.2] - 2026-12-29
 
 ### Added
