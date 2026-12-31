@@ -137,7 +137,7 @@ internal fun AboutSection(
                     )
                     Text(
                         "Plain-text double-entry accounting, running Beancount and Fava on this " +
-                            "device. Your ledger is a folder of text files you own.",
+                            "device.",
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center,
                     )

@@ -63,7 +63,7 @@ internal fun SelectionToolbar(
             modifier = Modifier.semantics { contentDescription = selectAll },
             shapes = IconButtonDefaults.shapes(),
         ) { Icon(Icons.Filled.SelectAll, contentDescription = null) }
-        IconButton(
+        androidx.compose.material3.FilledIconButton(colors = destructiveIconButtonColors(),
             onClick = onDelete,
             modifier = Modifier.semantics { contentDescription = delete },
             shapes = IconButtonDefaults.shapes(),

@@ -318,7 +318,11 @@ class DocumentCapture(
             // Assembling the PDF renders every page; held until it is on disk.
             val result = io.github.pintofi.beanbook.app.work.KeepWorking.around(
                 context,
-                "Filing ${if (pages.isEmpty) "a document" else "${pages.size} page(s)"}",
+                "Filing " + when {
+                    pages.isEmpty -> "a document"
+                    pages.size == 1 -> "1 page"
+                    else -> "${pages.size} pages"
+                },
                 page = io.github.pintofi.beanbook.app.OpenPage.DOCUMENTS,
             ) {
                 withContext(Dispatchers.IO) {

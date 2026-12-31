@@ -1,7 +1,14 @@
 package io.github.pintofi.beanbook.core.domain
 
-/** The senders whose texts are read, and whether reading is on at all. */
-data class SmsSenders(val enabled: Boolean = false, val senders: List<String> = emptyList())
+/** The senders whose texts are read, those switched [off] for now, and whether reading is on at all. */
+data class SmsSenders(
+    val enabled: Boolean = false,
+    val senders: List<String> = emptyList(),
+    val off: Set<String> = emptySet(),
+) {
+    /** The senders whose texts are read while reading is on. */
+    val active: List<String> get() = senders - off
+}
 
 /**
  * Which texts are read. A text is read only when it comes from a sender the person chose, and never when it carries
@@ -13,10 +20,11 @@ object SmsSenderRules {
 
     private val CODE_AFTER_WORD = Regex(
         "(?i)\\b(otp|one[- ]?time (?:password|code|pin)|verification code|security code|passcode|password|pin|cvv)\\b" +
-            "[^\\d\\n]{0,20}\\d{4,8}\\b",
+            // A line break may stand between the word and its code, but not one that ends a sentence.
+            "(?:[^\\d\\n]{0,20}|[^\\d\\n.!?]{0,12}\\n\\s*)\\d{4,8}\\b",
     )
     private val CODE_BEFORE_WORD = Regex(
-        "(?i)\\b\\d{4,8}\\s+(?:is|=|as)\\s+(?:your|the|ur)\\b[^\\n]{0,30}?" +
+        "(?i)\\b\\d{4,8}\\s+(?:is|=|as)\\s+(?:your|the|ur)\\b(?:[^.!?]|\\.(?=\\w)){0,30}?" +
             "\\b(otp|one[- ]?time|verification|security code|passcode|password|pin)\\b",
     )
 
@@ -50,5 +58,5 @@ object SmsSenderRules {
 
     /** Whether a text from [address] is read with the layouts: the sender is checked, then the code guard. */
     fun shouldRead(rules: SmsSenders, address: String?, text: String): Boolean =
-        rules.enabled && matches(rules.senders, address) && !carriesCode(text)
+        rules.enabled && matches(rules.active, address) && !carriesCode(text)
 }

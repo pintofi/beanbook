@@ -96,4 +96,24 @@ class MessageLayoutStoreTest {
 
         assertEquals(0, root.walkTopDown().count { it.name.endsWith(".layouts") })
     }
+
+    @Test fun `switching all layouts off keeps them, and none reads a message`() {
+        workspace.createProject("home", title = "Home")
+        store.save("home", listOf(upi, credit), enabled = false)
+        assertFalse(store.isEnabled("home"))
+        assertEquals(listOf(upi, credit), store.load("home"))
+        assertEquals(emptyList(), store.active("home"))
+        // A change to the list leaves the switch alone.
+        store.save("home", listOf(upi))
+        assertFalse(store.isEnabled("home"))
+    }
+
+    @Test fun `the switch stays off when the last layout goes`() {
+        workspace.createProject("home", title = "Home")
+        store.save("home", emptyList(), enabled = false)
+        assertFalse(store.isEnabled("home"))
+        store.save("home", emptyList(), enabled = true)
+        assertTrue(store.isEnabled("home"))
+        assertFalse(fileOf("home").exists())
+    }
 }

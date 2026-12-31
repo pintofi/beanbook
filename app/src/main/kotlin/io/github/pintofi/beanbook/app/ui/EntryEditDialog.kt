@@ -83,7 +83,7 @@ fun EntryEditDialog(
                     style = MaterialTheme.typography.bodySmall,
                 )
                 FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(top = Measure.tight),
                     horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
                 ) {
                     TonalButton(onClick = close, shapes = ButtonDefaults.shapes()) {

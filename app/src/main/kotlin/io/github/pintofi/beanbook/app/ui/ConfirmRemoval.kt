@@ -2,7 +2,6 @@ package io.github.pintofi.beanbook.app.ui
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -36,7 +35,7 @@ internal fun ConfirmRemoval(
                     onDismiss()
                     onConfirm()
                 },
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                colors = destructiveButtonColors(),
                 shapes = ButtonDefaults.shapes(),
             ) { Text(action) }
         },

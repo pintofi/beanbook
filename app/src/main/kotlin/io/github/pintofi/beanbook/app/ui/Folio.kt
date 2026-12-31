@@ -299,6 +299,10 @@ fun FolioRow(
     opens: Boolean = false,
     titleColor: Color = Color.Unspecified,
     badgeShape: Shape = BeanbookShape.badge,
+    /** A small line above the title, saying whose it is. */
+    overline: String? = null,
+    /** Drawn where [icon] would be, for a picture that is not a glyph, such as an app's own icon. */
+    leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Row(
@@ -327,6 +331,10 @@ fun FolioRow(
             .padding(horizontal = Measure.indent, vertical = Measure.gap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (leading != null) {
+            leading()
+            Spacer(Modifier.width(Measure.indent))
+        }
         if (icon != null) {
             FolioBadge(icon, tone, shape = badgeShape)
             Spacer(Modifier.width(Measure.indent))
@@ -335,6 +343,13 @@ fun FolioRow(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
+            if (overline != null) {
+                Text(
+                    overline,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,
@@ -490,6 +505,8 @@ fun FolioSwitchRow(
     describe: String = title,
     /** False for a change that only asks first, so nothing ticks for a switch that stays as it was. */
     tick: (Boolean) -> Boolean = { true },
+    /** A control of its own between the words and the switch. */
+    beforeSwitch: (@Composable () -> Unit)? = null,
 ) {
     val haptics = rememberOutcomeHaptics()
     Row(
@@ -529,6 +546,7 @@ fun FolioSwitchRow(
             }
         }
         Spacer(Modifier.width(Measure.gap))
+        beforeSwitch?.invoke()
         // Not focusable or clickable on its own: the row is the control.
         Switch(
             checked = checked,
