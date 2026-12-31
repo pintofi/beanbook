@@ -160,6 +160,7 @@ internal fun <P : Any> PageStack(
     base: @Composable () -> Unit,
     arrangement: Any = Unit,
     sideways: Boolean = false,
+    leaves: Boolean = true,
     page: @Composable (P) -> Unit,
 ) {
     val motion = LocalMotionEnabled.current
@@ -219,7 +220,7 @@ internal fun <P : Any> PageStack(
                     if (!drawing.isReleased && drawing.size != IntSize.Zero) layer.picture = drawing.toImageBitmap()
                 }
                 // Before the page's content, so that whatever inside the page handles Back is asked first.
-                PageBack(layer, enabled = layer.page == top, preview = preview, onBack = onBack)
+                PageBack(layer, enabled = layer.page == top, preview = preview, leaves = leaves, onBack = onBack)
                 val covered = layer.page != top
                 val hidden = { layers.drop(index + 1).any { it.open.value >= 1f } }
                 Covered(covered, hidden, Modifier.pushedBy(layers.getOrNull(index + 1))) {
@@ -239,7 +240,14 @@ internal fun <P : Any> PageStack(
 }
 
 @Composable
-private fun <P : Any> PageBack(layer: PageLayer<P>, enabled: Boolean, preview: (P) -> Boolean, onBack: (P) -> Unit) {
+private fun <P : Any> PageBack(
+    layer: PageLayer<P>,
+    enabled: Boolean,
+    preview: (P) -> Boolean,
+    leaves: Boolean,
+    onBack: (P) -> Unit,
+) {
+    val goes by rememberUpdatedState(leaves)
     val motion = LocalMotionEnabled.current
     val back by rememberUpdatedState(onBack)
     val shows by rememberUpdatedState(motion && preview(layer.page))
@@ -248,7 +256,7 @@ private fun <P : Any> PageBack(layer: PageLayer<P>, enabled: Boolean, preview: (
     val slop = with(LocalDensity.current) { BACK_SLOP_DP.dp.toPx() }
     PredictiveBackHandler(enabled && !LocalPeeked.current) { events ->
         try {
-            events.drawnBack(width, slop).collect { across ->
+            events.drawnBack(width, slop, goes).collect { across ->
                 // Nothing happens until the finger has left the edge behind.
                 if (shows && (layer.pulled || across > 0f)) {
                     // A field's suggestions are a window of their own and would not move with the page.

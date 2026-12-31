@@ -27,6 +27,8 @@
     <string name="share_rules_all">Use these rules</string>
     <string name="share_rule_title">Text containing “%1$s”</string>
     <string name="share_rule_add">Add a rule</string>
+    <string name="row_more">More for %1$s</string>
+    <string name="layouts_all">Use these layouts</string>
     <string name="share_rule_edit">Edit</string>
     <string name="share_rule_delete_title">Delete the rule for %1$s?</string>
     <string name="share_rule_delete_body">Shared text with these words will no longer be given its account.</string>
@@ -1213,6 +1215,8 @@
     <string name="layout_new">New layout</string>
     <string name="layout_from_text">Paste a message</string>
     <string name="layout_from_notification">From a notification</string>
+    <string name="layout_from_text_detail">One you copied from your bank.</string>
+    <string name="layout_from_notification_detail">One showing now from your chosen apps.</string>
     <string name="layout_message">Message</string>
     <string name="layout_message_too_long">Use %1$d characters at most.</string>
     <string name="backups_to_keep">Backups to keep</string>

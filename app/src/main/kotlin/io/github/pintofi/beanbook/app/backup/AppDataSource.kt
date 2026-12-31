@@ -186,7 +186,7 @@ class AppDataSource(
         }
         if ("message-layouts" in chosen) {
             layouts.load(projectId).takeIf { it.isNotEmpty() }?.let {
-                val bytes = layouts.encode(it).toByteArray()
+                val bytes = layouts.encode(it, layouts.isEnabled(projectId)).toByteArray()
                 add(AppDataPayload(AppDataGroup.MESSAGE_LAYOUTS, "message-layouts.txt", bytes))
             }
         }

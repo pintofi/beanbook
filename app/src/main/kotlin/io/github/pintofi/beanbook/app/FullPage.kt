@@ -24,7 +24,15 @@ import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
  * The content closes it through `close`, which plays the page out before [onDismiss] takes it away.
  */
 @Composable
-internal fun FullPage(onDismiss: () -> Unit, dark: Boolean = false, content: @Composable (close: () -> Unit) -> Unit) {
+internal fun FullPage(
+    onDismiss: () -> Unit,
+    dark: Boolean = false,
+    /** What Back does. A page that stays, to ask about what would be lost, springs open again. */
+    onBack: (close: () -> Unit) -> Unit = { it() },
+    /** Off while [onBack] would ask rather than close. */
+    leaves: Boolean = true,
+    content: @Composable (close: () -> Unit) -> Unit,
+) {
     val motion = LocalMotionEnabled.current
     val dismiss by rememberUpdatedState(onDismiss)
     var shown by remember { mutableStateOf(!motion) }
@@ -63,8 +71,9 @@ internal fun FullPage(onDismiss: () -> Unit, dark: Boolean = false, content: @Co
         }
         PageStack(
             pages = if (shown && !leaving) listOf(Unit) else emptyList(),
-            onBack = { close() },
+            onBack = { onBack(close) },
             preview = { true },
+            leaves = leaves,
             base = {},
         ) { content(close) }
     }

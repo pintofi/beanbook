@@ -151,7 +151,12 @@ internal fun BackEventCompat.drawnAcross(width: Int, slop: Float): Float {
  * coming; past it the page leaves by itself, and short of it again it comes home, the finger still down.
  * The flow ends only once the page has finished moving.
  */
-internal fun Flow<BackEventCompat>.drawnBack(width: Int, slop: Float): Flow<Float> = channelFlow {
+internal fun Flow<BackEventCompat>.drawnBack(
+    width: Int,
+    slop: Float,
+    /** Off for a page that will stay and ask first: it stirs, and never leaves only to come back. */
+    leaves: Boolean = true,
+): Flow<Float> = channelFlow {
     // 0 with the finger, 1 gone. It runs apart from the finger's moves, which would otherwise keep restarting it.
     val gone = Animatable(0f)
     var stir = 0f
@@ -161,7 +166,7 @@ internal fun Flow<BackEventCompat>.drawnBack(width: Int, slop: Float): Flow<Floa
     collect { event ->
         val across = event.drawnAcross(width, slop)
         stir = backStir(across)
-        val target = if (across >= BACK_TRIGGER) 1f else 0f
+        val target = if (leaves && across >= BACK_TRIGGER) 1f else 0f
         if (target != aim) {
             aim = target
             run?.cancel()

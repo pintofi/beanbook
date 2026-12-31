@@ -98,6 +98,8 @@ internal fun MainActivity.entryFilesSettings(
         onShareRules = app.shareRulesState::replace,
         messageLayouts = layouts,
         onMessageLayouts = app.messageLayoutsState::replace,
+        layoutsEnabled = app.messageLayoutsState.enabled,
+        onLayoutsEnabled = app.messageLayoutsState::switchAll,
         accounts = vocabulary?.accounts.orEmpty(),
         currency = vocabulary?.defaultCurrency ?: vocabulary?.currencies?.firstOrNull().orEmpty(),
         onSet = { kind, path ->

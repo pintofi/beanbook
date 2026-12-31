@@ -1,24 +1,22 @@
 package io.github.pintofi.beanbook.app.capture
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioRow
-import io.github.pintofi.beanbook.app.ui.TonalButton
+import io.github.pintofi.beanbook.app.ui.LedgerLoadingIndicator
 import io.github.pintofi.beanbook.core.domain.MessageLayouts
 import io.github.pintofi.beanbook.core.domain.NotificationAppRules
 import io.github.pintofi.beanbook.core.domain.SmsSenderRules
@@ -31,15 +29,21 @@ internal const val NOTIFICATION_SAMPLES = true
 private const val CONNECT_TRIES = 30
 private const val CONNECT_STEP_MS = 100L
 
-/** One thing showing now that a layout could be made from: whose it is and its text. */
-private data class Sample(val packageName: String, val app: String, val text: String)
+/** One thing showing now that a layout could be made from: what it shows, and the [text] a layout would read. */
+private data class Sample(
+    val packageName: String,
+    val app: String,
+    val title: String,
+    val body: String,
+    val text: String,
+)
 
 /**
  * The notifications of the chosen apps that are showing now, read when this opens and held nowhere else.
  * The text is what the reader itself tries layouts on, so a layout made from it fits the real notification.
  */
 @Composable
-internal fun NotificationSampleDialog(onPick: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun NotificationSamples(onPick: (String) -> Unit) {
     val app = LocalContext.current.applicationContext as BeancountApplication
     // Null until read. A null list afterwards means the listener is not connected.
     val read by produceState<Result<List<Sample>?>?>(null) {
@@ -52,52 +56,43 @@ internal fun NotificationSampleDialog(onPick: (String) -> Unit, onDismiss: () ->
         }
     }
     val icons = remember { mutableMapOf<String, ImageBitmap?>() }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.layout_from_notification)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                val result = read ?: return@Column
-                val samples = result.getOrNull()
-                when {
-                    samples == null -> Text(
-                        stringResource(
-                            if (app.notificationAppStore.load().enabled) {
-                                R.string.layout_notifications_no_access
-                            } else {
-                                R.string.layout_notifications_off
-                            },
-                        ),
+    val result = read ?: run {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { LedgerLoadingIndicator() }
+        return
+    }
+    val samples = result.getOrNull()
+    when {
+        samples == null -> Text(
+            stringResource(
+                if (app.notificationAppStore.load().enabled) {
+                    R.string.layout_notifications_no_access
+                } else {
+                    R.string.layout_notifications_off
+                },
+            ),
+        )
+        samples.isEmpty() -> Text(stringResource(R.string.layout_notifications_none))
+        else -> FolioGroup {
+            samples.forEach { sample ->
+                item {
+                    // A layout cannot hold more than this, and a shortened one would not fit the message.
+                    val fits = sample.text.length <= MessageLayouts.MAX_TEMPLATE
+                    val title = sample.title.trim()
+                    FolioRow(
+                        overline = sample.app.takeIf { title.isNotEmpty() },
+                        title = title.ifEmpty { sample.app },
+                        detail = if (fits) {
+                            sample.body.trim().ifEmpty { null }
+                        } else {
+                            stringResource(R.string.layout_message_too_long, MessageLayouts.MAX_TEMPLATE)
+                        },
+                        onClick = { if (fits) onPick(sample.text) },
+                        leading = { AppIcon(sample.packageName, icons) },
                     )
-                    samples.isEmpty() -> Text(stringResource(R.string.layout_notifications_none))
-                    else -> FolioGroup {
-                        samples.forEach { sample ->
-                            item {
-                                // A layout cannot hold more than this, and a shortened one would not fit the message.
-                                val fits = sample.text.length <= MessageLayouts.MAX_TEMPLATE
-                                FolioRow(
-                                    title = sample.app,
-                                    detail = if (fits) {
-                                        sample.text
-                                    } else {
-                                        stringResource(R.string.layout_message_too_long, MessageLayouts.MAX_TEMPLATE)
-                                    },
-                                    onClick = { if (fits) onPick(sample.text) },
-                                    leading = { AppIcon(sample.packageName, icons) },
-                                )
-                            }
-                        }
-                    }
                 }
             }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TonalButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(R.string.cancel))
-            }
-        },
-    )
+        }
+    }
 }
 
 /**
@@ -121,7 +116,10 @@ private fun showing(app: BeancountApplication): List<Sample>? {
             val label = runCatching {
                 packages.getApplicationLabel(packages.getApplicationInfo(posted.packageName, 0)).toString()
             }.getOrDefault(posted.packageName)
-            offered(NotificationReader.texts(posted.notification))?.let { Sample(posted.packageName, label, it) }
+            offered(NotificationReader.texts(posted.notification))?.let {
+                val (title, body) = NotificationReader.titleAndBody(posted.notification)
+                Sample(posted.packageName, label, title, body, it)
+            }
         }
         .distinct()
 }

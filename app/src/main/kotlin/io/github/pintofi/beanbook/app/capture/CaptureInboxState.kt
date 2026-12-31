@@ -52,7 +52,7 @@ class CaptureInboxState(
         withContext(Dispatchers.IO) {
             val projects = workspace.listProjects()
             val read = CaptureInbox.read(
-                text, projects.map { it to layouts.load(it) }, now, UUID.randomUUID().toString(),
+                text, projects.map { it to layouts.active(it) }, now, UUID.randomUUID().toString(),
             ) ?: return@withContext null
             val waiting = CaptureInbox.tidy(store.load().filter { it.projectId in projects }, now)
             if (CaptureInbox.isRepeat(waiting, read)) return@withContext null

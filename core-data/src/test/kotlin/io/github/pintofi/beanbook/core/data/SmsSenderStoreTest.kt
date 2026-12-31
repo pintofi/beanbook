@@ -41,4 +41,12 @@ class SmsSenderStoreTest {
         assertEquals(SmsSenderRules.MAX_SENDERS, read.senders.size)
         assertEquals(listOf("HDFC BANK", "hdfcbk", "S1"), read.senders.take(3))
     }
+
+    @Test fun `a sender switched off stays off, and its texts are not read`() {
+        val saved = SmsSenders(true, listOf("HDFCBK", "ICICIB"), off = setOf("ICICIB"))
+        store.save(saved)
+        assertEquals(saved, store.load())
+        assertEquals(listOf("HDFCBK"), store.load().active)
+        assertFalse(SmsSenderRules.shouldRead(store.load(), "VM-ICICIB", "Rs.1.00 paid"))
+    }
 }
