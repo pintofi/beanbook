@@ -299,7 +299,7 @@ enum class NoticeTone { QUIET, ATTENTION, PROBLEM, SUCCESS }
 internal fun noticeContainer(tone: NoticeTone): androidx.compose.ui.graphics.Color {
     val scheme = MaterialTheme.colorScheme
     return when (tone) {
-        NoticeTone.QUIET -> scheme.surfaceContainerHigh
+        NoticeTone.QUIET -> folioContainer()
         // A tint of the accent on the band, not the accent's container: a wallpaper
         // palette on Android 16+ can hand back a light tertiary container in dark mode, and a
         // pale slab of body text in a dark app read as a different app. A tint keeps the

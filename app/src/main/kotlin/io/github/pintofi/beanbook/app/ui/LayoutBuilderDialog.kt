@@ -228,7 +228,7 @@ internal fun LayoutBuilderDialog(
                         val describe = stringResource(R.string.layout_message_describe)
                         Surface(
                             shape = MaterialTheme.shapes.medium,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            color = folioContainer(),
                             modifier = Modifier.fillMaxWidth().semantics { contentDescription = describe },
                         ) {
                             FlowRow(modifier = Modifier.padding(12.dp)) {

@@ -95,9 +95,10 @@ fun BeancountTheme(
         accent != AccentPalette.TEAL -> own.withAccent(accent, dark)
         else -> own
     }
+    val apart = if (dark) base else base.apart()
     // Applied over whichever dark scheme won above, so pure black composes with the wallpaper
     // accents instead of cancelling them.
-    val blacked = if (choice == ThemeChoice.BLACK) base.onBlack() else base
+    val blacked = if (choice == ThemeChoice.BLACK) apart.onBlack() else apart
     val target = if (comfort.highContrast) blacked.withHigherContrast(dark) else blacked
     val still = !animationsEnabled() || comfort.reduceMotion
     val colours = faded(target, listOf(choice, dark, dynamicColour, accent, comfort.highContrast), still)
@@ -172,6 +173,18 @@ internal fun ColorScheme.separated(): ColorScheme = copy(
     surfaceContainer = surfaceContainerHigh,
     surfaceContainerHigh = surfaceContainerHighest,
 )
+
+/**
+ * Light mode's dialogs and tonal buttons, told apart: as designed by Material they are all but one shade, so the
+ * dialog (and everything else on [ColorScheme.surfaceContainerHigh]) goes a step lighter and the tonal ground a
+ * step deeper.
+ */
+internal fun ColorScheme.apart(): ColorScheme = copy(
+    surfaceContainerHigh = surfaceContainerLow,
+    secondaryContainer = lerp(secondaryContainer, secondary, TONAL_DEEPEN),
+)
+
+private const val TONAL_DEEPEN = 0.12f
 
 private fun ColorScheme.withErrorFrom(own: ColorScheme): ColorScheme = copy(
     error = own.error,

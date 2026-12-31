@@ -57,6 +57,7 @@ import io.github.pintofi.beanbook.app.ui.theme.AccentPalette
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.ChangeMarks
 import io.github.pintofi.beanbook.app.ui.theme.DarkColours
+import io.github.pintofi.beanbook.app.ui.theme.LedgerType
 import io.github.pintofi.beanbook.app.ui.theme.LightColours
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.MotionRole
@@ -436,7 +437,11 @@ private fun AppearancePreview() {
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(Modifier.padding(Measure.indent)) {
-                        MoneyText("1,234.00", color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        MoneyText(
+                            "1,234.00",
+                            style = LedgerType.figure,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        )
                         Text(stringResource(R.string.net_worth), style = MaterialTheme.typography.labelMedium)
                     }
                 }
@@ -473,6 +478,6 @@ private fun AmountRow(account: String, amount: String, colour: Color) {
         )
         // The same composable the journal draws with, so this preview cannot drift from what
         // it claims to preview.
-        MoneyText(amount, color = colour)
+        MoneyText(amount, style = LedgerType.row, color = colour)
     }
 }
