@@ -48,7 +48,7 @@ internal fun PickedUpNotice(onDiscard: () -> Unit, modifier: Modifier = Modifier
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
             )
-            TonalButton(
+            TonalButton(colors = destructiveButtonColors(),
                 onClick = onDiscard,
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.discard)) }

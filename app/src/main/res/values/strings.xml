@@ -28,6 +28,8 @@
     <string name="share_rule_title">Text containing “%1$s”</string>
     <string name="share_rule_add">Add a rule</string>
     <string name="share_rule_edit">Edit</string>
+    <string name="share_rule_delete_title">Delete the rule for %1$s?</string>
+    <string name="share_rule_delete_body">Shared text with these words will no longer be given its account.</string>
     <string name="share_rule_delete">Delete</string>
     <string name="share_rule_save">Save</string>
     <string name="share_rule_cancel">Cancel</string>
@@ -51,6 +53,8 @@
     <string name="layout_reads">Reads %1$s %2$s, date %3$s, payee %4$s.</string>
     <string name="layout_cannot_read">This does not read the message yet. Mark an amount, name the layout and give a currency.</string>
     <string name="layout_edit_title">Edit layout</string>
+    <string name="layout_delete_title">Delete the layout %1$s?</string>
+    <string name="layout_delete_body">Bank messages will no longer be read with it.</string>
     <string name="layout_edit">Edit</string>
     <string name="layout_step_line">Step %1$d of 2: %2$s</string>
     <string name="layout_step_mark">Mark the message</string>
@@ -104,6 +108,7 @@
     <string name="tidy_as_a_scan">Tidy as a scan</string>
     <string name="tidy_file_description">Tidy %1$s as a scan: crop it to the page and choose how it is drawn</string>
     <string name="share_not_used">Finish or discard the entry you have open first. The share was not used.</string>
+    <string name="captured_not_used">Finish or discard the entry you have open first. The message is still in Ready to add.</string>
     <string name="share_files_none">Nothing in that share could be used.</string>
     <string name="share_files_no_project">Open or create a ledger first, then share the file again.</string>
     <string name="share_files_remote">Files cannot be added while connected to a server.</string>

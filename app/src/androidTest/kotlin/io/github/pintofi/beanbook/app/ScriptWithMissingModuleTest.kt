@@ -32,11 +32,9 @@ class ScriptWithMissingModuleTest {
             "this edition cannot fetch packages, so there is nothing to test",
             currentPluginPolicy().allowsPackageDownload,
         )
-        val script = File("/data/local/tmp/commodities.py")
-        assertTrue(
-            "push the script first: adb push commodities.py /data/local/tmp/",
-            script.isFile,
-        )
+        // Imports a module the app does not ship, which is all the test needs of a script.
+        val script = File(context.cacheDir, "commodities-${System.nanoTime()}.py")
+        script.writeText("from tabulate import tabulate\nprint(tabulate([[\"USD\"]], headers=[\"commodity\"]))\n")
 
         val root = File(context.cacheDir, "script-${System.nanoTime()}")
         val workspace = ProjectWorkspace(root)
@@ -90,6 +88,7 @@ class ScriptWithMissingModuleTest {
         } finally {
             root.deleteRecursively()
             packages.deleteRecursively()
+            script.delete()
         }
     }
 }

@@ -615,7 +615,7 @@ internal fun KeepBackups(keep: ScheduleKeep, onTouched: (Boolean) -> Unit = {}) 
                 }
             },
             confirmButton = {
-                Button(onClick = {
+                Button(colors = destructiveButtonColors(), onClick = {
                     set(value)
                     asking = null
                 }) { Text(stringResource(R.string.keep_number, value)) }

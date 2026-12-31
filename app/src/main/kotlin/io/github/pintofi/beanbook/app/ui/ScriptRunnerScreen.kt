@@ -102,10 +102,7 @@ fun ScriptRunnerScreen(
                     .heightIn(min = 48.dp)
                     .semantics { contentDescription = "Stop the running script" },
                 shapes = ButtonDefaults.shapes(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
+                colors = destructiveButtonColors(),
             ) { Text(stringResource(R.string.stop_script)) }
         } else {
             Button(
@@ -195,7 +192,7 @@ private fun SavedScriptCard(
                 },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.run)) }
-            TonalButton(
+            TonalButton(colors = destructiveButtonColors(),
                 onClick = { confirming = true },
                 modifier = Modifier.semantics {
                     contentDescription = "Remove the saved script ${script.name}"
