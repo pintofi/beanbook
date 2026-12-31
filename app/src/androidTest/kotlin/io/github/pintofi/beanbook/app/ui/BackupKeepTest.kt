@@ -17,7 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The limit on scheduled backups: stops five apart, and a question before anything is marked for deletion. */
+/** The limit on scheduled backups: any number, and a question before anything is marked for deletion. */
 @RunWith(AndroidJUnit4::class)
 class BackupKeepTest {
     @get:Rule val compose = createComposeRule()
@@ -32,33 +32,31 @@ class BackupKeepTest {
         }
     }
 
-    /** Slides to stop [at]: 0 is 1, then 5, 10 and so on to 100 at 20; 21 is all. */
-    private fun slideTo(at: Int) = compose.onNodeWithContentDescription("Backups to keep")
-        .performSemanticsAction(SemanticsActions.SetProgress) { it(at.toFloat()) }
+    private fun slideTo(value: Int) = compose.onNodeWithContentDescription("Backups to keep")
+        .performSemanticsAction(SemanticsActions.SetProgress) { it(value.toFloat()) }
 
     private fun awaitQuestion() = compose.waitUntil {
         compose.onAllNodes(hasText("old.bcaz")).fetchSemanticsNodes().isNotEmpty()
     }
 
-    @Test fun aSavedNumberBetweenStopsIsShownAndTheNextStopCanBeSet() {
+    @Test fun anyNumberCanBeSet() {
         show(12)
-        compose.onNodeWithText("12").assertIsDisplayed()
-        slideTo(3)
+        slideTo(13)
         compose.waitUntil { set.size == 1 }
-        compose.onNodeWithText("15").assertIsDisplayed()
-        assertEquals(listOf<Int?>(15), set)
+        compose.onNodeWithText("13").assertIsDisplayed()
+        assertEquals(listOf<Int?>(13), set)
     }
 
     @Test fun onePastTheLargestIsAll() {
         show(100)
-        slideTo(21)
+        slideTo(101)
         compose.onNodeWithText("All").assertIsDisplayed()
         assertEquals(listOf<Int?>(null), set)
     }
 
     @Test fun cancellingTheQuestionKeepsTheOldNumber() {
         show(5, going = listOf("old.bcaz"))
-        slideTo(0)
+        slideTo(4)
         awaitQuestion()
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithText("5").assertIsDisplayed()
@@ -67,9 +65,9 @@ class BackupKeepTest {
 
     @Test fun confirmingSetsTheNumber() {
         show(5, going = listOf("old.bcaz"))
-        slideTo(0)
+        slideTo(4)
         awaitQuestion()
-        compose.onNodeWithText("Keep 1").performClick()
-        assertEquals(listOf<Int?>(1), set)
+        compose.onNodeWithText("Keep 4").performClick()
+        assertEquals(listOf<Int?>(4), set)
     }
 }
