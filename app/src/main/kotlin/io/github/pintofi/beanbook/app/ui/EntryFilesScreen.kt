@@ -30,6 +30,8 @@ data class EntryFilesSettings(
     val onMessageLayouts: (List<io.github.pintofi.beanbook.core.domain.MessageLayout>) -> Unit = {},
     /** The ledger's accounts, offered when a rule's account is typed. */
     val accounts: List<String> = emptyList(),
+    /** The currency a new layout starts with. */
+    val currency: String = "",
 )
 
 /** Every kind of entry that can be saved from the Add page, in the order the page offers them. */
@@ -62,7 +64,9 @@ fun EntryFilesScreen(settings: EntryFilesSettings, modifier: Modifier = Modifier
                 }
             }
             ShareRulesSection(settings.shareRules, settings.accounts, settings.onShareRules)
-            MessageLayoutsSection(settings.messageLayouts, settings.accounts, settings.onMessageLayouts)
+            MessageLayoutsSection(
+                settings.messageLayouts, settings.accounts, settings.currency, settings.onMessageLayouts,
+            )
             io.github.pintofi.beanbook.app.capture.TextSendersSection()
             TemplatesSection()
         }

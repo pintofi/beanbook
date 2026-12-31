@@ -120,7 +120,7 @@ internal fun AppPicker(
 
 /** The app's own icon in a fixed box, loaded off the main thread and kept while the dialog is open. */
 @Composable
-private fun AppIcon(packageName: String, cache: MutableMap<String, ImageBitmap?>) {
+internal fun AppIcon(packageName: String, cache: MutableMap<String, ImageBitmap?>) {
     val context = LocalContext.current
     val px = with(LocalDensity.current) { Measure.badge.roundToPx() }
     val icon by produceState(cache[packageName], packageName) {

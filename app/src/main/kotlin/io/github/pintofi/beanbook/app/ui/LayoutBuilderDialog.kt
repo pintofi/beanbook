@@ -45,7 +45,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,6 +70,7 @@ import io.github.pintofi.beanbook.core.domain.AccountSuggestions
 import io.github.pintofi.beanbook.core.domain.Direction
 import io.github.pintofi.beanbook.core.domain.LayoutBuilder
 import io.github.pintofi.beanbook.core.domain.MessageLayout
+import io.github.pintofi.beanbook.core.domain.SharedText
 import io.github.pintofi.beanbook.core.domain.MessageLayouts
 import io.github.pintofi.beanbook.core.domain.Role
 
@@ -110,12 +113,8 @@ private fun Role.style(): RoleStyle {
     }
 }
 
-/** After the amount comes the payee, after the payee the date: the order people mark a message in. */
-private fun Role.next() = when (this) {
-    Role.AMOUNT -> Role.PAYEE
-    Role.PAYEE -> Role.DATE
-    else -> this
-}
+/** After the amount comes the payee. The mark stays there, since a payee is often more than one word. */
+private fun Role.next() = if (this == Role.AMOUNT) Role.PAYEE else this
 
 /**
  * Makes a layout from a message the person has in front of them, or edits a saved one ([editing]; then [sample] is
@@ -138,12 +137,19 @@ internal fun LayoutBuilderDialog(
             ?: LayoutBuilder.chips(sample).let { it to LayoutBuilder.suggest(it) }
     }
     val chips = start.first
-    val roles = remember(start) { mutableStateListOf(*start.second.toTypedArray()) }
+    // Saveable, so turning the phone keeps the marks. Roles only: the message itself is never saved.
+    val roles = rememberSaveable(
+        start,
+        saver = listSaver(save = { it.toList() }, restore = { it.toMutableStateList() }),
+    ) { mutableStateListOf(*start.second.toTypedArray()) }
     var paint by rememberSaveable { mutableStateOf(if (Role.AMOUNT in start.second) Role.PAYEE else Role.AMOUNT) }
     var step by rememberSaveable { mutableStateOf(1) }
     var name by rememberSaveable { mutableStateOf(editing?.name.orEmpty()) }
     var direction by rememberSaveable { mutableStateOf(editing?.direction ?: Direction.OUT) }
-    var code by rememberSaveable { mutableStateOf(editing?.currency ?: currency) }
+    // The currency the message names wins over the ledger's own, so a EUR message is not saved as something else.
+    var code by rememberSaveable {
+        mutableStateOf(editing?.currency ?: (SharedText.read(sample) as? SharedText.Result.Ok)?.currency ?: currency)
+    }
     var account by rememberSaveable { mutableStateOf(editing?.bankAccount.orEmpty()) }
     val layout = if (editing == null) {
         LayoutBuilder.layout(name, chips, roles.toList(), direction, code, account.trim())

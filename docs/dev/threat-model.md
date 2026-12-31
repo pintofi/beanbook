@@ -251,6 +251,12 @@ of apps to choose from comes from the launcher-icon apps (a `<queries>` entry fo
 `QUERY_ALL_PACKAGES`). A bank that sends a text and a notification for one payment is added once by the inbox's
 repeat check.
 
+**From a notification**, under New layout, lists what the chosen apps are showing at that moment so a layout can be
+made from one. The same checks come first: the app is on the list, no code, not ongoing, not a group summary. The text
+is held in memory while the page is open and is not written, logged or copied. The saved layout keeps the message's
+fixed words, so names and account numbers in it should be marked as changing. Android 15 and later may hide text it
+takes for a code before Beanbook sees it.
+
 ### 3.9 Our own bugs (T10)
 
 Treated as a first-class threat, because it is the most probable one: journaled atomic

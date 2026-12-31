@@ -22,6 +22,19 @@ import kotlinx.coroutines.launch
  */
 class NotificationReader : NotificationListenerService() {
 
+    override fun onListenerConnected() {
+        connected = this
+    }
+
+    override fun onListenerDisconnected() {
+        connected = null
+    }
+
+    override fun onDestroy() {
+        connected = null
+        super.onDestroy()
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val app = applicationContext as? BeancountApplication ?: return
         val from = sbn.packageName
@@ -29,12 +42,17 @@ class NotificationReader : NotificationListenerService() {
         app.workScope.launch(Dispatchers.IO) {
             if (!NotificationAppRules.allows(app.notificationAppStore.load(), from, app.packageName)) return@launch
             for (text in texts(notification)) {
-                if (!SmsSenderRules.carriesCode(text) && CaptureIntake.accept(app, text)) return@launch
+                if (CaptureIntake.accept(app, text)) return@launch
             }
         }
     }
 
     companion object {
+        /** The listener while the system has it bound, for reading what is showing when the person asks. */
+        @Volatile
+        var connected: NotificationReader? = null
+            private set
+
         /**
          * What to try a layout on: the body of the notification, then its title and body together. An ongoing
          * notification and a group summary carry no single message, so they give nothing.
@@ -47,7 +65,11 @@ class NotificationReader : NotificationListenerService() {
             val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
             val body = (extras.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: extras.getCharSequence(Notification.EXTRA_TEXT))
                 ?.toString().orEmpty()
-            return listOf(body, "$title\n$body").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            val texts = listOf(body, "$title\n$body").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            // A code in any part drops the whole notification. The code word may be the title, so title and body
+            // are also read as one line. The body's own lines stay apart, or a warning above an amount looks like a code.
+            val code = (texts + "$title $body").any(SmsSenderRules::carriesCode)
+            return if (code) emptyList() else texts
         }
 
         /** Turns the service on or off to match the switch, so a switched-off app is never bound. */

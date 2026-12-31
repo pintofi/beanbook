@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Scheduled backups skip unchanged ledgers, include templates and layouts, and tell you when they keep failing; a backup can be checked without restoring it. ([#775])
 - Backups to keep: choose how many scheduled backups of each ledger stay in the folder, any number up to 100. ([#772], [#775])
+- **New layout** makes a bank message layout from a pasted message, or in the Expert edition from a notification that is showing. ([#776])
 
 ### Changed
 
@@ -817,6 +818,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#769]: https://github.com/pintofi/beanbook/issues/769
 [#772]: https://github.com/pintofi/beanbook/issues/772
 [#775]: https://github.com/pintofi/beanbook/issues/775
+[#776]: https://github.com/pintofi/beanbook/issues/776
 [#777]: https://github.com/pintofi/beanbook/issues/777
 [#778]: https://github.com/pintofi/beanbook/issues/778
 [#780]: https://github.com/pintofi/beanbook/issues/780

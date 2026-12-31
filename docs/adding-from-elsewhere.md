@@ -101,6 +101,10 @@ Then:
   and date within 15 minutes).
 - To stop, switch it off, or take Beanbook off the Notification access page.
 
+To make a layout from a notification, open **More → Entry files** and press **New layout**, then **From a
+notification**. It lists what your chosen apps are showing now; a notification you have swiped away is not there. In
+either edition, **New layout** also takes a message you paste.
+
 The Play edition does not read notifications.
 
 ### What Beanbook reads, and what it keeps

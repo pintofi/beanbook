@@ -1210,6 +1210,11 @@
     <string name="home_not_counted">Not counted: spending in %1$s.</string>
     <string name="new_account_for">Open a new account for %1$s</string>
     <string name="use_in_entry">Use %1$s in your entry</string>
+    <string name="layout_new">New layout</string>
+    <string name="layout_from_text">Paste a message</string>
+    <string name="layout_from_notification">From a notification</string>
+    <string name="layout_message">Message</string>
+    <string name="layout_message_too_long">Use %1$d characters at most.</string>
     <string name="backups_to_keep">Backups to keep</string>
     <string name="backups_to_keep_note">Counted per ledger. Only backups this phone made on schedule are removed.</string>
     <string name="delete_old_backups_note">These go as newer backups replace them.</string>

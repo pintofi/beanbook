@@ -1,5 +1,7 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.test.espresso.Espresso
+import io.github.pintofi.beanbook.app.capture.NOTIFICATION_SAMPLES
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -58,6 +61,33 @@ class LayoutBuilderUiTest {
             layout.template,
         )
         assertEquals("AMAZON", MessageLayouts.read(layout, sample)?.payee)
+    }
+
+    @Test fun turningThePhoneKeepsThePastedMessageAndItsMarks() {
+        val restore = StateRestorationTester(compose)
+        restore.setContent { NewLayout(emptyList(), "USD", full = false) {} }
+        compose.onNodeWithText("New layout").performClick()
+        if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput(sample)
+        compose.onNodeWithText("Next").performClick()
+        compose.onNode(hasText("AMAZON") and hasClickAction()).performClick()
+        restore.emulateSavedInstanceStateRestore()
+        compose.onNode(hasText("AMAZON") and hasClickAction() and hasStateDescription("Payee")).assertIsDisplayed()
+    }
+
+    @Test fun leavingThePageForgetsThePastedMessage() {
+        var onPage by mutableStateOf(true)
+        compose.setContent { if (onPage) NewLayout(emptyList(), "USD", full = false) {} }
+        compose.onNodeWithText("New layout").performClick()
+        if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput(sample)
+        compose.onNodeWithText("Next").performClick()
+        onPage = false
+        compose.waitForIdle()
+        Thread.sleep(1500)
+        onPage = true
+        compose.onNodeWithText("New layout").assertIsDisplayed()
+        compose.onNodeWithText("Next").assertDoesNotExist()
     }
 
     @Test fun noAmountMeansNoNextStep() {
@@ -104,6 +134,8 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Bank account").performTextInput("Ass")
         compose.waitForIdle()
         assertEquals(before, compose.onNodeWithText("Currency").getUnclippedBoundsInRoot())
+        // Left open, the keyboard outlives this test and takes the next one's first Back press.
+        Espresso.closeSoftKeyboard()
     }
 
     @Test fun editingChangesALayoutInPlaceAndKeepsItsSwitch() {
@@ -132,5 +164,39 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Delete the layout One?").assertIsDisplayed()
         compose.onNode(hasText("Delete") and hasAnyAncestor(isDialog())).performClick()
         assertEquals(listOf(two), layouts)
+    }
+
+    @Test
+    fun newLayoutOpensTheBuilderOnAPastedMessage() {
+        var saved = emptyList<MessageLayout>()
+        compose.setContent { MessageLayoutsSection(emptyList(), currency = "EUR") { saved = it } }
+        compose.onNodeWithText("New layout").performClick()
+        if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
+        compose.onNodeWithText("Next").assertIsNotEnabled()
+        compose.onNode(hasSetTextAction()).performTextInput("You spent 12.50 EUR at Corner Shop")
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Make a layout").assertIsDisplayed()
+        compose.onNodeWithText("Next").performClick()
+        compose.onAllNodes(hasSetTextAction())[0].performTextInput("Card")
+        compose.onNodeWithText("Save").assertIsEnabled().performClick()
+        assertEquals(listOf("Card"), saved.map { it.name })
+    }
+
+    @Test
+    fun aPayeeOfTwoWordsIsMarkedWithTwoTaps() {
+        var saved = emptyList<MessageLayout>()
+        compose.setContent { MessageLayoutsSection(emptyList(), currency = "USD") { saved = it } }
+        compose.onNodeWithText("New layout").performClick()
+        if (NOTIFICATION_SAMPLES) compose.onNodeWithText("Paste a message").performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("You spent 12.50 EUR at Corner Shop")
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Corner").performClick()
+        compose.onNodeWithText("Shop").performClick()
+        compose.onNodeWithText("Next").performClick()
+        compose.onAllNodes(hasSetTextAction())[0].performTextInput("Card")
+        compose.onNodeWithText("Save").assertIsEnabled().performClick()
+        assertEquals("You spent {amount} EUR at {payee}", saved.single().template)
+        // The message says EUR, though the ledger is in USD.
+        assertEquals("EUR", saved.single().currency)
     }
 }
