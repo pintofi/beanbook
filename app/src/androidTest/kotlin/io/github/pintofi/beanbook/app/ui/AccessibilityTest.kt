@@ -439,7 +439,7 @@ class AccessibilityTest {
         // Scrolled to first: the assertions above leave the column scrolled past the tabs,
         // and a click on an off-screen node lands outside the viewport and does nothing --
         // which looked like a passing check of a tab that had never been opened.
-        compose.onNodeWithText("Organize").performScrollTo().performClick()
+        compose.onNodeWithText("Organise").performScrollTo().performClick()
         val doc = "documents/Assets/Cash/2026-08-24.abcdef123456.pdf"
         compose.onNodeWithContentDescription("Show details of $doc").performScrollTo().assertExists()
         // Everything but View is in the row's own menu, each item still naming its file.

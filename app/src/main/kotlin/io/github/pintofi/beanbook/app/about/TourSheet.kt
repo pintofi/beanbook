@@ -21,7 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -112,7 +112,7 @@ private fun rows(page: TourPage, expert: Boolean): List<TourRow> = when (page) {
         more(MoreSection.DIAGNOSTICS, R.string.tour_diagnostics),
         TourRow(Icons.AutoMirrored.Filled.HelpOutline, "Help", R.string.tour_help),
     )
-    TourPage.END -> listOf(TourRow(Icons.Filled.Lock, "", R.string.tour_end))
+    TourPage.END -> listOf(TourRow(Icons.Filled.MoreHoriz, "", R.string.tour_end))
 }
 
 /** What one page says, with no sheet around it, so a test or a picture can show it as it is. */
@@ -210,11 +210,14 @@ internal fun TourSheet(onClose: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(Measure.snug),
                 verticalArrangement = Arrangement.spacedBy(Measure.snug),
             ) {
-                TonalButton(
-                    onClick = onClose,
-                    modifier = Modifier.semantics { contentDescription = skipDescription },
-                    shapes = ButtonDefaults.shapes(),
-                ) { Text(stringResource(R.string.tour_skip)) }
+                // Done says it on the last page.
+                if (!last) {
+                    TonalButton(
+                        onClick = onClose,
+                        modifier = Modifier.semantics { contentDescription = skipDescription },
+                        shapes = ButtonDefaults.shapes(),
+                    ) { Text(stringResource(R.string.tour_skip)) }
+                }
                 if (index > 0) {
                     TonalButton(
                         onClick = { index-- },

@@ -684,7 +684,7 @@ class EditorController(
                     // A file Beancount does not read can still leave the ledger with errors (a plugin script), but
                     // they are not what was typed here, so only the ledger's own files say "see above".
                     if (result.warnings.isEmpty() || !editing.file.ledger) "Saved."
-                    else "Saved. Beancount reports ${result.warnings.size} error(s); see above."
+                    else "Saved. Beancount reports ${errorCount(result.warnings.size)}; see above."
                 }
 
                 is WriteResult.Refused ->
@@ -743,3 +743,5 @@ private fun DraftStore.keepTypedDuringSave(projectId: String, saved: EditorState
     clear(projectId, path)
     if (latest != saved.text) save(projectId, path, latest, sha)
 }
+
+private fun errorCount(count: Int) = if (count == 1) "1 error" else "$count errors"

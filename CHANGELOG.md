@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Buttons that remove, discard or delete are filled red, and deleting a share rule or a bank message layout asks first. ([#777])
 - Deleting an entry asks in a pop-up instead of at the foot of the page. ([#777])
 - The Backup page writes dates and file counts in words you would use. ([#775])
+- Clearer icons, headings and wording across several pages, and large text no longer cuts off the ledger name line. ([#781])
+- The Save button on the entry forms has the same space above and below. ([#781])
 
 ### Fixed
 
@@ -818,4 +820,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#777]: https://github.com/pintofi/beanbook/issues/777
 [#778]: https://github.com/pintofi/beanbook/issues/778
 [#780]: https://github.com/pintofi/beanbook/issues/780
+[#781]: https://github.com/pintofi/beanbook/issues/781
 [#785]: https://github.com/pintofi/beanbook/issues/785
