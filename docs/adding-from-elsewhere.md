@@ -101,6 +101,7 @@ Then:
 - A bank that sends both a text and a notification for one payment is added once (same amount, currency, direction
   and date within 15 minutes).
 - To stop, switch it off, or take Beanbook off the Notification access page.
+- Switching it off also takes away Notification access, so switching it on again asks you to allow it again.
 
 To make a layout from a notification, open **More → Entry files** and press **New layout**, then choose **From a
 notification**. It lists what your chosen apps are showing now; a notification you have swiped away is not there. In

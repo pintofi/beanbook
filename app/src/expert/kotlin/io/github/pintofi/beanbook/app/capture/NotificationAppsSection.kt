@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.capture
 
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -17,7 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
@@ -61,8 +61,10 @@ internal fun NotificationAppsSection() {
     val installed by produceState(emptyList<LaunchableApp>()) {
         value = withContext(Dispatchers.IO) { launchableApps(context) }
     }
+    // Asked of Android itself: the settings string lags behind when switching off has dropped the access.
     val access = remember(checked) {
-        context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
+        context.getSystemService(NotificationManager::class.java)
+            .isNotificationListenerAccessGranted(ComponentName(context, NotificationReader::class.java))
     }
     LifecycleResumeEffect(Unit) {
         checked += 1
@@ -73,6 +75,7 @@ internal fun NotificationAppsSection() {
         app.notificationAppStore.save(next)
         rules = next
         NotificationReader.setEnabled(context, next.enabled)
+        checked += 1
     }
 
     if (consent) {
