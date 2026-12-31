@@ -203,7 +203,7 @@ fun SharingScreen(modifier: Modifier = Modifier) {
         }
 
         when (val current = status) {
-            is SharingStatus.On -> TonalButton(
+            is SharingStatus.On -> TonalButton(colors = destructiveButtonColors(),
                 onClick = { sharing.stop() },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 shapes = ButtonDefaults.shapes(),

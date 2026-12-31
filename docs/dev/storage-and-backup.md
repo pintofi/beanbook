@@ -401,6 +401,9 @@ action to prune them; a way to remove them is designed, not built.
 
 **Scheduled backups** use `WorkManager` with constraints; exact timing is not
 guaranteed by Android and the UI says so. Each run backs up every ledger.
+A scheduled backup carries the ledger's templates, entry files, share rules, layouts, colour and catalogue plugin list,
+never scripts or server addresses. A ledger whose files and settings match its last backup in the folder is skipped.
+
 **Retention** is a count per ledger, or everything (the default). `state/scheduled-backups/<ledger>` lists what this
 install wrote, in order; only those files are ever removed. A file is listed before any byte goes in, read back and
 verified, and only then are older ones removed, each only if its manifest still names this ledger and the recorded
