@@ -28,6 +28,8 @@
     <string name="share_rule_title">Text containing “%1$s”</string>
     <string name="share_rule_add">Add a rule</string>
     <string name="share_rule_edit">Edit</string>
+    <string name="share_rule_delete_title">Delete the rule for %1$s?</string>
+    <string name="share_rule_delete_body">Shared text with these words will no longer be given its account.</string>
     <string name="share_rule_delete">Delete</string>
     <string name="share_rule_save">Save</string>
     <string name="share_rule_cancel">Cancel</string>

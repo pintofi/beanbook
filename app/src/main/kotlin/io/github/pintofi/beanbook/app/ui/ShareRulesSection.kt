@@ -31,6 +31,16 @@ internal fun ShareRulesSection(
 ) {
     // -1 adds a rule; an index edits that rule; null is closed.
     var editing by rememberSaveable { mutableStateOf<Int?>(null) }
+    var deleting by rememberSaveable { mutableStateOf<Int?>(null) }
+    set.rules.getOrNull(deleting ?: -1)?.let { doomed ->
+        ConfirmRemoval(
+            title = stringResource(R.string.share_rule_delete_title, doomed.text),
+            body = stringResource(R.string.share_rule_delete_body),
+            action = stringResource(R.string.share_rule_delete),
+            onConfirm = { onChange(set.without(set.rules.indexOf(doomed))) },
+            onDismiss = { deleting = null },
+        )
+    }
     FolioHeading(stringResource(R.string.share_rules_heading))
     FolioNote(stringResource(R.string.share_rules_note))
     FolioGroup {
@@ -57,7 +67,7 @@ internal fun ShareRulesSection(
                                 Text(stringResource(R.string.share_rule_edit))
                             }
                             TonalButton(colors = destructiveButtonColors(),
-                                onClick = { onChange(set.without(index)) },
+                                onClick = { deleting = index },
                                 shapes = ButtonDefaults.shapes(),
                             ) {
                                 Text(stringResource(R.string.share_rule_delete))
