@@ -161,9 +161,9 @@ internal fun LedgerTopBar(
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                 modifier = if (switchable) {
                     Modifier
-                        .opensPage(MaterialTheme.colorScheme.surfaceContainerHighest, PILL)
+                        .opensPage(io.github.pintofi.beanbook.app.ui.folioContainer(), PILL)
                         .clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .background(io.github.pintofi.beanbook.app.ui.folioContainer())
                         .clickable(role = Role.Button, onClick = onSwitchProject)
                         .heightIn(min = 48.dp)
                         .padding(horizontal = 16.dp)

@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Scheduled backups cover every ledger, the switch stays on, and a new backup is no longer lost if removing old ones fails. ([#769])
 
+### Changed
+
+- With dynamic colour on, the whole app takes the wallpaper's colours, and cards stand off the page more clearly. ([#782])
+- A change of theme or colour fades across the screen, and the Appearance preview follows every setting. ([#782])
+
 ## [1.1.2] - 2026-12-29
 
 ### Added
@@ -801,3 +806,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#767]: https://github.com/pintofi/beanbook/issues/767
 [#769]: https://github.com/pintofi/beanbook/issues/769
 [#772]: https://github.com/pintofi/beanbook/issues/772
+[#782]: https://github.com/pintofi/beanbook/issues/782

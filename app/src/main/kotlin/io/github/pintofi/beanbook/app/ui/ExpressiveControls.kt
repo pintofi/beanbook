@@ -199,9 +199,12 @@ private val ConnectedChoicePadding = androidx.compose.foundation.layout.PaddingV
  * neighbours, so the choice could not be seen.
  */
 @Composable
-fun connectedChoiceColours(): ToggleButtonColors = ToggleButtonDefaults.colors(
+fun connectedChoiceColours(
+    /** An unchosen segment's ground; a row on a tinted card names one that stands off it. */
+    unchosen: Color = MaterialTheme.colorScheme.surfaceVariant,
+): ToggleButtonColors = ToggleButtonDefaults.colors(
     // Not a surface container: a card in the dark themes is one of those, and the segment vanished into it.
-    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+    containerColor = unchosen,
     contentColor = MaterialTheme.colorScheme.onSurface,
     checkedContainerColor = MaterialTheme.colorScheme.primary,
     checkedContentColor = MaterialTheme.colorScheme.onPrimary,
