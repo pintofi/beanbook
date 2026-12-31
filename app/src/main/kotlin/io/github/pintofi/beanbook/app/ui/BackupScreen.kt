@@ -552,10 +552,11 @@ internal fun KeepBackups(keep: ScheduleKeep) {
                 }
             },
             colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
-            modifier = Modifier.drawWithContent {
+            // Room above, or the bubble covers the number it repeats.
+            modifier = Modifier.padding(top = 24.dp).drawWithContent {
                 drawContent()
                 // A notch at every ten; one for each number would be a solid line. None under the thumb.
-                for (number in NOTCH..KEEP_MAX step NOTCH) {
+                for (number in NOTCH until KEEP_MAX step NOTCH) {
                     if (abs(number - shown) < 2f) continue
                     val inset = 2.dp.toPx()
                     val across = inset + (size.width - 2 * inset) * (number - 1f) / KEEP_MAX
