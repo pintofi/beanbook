@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The number-of-backups slider glides between numbers and shows the number above the thumb. ([#775])
 - Scheduled backups skip unchanged ledgers, include templates and layouts, and tell you when they keep failing; a backup can be checked without restoring it. ([#775])
 - Backups to keep: choose how many scheduled backups of each ledger stay in the folder, any number up to 100. ([#772])
 

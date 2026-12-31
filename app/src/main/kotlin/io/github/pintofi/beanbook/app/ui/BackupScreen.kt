@@ -1,5 +1,14 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.runtime.SideEffect
+import androidx.compose.material3.rememberSliderState
+import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.Label
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import io.github.pintofi.beanbook.app.ui.theme.motionSpec
+import io.github.pintofi.beanbook.app.ui.theme.MotionRole
+import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.core.animateFloatAsState
 import io.github.pintofi.beanbook.core.data.setAsideAt
 import java.time.Instant
 import io.github.pintofi.beanbook.app.backup.readableMoment
@@ -476,6 +485,7 @@ fun BackupScreen(
 }
 
 /** The limit on scheduled backups. A number that would remove files is confirmed with their names first. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun KeepBackups(keep: ScheduleKeep) {
     var chosen by remember { mutableStateOf(keep.current) }
@@ -512,13 +522,24 @@ internal fun KeepBackups(keep: ScheduleKeep) {
             modifier = Modifier.fillMaxWidth(),
         )
         val described = stringResource(R.string.backups_to_keep)
+        // The thumb glides to each new number instead of jumping, and carries the number while held.
+        val glide by animateFloatAsState(position.toFloat(), motionSpec { MotionRole.press() }, label = "keep")
+        // One step a number, so a screen reader moves by one; a mark for each would be a solid line.
+        val state = rememberSliderState(position.toFloat(), KEEP_MAX - 1, 1f..(KEEP_MAX + 1).toFloat())
+        // Or the state would round the glide back to whole numbers.
+        state.shouldAutoSnap = false
+        SideEffect { state.value = glide }
+        val held = remember { MutableInteractionSource() }
         Slider(
-            value = position.toFloat(),
+            state = state,
             onValueChange = { position = it.roundToInt() },
             onValueChangeFinished = { choose(position) },
-            valueRange = 1f..(KEEP_MAX + 1).toFloat(),
-            // One step a number, so a screen reader moves by one; a mark for each would be a solid line.
-            steps = KEEP_MAX - 1,
+            interactionSource = held,
+            thumb = {
+                Label(label = { PlainTooltip { Text(label) } }, interactionSource = held) {
+                    SliderDefaults.Thumb(held)
+                }
+            },
             colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
             modifier = Modifier.semantics {
                 contentDescription = described
