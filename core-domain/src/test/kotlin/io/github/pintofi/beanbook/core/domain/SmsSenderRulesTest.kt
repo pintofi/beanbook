@@ -50,6 +50,9 @@ class SmsSenderRulesTest {
             "Your OTP is\n482913",
             "Verification code:\r\n123456",
             "123456 is your\nverification code",
+            // A full stop inside a name does not end the sentence.
+            "482913 is your Amazon.in OTP. Do not share it.",
+            "482913 is your Booking.com verification code",
         ).forEach { assertTrue(SmsSenderRules.carriesCode(it), it) }
     }
 

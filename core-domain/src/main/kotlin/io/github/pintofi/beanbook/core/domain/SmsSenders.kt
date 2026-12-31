@@ -17,7 +17,7 @@ object SmsSenderRules {
             "(?:[^\\d\\n]{0,20}|[^\\d\\n.!?]{0,12}\\n\\s*)\\d{4,8}\\b",
     )
     private val CODE_BEFORE_WORD = Regex(
-        "(?i)\\b\\d{4,8}\\s+(?:is|=|as)\\s+(?:your|the|ur)\\b[^.!?]{0,30}?" +
+        "(?i)\\b\\d{4,8}\\s+(?:is|=|as)\\s+(?:your|the|ur)\\b(?:[^.!?]|\\.(?=\\w)){0,30}?" +
             "\\b(otp|one[- ]?time|verification|security code|passcode|password|pin)\\b",
     )
 
