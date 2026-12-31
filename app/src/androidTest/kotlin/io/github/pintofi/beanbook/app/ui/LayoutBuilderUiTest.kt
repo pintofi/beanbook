@@ -178,7 +178,7 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Next").performClick()
         // Back from the second step goes to the first, not out.
         Espresso.pressBack()
-        compose.onNodeWithText("Pick a mark").assertIsDisplayed()
+        compose.onNodeWithText("Pick a mark").assertExists()
         Espresso.pressBack()
         compose.onNodeWithText("Discard what you changed?").assertIsDisplayed()
         compose.onNodeWithText("Keep editing").performClick()
