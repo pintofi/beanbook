@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +41,11 @@ class NotificationReaderTest {
 
     @Test fun aCodeInTheTitleDropsTheBodyToo() {
         assertTrue(NotificationReader.texts(notice("Your verification code", "482913")).isEmpty())
+    }
+
+    @Test fun aWarningOnItsOwnLineAboveAnAmountIsNotACode() {
+        val texts = NotificationReader.texts(notice("Bank", "Never share your PIN.\n5000 debited from a/c **1234"))
+        assertFalse(texts.isEmpty())
     }
 
     @Test fun theServiceIsOffUntilSwitchedOnAndOnlyTheSystemMayBindIt() {
