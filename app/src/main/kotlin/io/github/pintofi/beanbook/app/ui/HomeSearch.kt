@@ -17,7 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExpandedFullScreenSearchBar
+import androidx.compose.material3.ExpandedFullScreenContainedSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -27,12 +27,13 @@ import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSearchBarState
+import androidx.compose.material3.rememberContainedSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -125,9 +126,21 @@ internal fun SearchPill(
     placeholder: String,
     results: @Composable ColumnScope.(query: String, close: suspend () -> Unit) -> Unit,
 ) {
-    val state = rememberSearchBarState()
-    // One colour closed and open, like the cards under the pill, so the page morphs into it without a jump.
-    val colors = SearchBarDefaults.colors(containerColor = folioContainer())
+    val state = rememberContainedSearchBarState()
+    // The Expressive "contained" style: a filled field on the page, with no divider under it.
+    // White on the page while closed, like the cards under it.
+    val contained = SearchBarDefaults.containedColors(state)
+    val white = folioContainer()
+    // Blended by how far it is open: switched at once, the whole page flashed white as Back was let go.
+    val open = state.progress.coerceIn(0f, 1f)
+    val field = lerp(white, contained.inputFieldColors.unfocusedContainerColor, open)
+    val colors = contained.copy(
+        containerColor = lerp(white, SearchBarDefaults.fullScreenContainedSearchBarColor, open),
+        inputFieldColors = contained.inputFieldColors.copy(
+            focusedContainerColor = field,
+            unfocusedContainerColor = field,
+        ),
+    )
     val text = rememberTextFieldState()
     val scope = rememberCoroutineScope()
     val back = stringResource(R.string.close_search)
@@ -171,7 +184,7 @@ internal fun SearchPill(
     }
     SearchBar(state = state, inputField = input, modifier = modifier, colors = colors)
 
-    ExpandedFullScreenSearchBar(
+    ExpandedFullScreenContainedSearchBar(
         state = state,
         inputField = input,
         colors = colors,
