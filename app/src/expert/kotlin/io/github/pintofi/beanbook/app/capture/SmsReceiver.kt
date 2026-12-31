@@ -26,7 +26,7 @@ class SmsReceiver : BroadcastReceiver() {
         val app = context.applicationContext as? BeancountApplication ?: return
         val rules = app.smsSenderStore.load()
         if (!rules.enabled) return
-        val texts = texts(intent, rules.senders)
+        val texts = texts(intent, rules.active)
         if (texts.isEmpty()) return
         val pending = goAsync()
         app.workScope.launch(Dispatchers.IO) {

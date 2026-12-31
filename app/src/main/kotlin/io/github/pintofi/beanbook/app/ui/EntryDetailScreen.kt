@@ -19,7 +19,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,15 +71,13 @@ fun EntryDetailScreen(
     val scroll = rememberScrollState()
     // A floating bar over the page, except at large text, where it would cover too much of it.
     val inline = LocalDensity.current.fontScale > TOOLBAR_MAX_FONT_SCALE
-    // The question is at the end of the page, and the menu that asked it can be far above.
-    LaunchedEffect(confirmingDelete) { if (confirmingDelete) scroll.animateScrollTo(scroll.maxValue) }
     val actions: @Composable () -> Unit = {
         EntryActions(
             onClone = onClone,
             // An entry with no file (the opening balances Fava makes up for a period) is nowhere to
             // edit or delete.
-            onEdit = onEdit.takeIf { entry.file != null && !confirmingDelete },
-            onDelete = if (onDelete != null && entry.file != null && !confirmingDelete) {
+            onEdit = onEdit.takeIf { entry.file != null },
+            onDelete = if (onDelete != null && entry.file != null) {
                 { confirmingDelete = true }
             } else {
                 null
@@ -245,40 +242,6 @@ fun EntryDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(Measure.tight),
             ) { actions() }
         }
-
-        // Invariant 7: a destructive action names its scope and is confirmable. It says
-        // which entry, says the file it will be taken out of, and says that undo exists --
-        // because the honest reassurance is that this is recoverable, not that it is small.
-        if (onDelete != null && entry.file != null && confirmingDelete) {
-            Notice(
-                NoticeTone.PROBLEM,
-                modifier = Modifier.semantics {
-                    contentDescription = "Confirm deleting this transaction"
-                },
-            ) {
-                Text(stringResource(R.string.delete_this_transaction), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    "\"${entrySummary(entry, format)}\" will be removed from " +
-                        "${entry.file?.substringAfterLast('/') ?: "the ledger"}. Any document " +
-                        "it links to stays where it is, and this can be undone.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(Measure.snug)) {
-                    Button(
-                        onClick = { confirmingDelete = false; onDelete() },
-                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError,
-                        ),
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(R.string.delete_it)) }
-                    TonalButton(
-                        onClick = { confirmingDelete = false },
-                        shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(R.string.keep_it)) }
-                }
-            }
-        }
     }
         if (!inline) {
             HorizontalFloatingToolbar(
@@ -291,6 +254,20 @@ fun EntryDetailScreen(
                 ) { actions() }
             }
         }
+    }
+
+    // Invariant 7: a destructive action names its scope and is confirmable. It says which entry, the file it
+    // will be taken out of, and that undo exists, because the honest reassurance is that this is recoverable.
+    if (onDelete != null && entry.file != null && confirmingDelete) {
+        ConfirmRemoval(
+            title = stringResource(R.string.delete_this_transaction),
+            body = "\"${entrySummary(entry, format)}\" will be removed from " +
+                "${entry.file?.substringAfterLast('/') ?: "the ledger"}. Any document " +
+                "it links to stays where it is, and this can be undone.",
+            action = stringResource(R.string.delete_it),
+            onConfirm = onDelete,
+            onDismiss = { confirmingDelete = false },
+        )
     }
 
     viewing?.let { path ->
@@ -335,10 +312,7 @@ private fun EntryActions(onClone: () -> Unit, onEdit: (() -> Unit)?, onDelete: (
             onClick = onDelete,
             modifier = Modifier.semantics { contentDescription = delete },
             shapes = ButtonDefaults.shapes(),
-            colors = ButtonDefaults.filledTonalButtonColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer,
-                contentColor = MaterialTheme.colorScheme.onErrorContainer,
-            ),
+            colors = destructiveButtonColors(),
         ) { Text(stringResource(R.string.delete)) }
     }
     IconButton(

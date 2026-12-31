@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.material.icons.outlined.Sms
 import io.github.pintofi.beanbook.app.FullPage
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -677,7 +678,7 @@ fun QuickAddScreen(
                 if (sharedNote?.layoutSample != null && !layoutMade) {
                     SmallAction(
                         text = stringResource(R.string.layout_make),
-                        icon = Icons.AutoMirrored.Filled.Rule,
+                        icon = Icons.Outlined.Sms,
                         describe = stringResource(R.string.layout_make_describe),
                         onClick = { layoutOpen = true },
                     )
@@ -722,7 +723,6 @@ fun QuickAddScreen(
                     onSave = {
                         sharedNote.onMakeLayout?.invoke(it)
                         layoutMade = true
-                        layoutOpen = false
                     },
                 )
             }

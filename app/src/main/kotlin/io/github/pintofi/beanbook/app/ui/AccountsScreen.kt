@@ -517,7 +517,7 @@ private fun DetailsFields(details: String, onChange: (String) -> Unit) {
                     placeholder = { Text(stringResource(R.string.hint_detail_value)) },
                 )
             }
-            TonalButton(
+            TonalButton(colors = destructiveButtonColors(),
                 onClick = { onChange(DetailRows.encode(rows.filterIndexed { i, _ -> i != index })) },
                 modifier = Modifier
                     .align(Alignment.End)

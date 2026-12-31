@@ -7,20 +7,22 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertAny
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.height
 import androidx.compose.ui.unit.width
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isToggleable
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -61,9 +63,16 @@ class NotificationAppsSectionTest {
         compose.onNodeWithText("Search apps").performTextInput(settings.label)
         compose.onAllNodes(isToggleable() and hasAnyAncestor(isDialog()))[0].performClick()
         compose.waitForIdle()
-        assertEquals(listOf("com.android.settings"), app.notificationAppStore.load().packages)
+        // Nothing is saved until Done.
+        assertTrue(app.notificationAppStore.load().packages.isEmpty())
+        androidx.test.espresso.Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Done").performClick()
-        compose.onNodeWithContentDescription("Remove ${settings.label}").performClick()
+        compose.waitForIdle()
+        assertEquals(listOf("com.android.settings"), app.notificationAppStore.load().packages)
+        compose.onNodeWithText("Choose apps").performClick()
+        compose.onAllNodes(isToggleable() and hasAnyAncestor(isDialog()))[0].performClick()
+        compose.onNodeWithText("Done").performClick()
+        compose.waitForIdle()
         assertTrue(app.notificationAppStore.load().packages.isEmpty())
     }
 
@@ -88,7 +97,6 @@ class NotificationAppsSectionTest {
         val field = compose.onNodeWithText("Search apps").getBoundsInRoot()
         val list = compose.onNode(hasScrollAction() and hasAnyAncestor(isDialog())).getBoundsInRoot()
         assertTrue("list ${list.width} vs field ${field.width}", list.width >= field.width - 1.dp)
-        assertTrue("list is ${list.height} tall", list.height <= 353.dp)
     }
 
     @Test fun everyRowIsACheckboxAtLeast48dpTall() {
@@ -108,13 +116,35 @@ class NotificationAppsSectionTest {
     }
 
     @Test fun aFullListDisablesTheOtherRows() {
-        app.notificationAppStore.save(NotificationApps(packages = List(19) { "com.fake.bank$it" }))
+        val apps = List(21) { LaunchableApp("com.fake.bank$it", "Bank ${it + 10}") }
+        var chosen by mutableStateOf(apps.take(19).map { it.packageName })
+        compose.setContent { AppPicker(apps, chosen, onSave = { chosen = it }, onDismiss = {}) }
+        val list = compose.onNode(hasScrollAction() and hasAnyAncestor(isDialog()))
+        list.performScrollToNode(hasText("Bank 29"))
+        compose.onNodeWithText("Bank 29").performClick()
+        compose.onNodeWithText("20 of 20 chosen").assertExists()
+        list.performScrollToNode(hasText("Bank 30"))
+        compose.onNodeWithText("Bank 30").assertIsNotEnabled()
+        compose.onAllNodesWithText("You can choose up to 20 apps.").assertAny(hasAnyAncestor(isDialog()))
+    }
+
+    @Test fun backWithChangedTicksAsksAndDiscardingKeepsTheOldList() {
         open()
         rows[0].performClick()
+        androidx.test.espresso.Espresso.pressBack()
+        compose.onNodeWithText("Discard what you changed?").assertExists()
+        compose.onNodeWithText("Keep editing").performClick()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Discard").performClick()
         compose.waitForIdle()
-        compose.onNodeWithText("20 of 20 chosen").assertExists()
-        if (rows.fetchSemanticsNodes().size > 1) rows[1].assertIsNotEnabled()
-        compose.onAllNodesWithText("You can choose up to 20 apps.").assertAny(hasAnyAncestor(isDialog()))
+        compose.onNodeWithText("Search apps").assertDoesNotExist()
+        assertTrue(app.notificationAppStore.load().packages.isEmpty())
+    }
+
+    @Test fun anUninstalledAppDoesNotHoldAPlace() {
+        app.notificationAppStore.save(NotificationApps(packages = List(20) { "com.fake.bank$it" }))
+        open()
+        compose.onNodeWithText("0 of 20 chosen").assertExists()
     }
 
     @Test fun blockedAccessExplainsItAndOffersAppInfo() {

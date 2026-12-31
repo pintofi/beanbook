@@ -658,7 +658,7 @@ private fun AttentionCard(
             }
             Row(
                 modifier = Modifier
-                    .opensPage(noticeContainer(NoticeTone.ATTENTION))
+                    .opensPage(noticeContainer(NoticeTone.ACTION))
                     .fillMaxWidth()
                     .clickable(role = Role.Button, onClick = go)
                     .semantics { contentDescription = "${item.headline}. ${item.detail}" }

@@ -27,7 +27,11 @@
     <string name="share_rules_all">Use these rules</string>
     <string name="share_rule_title">Text containing “%1$s”</string>
     <string name="share_rule_add">Add a rule</string>
+    <string name="row_more">More for %1$s</string>
+    <string name="layouts_all">Use these layouts</string>
     <string name="share_rule_edit">Edit</string>
+    <string name="share_rule_delete_title">Delete the rule for %1$s?</string>
+    <string name="share_rule_delete_body">Shared text with these words will no longer be given its account.</string>
     <string name="share_rule_delete">Delete</string>
     <string name="share_rule_save">Save</string>
     <string name="share_rule_cancel">Cancel</string>
@@ -51,6 +55,8 @@
     <string name="layout_reads">Reads %1$s %2$s, date %3$s, payee %4$s.</string>
     <string name="layout_cannot_read">This does not read the message yet. Mark an amount, name the layout and give a currency.</string>
     <string name="layout_edit_title">Edit layout</string>
+    <string name="layout_delete_title">Delete the layout %1$s?</string>
+    <string name="layout_delete_body">Bank messages will no longer be read with it.</string>
     <string name="layout_edit">Edit</string>
     <string name="layout_step_line">Step %1$d of 2: %2$s</string>
     <string name="layout_step_mark">Mark the message</string>
@@ -104,6 +110,7 @@
     <string name="tidy_as_a_scan">Tidy as a scan</string>
     <string name="tidy_file_description">Tidy %1$s as a scan: crop it to the page and choose how it is drawn</string>
     <string name="share_not_used">Finish or discard the entry you have open first. The share was not used.</string>
+    <string name="captured_not_used">Finish or discard the entry you have open first. The message is still in Ready to add.</string>
     <string name="share_files_none">Nothing in that share could be used.</string>
     <string name="share_files_no_project">Open or create a ledger first, then share the file again.</string>
     <string name="share_files_remote">Files cannot be added while connected to a server.</string>
@@ -1205,14 +1212,29 @@
     <string name="home_not_counted">Not counted: spending in %1$s.</string>
     <string name="new_account_for">Open a new account for %1$s</string>
     <string name="use_in_entry">Use %1$s in your entry</string>
+    <string name="layout_new">New layout</string>
+    <string name="layout_from_text">Paste a message</string>
+    <string name="layout_from_notification">From a notification</string>
+    <string name="layout_from_text_detail">One you copied from your bank.</string>
+    <string name="layout_from_notification_detail">One showing now from your chosen apps.</string>
+    <string name="layout_message">Message</string>
+    <string name="layout_message_too_long">Use %1$d characters at most.</string>
     <string name="backups_to_keep">Backups to keep</string>
     <string name="backups_to_keep_note">Counted per ledger. Only backups this phone made on schedule are removed.</string>
-    <string name="delete_old_backups_note">These go after the next backup succeeds.</string>
+    <string name="delete_old_backups_note">These go as newer backups replace them.</string>
+    <string name="keep_all">All</string>
     <string name="keep_number">Keep %1$d</string>
-    <plurals name="delete_old_backups">
-        <item quantity="one">Delete %1$d old backup?</item>
-        <item quantity="other">Delete %1$d old backups?</item>
+    <string name="app_data_in_backup">App data in this backup</string>
+    <string name="kept_before_restore">Before the restore of %1$s</string>
+    <plurals name="keep_only_backups">
+        <item quantity="one">Keep only %1$d backup?</item>
+        <item quantity="other">Keep only %1$d backups?</item>
     </plurals>
+    <string name="check_a_backup">Check a backup</string>
+    <string name="check_a_backup_detail">Nothing is restored.</string>
+    <string name="backup_failing_channel">Failed backups</string>
+    <string name="backup_failing_title">Scheduled backups are failing</string>
+    <string name="backup_failing_text">Open Backup to see why.</string>
     <string name="journal_opening_balances">Opening balances</string>
     <string name="month_scroller">Scroll by month</string>
 </resources>

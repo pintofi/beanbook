@@ -273,9 +273,10 @@ class AppDataRestorer(
     private fun applyLayouts(staging: File, projectId: String, chosen: Set<String>): Int {
         val file = File(staging, "message-layouts.txt")
         if ("message-layouts" !in chosen || !file.isFile) return 0
-        val found = layouts.decode(file.readText())
+        val text = file.readText()
+        val found = layouts.decode(text)
         if (found.isEmpty()) return 0
-        layouts.save(projectId, found)
+        layouts.save(projectId, found, layouts.decodeEnabled(text))
         return 1
     }
 

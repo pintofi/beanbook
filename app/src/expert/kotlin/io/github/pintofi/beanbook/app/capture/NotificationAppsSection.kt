@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.capture
 
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -15,18 +16,12 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.diagnostics.orLog
-import io.github.pintofi.beanbook.app.ui.FolioBody
 import io.github.pintofi.beanbook.app.ui.FolioGroup
 import io.github.pintofi.beanbook.app.ui.FolioHeading
 import io.github.pintofi.beanbook.app.ui.FolioNote
@@ -65,8 +60,10 @@ internal fun NotificationAppsSection() {
     val installed by produceState(emptyList<LaunchableApp>()) {
         value = withContext(Dispatchers.IO) { launchableApps(context) }
     }
+    // Asked of Android itself: the settings string lags behind when switching off has dropped the access.
     val access = remember(checked) {
-        context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
+        context.getSystemService(NotificationManager::class.java)
+            .isNotificationListenerAccessGranted(ComponentName(context, NotificationReader::class.java))
     }
     LifecycleResumeEffect(Unit) {
         checked += 1
@@ -77,6 +74,7 @@ internal fun NotificationAppsSection() {
         app.notificationAppStore.save(next)
         rules = next
         NotificationReader.setEnabled(context, next.enabled)
+        checked += 1
     }
 
     if (consent) {
@@ -104,23 +102,14 @@ internal fun NotificationAppsSection() {
                 },
             )
         }
-        rules.packages.forEach { pkg ->
-            item {
-                val label = installed.firstOrNull { it.packageName == pkg }?.label ?: pkg
-                AppRow(label) { change(rules.copy(packages = rules.packages - pkg)) }
-            }
-        }
-        item {
-            FolioBody {
-                TonalButton(
-                    enabled = installed.isNotEmpty() && rules.packages.size < NotificationAppRules.MAX_APPS,
-                    onClick = { picking = true },
-                ) { Text(stringResource(R.string.apps_choose)) }
-                if (rules.packages.size >= NotificationAppRules.MAX_APPS) {
-                    Text(stringResource(R.string.apps_full, NotificationAppRules.MAX_APPS))
-                }
-            }
-        }
+    }
+    TonalButton(
+        // A full list still opens: the picker is the only place an app is unticked.
+        enabled = installed.isNotEmpty(),
+        onClick = { picking = true },
+    ) { Text(stringResource(R.string.apps_choose)) }
+    if (rules.packages.size >= NotificationAppRules.MAX_APPS) {
+        FolioNote(stringResource(R.string.apps_full, NotificationAppRules.MAX_APPS))
     }
     if (rules.enabled && !access) {
         MessageBox(stringResource(R.string.apps_access), kind = NoticeKind.ERROR)
@@ -131,21 +120,19 @@ internal fun NotificationAppsSection() {
             TonalButton(onClick = { openAppInfo(context) }) { Text(stringResource(R.string.capture_app_info)) }
         }
     }
-    if (picking) {
-        AppPicker(installed, rules.packages, onDone = { picking = false }) { change(rules.copy(packages = it)) }
-    }
-}
-
-@Composable
-private fun AppRow(label: String, onRemove: () -> Unit) {
-    FolioBody {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(label, modifier = Modifier.weight(1f))
-            val remove = stringResource(R.string.apps_remove, label)
-            TonalButton(onClick = onRemove, modifier = Modifier.semantics { contentDescription = remove }) {
-                Text(stringResource(R.string.share_rule_delete))
-            }
-        }
+    // After the phone turns the list of apps takes a moment; the page waits for it.
+    if (picking && installed.isNotEmpty()) {
+        // An app since uninstalled has no row to untick, so it must not hold one of the places.
+        val present = rules.packages.filter { pkg -> installed.any { it.packageName == pkg } }
+        AppPicker(
+            installed,
+            present,
+            onSave = {
+                picking = false
+                change(rules.copy(packages = it))
+            },
+            onDismiss = { picking = false },
+        )
     }
 }
 
