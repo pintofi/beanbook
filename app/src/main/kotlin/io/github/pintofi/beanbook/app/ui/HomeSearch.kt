@@ -176,14 +176,15 @@ internal fun SearchPill(
             .opensPage(white, PILL_CORNER)
             .then(if (open) Modifier.clearAndSetSemantics {} else Modifier.semantics { contentDescription = describe }),
     ) {
-        Row(Modifier.padding(horizontal = Measure.gutter), verticalAlignment = Alignment.CenterVertically) {
+        // The same inset and gap as Material's own search field, which this pill stands in for.
+        Row(Modifier.padding(horizontal = Measure.indent), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.Search, contentDescription = null)
             Text(
                 placeholder,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                modifier = Modifier.padding(start = Measure.gutter),
+                modifier = Modifier.padding(start = Measure.gap),
             )
         }
     }
