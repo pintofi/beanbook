@@ -20,7 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
@@ -465,7 +464,7 @@ private fun Editor(
                 scope.launch { scroll.animateScrollTo(l.getLineTop(line).toInt()) }
             }
         }
-        Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
+        Box(Modifier.weight(1f).fillMaxWidth().scrollsWithBar(scroll)) {
             BasicTextField(
                 state = field,
                 inputTransformation = reporter,

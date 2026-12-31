@@ -1214,4 +1214,5 @@
         <item quantity="other">Delete %1$d old backups?</item>
     </plurals>
     <string name="journal_opening_balances">Opening balances</string>
+    <string name="month_scroller">Scroll by month</string>
 </resources>

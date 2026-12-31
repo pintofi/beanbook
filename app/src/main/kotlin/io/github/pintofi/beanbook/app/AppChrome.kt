@@ -59,8 +59,9 @@ import androidx.compose.ui.unit.dp
 import io.github.pintofi.beanbook.app.diagnostics.orLog
 import io.github.pintofi.beanbook.app.ui.Notice
 import io.github.pintofi.beanbook.app.ui.NoticeTone
-import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.RuledColumn
+import io.github.pintofi.beanbook.app.ui.TonalButton
+import io.github.pintofi.beanbook.app.ui.scrollsWithBar
 import io.github.pintofi.beanbook.app.ui.theme.BeancountTheme
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
@@ -475,7 +476,7 @@ internal fun MoreMenu(
     val grouped = groups.flatMap { it.second }.toSet()
     val leftOver = sections.filterNot { it in grouped }
 
-    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier = Modifier.scrollsWithBar()) {
         // What this edition is, and what the other one adds. Said in More, where people
         // go looking for what the app can do, rather than over their ledger.
         io.github.pintofi.beanbook.app.about.EditionNotice()

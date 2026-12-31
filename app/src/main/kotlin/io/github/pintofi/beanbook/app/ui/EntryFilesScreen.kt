@@ -3,8 +3,6 @@ package io.github.pintofi.beanbook.app.ui
 import io.github.pintofi.beanbook.app.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import io.github.pintofi.beanbook.app.ui.theme.readableMeasureCentred
@@ -39,7 +37,7 @@ private val KIND_LABELS = listOf(TRANSACTION_KIND to "Transaction") +
 /** The settings page: one choice of file per kind of entry. */
 @Composable
 fun EntryFilesScreen(settings: EntryFilesSettings, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier = modifier.scrollsWithBar()) {
         FolioPage(modifier = Modifier.readableMeasureCentred()) {
             FolioNote(
                 stringResource(R.string.entry_files_note, settings.targets.mainFile),

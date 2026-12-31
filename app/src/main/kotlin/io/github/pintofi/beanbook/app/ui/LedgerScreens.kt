@@ -297,12 +297,6 @@ fun JournalScreen(
     fun keyOf(entry: JournalEntry) = "${entry.file}:${entry.line}"
     val selecting = picked.isNotEmpty()
     androidx.activity.compose.BackHandler(enabled = selecting && !LocalPeeked.current) { picked = emptySet() }
-    // How many rows are composed, not how many the engine returned. The engine now sends the
-    // whole journal, and drawing 25 000 rows at once is neither necessary nor free -- but the
-    // entries are already in memory, so growing this window costs a recomposition rather than
-    // a re-parse. That is why it grows on scroll instead of behind a button: there is nothing
-    // to wait for, so asking the user to ask would be ceremony.
-    var shown by rememberSaveable(snapshot.journal.size) { mutableStateOf(JOURNAL_PAGE) }
     // Kept while the ledger reloads, because a save or a pull-to-refresh should not throw
     // away what the reader was looking for.
     // Shared with Home and Balances, so what is searched for here is what they show too.
@@ -336,22 +330,21 @@ fun JournalScreen(
             }
             .let { rows -> if (query.isBlank()) rows else rows.filter { it.matches(query) } }
     }
-    val visible = remember(found, shown) { found.take(shown) }
     // Two entries can share a position (a plugin that generates entries points them at the
     // line that caused them), and a lazy list throws on a repeated key, which crashed the
     // search. The first keeps its plain key; later ones get a suffix. Identity-keyed so equal
     // entries are still told apart.
-    val rowKeys = remember(visible) {
+    val rowKeys = remember(found) {
         val seen = HashMap<String, Int>()
         val keys = java.util.IdentityHashMap<JournalEntry, String>()
-        for (e in visible) {
+        for (e in found) {
             val base = "${e.file}:${e.line}"
             val n = seen.merge(base, 1, Int::plus)!!
             keys[e] = if (n == 1) base else "$base#$n"
         }
         keys
     }
-    val months = remember(visible) { headingRuns(visible) }
+    val months = remember(found) { headingRuns(found) }
     // A period can hold nothing but the rows the filter made up, which are not listed.
     val nothingToList = remember(snapshot.journal) { snapshot.journal.all { it.addedByFilter } }
     // What no entry owns. The rest is shown on the entries themselves, and repeating it here
@@ -452,180 +445,175 @@ fun JournalScreen(
         )
     }
 
-    LazyColumn(
-        state = list,
-        modifier = Modifier.fillMaxSize().readableMeasure().nestedScroll(scrollAway),
-        contentPadding = PaddingValues(bottom = Measure.actionClearance),
-    ) {
-        if (loose.isNotEmpty()) {
-            item { ErrorBanner(loose) }
-        }
-        // Always shown. The filters used to appear only when an error landed on an entry,
-        // which made them look like a feature that had gone; they are part of the Journal.
-        item(key = "filters") {
-            val count = faults.values.sumOf { it.size }
-            Column(modifier = Modifier.padding(horizontal = Measure.gutter, vertical = Measure.tight)) {
-                JournalFilterChips(chosen = filter, onChoose = { filter = it })
-                val note = when {
-                    snapshot.errors.isEmpty() -> null
-                    count == 0 -> "No error is on a single entry; they are listed above."
-                    count == 1 -> "1 error is on an entry."
-                    else -> "$count errors are on entries."
+    Box {
+        LazyColumn(
+            state = list,
+            modifier = Modifier.fillMaxSize().readableMeasure().nestedScroll(scrollAway)
+                // Three months or more get the month scroller instead; never both.
+                .then(if (months.size < SCROLLER_MONTHS) Modifier.scrollbar(list) else Modifier),
+            contentPadding = PaddingValues(bottom = Measure.actionClearance),
+        ) {
+            if (loose.isNotEmpty()) {
+                item { ErrorBanner(loose) }
+            }
+            // Always shown. The filters used to appear only when an error landed on an entry,
+            // which made them look like a feature that had gone; they are part of the Journal.
+            item(key = "filters") {
+                val count = faults.values.sumOf { it.size }
+                Column(modifier = Modifier.padding(horizontal = Measure.gutter, vertical = Measure.tight)) {
+                    JournalFilterChips(chosen = filter, onChoose = { filter = it })
+                    val note = when {
+                        snapshot.errors.isEmpty() -> null
+                        count == 0 -> "No error is on a single entry; they are listed above."
+                        count == 1 -> "1 error is on an entry."
+                        else -> "$count errors are on entries."
+                    }
+                    if (note != null) {
+                        Text(
+                            text = note,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = Measure.tight),
+                        )
+                    }
                 }
-                if (note != null) {
-                    Text(
-                        text = note,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = Measure.tight),
-                    )
-                }
             }
-        }
-        val filtering = filter != null
-        if (found.isEmpty() && filtering && query.isBlank() && snapshot.journal.isNotEmpty()) {
-            item {
-                EmptyState(
-                    title = stringResource(R.string.no_entries_match_these_filters),
-                    detail = "Turn a filter off to see more.",
-                    art = EmptyArt.SEARCH,
-                    modifier = Modifier.padding(horizontal = Measure.gutter),
-                    action = {
-                        FilledTonalButton(onClick = { filter = null }, shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(R.string.turn_off_this_filter))
-                        }
-                    },
-                )
-            }
-        }
-        if (found.isEmpty() && query.isNotBlank() && snapshot.journal.isNotEmpty()) {
-            item {
-                EmptyState(
-                    title = "Nothing matches \"$query\"",
-                    detail = "Every word has to appear somewhere in the entry. Try fewer of them.",
-                    art = EmptyArt.SEARCH,
-                    modifier = Modifier.padding(horizontal = Measure.gutter),
-                    action = {
-                        FilledTonalButton(onClick = { sharedFilter.setQuery("") }, shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(R.string.clear_search))
-                        }
-                    },
-                )
-            }
-        }
-        if (nothingToList && filter == null && sharedFilter.filter.isActive) {
-            item {
-                EmptyState(
-                    title = stringResource(R.string.no_entries_match_these_filters),
-                    detail = stringResource(R.string.clear_filters_to_see_every_entry),
-                    art = EmptyArt.SEARCH,
-                    modifier = Modifier.padding(horizontal = Measure.gutter),
-                    action = {
-                        FilledTonalButton(onClick = sharedFilter::clear, shapes = ButtonDefaults.shapes()) {
-                            Text(stringResource(R.string.clear_all))
-                        }
-                    },
-                )
-            }
-        } else if (snapshot.journal.isEmpty()) {
-            item {
-                // Centred in the viewport rather than pinned to the top: an empty state
-                // anchored to the top reads as content that failed to load, and this one is
-                // the screen's whole message. It says what to do next, not only that there
-                // is nothing.
-                Column(
-                    modifier = Modifier
-                        .fillParentMaxHeight()
-                        .fillMaxWidth()
-                        // With the keyboard up there is no room for all of it: scroll, never squeeze the drawing.
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = Measure.gutter),
-                    verticalArrangement = Arrangement.Center,
-                ) {
+            val filtering = filter != null
+            if (found.isEmpty() && filtering && query.isBlank() && snapshot.journal.isNotEmpty()) {
+                item {
                     EmptyState(
-                        title = stringResource(R.string.no_transactions_yet),
-                        detail = "Tap + to write your first one.",
-                        art = EmptyArt.SHEET,
-                        action = onAdd?.let { add ->
-                            {
-                                FilledTonalButton(onClick = add, shapes = ButtonDefaults.shapes()) {
-                                    Text(stringResource(R.string.new_entry))
-                                }
+                        title = stringResource(R.string.no_entries_match_these_filters),
+                        detail = "Turn a filter off to see more.",
+                        art = EmptyArt.SEARCH,
+                        modifier = Modifier.padding(horizontal = Measure.gutter),
+                        action = {
+                            FilledTonalButton(onClick = { filter = null }, shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(R.string.turn_off_this_filter))
                             }
                         },
                     )
                 }
             }
-        }
-        months.forEach { run ->
-            // The key carries the first entry's, because a generated journal can return to a month it has left.
-            stickyHeader(key = "month:${rowKeys[run.first()]}") {
-                MonthHeading(run.first(), Modifier.padding(horizontal = Measure.gutter))
-            }
-            items(run, key = { rowKeys[it] ?: "${it.file}:${it.line}" }) { entry ->
-                // No placement animation. Filtering moved the surviving rows up while the rows
-                // that left vanished and the rows that stayed slid past each other, so for a
-                // fraction of a second while typing in the search box two entries were drawn on
-                // top of one another. A journal is read row by row; a filter that simply shows its
-                // result is clearer than one that shows its working.
-                val key = keyOf(entry)
-                val id = entryId(entry)
-                JournalRow(
-                    entry = entry,
-                    // A second row at the same place keeps out of it: two cannot shrink into one page.
-                    modifier = Modifier.opensPage(MaterialTheme.colorScheme.background).sharedEntry(
-                        id.takeIf { it == opened && rowKeys[entry]?.contains('#') == false },
-                    ),
-                    // While picking, only what is picked may look it.
-                    open = !selecting && id == openId,
-                    format = snapshot.format,
-                    onClick = {
-                        if (selecting) {
-                            if (entry.file != null) picked = if (key in picked) picked - key else picked + key
-                        } else {
-                            opened = id
-                            onOpenEntry(entry)
-                        }
-                    },
-                    // Opening-balance rows Fava makes up for a period are in no file, so they cannot be deleted.
-                    onLongClick = {
-                        // Entries Select all leaves out are left out of a range too.
-                        if (entry.file != null) {
-                            picked = selectThrough(selectable(snapshot.journal, found).map(::keyOf), picked, key)
-                        }
-                    },
-                    selected = key in picked,
-                    selecting = selecting,
-                    errors = faults[JournalErrors.keyOf(entry)].orEmpty(),
-                    valuation = basis,
-                    book = book,
-                    operating = operating,
-                )
-                // Indented to where the entry's own text starts, so the hairlines run down the
-                // page as one column rather than cutting across the marks in the gutter.
-                LedgerHairline(
-                    Modifier.padding(start = Measure.gutter + Measure.stamp + Measure.gap),
-                )
-            }
-        }
-        if (shown < found.size) {
-            item {
-                // Composing this row is what asks for the next page: reaching it means the
-                // reader is at the end of what is drawn. It states the count rather than
-                // spinning, because the wait is a frame and a spinner would imply otherwise.
-                val remaining = found.size - shown
-                LaunchedEffect(shown, found.size) {
-                    shown = (shown + JOURNAL_PAGE).coerceAtMost(found.size)
+            if (found.isEmpty() && query.isNotBlank() && snapshot.journal.isNotEmpty()) {
+                item {
+                    EmptyState(
+                        title = "Nothing matches \"$query\"",
+                        detail = "Every word has to appear somewhere in the entry. Try fewer of them.",
+                        art = EmptyArt.SEARCH,
+                        modifier = Modifier.padding(horizontal = Measure.gutter),
+                        action = {
+                            FilledTonalButton(
+                                onClick = { sharedFilter.setQuery("") },
+                                shapes = ButtonDefaults.shapes(),
+                            ) {
+                                Text(stringResource(R.string.clear_search))
+                            }
+                        },
+                    )
                 }
-                Text(
-                    text = "$remaining older " + if (remaining == 1) "entry" else "entries",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(Measure.indent),
-                )
+            }
+            if (nothingToList && filter == null && sharedFilter.filter.isActive) {
+                item {
+                    EmptyState(
+                        title = stringResource(R.string.no_entries_match_these_filters),
+                        detail = stringResource(R.string.clear_filters_to_see_every_entry),
+                        art = EmptyArt.SEARCH,
+                        modifier = Modifier.padding(horizontal = Measure.gutter),
+                        action = {
+                            FilledTonalButton(onClick = sharedFilter::clear, shapes = ButtonDefaults.shapes()) {
+                                Text(stringResource(R.string.clear_all))
+                            }
+                        },
+                    )
+                }
+            } else if (snapshot.journal.isEmpty()) {
+                item {
+                    // Centred in the viewport rather than pinned to the top: an empty state
+                    // anchored to the top reads as content that failed to load, and this one is
+                    // the screen's whole message. It says what to do next, not only that there
+                    // is nothing.
+                    Column(
+                        modifier = Modifier
+                            .fillParentMaxHeight()
+                            .fillMaxWidth()
+                            // With the keyboard up there is no room for all of it: scroll, never squeeze the drawing.
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = Measure.gutter),
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        EmptyState(
+                            title = stringResource(R.string.no_transactions_yet),
+                            detail = "Tap + to write your first one.",
+                            art = EmptyArt.SHEET,
+                            action = onAdd?.let { add ->
+                                {
+                                    FilledTonalButton(onClick = add, shapes = ButtonDefaults.shapes()) {
+                                        Text(stringResource(R.string.new_entry))
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+            months.forEach { run ->
+                // The key carries the first entry's, because a generated journal can return to a month it has left.
+                stickyHeader(key = "month:${rowKeys[run.first()]}") {
+                    MonthHeading(run.first(), Modifier.padding(horizontal = Measure.gutter))
+                }
+                items(run, key = { rowKeys[it] ?: "${it.file}:${it.line}" }) { entry ->
+                    // No placement animation. Filtering moved the surviving rows up while the rows
+                    // that left vanished and the rows that stayed slid past each other, so for a
+                    // fraction of a second while typing in the search box two entries were drawn on
+                    // top of one another. A journal is read row by row; a filter that simply shows its
+                    // result is clearer than one that shows its working.
+                    val key = keyOf(entry)
+                    val id = entryId(entry)
+                    JournalRow(
+                        entry = entry,
+                        // A second row at the same place keeps out of it: two cannot shrink into one page.
+                        modifier = Modifier.opensPage(MaterialTheme.colorScheme.background).sharedEntry(
+                            id.takeIf { it == opened && rowKeys[entry]?.contains('#') == false },
+                        ),
+                        // While picking, only what is picked may look it.
+                        open = !selecting && id == openId,
+                        format = snapshot.format,
+                        onClick = {
+                            if (selecting) {
+                                if (entry.file != null) picked = if (key in picked) picked - key else picked + key
+                            } else {
+                                opened = id
+                                onOpenEntry(entry)
+                            }
+                        },
+                        // Opening-balance rows Fava makes up for a period are in no file, so they cannot be deleted.
+                        onLongClick = {
+                            // Entries Select all leaves out are left out of a range too.
+                            if (entry.file != null) {
+                                picked = selectThrough(selectable(snapshot.journal, found).map(::keyOf), picked, key)
+                            }
+                        },
+                        selected = key in picked,
+                        selecting = selecting,
+                        errors = faults[JournalErrors.keyOf(entry)].orEmpty(),
+                        valuation = basis,
+                        book = book,
+                        operating = operating,
+                    )
+                    // Indented to where the entry's own text starts, so the hairlines run down the
+                    // page as one column rather than cutting across the marks in the gutter.
+                    LedgerHairline(
+                        Modifier.padding(start = Measure.gutter + Measure.stamp + Measure.gap),
+                    )
+                }
             }
         }
+        MonthScroller(
+            list = list,
+            months = months,
+            headers = if (loose.isEmpty()) 1 else 2,
+            modifier = Modifier.matchParentSize().readableMeasure().padding(bottom = Measure.actionClearance),
+        )
     }
     }
     // Held while it leaves, so it does not say "0 selected" on its way out.
@@ -680,6 +668,16 @@ internal fun headingRuns(entries: List<JournalEntry>): List<List<JournalEntry>> 
 /** An opening balance is dated the day before its period, so a month's name over it would mislead. */
 private val JournalEntry.underOpening: Boolean get() = addedByFilter && flag == "S"
 
+/** "July 2023", or that these rows are the balances a period opens with. */
+@Composable
+internal fun monthLabel(first: JournalEntry): String {
+    val date = first.date
+    val month = remember(date) {
+        runCatching { LocalDate.parse(date).format(DateTimeFormatter.ofPattern("LLLL yyyy")) }.getOrDefault(date)
+    }
+    return if (first.underOpening) stringResource(R.string.journal_opening_balances) else month
+}
+
 /** "July 2023" over the entries of that month; it stays at the top while they scroll under it. */
 @Composable
 internal fun MonthHeading(
@@ -687,12 +685,8 @@ internal fun MonthHeading(
     modifier: Modifier = Modifier,
     background: Color = MaterialTheme.colorScheme.background,
 ) {
-    val date = first.date
-    val month = remember(date) {
-        runCatching { LocalDate.parse(date).format(DateTimeFormatter.ofPattern("LLLL yyyy")) }.getOrDefault(date)
-    }
     Text(
-        text = if (first.underOpening) stringResource(R.string.journal_opening_balances) else month,
+        text = monthLabel(first),
         style = MaterialTheme.typography.titleSmallEmphasized,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
@@ -706,9 +700,6 @@ internal fun MonthHeading(
 
 /** The "2023-07" at the front of an entry's date. */
 private const val MONTH = 7
-
-/** Rows added each time the reader reaches the end of what is drawn. */
-private const val JOURNAL_PAGE = 30
 
 /** How many entries a delete confirmation names before "and N more". */
 private const val DELETE_NAMED = 3

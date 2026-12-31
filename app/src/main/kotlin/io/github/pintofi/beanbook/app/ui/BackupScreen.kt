@@ -145,7 +145,7 @@ fun BackupScreen(
 
     val passphrasesMatch = passphrase.isNotEmpty() && passphrase == confirmation
 
-    Column(modifier = modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier = modifier.scrollsWithBar()) {
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
         BackupHero(scheduleEnabled, lastRun)
 

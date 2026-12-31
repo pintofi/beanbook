@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Long pages show a scroll bar, and the Journal and entry search get a handle to drag through months. ([#786])
 - Backups to keep: choose how many scheduled backups of each ledger stay in the folder. ([#772])
 
 ### Fixed
@@ -803,3 +804,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#769]: https://github.com/pintofi/beanbook/issues/769
 [#772]: https://github.com/pintofi/beanbook/issues/772
 [#784]: https://github.com/pintofi/beanbook/issues/784
+[#786]: https://github.com/pintofi/beanbook/issues/786

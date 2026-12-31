@@ -1,6 +1,5 @@
 package io.github.pintofi.beanbook.app.ui
 
-import io.github.pintofi.beanbook.app.LocalPeeked
 import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -64,6 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.LocalPeeked
 import io.github.pintofi.beanbook.app.R
 import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.engine.FileProblem
@@ -432,7 +433,8 @@ internal fun TrashList(actions: FilesActions, modifier: Modifier = Modifier) {
                 Text(stringResource(R.string.files_empty_trash))
             }
         }
-        LazyColumn(Modifier.fillMaxSize()) {
+        val list = rememberLazyListState()
+        LazyColumn(Modifier.fillMaxSize().scrollbar(list), state = list) {
             items(actions.trash, key = { it.stamp }) { item ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text(item.relativePath, style = MaterialTheme.typography.bodyLarge)
@@ -508,29 +510,32 @@ internal fun SearchResults(actions: FilesActions, modifier: Modifier = Modifier)
                 modifier = Modifier.padding(horizontal = 16.dp),
                 style = MaterialTheme.typography.bodyMedium,
             )
-            else -> LazyColumn(Modifier.fillMaxSize()) {
-                items(found.hits, key = { "${it.relativePath}:${it.line}" }) { hit ->
-                    Column(
-                        Modifier.fillMaxWidth()
-                            .clickable(role = Role.Button) { actions.onOpenAt(hit.relativePath, hit.line) }
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    ) {
-                        Text(
-                            "${hit.relativePath}:${hit.line}",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(hit.snippet, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+            else -> {
+                val list = rememberLazyListState()
+                LazyColumn(Modifier.fillMaxSize().scrollbar(list), state = list) {
+                    items(found.hits, key = { "${it.relativePath}:${it.line}" }) { hit ->
+                        Column(
+                            Modifier.fillMaxWidth()
+                                .clickable(role = Role.Button) { actions.onOpenAt(hit.relativePath, hit.line) }
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                        ) {
+                            Text(
+                                "${hit.relativePath}:${hit.line}",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(hit.snippet, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                        }
+                        HorizontalDivider()
                     }
-                    HorizontalDivider()
-                }
-                if (found.truncated) {
-                    item {
-                        Text(
-                            stringResource(R.string.files_search_more),
-                            modifier = Modifier.padding(16.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                        )
+                    if (found.truncated) {
+                        item {
+                            Text(
+                                stringResource(R.string.files_search_more),
+                                modifier = Modifier.padding(16.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
                     }
                 }
             }

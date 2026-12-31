@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -41,6 +42,7 @@ import io.github.pintofi.beanbook.app.ui.FolioCheckRow
 import io.github.pintofi.beanbook.app.ui.FolioNote
 import io.github.pintofi.beanbook.app.ui.OutlinedTextField
 import io.github.pintofi.beanbook.app.ui.folioContainer
+import io.github.pintofi.beanbook.app.ui.scrollbar
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.NotificationAppRules
@@ -93,8 +95,10 @@ internal fun AppPicker(
                     FolioNote(stringResource(R.string.apps_full, NotificationAppRules.MAX_APPS))
                 }
                 if (shown.isEmpty()) FolioNote(stringResource(R.string.apps_no_match))
+                val list = rememberLazyListState()
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth().heightIn(max = LIST_MAX),
+                    state = list,
+                    modifier = Modifier.fillMaxWidth().heightIn(max = LIST_MAX).scrollbar(list),
                     verticalArrangement = Arrangement.spacedBy(Measure.seam),
                 ) {
                     itemsIndexed(shown, key = { _, app -> app.packageName }) { index, app ->

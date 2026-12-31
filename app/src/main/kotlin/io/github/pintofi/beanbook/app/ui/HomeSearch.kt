@@ -3,12 +3,15 @@ package io.github.pintofi.beanbook.app.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
@@ -70,35 +73,40 @@ internal fun HomeSearch(
             NoMatch(stringResource(R.string.no_entries_match))
         }
         val months = remember(found) { headingRuns(found) }
-        SearchResults {
-            months.forEach { run ->
-                stickyHeader {
-                    MonthHeading(run.first(), background = MaterialTheme.colorScheme.surfaceContainerHigh)
-                }
-                itemsIndexed(run) { index, entry ->
-                    EntryRow(
-                        entry,
-                        hideAmounts,
-                        onOpen = {
-                            scope.launch {
-                                close()
-                                onOpenEntry(it)
-                            }
-                        },
-                        format = ledger.format,
-                        modifier = Modifier.resultRow(index, run.size),
-                    )
+        val list = rememberLazyListState()
+        Box {
+            SearchResults(list) {
+                months.forEach { run ->
+                    stickyHeader {
+                        MonthHeading(run.first(), background = MaterialTheme.colorScheme.surfaceContainerHigh)
+                    }
+                    itemsIndexed(run) { index, entry ->
+                        EntryRow(
+                            entry,
+                            hideAmounts,
+                            onOpen = {
+                                scope.launch {
+                                    close()
+                                    onOpenEntry(it)
+                                }
+                            },
+                            format = ledger.format,
+                            modifier = Modifier.resultRow(index, run.size),
+                        )
+                    }
                 }
             }
+            MonthScroller(list, months, headers = 0, modifier = Modifier.matchParentSize())
         }
     }
 }
 
 /** What a search found, as one group of rows with seams between them. */
 @Composable
-internal fun SearchResults(rows: LazyListScope.() -> Unit) {
+internal fun SearchResults(list: LazyListState = rememberLazyListState(), rows: LazyListScope.() -> Unit) {
     LazyColumn(
-        modifier = Modifier.fillMaxWidth().clearFocusOnBlankTap(),
+        state = list,
+        modifier = Modifier.fillMaxWidth().clearFocusOnBlankTap().scrollbar(list),
         contentPadding = PaddingValues(horizontal = Measure.gutter, vertical = Measure.gap),
         verticalArrangement = Arrangement.spacedBy(Measure.seam),
         content = rows,
