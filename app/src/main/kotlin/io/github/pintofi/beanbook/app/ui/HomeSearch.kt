@@ -1,18 +1,27 @@
 package io.github.pintofi.beanbook.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
@@ -20,37 +29,47 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExpandedFullScreenContainedSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.SearchBarValue
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberContainedSearchBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.dp
+import io.github.pintofi.beanbook.app.FullPage
 import io.github.pintofi.beanbook.app.R
+import io.github.pintofi.beanbook.app.TRAVEL_MS
 import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
+import io.github.pintofi.beanbook.app.opensPage
 import io.github.pintofi.beanbook.app.ui.theme.BeanbookShape
 import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.core.domain.JournalEntry
 import io.github.pintofi.beanbook.core.domain.LedgerSnapshot
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 
 /**
  * Home's search: a pill that opens a full-screen box over the entries. What is typed here stays here, so
@@ -63,7 +82,6 @@ internal fun HomeSearch(
     modifier: Modifier = Modifier,
     onOpenEntry: (JournalEntry) -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
     SearchPill(
         modifier = modifier,
         describe = stringResource(R.string.search_entries_describe),
@@ -82,18 +100,13 @@ internal fun HomeSearch(
             SearchResults(list, bar = months.size < SCROLLER_MONTHS) {
                 months.forEach { run ->
                     stickyHeader {
-                        MonthHeading(run.first(), background = LocalHeadingFill.current)
+                        MonthHeading(run.first(), background = SearchBarDefaults.fullScreenContainedSearchBarColor)
                     }
                     itemsIndexed(run) { index, entry ->
                         EntryRow(
                             entry,
                             hideAmounts,
-                            onOpen = {
-                                scope.launch {
-                                    close()
-                                    onOpenEntry(it)
-                                }
-                            },
+                            onOpen = { close { onOpenEntry(it) } },
                             format = ledger.format,
                             modifier = Modifier.resultRow(index, run.size),
                         )
@@ -142,84 +155,137 @@ internal fun NoMatch(title: String) {
     )
 }
 
-/** What a heading stuck in a search fills itself with: the colour of the search's surface. */
-private val LocalHeadingFill = compositionLocalOf { Color.Transparent }
-
-/** A search pill that opens a full-screen search, with [results] for what is typed under it. */
+/**
+ * A search pill that opens a full-screen search, with [results] for what is typed under it. The search is a
+ * page like any other: the pill turns into it, and Back turns it into the pill again. [results] leaves it
+ * with `close`, which runs what it is given once the page has gone.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SearchPill(
     modifier: Modifier = Modifier,
     describe: String,
     placeholder: String,
-    results: @Composable ColumnScope.(query: String, close: suspend () -> Unit) -> Unit,
+    results: @Composable ColumnScope.(query: String, close: (then: () -> Unit) -> Unit) -> Unit,
 ) {
-    val state = rememberContainedSearchBarState()
-    // The Expressive "contained" style: a filled field on the page, with no divider under it.
-    // White on the page while closed, like the cards under it.
-    val contained = SearchBarDefaults.containedColors(state)
-    val white = folioContainer()
-    // Blended by how far it is open: switched at once, the whole page flashed white as Back was let go.
-    val open = state.progress.coerceIn(0f, 1f)
-    val field = lerp(white, contained.inputFieldColors.unfocusedContainerColor, open)
-    val colors = contained.copy(
-        containerColor = lerp(white, SearchBarDefaults.fullScreenContainedSearchBarColor, open),
-        inputFieldColors = contained.inputFieldColors.copy(
-            focusedContainerColor = field,
-            unfocusedContainerColor = field,
-        ),
-    )
+    var open by rememberSaveable { mutableStateOf(false) }
     val text = rememberTextFieldState()
-    val scope = rememberCoroutineScope()
-    val back = stringResource(R.string.close_search)
-    val clear = stringResource(R.string.clear_search)
-    // What was typed goes with the search it belonged to: the closed pill says what it searches.
-    LaunchedEffect(state.currentValue) {
-        if (state.currentValue == SearchBarValue.Collapsed) text.clearText()
-    }
-    val input = @Composable {
-        val open = state.targetValue == SearchBarValue.Expanded
-        SearchBarDefaults.InputField(
-            textFieldState = text,
-            searchBarState = state,
-            colors = colors.inputFieldColors,
-            onSearch = {},
-            modifier = Modifier.semantics { contentDescription = describe },
-            placeholder = { Text(placeholder, maxLines = 1) },
-            leadingIcon = {
-                if (open) {
-                    IconButton(
-                        onClick = { scope.launch { state.animateToCollapsed() } },
-                        modifier = Modifier.semantics { contentDescription = back },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
-                } else {
-                    Icon(Icons.Filled.Search, contentDescription = null)
-                }
-            },
-            trailingIcon = if (text.text.isEmpty()) {
-                null
-            } else {
-                {
-                    IconButton(
-                        onClick = { text.clearText() },
-                        modifier = Modifier.semantics { contentDescription = clear },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) { Icon(Icons.Filled.Close, contentDescription = null) }
-                }
-            },
-        )
-    }
-    SearchBar(state = state, inputField = input, modifier = modifier, colors = colors)
-
-    ExpandedFullScreenContainedSearchBar(
-        state = state,
-        inputField = input,
-        colors = colors,
+    // White on the page, like the cards under it.
+    val white = folioContainer()
+    Surface(
+        shape = RoundedCornerShape(PILL_CORNER),
+        color = white,
+        modifier = modifier.fillMaxWidth().opensPage(white, PILL_CORNER),
     ) {
-        // Headings take the colour of the surface under them, which changes as the search closes.
-        CompositionLocalProvider(LocalHeadingFill provides colors.containerColor) {
-            results(text.text.toString()) { state.animateToCollapsed() }
+        Box {
+            PillFace(placeholder)
+            // Over the face, so a tap opens the search and never reaches the field under it.
+            Box(
+                Modifier.matchParentSize().then(
+                    if (open) {
+                        Modifier
+                    } else {
+                        Modifier.clickable(role = Role.Button) { open = true }.semantics {
+                            contentDescription = describe
+                            this.text = AnnotatedString(placeholder)
+                        }
+                    },
+                ),
+            )
+        }
+    }
+    if (open) {
+        var then by remember { mutableStateOf<(() -> Unit)?>(null) }
+        FullPage(
+            // What was typed goes with the search it belonged to: the closed pill says what it searches.
+            onDismiss = {
+                open = false
+                text.clearText()
+                then?.invoke()
+            },
+        ) { close ->
+            Surface(color = SearchBarDefaults.fullScreenContainedSearchBarColor, modifier = Modifier.fillMaxSize()) {
+                Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing)) {
+                    SearchField(text, describe, placeholder, onBack = close)
+                    results(text.text.toString()) {
+                        then = it
+                        close()
+                    }
+                }
+            }
         }
     }
 }
+
+/**
+ * What a closed pill shows: Material's own search field, so its insets and its height with large text are
+ * Material's. It is only looked at: it takes no focus and says nothing to a screen reader.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PillFace(placeholder: String) {
+    val state = rememberContainedSearchBarState()
+    Box(Modifier.clearAndSetSemantics {}) {
+        SearchBarDefaults.InputField(
+            textFieldState = rememberTextFieldState(),
+            searchBarState = state,
+            // The pill under it is the colour; the field's own fill would grey it.
+            colors = SearchBarDefaults.containedColors(state).inputFieldColors.copy(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+            ),
+            onSearch = {},
+            modifier = Modifier.fillMaxWidth().focusProperties { canFocus = false },
+            placeholder = { Text(placeholder, maxLines = 1) },
+            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        )
+    }
+}
+
+/** The field at the top of an open search, with the way back and a way to empty it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SearchField(text: TextFieldState, describe: String, placeholder: String, onBack: () -> Unit) {
+    val state = rememberContainedSearchBarState(initialValue = SearchBarValue.Expanded)
+    val colors = SearchBarDefaults.containedColors(state)
+    val focus = remember { FocusRequester() }
+    // Once the page has arrived: opening it clears focus, and the keyboard would cover the movement.
+    LaunchedEffect(Unit) {
+        delay(TRAVEL_MS.toLong())
+        focus.requestFocus()
+    }
+    val back = stringResource(R.string.close_search)
+    val clear = stringResource(R.string.clear_search)
+    SearchBarDefaults.InputField(
+        textFieldState = text,
+        searchBarState = state,
+        colors = colors.inputFieldColors,
+        onSearch = {},
+        modifier = Modifier.fillMaxWidth()
+            .padding(horizontal = Measure.gutter, vertical = Measure.snug)
+            .focusRequester(focus)
+            .semantics { contentDescription = describe },
+        placeholder = { Text(placeholder, maxLines = 1) },
+        leadingIcon = {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.semantics { contentDescription = back },
+                shapes = IconButtonDefaults.shapes(),
+            ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
+        },
+        trailingIcon = if (text.text.isEmpty()) {
+            null
+        } else {
+            {
+                IconButton(
+                    onClick = { text.clearText() },
+                    modifier = Modifier.semantics { contentDescription = clear },
+                    shapes = IconButtonDefaults.shapes(),
+                ) { Icon(Icons.Filled.Close, contentDescription = null) }
+            }
+        },
+    )
+}
+
+/** Half the pill's height, so its ends are round, both at rest and as the page returns into it. */
+private val PILL_CORNER = 28.dp

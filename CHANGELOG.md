@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Going back after changing the theme no longer animates in the old colours. ([#782])
 - The file picker's menu shows its whole shadow. ([#782])
 - A change of theme or colour fades across the screen, and the Appearance preview follows every setting. ([#782])
+- Going back from search shrinks it into its pill instead of squeezing it. ([#789])
 
 ### Fixed
 
@@ -838,3 +839,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#784]: https://github.com/pintofi/beanbook/issues/784
 [#785]: https://github.com/pintofi/beanbook/issues/785
 [#786]: https://github.com/pintofi/beanbook/issues/786
+[#789]: https://github.com/pintofi/beanbook/issues/789
