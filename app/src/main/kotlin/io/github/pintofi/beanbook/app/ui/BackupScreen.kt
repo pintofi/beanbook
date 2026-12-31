@@ -12,8 +12,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import io.github.pintofi.beanbook.core.data.setAsideAt
 import java.time.Instant
 import io.github.pintofi.beanbook.app.backup.readableMoment
+import kotlin.math.abs
 import kotlin.math.roundToInt
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.material3.Slider
@@ -489,7 +489,7 @@ fun BackupScreen(
 @Composable
 internal fun KeepBackups(keep: ScheduleKeep) {
     var chosen by remember { mutableStateOf(keep.current) }
-    // Where the thumb is while it is dragged; nothing is set until it is let go.
+    // The stop the thumb is on while it is dragged; nothing is set until it is let go.
     var position by remember { mutableStateOf(positionOf(keep.current)) }
     var asking by remember { mutableStateOf<Pair<Int, List<String>>?>(null) }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -498,9 +498,11 @@ internal fun KeepBackups(keep: ScheduleKeep) {
         chosen = value
         position = positionOf(value)
     }
-    val choose = { at: Int ->
+    val choose = choose@{ at: Int ->
         position = at
-        val value = at.takeIf { it <= KEEP_MAX }
+        // Let go where it started: a saved number between two stops is left as it is.
+        if (at == positionOf(chosen)) return@choose
+        val value = KEEP_STOPS.getOrNull(at)
         if (value == null) {
             set(null)
         } else {
@@ -513,7 +515,8 @@ internal fun KeepBackups(keep: ScheduleKeep) {
         }
     }
     FolioBody {
-        val label = if (position > KEEP_MAX) stringResource(R.string.keep_all) else position.toString()
+        val shown = if (position == positionOf(chosen)) chosen else KEEP_STOPS.getOrNull(position)
+        val label = shown?.toString() ?: stringResource(R.string.keep_all)
         Text(stringResource(R.string.backups_to_keep), style = MaterialTheme.typography.titleSmall)
         Text(
             label,
@@ -524,8 +527,8 @@ internal fun KeepBackups(keep: ScheduleKeep) {
         val described = stringResource(R.string.backups_to_keep)
         // The thumb glides to each new number instead of jumping, and carries the number while held.
         val glide by animateFloatAsState(position.toFloat(), motionSpec { MotionRole.press() }, label = "keep")
-        // One step a number, so a screen reader moves by one; a mark for each would be a solid line.
-        val state = rememberSliderState(position.toFloat(), KEEP_MAX - 1, 1f..(KEEP_MAX + 1).toFloat())
+        // One place a stop and one past them for all, so the marks are evenly spread.
+        val state = rememberSliderState(position.toFloat(), KEEP_STOPS.size - 1, 0f..KEEP_STOPS.size.toFloat())
         // Or the state would round the glide back to whole numbers.
         state.shouldAutoSnap = false
         SideEffect { state.value = glide }
@@ -540,7 +543,6 @@ internal fun KeepBackups(keep: ScheduleKeep) {
                     SliderDefaults.Thumb(held)
                 }
             },
-            colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
             modifier = Modifier.semantics {
                 contentDescription = described
                 stateDescription = label
@@ -577,10 +579,11 @@ internal fun KeepBackups(keep: ScheduleKeep) {
     }
 }
 
-/** The largest limit the slider offers; one step past it keeps every backup. */
-private const val KEEP_MAX = 100
+/** The limits the slider offers; one place past the last keeps every backup. */
+private val KEEP_STOPS = listOf(1) + (5..100 step 5)
 
-private fun positionOf(keep: Int?) = keep?.coerceAtMost(KEEP_MAX) ?: (KEEP_MAX + 1)
+private fun positionOf(keep: Int?) =
+    keep?.let { number -> KEEP_STOPS.indices.minBy { abs(KEEP_STOPS[it] - number) } } ?: KEEP_STOPS.size
 
 /** Whether scheduled backups run, and what became of the last one. Backups made by hand are not recorded. */
 @Composable
