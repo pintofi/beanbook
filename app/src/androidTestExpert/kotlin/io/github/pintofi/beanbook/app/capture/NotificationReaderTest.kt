@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.pm.PackageManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -55,5 +56,12 @@ class NotificationReaderTest {
             PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
             context.packageManager.getComponentEnabledSetting(name),
         )
+    }
+
+    @Test fun aNotificationIsListedOnce() {
+        assertEquals("Rs.450 paid", offered(listOf("Rs.450 paid", "Bank\nRs.450 paid")))
+        assertEquals("Rs.450 spent\nat Shop", offered(listOf("at Shop", "Rs.450 spent\nat Shop")))
+        assertEquals("Hello", offered(listOf("Hello", "Bank\nHello")))
+        assertNull(offered(emptyList()))
     }
 }

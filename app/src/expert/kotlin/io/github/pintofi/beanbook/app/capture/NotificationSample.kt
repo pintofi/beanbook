@@ -99,6 +99,15 @@ internal fun NotificationSampleDialog(onPick: (String) -> Unit, onDismiss: () ->
     )
 }
 
+/**
+ * The one text a notification is listed with. A layout needs an amount, so one that has figures comes before one
+ * without: the message alone, unless only its title carries them. A text too long for a layout is listed, to say so.
+ */
+internal fun offered(texts: List<String>): String? {
+    val fits = texts.filter { it.length <= MessageLayouts.MAX_TEMPLATE }
+    return fits.firstOrNull { text -> text.any(Char::isDigit) } ?: fits.firstOrNull() ?: texts.firstOrNull()
+}
+
 private fun showing(app: BeancountApplication): List<Sample>? {
     val listener = NotificationReader.connected ?: return null
     val chosen = app.notificationAppStore.load()
@@ -107,14 +116,11 @@ private fun showing(app: BeancountApplication): List<Sample>? {
         // The app is checked before any of its notification's text is opened, as the reader does.
         .filter { NotificationAppRules.allows(chosen, it.packageName, app.packageName) }
         .sortedByDescending { it.postTime }
-        .flatMap { posted ->
+        .mapNotNull { posted ->
             val label = runCatching {
                 packages.getApplicationLabel(packages.getApplicationInfo(posted.packageName, 0)).toString()
             }.getOrDefault(posted.packageName)
-            val texts = NotificationReader.texts(posted.notification)
-            // One row says a notification is too long; offering the parts that fit comes first.
-            texts.filter { it.length <= MessageLayouts.MAX_TEMPLATE }.ifEmpty { texts.take(1) }
-                .map { Sample(posted.packageName, label, it) }
+            offered(NotificationReader.texts(posted.notification))?.let { Sample(posted.packageName, label, it) }
         }
         .distinct()
 }
