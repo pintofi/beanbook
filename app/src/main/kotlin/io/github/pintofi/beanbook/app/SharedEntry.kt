@@ -124,6 +124,9 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
 
     /** The layout that read the bank message the form was opened for, until the form takes or refuses it. */
     var captured: String? = null
+
+    /** Run when the form takes the entry: what it came from is only then safe to forget. */
+    private var onTaken: (() -> Unit)? = null
     private var pendingText: String? = null
 
     /** An add-entry request from the tile or the launcher shortcut, waiting for a project to be picked. */
@@ -181,6 +184,7 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
     private fun deliver(draft: TransactionDraft, text: String?) {
         reminder = null
         captured = null
+        onTaken = null
         val app = context.applicationContext as BeancountApplication
         // Connected to a remote server, the entry goes there whatever local project is open: nothing to choose.
         val several = app.projectsState.projects.value.size > 1 && app.remoteState.status.value !is EngineStatus.Serving
@@ -200,6 +204,8 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
     fun applied(used: Boolean) {
         entry = null
         captured = null
+        if (used) onTaken?.invoke()
+        onTaken = null
         if (!used) reminder = null
         if (!used && filesPending) discardFiles()
         filesPending = false
@@ -223,13 +229,15 @@ internal class ShareInbox(private val context: Context, private val openForm: ()
     /** An entry the person asked for from Home: the template on its due day, in the reminder's own project. */
     fun takeReminder(due: ReminderEntry) {
         reminder = due
+        onTaken = null
         entry = due.template.apply(due.date)
         openForm()
     }
 
     /** A bank message that was read, opened from Home or its notice, in its own project. */
-    fun takeCaptured(item: CapturedEntry) {
+    fun takeCaptured(item: CapturedEntry, taken: () -> Unit) {
         reminder = null
+        onTaken = taken
         captured = item.layoutName
         entry = CaptureInbox.toDraft(item)
         openForm()
