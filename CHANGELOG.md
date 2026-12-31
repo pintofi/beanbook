@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Backups to keep: choose how many scheduled backups of each ledger stay in the folder. ([#772])
 
+### Changed
+
+- Help opens the user guide on the Wiki. ([#778])
+
 ### Fixed
 
 - Scheduled backups cover every ledger, the switch stays on, and a new backup is no longer lost if removing old ones fails. ([#769])
@@ -493,6 +497,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [1.0.2]: https://github.com/pintofi/beanbook/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/pintofi/beanbook/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/pintofi/beanbook/releases/tag/v1.0.0
+
 [#24]: https://github.com/pintofi/beanbook/issues/24
 [#47]: https://github.com/pintofi/beanbook/issues/47
 [#48]: https://github.com/pintofi/beanbook/issues/48
@@ -805,4 +810,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#767]: https://github.com/pintofi/beanbook/issues/767
 [#769]: https://github.com/pintofi/beanbook/issues/769
 [#772]: https://github.com/pintofi/beanbook/issues/772
+[#778]: https://github.com/pintofi/beanbook/issues/778
 [#780]: https://github.com/pintofi/beanbook/issues/780

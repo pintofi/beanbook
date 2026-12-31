@@ -272,14 +272,14 @@ Use the emulator the weekly run uses: a Pixel 6 profile with Google APIs, 4 GB o
 A few tests need something a fresh emulator cannot provide. They are written to fail with the reason rather
 than pass quietly:
 
-- `SafExportTest`, `ScriptWithMissingModuleTest` and `ZakatExtensionTest` are skipped by the weekly run
+- `SafExportTest` and `ZakatExtensionTest` are skipped by the weekly run
   (see `tools/weekly-instrumentation.sh`), so they fail locally unless you set up what they need.
   `SafExportTest` writes through a real `DocumentsProvider`, so it needs a folder granted to the app once per
   device. The grant is persistable, so only the first run opens the system picker. Android refuses to grant
   `Download` and the other shared collections, so create a folder in the picker and grant that one.
-  `ScriptWithMissingModuleTest` needs a script pushed with `adb push commodities.py /data/local/tmp/`, and
-  `ZakatExtensionTest` needs `beancount_zakat.zip` pushed the same way, and network access.
-- `WheelFetcherTest`, `BeangrowOnDeviceTest`, and one case in `FavaExtensionTest` need network
+  `ZakatExtensionTest` needs `beancount_zakat.zip` pushed with `adb push beancount_zakat.zip /data/local/tmp/`,
+  and network access.
+- `WheelFetcherTest`, `BeangrowOnDeviceTest`, `ScriptWithMissingModuleTest` and one case in `FavaExtensionTest` need network
   access, because they exercise the on-demand package installer and there is no other way to
   test it. `BeangrowOnDeviceTest` fetches 37 MB the first time and reuses it afterwards.
 
