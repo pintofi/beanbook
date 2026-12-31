@@ -42,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Balances groups can be folded while a period, tag or payee filter is on. ([#785])
 - A period filter no longer lists Fava's opening balances as entries of the month before; they show under Opening balances with Other flags. Search groups its results by month. ([#784])
 - On Android 10, saving an incomplete entry now scrolls the error into view. ([#790])
+
 ## [1.1.2] - 2026-12-29
 
 ### Added
