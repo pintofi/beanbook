@@ -187,7 +187,7 @@ fun PageReviewScreen(
                         ) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) }
                     },
                     actions = {
-                        IconButton(
+                        androidx.compose.material3.FilledIconButton(colors = destructiveIconButtonColors(),
                             onClick = { edit(PageEdit.Remove(shown), "Page ${shown + 1} removed.") },
                             enabled = !pages.isEmpty,
                             modifier = Modifier.semantics { contentDescription = "Remove page ${shown + 1}" },

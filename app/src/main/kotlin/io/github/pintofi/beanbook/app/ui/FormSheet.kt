@@ -91,7 +91,7 @@ internal fun FormSheet(
             onDismissRequest = keep,
             title = { Text(stringResource(R.string.discard_typed_title)) },
             confirmButton = {
-                Button(onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
+                Button(colors = destructiveButtonColors(), onClick = onDismiss, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(R.string.discard))
                 }
             },

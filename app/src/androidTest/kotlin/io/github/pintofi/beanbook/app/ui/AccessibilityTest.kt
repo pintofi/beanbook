@@ -545,11 +545,11 @@ class AccessibilityTest {
             EntryDetailScreen(entry = entry, onClone = {}, onClose = {}, onDelete = {})
         }
 
-        compose.onNodeWithContentDescription("Delete this transaction").performClick()
-        compose.onNodeWithContentDescription("Confirm deleting this transaction")
-            .performScrollTo().assertExists()
-        compose.onNodeWithText("Delete it").performScrollTo().assertExists()
+        // The page is checked before the dialog opens: the check reads one window.
         assertAccessible()
+        compose.onNodeWithContentDescription("Delete this transaction").performClick()
+        compose.onNodeWithText("Delete this transaction?").assertIsDisplayed()
+        compose.onNodeWithText("Delete it").assertIsDisplayed()
     }
 
     /** A linked receipt is announced by name, not as "attachment". */

@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Help opens the user guide on the Wiki. ([#778])
+- Buttons that remove, discard or delete are filled red, and deleting a share rule or a bank message layout asks first. ([#777])
+- Deleting an entry asks in a pop-up instead of at the foot of the page. ([#777])
 
 ### Fixed
 
@@ -810,6 +812,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#767]: https://github.com/pintofi/beanbook/issues/767
 [#769]: https://github.com/pintofi/beanbook/issues/769
 [#772]: https://github.com/pintofi/beanbook/issues/772
+[#777]: https://github.com/pintofi/beanbook/issues/777
 [#778]: https://github.com/pintofi/beanbook/issues/778
 [#780]: https://github.com/pintofi/beanbook/issues/780
 [#785]: https://github.com/pintofi/beanbook/issues/785

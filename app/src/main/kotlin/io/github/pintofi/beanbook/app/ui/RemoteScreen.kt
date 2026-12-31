@@ -173,7 +173,7 @@ fun RemoteScreen(
                             },
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.try_again)) }
-                        TonalButton(
+                        TonalButton(colors = destructiveButtonColors(),
                             onClick = onDiscardPending,
                             shapes = ButtonDefaults.shapes(),
                         ) { Text(stringResource(R.string.discard_it)) }
