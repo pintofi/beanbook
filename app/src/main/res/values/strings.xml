@@ -1214,6 +1214,8 @@
     <string name="layout_new">New layout</string>
     <string name="layout_from_text">Paste a message</string>
     <string name="layout_from_notification">From a notification</string>
+    <string name="layout_from_text_detail">One you copied from your bank.</string>
+    <string name="layout_from_notification_detail">One showing now from your chosen apps.</string>
     <string name="layout_message">Message</string>
     <string name="layout_message_too_long">Use %1$d characters at most.</string>
     <string name="backups_to_keep">Backups to keep</string>

@@ -299,6 +299,8 @@ fun FolioRow(
     opens: Boolean = false,
     titleColor: Color = Color.Unspecified,
     badgeShape: Shape = BeanbookShape.badge,
+    /** A small line above the title, saying whose it is. */
+    overline: String? = null,
     /** Drawn where [icon] would be, for a picture that is not a glyph, such as an app's own icon. */
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable RowScope.() -> Unit)? = null,
@@ -341,6 +343,13 @@ fun FolioRow(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
+            if (overline != null) {
+                Text(
+                    overline,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(
                 title,
                 style = MaterialTheme.typography.titleMedium,

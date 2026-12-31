@@ -207,6 +207,7 @@ internal fun TourSheet(onClose: () -> Unit) {
             )
             val skipDescription = stringResource(R.string.tour_skip_describe)
             FlowRow(
+                modifier = Modifier.padding(top = Measure.tight),
                 horizontalArrangement = Arrangement.spacedBy(Measure.snug),
                 verticalArrangement = Arrangement.spacedBy(Measure.snug),
             ) {

@@ -47,6 +47,8 @@ internal fun FormSheet(
     onDismiss: () -> Unit,
     confirm: @Composable () -> Unit,
     cancel: String = stringResource(R.string.cancel),
+    /** Stays put above the part that scrolls. */
+    pinned: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val sheet = rememberFullSheetState()
@@ -63,16 +65,19 @@ internal fun FormSheet(
     ) {
         Column(Modifier.imePadding().padding(horizontal = Measure.gutter).padding(bottom = Measure.gap)) {
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+            if (pinned != null) {
+                Column(Modifier.padding(top = Measure.snug, bottom = Measure.snug), content = pinned)
+            }
             Column(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .verticalScroll(rememberScrollState())
-                    .padding(vertical = Measure.snug),
+                    .padding(top = Measure.snug),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 content = content,
             )
             FlowRow(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(top = Measure.gap),
                 horizontalArrangement = Arrangement.spacedBy(Measure.snug, Alignment.End),
             ) {
                 TonalButton(onClick = onDismiss, shapes = ButtonDefaults.shapes()) { Text(cancel) }

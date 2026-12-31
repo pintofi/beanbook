@@ -24,8 +24,14 @@ internal const val NOTIFICATION_SAMPLES = true
 private const val CONNECT_TRIES = 30
 private const val CONNECT_STEP_MS = 100L
 
-/** One thing showing now that a layout could be made from: whose it is and its text. */
-private data class Sample(val packageName: String, val app: String, val text: String)
+/** One thing showing now that a layout could be made from: what it shows, and the [text] a layout would read. */
+private data class Sample(
+    val packageName: String,
+    val app: String,
+    val title: String,
+    val body: String,
+    val text: String,
+)
 
 /**
  * The notifications of the chosen apps that are showing now, read when this opens and held nowhere else.
@@ -63,10 +69,12 @@ internal fun NotificationSamples(onPick: (String) -> Unit) {
                 item {
                     // A layout cannot hold more than this, and a shortened one would not fit the message.
                     val fits = sample.text.length <= MessageLayouts.MAX_TEMPLATE
+                    val title = sample.title.trim()
                     FolioRow(
-                        title = sample.app,
+                        overline = sample.app.takeIf { title.isNotEmpty() },
+                        title = title.ifEmpty { sample.app },
                         detail = if (fits) {
-                            sample.text
+                            sample.body.trim().ifEmpty { null }
                         } else {
                             stringResource(R.string.layout_message_too_long, MessageLayouts.MAX_TEMPLATE)
                         },
@@ -100,7 +108,10 @@ private fun showing(app: BeancountApplication): List<Sample>? {
             val label = runCatching {
                 packages.getApplicationLabel(packages.getApplicationInfo(posted.packageName, 0)).toString()
             }.getOrDefault(posted.packageName)
-            offered(NotificationReader.texts(posted.notification))?.let { Sample(posted.packageName, label, it) }
+            offered(NotificationReader.texts(posted.notification))?.let {
+                val (title, body) = NotificationReader.titleAndBody(posted.notification)
+                Sample(posted.packageName, label, title, body, it)
+            }
         }
         .distinct()
 }
