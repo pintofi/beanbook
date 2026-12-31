@@ -53,7 +53,7 @@ the marks, name, account, direction and currency, and leaves the number and date
 
 ### Texts from your bank (Expert edition)
 
-1. Open **More → Entry files**. Under **Bank texts**, type a sender and tap **Add**. Each sender has a switch, and a
+1. Open **More → Entry files**. Under **Bank texts**, press **Add a sender**, type it and press **Save**. Each sender has a switch, and a
    menu to edit or delete it.
 2. Turn on **Read bank texts**. Beanbook explains what it reads, then Android asks to allow texts.
 3. If the switch stays off, the app says so and offers **App info**. A build installed from a file may need **Allow
