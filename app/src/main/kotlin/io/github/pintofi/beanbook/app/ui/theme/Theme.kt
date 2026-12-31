@@ -63,7 +63,7 @@ object BeancountTheme {
  * bed with the phone on light mode (docs/dev/ux.md 3).
  *
  * **Dynamic colour is the whole wallpaper set**, so the page and the accent never clash, with the light page set a
- * step down so cards stand off it. Red stays the app's own. A change of theme or colour fades across the screen.
+ * step down so cards stand off it. A change of theme or colour fades across the screen.
  *
  * **Material 3 Expressive.** The theme is
  * [MaterialExpressiveTheme], so components take the expressive shapes, springs and type
@@ -89,8 +89,8 @@ fun BeancountTheme(
         dynamicColour && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val wallpaper =
                 if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            // The whole set, so the page and the accent never clash. Red stays the app's own.
-            (if (dark) wallpaper else wallpaper.separated()).withErrorFrom(own)
+            // The whole set, so the page and the accent never clash.
+            if (dark) wallpaper else wallpaper.separated()
         }
         accent != AccentPalette.TEAL -> own.withAccent(accent, dark)
         else -> own
@@ -185,13 +185,6 @@ internal fun ColorScheme.apart(): ColorScheme = copy(
 )
 
 private const val TONAL_DEEPEN = 0.12f
-
-private fun ColorScheme.withErrorFrom(own: ColorScheme): ColorScheme = copy(
-    error = own.error,
-    onError = own.onError,
-    errorContainer = own.errorContainer,
-    onErrorContainer = own.onErrorContainer,
-)
 
 /**
  * [target], reached by a fade from whatever was showing when [key] last changed, so a change of theme or colour
