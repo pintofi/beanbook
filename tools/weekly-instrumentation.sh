@@ -7,11 +7,11 @@
 #
 # The tests' exit status is the script's, so a failure still fails the job after the copy.
 #
-# Three tests are left out because they are run by hand: one drives the system document picker,
-# and two need a file pushed to the device first. Each fails on purpose when its set-up is missing.
+# Two tests are left out because they are run by hand: one needs a person in the system document picker,
+# and one needs a plugin pushed to the device first. Each fails on purpose when its set-up is missing.
 set -u
 update="${1:-false}"
-skip=io.github.pintofi.beanbook.app.SafExportTest,io.github.pintofi.beanbook.app.ScriptWithMissingModuleTest,io.github.pintofi.beanbook.app.ZakatExtensionTest
+skip=io.github.pintofi.beanbook.app.SafExportTest,io.github.pintofi.beanbook.app.ZakatExtensionTest
 # One class instead of the suite, when ONLY_CLASS is set. The skipped three are then not in play.
 if [ -n "${ONLY_CLASS:-}" ]; then select="class=$ONLY_CLASS"; else select="notClass=$skip"; fi
 
