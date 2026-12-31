@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawWithContent
@@ -552,8 +553,9 @@ internal fun KeepBackups(keep: ScheduleKeep) {
                 }
             },
             colors = SliderDefaults.colors(activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent),
-            // Room above, or the bubble covers the number it repeats.
-            modifier = Modifier.padding(top = 24.dp).drawWithContent {
+            // Room above, or the bubble covers the number it repeats. Its ends are near the screen's edges, where a
+            // drag would otherwise be taken for Back.
+            modifier = Modifier.padding(top = 24.dp).systemGestureExclusion().drawWithContent {
                 drawContent()
                 // A notch at every ten; one for each number would be a solid line. None under the thumb.
                 for (number in NOTCH until KEEP_MAX step NOTCH) {
