@@ -35,8 +35,8 @@ class SharedTextTest {
     }
 
     @Test fun `a number with a comma or no currency is not guessed`() {
-        assertNull(ok("1,234.50 EUR").amount)
-        assertNull(ok("12,50 EUR").amount)
+        assertNull(ok("1,234 EUR").amount)
+        assertNull(ok("1.659 EUR").amount)
         assertNull(ok("Total 12.50").amount)
         assertNull(ok("THE 5 items").amount)
         assertNull(ok("Paid $12.50").amount)
@@ -61,8 +61,8 @@ class SharedTextTest {
 
     @Test fun `grouped or signed numbers are not guessed`() {
         listOf(
-            "EUR 1 234,50", "\u20AC 2 500", "1 234 EUR", "EUR 1\u00A0234.50", "CHF 1'234.50", "1'234.50 CHF",
-            "CHF 1\u2019234.50", "Refund -20.00 EUR", "refund \u221220 EUR", "-\u20AC20", "(20.00 EUR)", "EUR 10-20",
+            "EUR 1 234,50", "\u20AC 2 500", "1 234 EUR", "EUR 1\u00A0234.50",
+            "Refund -20.00 EUR", "refund \u221220 EUR", "-\u20AC20", "(20.00 EUR)", "EUR 10-20",
         ).forEach { assertNull(it, ok(it).amount) }
     }
 
@@ -74,5 +74,34 @@ class SharedTextTest {
     @Test fun `invisible format characters are refused`() {
         assertTrue(SharedText.read("pay \u202Eevil").let { it is SharedText.Result.Refused })
         assertTrue(SharedText.read("a\u200Bb").let { it is SharedText.Result.Refused })
+    }
+
+    private fun amount(text: String) = ok(text).amount?.toPlainString()
+
+    @Test fun `amounts written with separators are read`() {
+        assertEquals("1234.50", amount("1,234.50 EUR"))
+        assertEquals("12.50", amount("12,50 EUR"))
+        assertEquals("12.50", amount("12,50 €"))
+        assertEquals("1234.50", amount("CHF 1'234.50"))
+        assertEquals("1234.50", amount("1’234.50 CHF"))
+        assertEquals("123456.50", amount("INR 1,23,456.50"))
+        assertEquals("450", amount("₹450"))
+        assertEquals("5.00", amount("12.12.2026 EUR 5.00"))
+    }
+
+    @Test fun `an amount that cannot be told leaves none`() {
+        listOf(
+            "1,234 INR", "1.659 EUR and 20.00 EUR", "INR 1.5 lakh", "KWD 1.234", "EUR 5,10,20", "Paid \$12.50",
+            "Rs.450", "TRY 5", "paid EUR 1,234.50, fee 2.00 EUR", "EUR 5,10,20 and 7 EUR",
+        ).forEach { assertNull(it, ok(it).amount) }
+    }
+
+    @Test fun `dates in words and digits, and only one clear one`() {
+        assertEquals(LocalDate.of(2027, 1, 1), ok("paid on Jan 01, 2027").date)
+        assertEquals(LocalDate.of(2026, 12, 12), ok("on 12-Dec-26").date)
+        assertEquals(LocalDate.of(2026, 12, 25), ok("on 25/12/2026").date)
+        assertEquals(LocalDate.of(2027, 1, 1), ok("at 2027-01-01T14:30").date)
+        listOf("on 01/02/2027", "on 25/12/26", "for 5 May 20 people", "ref 20270101", "Jan 01, 2027 and 01/02/2027")
+            .forEach { assertNull(it, ok(it).date) }
     }
 }

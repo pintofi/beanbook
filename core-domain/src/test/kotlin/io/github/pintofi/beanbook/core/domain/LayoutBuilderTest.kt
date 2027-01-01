@@ -80,12 +80,6 @@ class LayoutBuilderTest {
         assertNull(LayoutBuilder.layout("x", chips, roles, Direction.OUT, "INR", ""))
     }
 
-    @Test fun `the number style follows the amount`() {
-        assertEquals(NumberStyle.DOT_DECIMAL, LayoutBuilder.numberStyleFor("1,23,456.50"))
-        assertEquals(NumberStyle.COMMA_DECIMAL, LayoutBuilder.numberStyleFor("1.234,50"))
-        assertNull(LayoutBuilder.numberStyleFor("12ab"))
-    }
-
     @Test fun `a card message that ends in a blank reads back`() {
         val text = "Rs.99.50 spent on card ending 4321 at AMAZON on 15-Dec-26. Avl bal Rs.1000.00"
         val chips = LayoutBuilder.chips(text)

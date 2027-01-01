@@ -53,7 +53,7 @@
     <string name="layout_currency_label">Currency</string>
     <string name="layout_account_label">Bank account</string>
     <string name="layout_reads">Reads %1$s %2$s, date %3$s, payee %4$s.</string>
-    <string name="layout_cannot_read">This does not read the message yet. Mark an amount, name the layout and give a currency.</string>
+    <string name="layout_cannot_read">Beanbook cannot make a layout from this message. Try another message from the same sender.</string>
     <string name="layout_edit_title">Edit layout</string>
     <string name="layout_delete_title">Delete the layout %1$s?</string>
     <string name="layout_delete_body">Bank messages will no longer be read with it.</string>
@@ -76,6 +76,45 @@
     <string name="layout_prompt_skip">Tap anything that changes each time, such as a reference.</string>
     <string name="layout_prompt_text">Tap a marked part to turn it back into fixed words.</string>
     <string name="layout_account_problem">Use a full account name, such as Assets:Bank.</string>
+    <!-- %1$s is an amount with its currency, or a date -->
+    <string name="layout_read_as">Read as %1$s</string>
+    <!-- %1$s is the marked text -->
+    <string name="layout_problem_amount">“%1$s” is not just a number. Mark only the digits; leave the currency, a minus, Dr or Cr as fixed words.</string>
+    <!-- %1$s is the marked text -->
+    <string name="layout_problem_zero">“%1$s” is zero. Mark the amount that was paid or received.</string>
+    <!-- %1$s is the marked text -->
+    <string name="layout_problem_date">“%1$s” is not a full date. Mark the day, month and year without the time, or mark it as Changes each time.</string>
+    <!-- %1$s is the marked text -->
+    <string name="layout_problem_date_unreal">“%1$s” is not a real date. Check which pieces are marked.</string>
+    <string name="layout_hint_date">Tap the rest of the date: day, month and year.</string>
+    <!-- %1$s is the marked date -->
+    <string name="layout_ask_date">Is the day or the month first in “%1$s”?</string>
+    <string name="layout_day_first">Day first</string>
+    <string name="layout_month_first">Month first</string>
+    <!-- %1$s is the marked amount -->
+    <string name="layout_ask_amount">“%1$s” can be two amounts. Which one is it?</string>
+    <!-- %1$s is the marked text -->
+    <string name="layout_problem_part">“%1$s” looks like part of a longer number. Mark the whole number.</string>
+    <!-- %1$s is the marked number -->
+    <string name="layout_problem_words">“%1$s” is followed by a word such as lakh or million. Beanbook cannot read amounts written this way.</string>
+    <string name="layout_problem_two_places">This mark is in two places. Tap the pieces between them too, or keep only one.</string>
+    <!-- %1$s is the marked text, %2$s a word inside it -->
+    <string name="layout_problem_stops_early">“%1$s” has “%2$s” in it, and “%2$s” also follows it. Mark only what comes before “%2$s”, and the rest as Changes each time.</string>
+    <!-- %1$s is the marked text -->
+    <string name="layout_problem_no_end">Beanbook cannot tell where “%1$s” starts or ends. Leave a fixed word between it and the next mark.</string>
+    <string name="layout_problem_new_date">A saved layout cannot learn a new date. Make a new layout from a message that has one.</string>
+    <!-- %1$d is a number of characters -->
+    <string name="layout_problem_long">This message is too long for a layout. Use one of %1$d characters at most.</string>
+    <!-- Screen reader state of a marked piece; %1$s is the name of the mark, such as Date -->
+    <string name="layout_piece_problem">%1$s, needs a change</string>
+    <string name="layout_needs_change">Needs a change</string>
+    <string name="layout_need_name">Give the layout a name.</string>
+    <!-- %1$d is a number of characters -->
+    <string name="layout_name_too_long">Use a name of %1$d characters at most.</string>
+    <string name="layout_name_bad">The name has characters that cannot be used. Type it again.</string>
+    <string name="layout_need_currency">Give the currency as a code, such as INR or EUR.</string>
+    <!-- %1$s is the marked amount, %2$s a currency code -->
+    <string name="layout_amount_unclear">“%1$s” can be two amounts in %2$s. Go back and choose which one it is.</string>
     <string name="layout_edit_saved">Layout saved.</string>
     <string name="layout_made">Layout saved. It reads the next message like this one.</string>
     <string name="layouts_heading">Bank message layouts</string>

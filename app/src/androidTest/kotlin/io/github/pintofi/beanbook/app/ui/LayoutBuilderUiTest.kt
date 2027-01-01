@@ -2,6 +2,14 @@ package io.github.pintofi.beanbook.app.ui
 
 import io.github.pintofi.beanbook.app.capture.NOTIFICATION_SAMPLES
 import androidx.activity.ComponentActivity
+import java.time.format.FormatStyle
+import java.time.format.DateTimeFormatter
+import java.time.LocalDate
+import io.github.pintofi.beanbook.core.domain.DateStyle
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,8 +74,13 @@ class LayoutBuilderUiTest {
         show { saved = it }
         compose.onNode(hasText("AMAZON") and hasClickAction()).performClick()
         compose.onNodeWithText("Next").performClick()
-        compose.onNodeWithText("Save").assertIsNotEnabled()
+        // Nothing is said until Save is pressed; then it says what is missing, and saves nothing.
+        compose.onNodeWithText("Give the layout a name.").assertDoesNotExist()
+        compose.onNodeWithText("Save").performClick()
+        compose.onNodeWithText("Give the layout a name.").assertIsDisplayed()
+        assertNull(saved)
         compose.onNodeWithText("Name of this layout").performTextInput("Card spend")
+        compose.onNodeWithText("Give the layout a name.").assertDoesNotExist()
         // The keyboard moving would move the button under the tap.
         Espresso.closeSoftKeyboard()
         compose.onNodeWithText("Save").assertIsEnabled().performClick()
@@ -139,12 +152,16 @@ class LayoutBuilderUiTest {
     }
 
     @Test fun anAccountThatIsNotAFullNameCannotBeSaved() {
-        show {}
+        var saved: MessageLayout? = null
+        show { saved = it }
         compose.onNodeWithText("Next").performClick()
         compose.onNodeWithText("Name of this layout").performTextInput("Card spend")
         compose.onNodeWithText("Bank account").performTextInput("Bank")
+        compose.onNodeWithText("Use a full account name, such as Assets:Bank.").assertDoesNotExist()
+        Espresso.closeSoftKeyboard()
+        compose.onNodeWithText("Save").performClick()
         compose.onNodeWithText("Use a full account name, such as Assets:Bank.").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Save").assertIsNotEnabled()
+        assertNull(saved)
     }
 
     @Test fun typingTheAccountKeepsThePageStill() {
@@ -258,5 +275,82 @@ class LayoutBuilderUiTest {
         assertEquals("You spent {amount} EUR at {payee}", saved.single().template)
         // The message says EUR, though the ledger is in USD.
         assertEquals("EUR", saved.single().currency)
+    }
+
+    private fun build(message: String, currency: String = "INR", onSave: (MessageLayout) -> Unit = {}) =
+        compose.setContent { LayoutBuilderDialog(message, emptyList(), currency, {}, onSave) }
+
+    private fun piece(text: String) = compose.onNode(hasText(text) and hasClickAction())
+
+    private fun noProblem() = compose.onAllNodesWithContentDescription("Needs a change").assertCountEquals(0)
+
+    @Test fun aDateWithTheMonthFirstIsReadAndNeitherStepOpensWithAnError() {
+        build("INR 450.00 paid on Jan 01, 2027 at Corner Shop")
+        noProblem()
+        val long = LocalDate.of(2027, 1, 1).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG))
+        compose.onNodeWithText("Read as $long", substring = true).assertExists()
+        compose.onNodeWithText("Next").performClick()
+        noProblem()
+        compose.onNodeWithText("Reads 450.00 INR", substring = true).assertExists()
+        compose.onNodeWithText("Beanbook cannot make a layout", substring = true).assertDoesNotExist()
+    }
+
+    @Test fun aHalfMarkedDateIsAHintUntilThePersonMovesOn() {
+        build("INR 450.00 paid on Jan 01, 2027 ref")
+        compose.onNodeWithText("Date").performClick()
+        // Unmark the guess, then mark only the month.
+        listOf("Jan", "01", ",", "2027").forEach { piece(it).performClick() }
+        compose.onNodeWithText("Date").performClick()
+        piece("Jan").performClick()
+        compose.onNodeWithText("Tap the rest of the date", substring = true).assertExists()
+        noProblem()
+        compose.onNodeWithText("Payee").performClick()
+        compose.onNodeWithText("is not a full date", substring = true).assertExists()
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Make a layout").assertIsDisplayed()
+        compose.onNodeWithText("Date").performClick()
+        listOf("01", "2027").forEach { piece(it).performClick() }
+        noProblem()
+    }
+
+    @Test fun dayOrMonthFirstIsAskedAndTheAnswerOutlivesARestore() {
+        var saved: MessageLayout? = null
+        val restore = StateRestorationTester(compose)
+        restore.setContent { LayoutBuilderDialog("INR 450.00 on 01/02/2027 ref", emptyList(), "INR", {}, { saved = it }) }
+        compose.onNodeWithText("Is the day or the month first", substring = true).assertExists()
+        noProblem()
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Needs a change", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Month first").assertIsDisplayed().performClick()
+        restore.emulateSavedInstanceStateRestore()
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Name of this layout").performTextInput("Card")
+        Espresso.closeSoftKeyboard()
+        compose.onNodeWithText("Save").performClick()
+        compose.waitUntil(5_000) { saved != null }
+        assertEquals(DateStyle.MONTH_FIRST, saved!!.dates)
+    }
+
+    @Test fun changingTheCurrencyCanMakeTheAmountUnclearAndSaveSaysSo() {
+        var saved: MessageLayout? = null
+        build("Paid 1.234 EUR at Shop", "EUR") { saved = it }
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Name of this layout").performTextInput("Card")
+        compose.onNodeWithText("Currency").performTextReplacement("KWD")
+        Espresso.closeSoftKeyboard()
+        compose.onNodeWithText("Save").performClick()
+        compose.onNodeWithText("can be two amounts in KWD", substring = true).assertExists()
+        assertNull(saved)
+    }
+
+    @Test fun atLargeTextTheProblemAndBothAnswersCanBeReached() {
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
+                LayoutBuilderDialog("INR 450.00 on 01/02/2027 ref", emptyList(), "INR", {}, {})
+            }
+        }
+        compose.onNodeWithText("Month first").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Day first").performScrollTo().assertIsDisplayed()
     }
 }
