@@ -953,9 +953,10 @@ class AccessibilityTest {
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
 
-    private fun SemanticsNode.scrollsSideways(): Boolean = config.contains(SemanticsProperties.EditableText) ||
-        generateSequence(parent) { it.parent }
-            .any { it.config.contains(SemanticsProperties.HorizontalScrollAxisRange) }
+    private fun SemanticsNode.scrollsSideways(): Boolean = generateSequence(this) { it.parent }.any {
+        it.config.contains(SemanticsProperties.EditableText) ||
+            it.config.contains(SemanticsProperties.HorizontalScrollAxisRange)
+    }
 
     private fun SemanticsNode.isActionable(): Boolean =
         config.contains(SemanticsActions.OnClick) || config.contains(SemanticsActions.SetText)
