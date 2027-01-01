@@ -18,6 +18,7 @@ import io.github.pintofi.beanbook.core.data.AppDataPayload
 import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.BackupManifest
 import io.github.pintofi.beanbook.core.data.BackupRecord
+import io.github.pintofi.beanbook.core.data.ProjectWorkspace
 import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import java.time.Duration
@@ -108,7 +109,7 @@ class ScheduledBackupWorker(
             val encryption = BackupSettings(app.filesDir.resolve("state")).encryptionMark()
             val appData = scheduledAppData(app, projectId)
             // Asked before anything is built: an unchanged ledger then costs reading its files, and no more.
-            val now = scheduledMark(BackupArchive(app.workspace).entries(projectId), appData, encryption)
+            val now = markNow(app.workspace, projectId, appData, encryption)
             // The mark kept is the one of what went in, should a file have been saved since.
             val content = unlessAlreadyWritten(lines, folderUri, now, Folder(app)::exists) {
                 build(app, projectId, appData, passphrase, local)
@@ -179,6 +180,7 @@ class ScheduledBackupWorker(
             manifest.files,
             manifest.appData.map { it.path to it.sha256 },
             BackupSettings(app.filesDir.resolve("state")).encryptionMark(),
+            manifest.rootFile,
         )
     }
 
@@ -291,20 +293,41 @@ internal fun backUpEach(
     )
 }
 
-/** The mark of a backup holding [files] and [appData] (path and checksum), worked out before or after it is built. */
+/**
+ * The mark of a backup holding [files] and [appData] (path and checksum), worked out before or after it is built.
+ * [rootFile] is the manifest's: null for the usual main file.
+ */
 internal fun scheduledMark(
     files: List<BackupManifest.Entry>,
     appData: List<Pair<String, String>>,
     encryption: String,
-): String =
-    contentMark(files.map { "${it.path} ${it.sha256}" } + appData.map { "${it.first} ${it.second}" }, encryption)
+    rootFile: String? = null,
+): String = contentMark(
+    files.map { "${it.path} ${it.sha256}" } + appData.map { "${it.first} ${it.second}" } +
+        listOfNotNull(rootFile?.let { "main file $it" }),
+    encryption,
+)
 
 @JvmName("scheduledMarkOfPayloads")
 internal fun scheduledMark(
     files: List<BackupManifest.Entry>,
     appData: List<AppDataPayload>,
     encryption: String,
-): String = scheduledMark(files, appData.map { it.path to BackupArchive.sha256(it.bytes) }, encryption)
+    rootFile: String? = null,
+): String = scheduledMark(files, appData.map { it.path to BackupArchive.sha256(it.bytes) }, encryption, rootFile)
+
+/** The mark a backup of [projectId] would have if it were built now. */
+internal fun markNow(
+    workspace: ProjectWorkspace,
+    projectId: String,
+    appData: List<AppDataPayload>,
+    encryption: String,
+): String = scheduledMark(
+    BackupArchive(workspace).entries(projectId),
+    appData,
+    encryption,
+    workspace.rootPath(projectId).takeIf { !ProjectWorkspace.isDefaultRoot(it) },
+)
 
 /** Runs [build] only when [folder] does not already hold a backup of [mark]; null when it does. */
 internal fun <T> unlessAlreadyWritten(

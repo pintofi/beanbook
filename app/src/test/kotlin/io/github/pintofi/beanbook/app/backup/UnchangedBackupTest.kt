@@ -50,6 +50,21 @@ class UnchangedBackupTest {
         root.deleteRecursively()
     }
 
+    @Test fun `choosing another main file is a change`() {
+        File(workspace.projectDir("p"), "other.beancount").writeText("")
+        val before = markNow(workspace, "p", appData, "")
+
+        workspace.setRoot("p", "other.beancount")
+
+        assertNotEquals(before, markNow(workspace, "p", appData, ""))
+        val manifest = archives.write("p", ByteArrayOutputStream(), "1", appData = appData)
+        assertEquals(
+            markNow(workspace, "p", appData, ""),
+            scheduledMark(manifest.files, manifest.appData.map { it.path to it.sha256 }, "", manifest.rootFile),
+        )
+        root.deleteRecursively()
+    }
+
     @Test fun `nothing is built for a ledger that is already backed up`() {
         val lines = listOf(BackupRecord.Entry(true, Instant.EPOCH, "a.bcaz", "folder", "uri", "mark"))
         var built = 0
