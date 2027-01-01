@@ -278,9 +278,9 @@ private fun MirrorStatusCard(status: MirrorStatus) {
             " Turn on \"Mirror after every change\" to keep it in step by itself."
         is MirrorStatus.Watching -> lastPass(status.lastPassAtEpochMs)
         MirrorStatus.Comparing -> "Reading what is here and what is in your folder."
-        is MirrorStatus.Copying -> "Nothing is overwritten without asking."
+        is MirrorStatus.Copying -> "A file changed on both sides waits for your choice."
         is MirrorStatus.NeedsDecision -> "Both versions are kept until you choose, below."
-        is MirrorStatus.Failed -> "${status.reason}. Your ledger is unchanged."
+        is MirrorStatus.Failed -> "${status.reason}. Files already copied stay as they are."
     }
     val tone = when (status) {
         is MirrorStatus.NeedsDecision -> FolioTone.ATTENTION

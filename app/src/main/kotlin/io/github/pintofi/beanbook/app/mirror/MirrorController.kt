@@ -143,7 +143,7 @@ class MirrorController(
     /** Runs a pass if mirroring is on. Called after every successful commit, and by hand. */
     fun syncAfterCommit(projectId: String) {
         if (!enabled || running.get()) return
-        sync(projectId, announce = false)
+        sync(projectId, announce = false, automatic = true)
     }
 
     /**
@@ -152,10 +152,28 @@ class MirrorController(
      * ends during the pass that started on resume would otherwise never be sent.
      */
     fun syncWhenIdle(projectId: String) {
-        if (enabled) sync(projectId, announce = false)
+        if (enabled) sync(projectId, announce = false, automatic = true)
     }
 
-    fun sync(projectId: String, announce: Boolean = true) {
+    /**
+     * Runs [swap], which replaces [projectId]'s files with other ones (a restore), with no pass running.
+     *
+     * Mirroring that ledger is turned off and the record of what was synced forgotten first. With the record
+     * kept, every file the new ones lack would read as deleted here and be removed from the person's folder.
+     */
+    suspend fun <T> replacing(projectId: String, swap: suspend () -> T): T = pass.withLock {
+        settings.turnOff(projectId)
+        state.clear(projectId)
+        hashCaches.remove(projectId)
+        if (settings.project == projectId) {
+            _conflicts.value = emptyList()
+            _message.value = null
+            _status.value = restingStatus()
+        }
+        swap()
+    }
+
+    fun sync(projectId: String, announce: Boolean = true, automatic: Boolean = false) {
         // A pass for a project the settings are not answering for would copy it into
         // another project's folder.
         if (settings.project != projectId) {
@@ -169,6 +187,8 @@ class MirrorController(
 
         scope.launch {
             pass.withLock {
+                // Asked again now the wait is over: a restore may have turned mirroring off meanwhile.
+                if (automatic && !(enabled && settings.project == projectId)) return@withLock
                 if (journal.pending(projectId).isNotEmpty()) {
                     // A write is in flight; the next commit will trigger another pass.
                     Diagnostics.i(TAG, "mirror skipped: a write is in progress")
@@ -207,7 +227,7 @@ class MirrorController(
                         _message.value = if (lost) {
                             context.getString(R.string.mirror_folder_lost)
                         } else {
-                            "Mirroring failed: ${failure.plainReason()}. Your ledger is unchanged."
+                            "Mirroring failed: ${failure.plainReason()}. Files already copied stay as they are."
                         }
                         _status.value = MirrorStatus.Failed(failure.plainReason())
                     }
@@ -701,6 +721,14 @@ class MirrorSettings(private val stateDir: File) {
         target.writeText(value.toString())
     }
 
+    /** Whether [id] has a mirror folder, whichever project the settings answer for. */
+    fun hasFolder(id: String): Boolean = File(stateDir, "mirror-folder-$id").isFile
+
+    /** Turns automatic passes off for [id], whichever project the settings answer for. */
+    fun turnOff(id: String) {
+        if (hasFolder(id)) File(stateDir, "mirror-enabled-$id").writeText("false")
+    }
+
     /** When the last pass finished, so a resting screen can say how current the folder is. */
     fun lastPassAt(): Long? =
         file("mirror-last-pass")?.takeIf { it.isFile }?.readText()?.trim()?.toLongOrNull()
@@ -740,7 +768,7 @@ sealed interface MirrorStatus {
     /** Files changed in both places. Nothing is overwritten until the user chooses. */
     data class NeedsDecision(val count: Int) : MirrorStatus
 
-    /** The last pass could not finish. The project is unchanged. */
+    /** The last pass could not finish; what it had already copied stays. */
     data class Failed(val reason: String) : MirrorStatus
 
     val isRunning: Boolean get() = this is Comparing || this is Copying

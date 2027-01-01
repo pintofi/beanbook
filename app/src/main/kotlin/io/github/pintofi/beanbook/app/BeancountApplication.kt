@@ -273,6 +273,9 @@ class BeancountApplication : Application() {
             pluginPolicy = pluginPolicy,
             installCatalogue = catalogueState.takeIf { it.canInstall }?.let { it::requestAll },
             reloadPreferences = ::reloadPreferences,
+            // The mirror's lock first, then the writer's: a pass holds the first while it saves.
+            replacing = { id, swap -> mirror.replacing(id) { writer.exclusive { swap() } } },
+            mirrored = mirrorSettings::hasFolder,
         )
     }
 

@@ -48,6 +48,10 @@ class BackupController(
     private val installCatalogue: ((List<String>) -> Unit)? = null,
     /** Re-reads the preference files a restore replaced, so the running app shows them and keeps them. */
     private val reloadPreferences: () -> Unit = {},
+    /** Runs the swap of a restore while nothing else reads or writes the ledger; see the application's wiring. */
+    private val replacing: suspend (String, suspend () -> File) -> File = { _, swap -> swap() },
+    /** Whether the ledger has a mirror folder, which a restore turns off. */
+    private val mirrored: (String) -> Boolean = { false },
 ) {
     /** Catalogue plugins the last restore listed, until the person installs them or leaves. */
     @Volatile private var reinstall: List<String> = emptyList()
@@ -307,8 +311,11 @@ class BackupController(
         _message.value = "Restoring…"
         scope.launch {
             val result = withContext(Dispatchers.IO) {
-                runCatching { restores.activate(projectId, staged.staging, manifest = staged.manifest) }
+                runCatching {
+                    replacing(projectId) { restores.activate(projectId, staged.staging, manifest = staged.manifest) }
+                }
             }
+            val mirrorNote = if (mirrored(projectId)) MIRROR_OFF else ""
             val applied = staged.appDataStaging?.let { dir ->
                 withContext(Dispatchers.IO) {
                     // Only a restore that went through brings app data back; either way the staging is removed.
@@ -331,9 +338,10 @@ class BackupController(
                             onSuccess = { it.describe()?.let { text -> " $text" } },
                             onFailure = { " The app data could not be brought back: ${it.plainReason()}." },
                         ) ?: "") +
-                        (if (left) " Its app data was left out." else "")
+                        (if (left) " Its app data was left out." else "") +
+                        mirrorNote
                 },
-                onFailure = { "Restore failed: ${it.plainReason()}. Your ledger is unchanged." },
+                onFailure = { "Restore failed: ${it.plainReason()}. Your ledger is unchanged.$mirrorNote" },
             )
             if (result.isSuccess) onRestored()
         }
@@ -370,6 +378,9 @@ class BackupController(
 
     private companion object {
         const val NAMED = 3
+        const val MIRROR_OFF = " Mirroring is now off for this ledger, so your folder was left as it was. " +
+            "If you mirror it again, nothing there is deleted: files that differ wait for your choice, " +
+            "and files this ledger refers to that are only there come back."
         const val TAG = "BackupController"
     }
 }

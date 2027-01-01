@@ -121,11 +121,11 @@ class MirrorStatusTest {
         ).forEach { compose.onNodeWithContentDescription(it).performScrollTo().assertIsDisplayed() }
     }
 
-    @Test fun aFailedPassSaysTheProjectIsUnchanged() {
+    @Test fun aFailedPassDoesNotClaimNothingChanged() {
         show(MirrorStatus.Failed("that folder is no longer reachable"))
 
         compose.onNodeWithText("The last pass did not finish").assertIsDisplayed()
-        compose.onNodeWithText("that folder is no longer reachable. Your ledger is unchanged.")
+        compose.onNodeWithText("that folder is no longer reachable. Files already copied stay as they are.")
             .assertIsDisplayed()
     }
 
