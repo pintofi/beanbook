@@ -50,6 +50,16 @@ class UnchangedBackupTest {
         root.deleteRecursively()
     }
 
+    @Test fun `nothing is built for a ledger that is already backed up`() {
+        val lines = listOf(BackupRecord.Entry(true, Instant.EPOCH, "a.bcaz", "folder", "uri", "mark"))
+        var built = 0
+
+        assertEquals(null, unlessAlreadyWritten(lines, "folder", "mark", { true }) { built++ })
+        assertEquals(0, built)
+        assertEquals(0, unlessAlreadyWritten(lines, "folder", "other", { true }) { built++ })
+        root.deleteRecursively()
+    }
+
     @Test fun `only a finished backup that is still there, of the same content and folder, counts`() {
         val entry = BackupRecord.Entry(true, Instant.EPOCH, "a.bcaz", "folder", "uri", "mark")
         assertTrue(alreadyWritten(listOf(entry), "folder", "mark") { true })

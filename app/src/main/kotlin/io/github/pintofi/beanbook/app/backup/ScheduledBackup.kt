@@ -109,9 +109,10 @@ class ScheduledBackupWorker(
             val appData = scheduledAppData(app, projectId)
             // Asked before anything is built: an unchanged ledger then costs reading its files, and no more.
             val now = scheduledMark(BackupArchive(app.workspace).entries(projectId), appData, encryption)
-            if (alreadyWritten(lines, folderUri, now, Folder(app)::exists)) return null
             // The mark kept is the one of what went in, should a file have been saved since.
-            val content = build(app, projectId, appData, passphrase, local)
+            val content = unlessAlreadyWritten(lines, folderUri, now, Folder(app)::exists) {
+                build(app, projectId, appData, passphrase, local)
+            } ?: return null
 
             val name = app.backupController.suggestedName(projectId)
             val document = folder.createFile(MIME_TYPE, name) ?: error("could not create $name in the backup folder")
@@ -304,6 +305,15 @@ internal fun scheduledMark(
     appData: List<AppDataPayload>,
     encryption: String,
 ): String = scheduledMark(files, appData.map { it.path to BackupArchive.sha256(it.bytes) }, encryption)
+
+/** Runs [build] only when [folder] does not already hold a backup of [mark]; null when it does. */
+internal fun <T> unlessAlreadyWritten(
+    lines: List<BackupRecord.Entry>,
+    folder: String,
+    mark: String,
+    exists: (String) -> Boolean,
+    build: () -> T,
+): T? = if (alreadyWritten(lines, folder, mark, exists)) null else build()
 
 /** Whether the newest finished backup in [folder] already holds [mark] and is still there. */
 internal fun alreadyWritten(

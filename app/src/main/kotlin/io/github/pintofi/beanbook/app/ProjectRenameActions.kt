@@ -4,6 +4,7 @@ import androidx.lifecycle.lifecycleScope
 import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.ProjectRename
 import io.github.pintofi.beanbook.core.data.WriteResult
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -16,13 +17,8 @@ import kotlinx.coroutines.withContext
 internal fun MainActivity.renameProject(app: BeancountApplication, projectId: String, title: String) {
     lifecycleScope.launch {
         val main = app.workspace.mainFile(projectId)
-        var expectedSha = ""
-        val updated = withContext(Dispatchers.IO) {
-            runCatching {
-                val bytes = main.readBytes()
-                expectedSha = BackupArchive.sha256(bytes)
-                ProjectRename.apply(bytes, title).getOrThrow()
-            }
+        val (expectedSha, updated) = withContext(Dispatchers.IO) {
+            runCatching { retitled(main, title) }
         }.getOrElse {
             app.undo.tell("Not renamed: ${it.plainReason()}. Your ledger is unchanged.")
             return@launch
@@ -47,4 +43,10 @@ internal fun MainActivity.renameProject(app: BeancountApplication, projectId: St
         app.projectsState.refresh()
         if (app.projectsState.activeId.value == projectId) app.ledgerState.load(main.absolutePath)
     }
+}
+
+/** [main] with its new title, and the hash of the bytes that were made from. */
+internal fun retitled(main: File, title: String, read: (File) -> ByteArray = File::readBytes): Pair<String, String> {
+    val bytes = read(main)
+    return BackupArchive.sha256(bytes) to ProjectRename.apply(bytes, title).getOrThrow()
 }

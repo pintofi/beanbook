@@ -14,7 +14,11 @@ import io.github.pintofi.beanbook.app.documents.reviewActions
 import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.plainClip
 import io.github.pintofi.beanbook.core.domain.DirectiveDraft
+import io.github.pintofi.beanbook.core.data.ProjectWriter
 import io.github.pintofi.beanbook.core.data.SourceText
+import io.github.pintofi.beanbook.core.data.WriteJournal
+import io.github.pintofi.beanbook.core.data.WriteResult
+import io.github.pintofi.beanbook.core.domain.EntrySlices
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -122,7 +126,7 @@ internal fun MainActivity.attachDocument(
  * split by `include` may have many, and picking a different one for each operation would
  * unlink from one file what had been refiled in another.
  */
-private fun findDocumentDirective(
+internal fun findDocumentDirective(
     projectDir: File,
     path: String,
     rewrite: (text: String, path: String) -> String?,
@@ -140,7 +144,28 @@ private fun findDocumentDirective(
         .firstOrNull()
 
 /** [file] with its new [text], computed from [source]. */
-private class Rewrite(val file: File, val text: String, val source: SourceText)
+internal class Rewrite(val file: File, val text: String, val source: SourceText)
+
+/** Saves [rewrite] if the file still holds what its text was made from, and never re-encodes what was not UTF-8. */
+internal suspend fun ProjectWriter.save(projectId: String, rewrite: Rewrite, operation: String): WriteResult =
+    if (!rewrite.source.rewritable) {
+        WriteResult.Refused(SourceText.NOT_UTF8)
+    } else {
+        replace(projectId, rewrite.file, rewrite.source.sha256, rewrite.text, operation)
+    }
+
+/** [file] without [entries], each found again in the very text being rewritten: a save since the search moves lines. */
+internal fun withoutEntries(file: File, entries: List<EntrySlices.Slice>): Rewrite {
+    val source = SourceText.of(file)
+    val text = checkNotNull(EntrySlices.without(source.text, entries)) {
+        "the file changed since those entries were found"
+    }
+    return Rewrite(file, text, source)
+}
+
+/** Hashes [file] before [read] reads it, so a change made after is refused rather than written over. */
+internal suspend fun <T> hashedThenRead(file: File, read: suspend () -> T): Pair<String, T> =
+    runCatching { WriteJournal.sha256(file) }.getOrDefault("") to read()
 
 /** [path], relative to the project, as a directive in [file] would write it; null if the same. */
 internal fun pathAsNamedIn(file: File, projectDir: File, path: String): String? {
@@ -276,17 +301,7 @@ internal fun MainActivity.unlinkDocument(
                 }
             } ?: break
 
-            if (!holder.source.rewritable) {
-                failure = SourceText.NOT_UTF8
-                break
-            }
-            val result = app.writer.replace(
-                projectId = projectId,
-                file = holder.file,
-                expectedSha = holder.source.sha256,
-                newContent = holder.text,
-                operation = "unlink-document",
-            )
+            val result = app.writer.save(projectId, holder, "unlink-document")
             when (result) {
                 is io.github.pintofi.beanbook.core.data.WriteResult.Committed -> removed += 1
                 is io.github.pintofi.beanbook.core.data.WriteResult.RolledBack -> {
@@ -379,17 +394,7 @@ internal fun MainActivity.refileDocument(
             saveMessage = "Nothing in the ledger files $path, or $newAccount is not an account."
             return@launch
         }
-        if (!holder.source.rewritable) {
-            saveMessage = SourceText.NOT_UTF8
-            return@launch
-        }
-        val result = app.writer.replace(
-            projectId = projectId,
-            file = holder.file,
-            expectedSha = holder.source.sha256,
-            newContent = holder.text,
-            operation = "refile-document",
-        )
+        val result = app.writer.save(projectId, holder, "refile-document")
         saveMessage = when (result) {
             is io.github.pintofi.beanbook.core.data.WriteResult.Committed -> "Filed $path under $newAccount."
             is io.github.pintofi.beanbook.core.data.WriteResult.RolledBack ->
@@ -531,31 +536,13 @@ internal fun MainActivity.deleteEntries(
         var lastCommitted: io.github.pintofi.beanbook.core.data.WriteResult.Committed? = null
         var failure: String? = null
         for ((path, inFile) in slices.groupBy { it.file }) {
-            val target = java.io.File(path)
-            var expectedSha = ""
             val updated = runCatching {
-                val source = SourceText.of(target)
-                check(source.rewritable) { SourceText.NOT_UTF8 }
-                expectedSha = source.sha256
-                // Found again in the very text being rewritten: a save since the search moves the lines.
-                val found = inFile.map {
-                    io.github.pintofi.beanbook.core.domain.EntrySlices
-                        .Slice(it.startLine, it.endLine, it.text, it.sha256)
-                }
-                checkNotNull(io.github.pintofi.beanbook.core.domain.EntrySlices.without(source.text, found)) {
-                    "the file changed since those entries were found"
-                }
+                withoutEntries(java.io.File(path), inFile.map { EntrySlices.Slice(it.startLine, it.endLine, it.text, it.sha256) })
             }.getOrElse {
                 failure = it.message ?: "the file could not be read"
                 null
             } ?: break
-            val result = app.writer.replace(
-                projectId = projectId,
-                file = target,
-                expectedSha = expectedSha,
-                newContent = updated,
-                operation = "delete-entries",
-            )
+            val result = app.writer.save(projectId, updated, "delete-entries")
             when (result) {
                 is io.github.pintofi.beanbook.core.data.WriteResult.Committed -> {
                     deleted += inFile.size
@@ -611,12 +598,10 @@ internal fun MainActivity.deleteEntry(
 
     lifecycleScope.launch {
         val mainFile = app.workspace.mainFile(projectId).absolutePath
-        // Hashed before anything is read, so a change after this is refused rather than written over.
-        val expectedSha = runCatching {
-            io.github.pintofi.beanbook.core.data.WriteJournal.sha256(java.io.File(file))
-        }.getOrDefault("")
-        val slice = runCatching { app.editor.sliceAt(mainFile, file, line) }.getOrNull()
-            ?.takeIf { sliceMatches(entry, it.text) }
+        val (expectedSha, slice) = hashedThenRead(java.io.File(file)) {
+            runCatching { app.editor.sliceAt(mainFile, file, line) }.getOrNull()
+                ?.takeIf { sliceMatches(entry, it.text) }
+        }
         if (slice == null) {
             saveMessage = "Could not find that entry in the file, or the file has changed since " +
                 "the list was read. Nothing was changed."

@@ -720,7 +720,7 @@ enum class FileProblem {
 data class FileProblemNotice(val problem: FileProblem, val detail: String = "")
 
 /** Mirrored means the file is what the folder held at the last pass, not merely that it was once sent. */
-private fun mirrorBadge(
+internal fun mirrorBadge(
     entry: FolderEntry,
     file: File,
     agreed: Map<String, String>?,
