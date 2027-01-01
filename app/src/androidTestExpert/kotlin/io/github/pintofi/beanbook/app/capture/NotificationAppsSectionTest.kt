@@ -60,6 +60,8 @@ class NotificationAppsSectionTest {
         val settings = launchableApps(context).first { it.packageName == "com.android.settings" }
         compose.setContent { androidx.compose.foundation.layout.Column { NotificationAppsSection() } }
         compose.onNodeWithText("Choose apps").performClick()
+        // The installed apps are listed off the main thread; a slow emulator has no search box yet.
+        compose.waitUntil(5_000) { compose.onAllNodes(hasText("Search apps")).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithText("Search apps").performTextInput(settings.label)
         compose.onAllNodes(isToggleable() and hasAnyAncestor(isDialog()))[0].performClick()
         compose.waitForIdle()
