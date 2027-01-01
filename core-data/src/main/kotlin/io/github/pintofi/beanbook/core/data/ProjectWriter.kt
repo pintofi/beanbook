@@ -469,12 +469,13 @@ class ProjectWriter(
      * edit may have committed since, and restoring the older snapshot would silently discard
      * that too. Refused, with nothing changed, when anything came after.
      */
-    suspend fun undoIfLatest(projectId: String, txnId: String): WriteResult {
-        val latest = lock.withLock { journal.committed(projectId).firstOrNull()?.txnId }
-        if (latest != txnId) {
-            return WriteResult.Refused("something else has been saved since, so this cannot be undone safely")
+    suspend fun undoIfLatest(projectId: String, txnId: String): WriteResult = lock.withLock {
+        // Asked and undone under one hold of the lock, or a save waiting for it would be the one undone.
+        if (journal.committed(projectId).firstOrNull()?.txnId != txnId) {
+            WriteResult.Refused("something else has been saved since, so this cannot be undone safely")
+        } else {
+            undoLocked(projectId)
         }
-        return undoLast(projectId)
     }
 
     /**
@@ -483,7 +484,9 @@ class ProjectWriter(
      * Backed by durable snapshots, not UI state (invariant 8), so it survives process
      * death.
      */
-    suspend fun undoLast(projectId: String): WriteResult = lock.withLock {
+    suspend fun undoLast(projectId: String): WriteResult = lock.withLock { undoLocked(projectId) }
+
+    private suspend fun undoLocked(projectId: String): WriteResult {
         val last = journal.committed(projectId).firstOrNull()
             ?: return WriteResult.Refused("nothing to undo")
 
@@ -493,7 +496,7 @@ class ProjectWriter(
             last.filesBefore.keys.map { File(workspace.projectDir(projectId), it) },
         )
         // Not cancellable once the snapshot is being put back, for the reason a write is not.
-        withContext(NonCancellable) {
+        return withContext(NonCancellable) {
             journal.restoreSnapshot(last)
             journal.markRenamed(record)
 
@@ -502,9 +505,16 @@ class ProjectWriter(
                 // Undoing produced an unparseable ledger: put it back and say so.
                 journal.restoreSnapshot(record)
                 journal.markRolledBack(record)
+                // The engine being away says nothing about the ledger.
+                val unchecked = validation.exceptionOrNull() is LedgerUnavailable
                 WriteResult.RolledBack(
-                    "undoing it would leave a ledger Beancount cannot read",
+                    if (unchecked) {
+                        "Beanbook could not check your ledger, so nothing was undone; try again in a moment"
+                    } else {
+                        "undoing it would leave a ledger Beancount cannot read"
+                    },
                     listOfNotNull(validation.exceptionOrNull()?.message),
+                    cause = if (unchecked) RollbackCause.UNCHECKED else RollbackCause.UNREADABLE,
                 )
             } else {
                 journal.markRolledBack(last)

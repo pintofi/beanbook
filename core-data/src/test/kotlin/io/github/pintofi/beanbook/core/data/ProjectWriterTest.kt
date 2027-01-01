@@ -12,6 +12,9 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.async
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.CompletableDeferred
 
 /**
  * Every release-blocking invariant in that the write protocol owns, with a
@@ -389,5 +392,34 @@ class ProjectWriterTest {
         val source = SourceText.of(file)
         assertTrue(source.rewritable)
         assertEquals(WriteJournal.sha256(file), source.sha256)
+    }
+
+    @Test fun `an undo never takes back a save that was queued behind it`(): Unit = runBlocking {
+        val file = newProject()
+        val w = writer()
+        val first = assertIs<WriteResult.Committed>(w.append(projectId, file, "2026-01-01 open A:First"))
+        val gate = CompletableDeferred<Unit>()
+        launch(start = CoroutineStart.UNDISPATCHED) { w.exclusive { gate.await() } }
+        val undo = async(start = CoroutineStart.UNDISPATCHED) { w.undoIfLatest(projectId, first.txnId) }
+        val second = async(start = CoroutineStart.UNDISPATCHED) { w.append(projectId, file, "2026-01-02 open A:B") }
+        gate.complete(Unit)
+
+        // The undo ran first and alone; the save read the file before it, so it is refused, not undone.
+        assertIs<WriteResult.Committed>(undo.await())
+        assertIs<WriteResult.Refused>(second.await())
+        assertFalse(file.readText().contains("A:First"))
+    }
+
+    @Test fun `an undo that could not be checked does not call the ledger unreadable`(): Unit = runBlocking {
+        val file = newProject()
+        assertIs<WriteResult.Committed>(writer().append(projectId, file, "2026-01-01 open A:First"))
+        val after = file.readText()
+
+        val away = writer(LedgerValidator { Result.failure(LedgerUnavailable("engine gone")) })
+        val result = assertIs<WriteResult.RolledBack>(away.undoLast(projectId))
+
+        assertEquals(RollbackCause.UNCHECKED, result.cause)
+        assertFalse("cannot read" in result.reason)
+        assertEquals(after, file.readText())
     }
 }
