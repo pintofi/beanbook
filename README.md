@@ -447,14 +447,14 @@ Beanbook was written with AI coding tools, with a regular power user directing t
 ## Testing and reliability
 
 Every pull request and every push to `main` runs the [verify workflow](.github/workflows/verify.yml):
-<!-- count:verify-jobs -->7<!-- /count --> jobs on plain GitHub runners. A release tag runs the same
+<!-- count:verify-jobs -->8<!-- /count --> jobs on plain GitHub runners. A release tag runs the same
 workflow first, and the job that builds and signs the APKs does not start until it has passed. Tests
 that need an emulator run once a week instead, and their failures do not block a merge.
 
 | Check | How much | What it protects | When |
 |---|---|---|---|
 | Kotlin unit tests | more than <!-- count:jvm-tests -->1,700<!-- /count --> test functions | Amounts, balancing, the save path, backups, import, the remote client | Every change |
-| Python engine tests | <!-- count:python-tests -->246<!-- /count --> test methods | What the on-device engine writes to a ledger, plugins, Share on Wi-Fi | Every change |
+| Python engine tests | <!-- count:python-tests -->253<!-- /count --> test methods | What the on-device engine writes to a ledger, plugins, Share on Wi-Fi | Every change |
 | Balancing, against Beancount 3.2.3 | <!-- count:balance-cases -->900<!-- /count --> generated entries | An entry balances, and a blank posting gets its figure, as Beancount decides | Every change |
 | Display, against Beancount | <!-- count:display-cases -->600<!-- /count --> figures | Decimal places and thousands separators as Beancount prints them | Every change |
 | Prices, against Beancount | <!-- count:price-cases -->1,400<!-- /count --> conversions | Converted amounts to Beancount's digits, forwards and through the inverse | Every change |

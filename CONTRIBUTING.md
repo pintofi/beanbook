@@ -192,9 +192,9 @@ Rules that apply to every pull request:
 
 ## What CI runs, and how to run it yourself
 
-Seven checks must pass on a pull request: *Build both editions*, *Cross-build the Android wheels*, *Kotlin
-unit tests + boundary gate*, *Python engine tests*, *Secret and TLS-bypass scan*, *Two builds of the same commit
-are identical* and *Workflows are valid*. Here is what is behind them and the command for each.
+Eight checks must pass on a pull request: *Build both editions*, *Android Lint*, *Cross-build the Android
+wheels*, *Kotlin unit tests + boundary gate*, *Python engine tests*, *Secret and TLS-bypass scan*, *Two builds of
+the same commit are identical* and *Workflows are valid*. Here is what is behind them and the command for each.
 
 **Kotlin unit tests and static analysis** (needs the full setup for `:app`):
 
