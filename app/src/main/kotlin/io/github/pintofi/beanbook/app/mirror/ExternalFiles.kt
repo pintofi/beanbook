@@ -3,7 +3,7 @@ package io.github.pintofi.beanbook.app.mirror
 import android.content.ContentResolver
 import androidx.documentfile.provider.DocumentFile
 import io.github.pintofi.beanbook.app.storage.TreeLinkedSource
-import io.github.pintofi.beanbook.core.data.BackupArchive
+import io.github.pintofi.beanbook.core.data.MirrorPlan
 import io.github.pintofi.beanbook.core.data.rebaseLinkedPath
 import io.github.pintofi.beanbook.core.domain.LedgerLinks
 import io.github.pintofi.beanbook.core.domain.PluginPreflight
@@ -69,7 +69,7 @@ class ExternalFiles(private val resolver: ContentResolver) {
     }
 
     private fun allowed(path: String): Boolean =
-        !BackupArchive.isExcluded(path) && !path.contains(".conflict-") &&
+        MirrorPlan.isMirrored(path) &&
             // The names come from a provider this app does not control and are joined into a path under the
             // project: a name with ".." must never get that far.
             !PluginPreflight.escapesRoot(path)

@@ -121,6 +121,14 @@ data class MirrorPlanResult(
 object MirrorPlan {
 
     /**
+     * Whether [path] is the mirror's to compare at all. Never the app's working files or conflict copies, and
+     * never the plugins: code the app runs does not come in from, or get removed by, a folder others can write to.
+     */
+    fun isMirrored(path: String): Boolean =
+        !BackupArchive.isExcluded(path) && ".conflict-" !in path &&
+            !path.split('/').firstOrNull { it.isNotEmpty() && it != "." }.equals("plugins", ignoreCase = true)
+
+    /**
      * What a conflict's [choice] does, judged on the files as they are now.
      *
      * The conflict is worked out again from the current hashes. If it is no longer the same
@@ -171,7 +179,7 @@ object MirrorPlan {
      * untracked, and, if a ledger there still named it, brought it back as if it were new.
      */
     fun knownPaths(local: Map<String, String>, lastSynced: Map<String, String>): Set<String> =
-        local.keys + lastSynced.keys
+        (local.keys + lastSynced.keys).filter { isMirrored(it) }.toSet()
 
     /**
      * What to tell the person when the chosen folder is the one that holds the project's main file rather than
@@ -206,7 +214,7 @@ object MirrorPlan {
         external: Map<String, String>,
         lastSynced: Map<String, String>,
     ): MirrorPlanResult {
-        val paths = (local.keys + external.keys + lastSynced.keys).sorted()
+        val paths = (local.keys + external.keys + lastSynced.keys).filter { isMirrored(it) }.sorted()
 
         val actions = paths.mapNotNull { path ->
             val here = local[path]

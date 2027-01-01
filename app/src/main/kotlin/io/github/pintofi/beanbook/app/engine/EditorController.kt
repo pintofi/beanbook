@@ -8,6 +8,7 @@ import io.github.pintofi.beanbook.app.ui.FolderRow
 import io.github.pintofi.beanbook.app.ui.FolderView
 import io.github.pintofi.beanbook.app.ui.MirrorBadge
 import io.github.pintofi.beanbook.core.data.BackupArchive
+import io.github.pintofi.beanbook.core.data.MirrorPlan
 import io.github.pintofi.beanbook.core.data.DraftStore
 import io.github.pintofi.beanbook.core.data.ErrorPolicy
 import io.github.pintofi.beanbook.core.data.FileName
@@ -726,7 +727,7 @@ private fun mirrorBadge(
     conflicts: Set<String>,
 ): MirrorBadge? = when {
     agreed == null || entry.isFolder -> null
-    BackupArchive.isExcluded(entry.relativePath) || ".conflict-" in entry.relativePath -> MirrorBadge.NEVER
+    !MirrorPlan.isMirrored(entry.relativePath) -> MirrorBadge.NEVER
     entry.relativePath in conflicts -> MirrorBadge.NOT_YET
     agreed[entry.relativePath] == runCatching { BackupArchive.sha256(file) }.getOrNull() -> MirrorBadge.MIRRORED
     else -> MirrorBadge.NOT_YET

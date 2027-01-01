@@ -307,4 +307,16 @@ class MirrorLookupTest {
         assertEquals(null, MirrorPlan.misplacedRoot("books/main.beancount", atRecordedPath = true, atTop = true))
         assertEquals(null, MirrorPlan.misplacedRoot("main.beancount", atRecordedPath = false, atTop = true))
     }
+
+    @Test fun `plugins are neither brought in nor deleted, whatever an older record says`() {
+        val actions = MirrorPlan.plan(
+            local = mapOf("plugins/installed.json" to "here"),
+            external = mapOf("plugins/x/x.py" to "new", "plugins/y.py" to "old", "Plugins/z.py" to "new"),
+            lastSynced = mapOf("plugins/y.py" to "old", "plugins/gone.py" to "old"),
+        ).actions
+
+        assertEquals(emptyList(), actions)
+        assertEquals(emptySet(), MirrorPlan.knownPaths(emptyMap(), mapOf("./plugins/y.py" to "old")))
+        assertTrue(MirrorPlan.isMirrored("files/plugins/notes.txt"))
+    }
 }

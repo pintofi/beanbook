@@ -293,7 +293,7 @@ in the folder (`LedgerLinks`, §4) and brings in the files it names as ordinary 
 protocol like any other. The walk reads every ledger file over the provider, so it runs only on the first
 pass and when a file known there differs from what was last synced, never on a pass where nothing changed. A link that goes above the
 folder is not followed. A file the ledger no longer links to stays in the project and is still mirrored;
-nothing is deleted because a link went away. Conflict copies and the app's own state are never mirrored.
+nothing is deleted because a link went away. Conflict copies, the app's own state and the project's `plugins/` folder are never mirrored, in either direction.
 
 A sync record for a file that is gone from both sides is dropped, so a file of the same content that
 arrives later is treated as new and is not removed as if it had been deleted.

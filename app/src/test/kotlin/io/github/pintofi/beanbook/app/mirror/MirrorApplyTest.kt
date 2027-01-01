@@ -62,4 +62,15 @@ class MirrorApplyTest {
         root.deleteRecursively()
         Unit
     }
+
+    @Test fun `the plugins folder is not among the files mirrored`() {
+        val root = createTempDirectory("mirror-plugins").toFile()
+        root.resolve("main.beancount").writeText("")
+        root.resolve("plugins").mkdirs()
+        root.resolve("plugins/installed.json").writeText("{}")
+
+        assertEquals(listOf("main.beancount"), MirrorApply.projectFiles(root))
+        root.deleteRecursively()
+        Unit
+    }
 }

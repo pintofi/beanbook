@@ -14,7 +14,7 @@ A file changed only in the folder is brought into the app by itself at the next 
 
 ## Good to know
 
-- The mirror is a plain copy of your ledger and its documents. It holds nothing that belongs to the app.
+- The mirror is a plain copy of your ledger and its documents. Plugins are not mirrored: the ledger's `plugins` folder is never copied out, brought in or deleted by it.
 - It is not a backup: it follows your changes, including deletions. See [Backup and restore](backup-and-restore.md).
 
 ## If something goes wrong
