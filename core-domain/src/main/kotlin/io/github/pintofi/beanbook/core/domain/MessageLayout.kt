@@ -224,15 +224,17 @@ object MessageLayouts {
     }
 
     /**
-     * Whether ending the amount at [found] would cut a number. The older styles only go past it when the longer
-     * number is one they read.
+     * Whether ending the amount at [found] would cut a number. The older styles may end there only after the
+     * decimals they were made for, when what follows does not read as part of the number.
      */
     private fun cutsNumber(layout: MessageLayout, text: String, from: Int, found: Int): Boolean {
         val inside = found > from && text[found - 1].isDigit() &&
             text.getOrNull(found)?.let { it in ".,'’" } == true && text.getOrNull(found + 1)?.isDigit() == true
         if (!inside || layout.numbers == NumberStyle.BY_SHAPE) return inside
+        val decimal = if (layout.numbers == NumberStyle.COMMA_DECIMAL) ',' else '.'
         val longer = NUMBER_RUN.find(text, from)?.value.orEmpty().trim()
-        return readAmount(longer, layout.numbers, layout.currency) != null
+        return decimal !in text.substring(from, found) ||
+            readAmount(longer, layout.numbers, layout.currency) != null
     }
 
     /** Whether the amount blank took part of a number written with spaces, or a number from the blank before it. */

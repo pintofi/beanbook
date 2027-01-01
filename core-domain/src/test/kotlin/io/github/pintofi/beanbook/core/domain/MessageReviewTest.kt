@@ -53,6 +53,21 @@ class MessageReviewTest {
         assertEquals(BigDecimal("450.00"), MessageLayouts.read(layout, "Amt 450.00,12345")?.amount)
     }
 
+    @Test fun `an older style never takes the front of a number it cannot read`() {
+        fun read(template: String, message: String, numbers: NumberStyle) = MessageLayouts.read(
+            MessageLayout("x", template, currency = "EUR", numbers = numbers), message,
+        )?.amount
+        assertNull(read("Sent {amount}.", "Sent 12.50.", NumberStyle.COMMA_DECIMAL))
+        assertNull(read("Amt {amount},{ignore}", "Amt 450,50", NumberStyle.DOT_DECIMAL))
+        assertNull(read("Amt {amount},{ignore}", "Amt 450,50,Shop", NumberStyle.DOT_DECIMAL))
+    }
+
+    @Test fun `long texts full of currencies are read quickly`() {
+        val start = System.nanoTime()
+        listOf("€", "1EUR ", "1 ", "12 Jan ", "2027-").forEach { SharedText.read(it.repeat(10_000 / it.length)) }
+        assertEquals(true, System.nanoTime() - start < 3_000_000_000)
+    }
+
     // The readings of saved layouts that stop or change on purpose.
     @Test fun `readings a bank cannot have meant are no longer taken`() {
         fun saved(template: String, message: String, numbers: NumberStyle = NumberStyle.DOT_DECIMAL) =

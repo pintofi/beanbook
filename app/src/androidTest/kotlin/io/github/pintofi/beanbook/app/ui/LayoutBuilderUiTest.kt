@@ -353,4 +353,22 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Next").performClick()
         compose.onAllNodesWithContentDescription("Needs a change").assertCountEquals(1)
     }
+
+    @Test fun aRefusedSaveIsForgottenAfterGoingBack() {
+        show {}
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Save").performClick()
+        compose.onNodeWithText("Back").performClick()
+        compose.onNodeWithText("Next").performClick()
+        noProblem()
+    }
+
+    @Test fun aRefusedNextPutRightIsAFreshPageAgain() {
+        build("INR 450.00 on 01/02/2027 at Shop")
+        compose.onNodeWithText("Next").performClick()
+        compose.onNodeWithText("Day first").performScrollTo().performClick()
+        noProblem()
+        piece("450.00").performScrollTo().performClick()
+        noProblem()
+    }
 }

@@ -42,6 +42,7 @@ object SharedText {
     private val SYMBOL_AFTER = Regex("$EDGE_BEFORE($NUMBER)$EDGE_AFTER ?($SYMBOL_NAMED)(?! ?[0-9])")
     private val IN_WORDS = Regex("^ ?(lakhs?|lacs?|crores?|million|billion)\\b", RegexOption.IGNORE_CASE)
 
+    private const val BESIDE = 5
     private val PRICE = Regex("[0-9]+[.,][0-9]{3,}")
     private val NAMED = Regex("(?<![A-Za-z])(?:$CODES)(?![A-Za-z])|$SYMBOL_NAMED")
     private val NUMBER_BEFORE = Regex("[0-9]\\)? ?$")
@@ -69,8 +70,10 @@ object SharedText {
             found(SYMBOL_AFTER, 1) { MessageCurrency.ofSymbol(it.groupValues[2]) }
         // A currency beside a number that none of these took: an amount is there that cannot be read.
         val missed = NAMED.findAll(text).any { named ->
-            val touches = NUMBER_BEFORE.containsMatchIn(text.substring(0, named.range.first)) ||
-                NUMBER_AFTER.containsMatchIn(text.substring(named.range.last + 1))
+            // Only the few characters beside it, so a long text is not scanned again for every name.
+            val before = text.substring(maxOf(0, named.range.first - BESIDE), named.range.first)
+            val after = text.substring(named.range.last + 1).take(BESIDE)
+            val touches = NUMBER_BEFORE.containsMatchIn(before) || NUMBER_AFTER.containsMatchIn(after)
             touches && covered.none { named.range.first in it }
         }
         return if (missed) read + ("" to null) else read
