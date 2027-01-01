@@ -168,11 +168,17 @@ class RemoteState(
      *
      * A failure keeps the draft *and its key*, so [retryPending] can ask the server whether
      * the entry arrived rather than sending a second one.
+     *
+     * @return false when it was not taken over, so the form keeps the draft.
      */
-    fun submit(draft: TransactionDraft) {
+    fun submit(draft: TransactionDraft): Boolean {
         val engine = client ?: run {
             _message.value = "Not connected to a server."
-            return
+            return false
+        }
+        FavaClient.refusal(draft)?.let {
+            _message.value = it
+            return false
         }
         val key = FavaClient.newKey()
         scope.launch {
@@ -182,12 +188,18 @@ class RemoteState(
                 .onFailure { Log.w(TAG, "the pending entry could not be saved", it) }
             report(engine.submit(draft, key), draft, key)
         }
+        return true
     }
 
     /** Retries the pending submission — asking first whether it is already there. */
     fun retryPending() {
         val engine = client ?: return
         val pending = _pendingRetry.value ?: return
+        // One kept by an earlier version may hold what is refused now.
+        FavaClient.refusal(pending.draft)?.let {
+            _message.value = it
+            return
+        }
         scope.launch { report(engine.submit(pending.draft, pending.key, isRetry = true), pending.draft, pending.key) }
     }
 

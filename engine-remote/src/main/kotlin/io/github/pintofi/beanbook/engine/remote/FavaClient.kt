@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.engine.remote
 
+import io.github.pintofi.beanbook.core.domain.PostingDraft
 import io.github.pintofi.beanbook.core.domain.TransactionDraft
 import java.util.UUID
 
@@ -180,8 +181,11 @@ class FavaClient(
     /** The JSON Fava expects, with the idempotency key carried as entry metadata. */
     internal fun entryJson(draft: TransactionDraft, key: String): String {
         val postings = draft.postings.joinToString(",") { posting ->
-            val amount = posting.amount?.let { "${it.number.toPlainString()} ${it.currency}" }.orEmpty()
-            """{"account":${quote(posting.account)},"amount":${quote(amount)}}"""
+            // Fava reads the whole string as Beancount does, so the lot and the price go in it.
+            val amount = posting.amount?.let { "${it.format()} ${afterUnits(posting)}".trim() }.orEmpty()
+            val own = posting.metadata.entries.joinToString(",") { quote(it.key) + ":" + quote(it.value) }
+            val postingMeta = if (own.isEmpty()) "" else ""","meta":{$own}"""
+            """{"account":${quote(posting.account)},"amount":${quote(amount)}$postingMeta}"""
         }
         val meta = buildString {
             append("{").append(quote(META_KEY)).append(":").append(quote(key))
@@ -232,6 +236,43 @@ class FavaClient(
         const val META_KEY = "bca-id"
 
         fun newKey(): String = UUID.randomUUID().toString()
+
+        /** What follows the units on a posting's line, as the draft would write it. */
+        private fun afterUnits(posting: PostingDraft): String =
+            posting.details?.trim()?.takeIf { it.isNotEmpty() }
+                ?: listOfNotNull(posting.cost?.format(), posting.price?.let { "@ ${it.format()}" }).joinToString(" ")
+
+        /**
+         * Why [draft] cannot be saved on a server, or null when it can. Fava's add-entry call has no place for
+         * comments or bare metadata values, drops quoted text after a lot's cost when it is escaped, and turns a
+         * total price into a rounded per-unit one, so an entry with any of these is not sent.
+         */
+        fun refusal(draft: TransactionDraft): String? {
+            val dropped = when {
+                draft.headerComment != null || draft.notes.isNotEmpty() || draft.trailingNotes.isNotEmpty() ||
+                    draft.postings.any { it.comment != null || it.notesBefore.isNotEmpty() } -> "a comment"
+                draft.bareMetadata.isNotEmpty() || draft.postings.any { it.bareMetadata.isNotEmpty() } ->
+                    "a number or date in metadata"
+                draft.postings.any { !carries(it) } ->
+                    "a total price (@@), a lot label or another lot or price form"
+                else -> return null
+            }
+            return "Not sent: a server cannot keep $dropped. Your entry is still in the form."
+        }
+
+        private fun carries(posting: PostingDraft): Boolean {
+            val rest = afterUnits(posting)
+            return rest.isEmpty() || (posting.amount != null && AFTER_UNITS.matches(rest))
+        }
+
+        private const val NUMBER = """-?\d[\d,]*(?:\.\d*)?"""
+        private const val MONEY = """$NUMBER\s*[A-Z][A-Z0-9'._-]*"""
+        private const val DATE = """\d{4}-\d{2}-\d{2}"""
+        private const val PER_UNIT = """(?:$NUMBER\s*#\s*)?$MONEY(?:\s*,\s*$DATE)?"""
+        private val AFTER_UNITS = Regex(
+            """(?:\{\s*(?:$PER_UNIT|$DATE)?\s*\}|\{\{\s*$MONEY(?:\s*,\s*$DATE)?\s*\}\})?""" +
+                """\s*(?:@\s*$MONEY)?""",
+        )
 
         private val SLUG = Regex("[A-Za-z0-9._~%-]+")
         private val CODE = Regex("<code>([^<]+)</code>")

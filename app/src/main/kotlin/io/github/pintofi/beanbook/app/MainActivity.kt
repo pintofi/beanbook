@@ -643,9 +643,10 @@ class MainActivity : ComponentActivity() {
                                 val remote = remoteStatus is EngineStatus.Serving
                                 val opened = reminderFor(draft, activeId, remote)
                                 if (remote) {
-                                    app.remoteState.submit(draft)
-                                    clearEntryDraft(app, activeId!!) // the server's pending store keeps it now
-                                    opened?.let { reminderSaved(app, it) }
+                                    if (app.remoteState.submit(draft)) {
+                                        clearEntryDraft(app, activeId!!) // the server's pending store keeps it now
+                                        opened?.let { reminderSaved(app, it) }
+                                    }
                                 } else {
                                     saveEntryDraft(app, activeId!!, ledger, draft) {
                                         opened?.let { reminderSaved(app, it) }
