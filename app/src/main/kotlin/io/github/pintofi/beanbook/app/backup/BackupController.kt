@@ -303,6 +303,11 @@ class BackupController(
         onRestored: () -> Unit,
     ) {
         val staged = _pendingRestore.value ?: return
+        // The preview outlives a change of ledger, and it must never replace one it was not staged for.
+        if (staged.staging != restores.stagingDir(projectId)) {
+            _message.value = "That backup was opened for another ledger. Nothing has been changed."
+            return
+        }
         // Cleared and announced at once, not when the copy ends: the Restore button stays on
         // screen for as long as the staged restore is pending, and a second tap during a
         // long copy would start a second restore over the first.

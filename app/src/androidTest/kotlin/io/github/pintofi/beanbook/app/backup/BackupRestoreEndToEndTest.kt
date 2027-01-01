@@ -72,6 +72,27 @@ class BackupRestoreEndToEndTest {
         assertEquals(ThemeChoice.DARK, app.themeSettings.choice.value)
     }
 
+    @Test fun aPreviewNeverReplacesAnotherLedger() {
+        val staged = "e2e-staged-${System.nanoTime()}"
+        val other = "e2e-other-${System.nanoTime()}"
+        app.workspace.createProject(staged, title = "Staged")
+        app.workspace.createProject(other, title = "Other")
+        val kept = File(app.workspace.projectDir(other), "kept.txt").apply { writeText("kept") }
+        val file = File(dir, "staged.bcaz")
+        file.outputStream().use { BackupArchive(app.workspace).write(staged, it, appVersion = "1.0.6") }
+        val controller = app.backupController
+        controller.stageRestore(context.contentResolver, Uri.fromFile(file), staged)
+        waitFor("the staged restore") { controller.pendingRestore.value != null }
+
+        controller.acceptRestore(other, emptySet(), Clash.KEEP_MINE) {}
+        waitFor("the answer") { controller.message.value?.startsWith("That backup") == true }
+
+        assertTrue(kept.isFile)
+        controller.discardRestore(staged)
+        app.workspace.projectDir(staged).deleteRecursively()
+        app.workspace.projectDir(other).deleteRecursively()
+    }
+
     @Test fun installAgainInstallsTheCataloguePluginAListedBackupNamed() {
         val catalogue: CatalogueState = app.catalogueState
         assumeTrue("this edition cannot install from the catalogue", catalogue.canInstall)
