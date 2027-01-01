@@ -330,6 +330,14 @@ class MirrorLookupTest {
         root.deleteRecursively()
     }
 
+    @Test fun `the folder's side of a conflict is taken only as the copy that was described`() {
+        fun choose(choice: MirrorChoice) =
+            MirrorPlan.resolve("here", "swapped", "synced", Kind.BOTH_CHANGED, choice, shown = "shown")
+
+        assertEquals(MirrorResolution.Stale, choose(MirrorChoice.KEEP_THEIRS))
+        assertEquals(MirrorResolution.PushOut, choose(MirrorChoice.KEEP_MINE))
+    }
+
     @Test fun `a held file is brought in only as the copy that was shown`() {
         fun choose(there: String?, choice: MirrorChoice, here: String? = null, kind: Kind = Kind.HELD_NEW) =
             MirrorPlan.resolve(here, there, null, kind, choice, shown = "shown")

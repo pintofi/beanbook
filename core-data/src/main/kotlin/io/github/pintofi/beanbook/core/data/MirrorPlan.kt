@@ -31,8 +31,10 @@ sealed interface MirrorAction {
     data class Conflict(
         override val path: String,
         val kind: Kind,
-        /** For a held file: the hash of the folder's copy the card speaks of, which is all an approval covers. */
+        /** The hash of the folder's copy the card speaks of, which is all that choosing the folder's covers. */
         val shown: String? = null,
+        /** For a conflict: the folder's copy is code, or changes lines that point at files or code. */
+        val points: Boolean = false,
     ) : MirrorAction {
         enum class Kind {
             BOTH_CHANGED,
@@ -57,7 +59,13 @@ sealed interface MirrorAction {
             HELD_NEW,
         }
 
-        fun describe(): String = when (kind) {
+        fun describe(): String = if (points) {
+            "${summary()} The folder's version is code, or changes lines that point at files or code."
+        } else {
+            summary()
+        }
+
+        private fun summary(): String = when (kind) {
             Kind.HELD_CHANGE, Kind.HELD_NEW ->
                 "\"$path\" in your folder is code, or changes lines that point at files or code. " +
                     "It has not been brought in."
@@ -166,6 +174,7 @@ object MirrorPlan {
                 else -> MirrorResolution.DeleteThere
             }
         }
+        if (choice == MirrorChoice.KEEP_THEIRS && shown != null && there != shown) return MirrorResolution.Stale
         val now = plan(
             local = listOfNotNull(here?.let { "f" to it }).toMap(),
             external = listOfNotNull(there?.let { "f" to it }).toMap(),

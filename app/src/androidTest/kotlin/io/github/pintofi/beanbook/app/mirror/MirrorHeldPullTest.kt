@@ -188,6 +188,30 @@ class MirrorHeldPullTest {
         assertEquals("2024-01-01 open Assets:New\n", File(project, "new.beancount").readText())
     }
 
+    @Test fun aConflictSaysWhatTheFoldersCopyWouldBringInAndIsTiedToThatCopy() = runBlocking {
+        File(project, main).appendText("\n2024-01-01 open Assets:Here\n")
+        File(folder, main).appendText("\nplugin \"beancount.plugins.auto_accounts\"\n")
+        File(project, "notes.txt").writeText("changed here\n")
+        File(folder, "notes.txt").writeText("changed there\n")
+        val before = File(project, main).readText()
+
+        pass()
+
+        val cards = mirror.conflicts.value.associate { it.path to it.describe() }
+        assertTrue(cards[main], cards[main].orEmpty().contains("lines that point at files or code"))
+        assertFalse(cards["notes.txt"], cards["notes.txt"].orEmpty().contains("point at files"))
+        // The folder's copy is still kept beside the file, to be looked at.
+        assertTrue(project.walkTopDown().any { it.name.startsWith("${File(main).name}.conflict-") })
+
+        File(folder, "notes.txt").appendText("changed again\n")
+        mirror.clearMessage()
+        mirror.keepTheirs(id, "notes.txt")
+        withTimeout(60_000) { mirror.message.first { it != null && (it.startsWith("Could not") || "resolved" in it) } }
+
+        assertEquals("changed here\n", File(project, "notes.txt").readText())
+        assertEquals(before, File(project, main).readText())
+    }
+
     @Test fun aScriptWaitsUntilItIsChosen() = runBlocking {
         File(folder, main).appendText("\n2024-01-01 open Assets:Linked\n2024-01-02 document Assets:Linked \"x.py\"\n")
         File(folder, "x.py").writeText("print(1)\n")

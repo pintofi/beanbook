@@ -332,9 +332,12 @@ class MirrorController(
         // A file the check cannot open is refused on its own, and is not pulled in unchecked.
         val actions = mutableListOf<MirrorAction>()
         val refused = MirrorApply.each(planned.actions, { it.path }) { action ->
+            val mine = File(projectDir, action.path)
             actions += if (action is MirrorAction.PullIn) {
-                held(File(projectDir, action.path), externalFiles.getValue(action.path), action.path, external)
-                    ?: action
+                held(mine, externalFiles.getValue(action.path), action.path, external) ?: action
+            } else if (action is MirrorAction.Conflict && action.kind in OFFERS_THE_FOLDERS) {
+                val points = held(mine, externalFiles.getValue(action.path), action.path, external) != null
+                action.copy(shown = external.getValue(action.path), points = points)
             } else {
                 action
             }
@@ -486,7 +489,9 @@ class MirrorController(
         external: DocumentFile?,
     ) {
         // A held file is code or points at files: not one byte of it goes into the project until chosen.
-        if (external == null || conflict.shown != null) return
+        val held = conflict.kind == MirrorAction.Conflict.Kind.HELD_CHANGE ||
+            conflict.kind == MirrorAction.Conflict.Kind.HELD_NEW
+        if (external == null || held) return
         val theirs = read(external)
         // The same copy is already kept while the conflict stands: keeping another on every pass fills the folder
         // and pushes the person's own saves out of Undo.
@@ -676,6 +681,12 @@ class MirrorController(
         const val TAG = "MirrorController"
         const val LOCAL = "local:"
         const val CHANGED_AGAIN = "it changed again since it was shown. Sync, then choose again"
+
+        /** The conflicts whose second choice brings the folder's copy in. */
+        val OFFERS_THE_FOLDERS = setOf(
+            MirrorAction.Conflict.Kind.BOTH_CHANGED,
+            MirrorAction.Conflict.Kind.DELETED_HERE_CHANGED_THERE,
+        )
 
         /** Files Python or the app would run if a ledger pointed at their folder. */
         val CODE_EXTENSIONS = setOf("py", "pyc", "so")
