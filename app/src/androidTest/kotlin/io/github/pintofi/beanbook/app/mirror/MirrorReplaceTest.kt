@@ -18,6 +18,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -75,12 +76,21 @@ class MirrorReplaceTest {
         withTimeout(60_000) { entered.await() }
         var swapped = false
 
-        val swap = launch(start = CoroutineStart.UNDISPATCHED) { held.replacing(id) { swapped = true } }
+        val swap = launch(start = CoroutineStart.UNDISPATCHED) {
+            held.replacing(id) {
+                File(project, "added-later.txt").delete()
+                swapped = true
+            }
+        }
+        held.syncWhenIdle(id) // asked for while mirroring is still on, so it queues behind the swap
 
         assertFalse(swapped)
         release.complete(Unit)
         withTimeout(60_000) { swap.join() }
         assertTrue(swapped)
+        delay(2_000)
+        // A pass that ran afterwards would have left a message.
+        assertNull(held.message.value)
     }
 
     @Test fun aWaitingPassDoesNothingAfterwardsAndTheFolderKeepsItsFiles() = runBlocking {
