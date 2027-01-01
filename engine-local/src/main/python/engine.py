@@ -148,6 +148,7 @@ def _start(ledger_path: str, token: str, poll_watcher: bool, plugin_dirs: str) -
     import ledger
 
     ledger.share_with_fava()
+    _keep_queries_off_files()
 
     from fava.application import create_app
 
@@ -179,6 +180,13 @@ def _start(ledger_path: str, token: str, poll_watcher: bool, plugin_dirs: str) -
         f"fava_app_ms={(app_ready - started) * 1000:.0f} "
         f"total_ms={(serving - started) * 1000:.0f}"
     )
+
+
+def _keep_queries_off_files() -> None:
+    """The query page answers on screen only: the shell's command for writing to a file does nothing."""
+    from fava.core.query_shell import FavaBQLShell
+
+    FavaBQLShell.do_output = FavaBQLShell.noop
 
 
 def _record_extension_errors(flask_app) -> None:
