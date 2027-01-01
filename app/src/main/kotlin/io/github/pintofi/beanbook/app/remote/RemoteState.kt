@@ -197,7 +197,9 @@ class RemoteState(
         val pending = _pendingRetry.value ?: return
         // One kept by an earlier version may hold what is refused now.
         FavaClient.refusal(pending.draft)?.let {
-            _message.value = "$it The entry is still kept here: add it in the ledger itself before discarding it."
+            _message.value = "$it It is still kept here. " +
+                "An earlier attempt may have reached the server, so check there " +
+                "before adding it again."
             return
         }
         scope.launch { report(engine.submit(pending.draft, pending.key, isRetry = true), pending.draft, pending.key) }
