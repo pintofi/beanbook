@@ -537,13 +537,14 @@ internal fun MainActivity.deleteEntries(
                 val source = SourceText.of(target)
                 check(source.rewritable) { SourceText.NOT_UTF8 }
                 expectedSha = source.sha256
-                val lines = source.text.split(Regex("(?<=\n)")).toMutableList()
-                if (lines.lastOrNull()?.isEmpty() == true) lines.removeAt(lines.lastIndex)
-                inFile.sortedByDescending { it.startLine }.forEach { slice ->
-                    io.github.pintofi.beanbook.core.domain.BeancountText
-                        .removeEntryLines(lines, slice.startLine, slice.endLine)
+                // Found again in the very text being rewritten: a save since the search moves the lines.
+                val found = inFile.map {
+                    io.github.pintofi.beanbook.core.domain.EntrySlices
+                        .Slice(it.startLine, it.endLine, it.text, it.sha256)
                 }
-                lines.joinToString("")
+                checkNotNull(io.github.pintofi.beanbook.core.domain.EntrySlices.without(source.text, found)) {
+                    "the file changed since those entries were found"
+                }
             }.getOrElse {
                 failure = it.message ?: "the file could not be read"
                 null
