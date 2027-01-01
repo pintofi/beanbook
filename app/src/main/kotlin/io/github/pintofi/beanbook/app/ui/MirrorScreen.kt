@@ -218,20 +218,19 @@ private fun ConflictRow(
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
             verticalArrangement = Arrangement.spacedBy(Measure.tight),
         ) {
+            // Spoken as the visible words plus the file: a fixed "keep" would name a delete wrongly.
+            val mine = keepMineLabel(conflict.kind)
+            val theirs = keepTheirsLabel(conflict.kind)
             TonalButton(
                 onClick = { onKeepMine(conflict.path) },
-                modifier = Modifier.semantics {
-                    contentDescription = "Keep this device's version of ${conflict.path}"
-                },
+                modifier = Modifier.semantics { contentDescription = "$mine: ${conflict.path}" },
                 shapes = ButtonDefaults.shapes(),
-            ) { Text(keepMineLabel(conflict.kind)) }
+            ) { Text(mine) }
             TonalButton(
                 onClick = { onKeepTheirs(conflict.path) },
-                modifier = Modifier.semantics {
-                    contentDescription = "Keep the folder's version of ${conflict.path}"
-                },
+                modifier = Modifier.semantics { contentDescription = "$theirs: ${conflict.path}" },
                 shapes = ButtonDefaults.shapes(),
-            ) { Text(keepTheirsLabel(conflict.kind)) }
+            ) { Text(theirs) }
         }
     }
 }
