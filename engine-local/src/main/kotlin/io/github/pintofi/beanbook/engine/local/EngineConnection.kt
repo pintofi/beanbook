@@ -31,8 +31,17 @@ class EngineConnection(private val context: Context) {
     @Volatile
     private var service: IEngineService? = null
 
+    @Volatile
+    private var answeredByDead = false
+
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
+            // While another connection holds the service, a bind made before Android has noticed the
+            // process died is answered with the dead process's binder; connect() binds again.
+            if (binder?.isBinderAlive != true) {
+                answeredByDead = true
+                return
+            }
             service = IEngineService.Stub.asInterface(binder)
             Log.i(TAG, "engine process connected")
         }
@@ -87,7 +96,16 @@ class EngineConnection(private val context: Context) {
             // Process fork plus bind measured at ~100-300 ms; the timeout is generous
             // because a cold start also pays for Chaquopy's asset extraction.
             withTimeoutOrNull(BIND_TIMEOUT_MILLIS) {
-                while (service == null) kotlinx.coroutines.delay(20)
+                while (service == null) {
+                    kotlinx.coroutines.delay(20)
+                    // Binding again, not waiting: Android restarts a service that keeps dying
+                    // after 1, 4, 16, then 64 seconds, and a new bind starts it at once.
+                    if (answeredByDead) {
+                        answeredByDead = false
+                        release()
+                        context.bindService(intent, connection, Context.BIND_AUTO_CREATE)
+                    }
+                }
                 service
             }
         }

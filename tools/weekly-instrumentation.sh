@@ -37,6 +37,9 @@ if [ "$status" -ne 0 ] && [ "$update" != "true" ]; then
   if [ -n "$failed" ]; then
     echo "::warning::Running these failed tests once more: $failed"
     pictures=$(python3 tools/failed-tests.py "$results" --only ScreenshotTest)
+    # The second run writes over the first run's results, which say how the flake failed.
+    mkdir -p screenshots/first-run
+    cp -r "$results" app/build/reports/androidTests screenshots/first-run/ || true
     run_tests "class=$failed"
     status=$?
     # A picture that differed still fails the job, whatever the second run says.
