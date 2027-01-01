@@ -105,8 +105,11 @@ internal object MessageValues {
     private fun ci(pattern: String) = Regex(pattern, RegexOption.IGNORE_CASE)
 
     private val WEEKDAY = ci("(?:mon|tue(?:s)?|wed(?:nes)?|thu(?:r(?:s)?)?|fri|sat(?:ur)?|sun)(?:day)?[., ] ?")
-    private val DAY_NAME = ci("$DAY$SEP$MONTH$SEP$YEAR")
-    private val NAME_DAY = ci("$MONTH$SEP$DAY[-/., ]{1,2}$YEAR")
+    // A two-digit year has the same separator on both sides, so the "15" of "Jan 12-15" is not a year.
+    private val DAY_NAME = ci("$DAY$SEP$MONTH$SEP$YEAR4")
+    private val DAY_NAME_SHORT = ci("$DAY([-/. ]?)$MONTH\\2([0-9]{2})")
+    private val NAME_DAY = ci("$MONTH$SEP$DAY[-/., ]{1,2}$YEAR4")
+    private val NAME_DAY_SHORT = ci("$MONTH([-/ ])$DAY\\2([0-9]{2})")
     private val YEAR_NAME = ci("$YEAR4$SEP$MONTH$SEP$DAY")
     private val YEAR_FIRST = Regex("$YEAR4(\\. ?|[-/])([0-9]{1,2})\\2([0-9]{1,2})")
     private val EIGHT = Regex("$YEAR4([0-9]{2})([0-9]{2})")
@@ -127,6 +130,8 @@ internal object MessageValues {
         WEEKDAY.matchAt(plain, 0)?.let { plain = plain.substring(it.range.last + 1).trim() }
         DAY_NAME.matchEntire(plain)?.destructured?.let { (d, m, y) -> return one(on(y, month(m), d)) }
         NAME_DAY.matchEntire(plain)?.destructured?.let { (m, d, y) -> return one(on(y, month(m), d)) }
+        DAY_NAME_SHORT.matchEntire(plain)?.groupValues?.let { return one(on(it[4], month(it[3]), it[1])) }
+        NAME_DAY_SHORT.matchEntire(plain)?.groupValues?.let { return one(on(it[4], month(it[1]), it[3])) }
         YEAR_NAME.matchEntire(plain)?.destructured?.let { (y, m, d) -> return one(on(y, month(m), d)) }
         YEAR_FIRST.matchEntire(plain)?.groupValues?.let { return one(on(it[1], it[3].toInt(), it[4])) }
         EIGHT.matchEntire(plain)?.destructured?.let { (y, m, d) -> return one(on(y, m.toInt(), d)) }

@@ -41,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -164,6 +165,8 @@ internal fun LayoutBuilderDialog(
     val marks = LayoutCheck.check(chips, roles.toList(), code, numbers, dates, editing)
     var nextPressed by rememberSaveable { mutableStateOf(false) }
     val nextRefused = nextPressed && marks.problems.isNotEmpty()
+    // Put right, it is a fresh page again: the next change is a hint before it is a problem.
+    LaunchedEffect(marks.problems.isEmpty()) { if (marks.problems.isEmpty()) nextPressed = false }
     var refusals by remember { mutableStateOf(0) }
     var savePressed by rememberSaveable { mutableStateOf(false) }
     val haptics = rememberOutcomeHaptics()
@@ -387,7 +390,14 @@ internal fun LayoutBuilderDialog(
                     ) {
                         TonalButton(
                             onClick = {
-                                    if (step == 2) at = 1 else if (dirty) asking = true else close()
+                                    if (step == 2) {
+                                        at = 1
+                                        savePressed = false
+                                    } else if (dirty) {
+                                        asking = true
+                                    } else {
+                                        close()
+                                    }
                                 },
                             shapes = ButtonDefaults.shapes(),
                         ) {
@@ -397,7 +407,7 @@ internal fun LayoutBuilderDialog(
                             Button(
                                 enabled = marked,
                                 onClick = {
-                                    nextPressed = true
+                                    nextPressed = marks.problems.isNotEmpty()
                                     if (marks.problems.isEmpty()) {
                                         at = 2
                                     } else {
@@ -431,7 +441,7 @@ internal fun LayoutBuilderDialog(
         }
         PageStack(
             pages = if (at == 2) listOf(2) else emptyList(),
-            onBack = { at = 1 },
+            onBack = { at = 1; savePressed = false },
             preview = { true },
             base = { screen(1) },
             sideways = true,

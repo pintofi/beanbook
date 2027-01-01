@@ -77,6 +77,7 @@ object MessageLayouts {
     private val WHITESPACE = Regex("[${MessageValues.SPACES}]+")
     private val BLANK = Regex("\\{(amount|payee|date|ignore)\\}")
     private val AMOUNT_IN_WORDS = Regex("^ ?(lakhs?|lacs?|crores?|million|billion)\\b", RegexOption.IGNORE_CASE)
+    private val NUMBER_RUN = Regex("[0-9 .,'’]*[0-9]")
     private val SHORT_NUMBER = Regex("\\d{1,3}")
     private val NEXT_GROUP = Regex("^ \\d{3}(?!\\d)")
     private val REST_OF_NUMBER = Regex("^(?: \\d{3})+[.,]\\d")
@@ -210,8 +211,7 @@ object MessageLayouts {
         var found = text.indexOf(next, from, ignoreCase = true)
         val anyDate = blank == "date" && layout.dates.pattern == null
         while (found >= 0) {
-            val inNumber = blank == "amount" && found > from && text[found - 1].isDigit() &&
-                text.getOrNull(found)?.let { it in ".,'’" } == true && text.getOrNull(found + 1)?.isDigit() == true
+            val inNumber = blank == "amount" && cutsNumber(layout, text, from, found)
             if (anyDate && found - from > MAX_BLANK) return null
             val shortDate = anyDate && (
                 readDate(text.substring(from, found).trim(), layout.dates) == null ||
@@ -221,6 +221,18 @@ object MessageLayouts {
             found = text.indexOf(next, found + 1, ignoreCase = true)
         }
         return null
+    }
+
+    /**
+     * Whether ending the amount at [found] would cut a number. The older styles only go past it when the longer
+     * number is one they read.
+     */
+    private fun cutsNumber(layout: MessageLayout, text: String, from: Int, found: Int): Boolean {
+        val inside = found > from && text[found - 1].isDigit() &&
+            text.getOrNull(found)?.let { it in ".,'’" } == true && text.getOrNull(found + 1)?.isDigit() == true
+        if (!inside || layout.numbers == NumberStyle.BY_SHAPE) return inside
+        val longer = NUMBER_RUN.find(text, from)?.value.orEmpty().trim()
+        return readAmount(longer, layout.numbers, layout.currency) != null
     }
 
     /** Whether the amount blank took part of a number written with spaces, or a number from the blank before it. */

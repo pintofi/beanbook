@@ -10,15 +10,20 @@ internal object MessageDates {
     private const val SEP = "[-/., ]{0,2}"
     private const val YEAR4 = "(?:19|20)[0-9]{2}"
 
-    // A two-digit year needs "-" or "/" before it, so "5 May 20 people" is not a date.
-    private const val YEAR_AFTER_NAME = "(?:$SEP$YEAR4|[-/][0-9]{2})(?![0-9])"
+    // A two-digit year needs the same "-" or "/" on both sides of the month, so neither "5 May 20 people" nor the
+    // end of a range such as "Jan 12-15" is a year. Nothing ends inside a number, and no day starts inside one.
+    private const val END = "(?![0-9]|[.,'][0-9])"
+    private const val NOT_IN_NUMBER = "(?<![0-9\\p{L}]|[0-9][.,'\\-])"
+
+    // Not straight after "12/", but after the year of another date: "25/12/2026-31/12/2026".
+    private const val NOT_AFTER_PART = "(?<![0-9]|(?<!(?:19|20)[0-9])[0-9][-/.])"
 
     private val FOUND = listOf(
-        "(?<![0-9])$YEAR4(\\. ?|[-/])[0-9]{1,2}\\1[0-9]{1,2}(?![0-9])",
-        "(?<![0-9]|[0-9][-/.])[0-9]{1,2}(\\. ?|[-/])[0-9]{1,2}\\1$YEAR4(?![0-9])",
-        "(?<![0-9\\p{L}])$DAY$SEP$MONTH$YEAR_AFTER_NAME",
-        "(?<!\\p{L})$MONTH$SEP$DAY(?:[-/., ]{1,2}$YEAR4|[-/][0-9]{2})(?![0-9])",
-        "(?<![0-9])$YEAR4$SEP$MONTH$SEP[0-9]{1,2}(?![0-9])",
+        "(?<![0-9])$YEAR4(\\. ?|[-/])[0-9]{1,2}\\1[0-9]{1,2}$END",
+        "$NOT_AFTER_PART[0-9]{1,2}(\\. ?|[-/])[0-9]{1,2}\\1$YEAR4$END",
+        "$NOT_IN_NUMBER$DAY(?:$SEP$MONTH$SEP$YEAR4|([-/])$MONTH\\1[0-9]{2})$END",
+        "(?<!\\p{L})$MONTH(?:$SEP$DAY[-/., ]{1,2}$YEAR4|([-/])$DAY\\1[0-9]{2})$END",
+        "(?<![0-9])$YEAR4[-/.]$MONTH[-/.][0-9]{1,2}$END",
     ).map { Regex(it, RegexOption.IGNORE_CASE) }
 
     /** Every date the text could mean, and the text with the dates blanked out so none is taken for an amount. */

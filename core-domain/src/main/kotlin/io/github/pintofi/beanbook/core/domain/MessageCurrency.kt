@@ -35,6 +35,8 @@ internal object MessageCurrency {
         val first = roles.indexOf(Role.AMOUNT)
         if (first < 0) return null
         val before = chips.getOrNull(first - 1)?.let { named(ENDS.find(it.text)) }
-        return before ?: chips.getOrNull(roles.lastIndexOf(Role.AMOUNT) + 1)?.let { named(STARTS.find(it.text)) }
+        val after = chips.getOrNull(roles.lastIndexOf(Role.AMOUNT) + 1)?.let { named(STARTS.find(it.text)) }
+        // "100 USD 92.50 EUR": two names that differ say nothing about the amount between them.
+        return listOfNotNull(before, after).distinct().singleOrNull()
     }
 }

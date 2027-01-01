@@ -344,4 +344,13 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("can be two amounts in KWD", substring = true).assertExists()
         assertNull(saved)
     }
+
+    @Test fun anotherMarkDoesNotTurnAnUntouchedQuestionIntoAProblem() {
+        build("INR 450.00 on 01/02/2027 at Shop")
+        piece("Shop").performClick()
+        mark("Amount")
+        noProblem()
+        compose.onNodeWithText("Next").performClick()
+        compose.onAllNodesWithContentDescription("Needs a change").assertCountEquals(1)
+    }
 }
