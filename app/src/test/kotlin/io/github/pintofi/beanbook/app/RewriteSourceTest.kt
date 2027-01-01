@@ -20,7 +20,8 @@ import kotlinx.coroutines.runBlocking
 class RewriteSourceTest {
     private val root = Files.createTempDirectory("rewrite").toFile()
     private val workspace = ProjectWorkspace(root).apply { createProject("p", title = "P") }
-    private val writer = ProjectWriter(workspace, WriteJournal(workspace), LedgerValidator { Result.success(emptyList()) })
+    private val alwaysValid = LedgerValidator { Result.success(emptyList()) }
+    private val writer = ProjectWriter(workspace, WriteJournal(workspace), alwaysValid)
     private val file = File(workspace.projectDir("p"), "files/transactions.beancount")
 
     private val first = "2026-01-01 * \"One\"\n  Assets:A  1 USD\n  Income:B\n\n"

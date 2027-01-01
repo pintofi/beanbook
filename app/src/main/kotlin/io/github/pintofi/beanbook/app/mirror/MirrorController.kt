@@ -332,15 +332,7 @@ class MirrorController(
         // A file the check cannot open is refused on its own, and is not pulled in unchecked.
         val actions = mutableListOf<MirrorAction>()
         val refused = MirrorApply.each(planned.actions, { it.path }) { action ->
-            val mine = File(projectDir, action.path)
-            actions += if (action is MirrorAction.PullIn) {
-                held(mine, externalFiles.getValue(action.path), action.path, external) ?: action
-            } else if (action is MirrorAction.Conflict && action.kind in OFFERS_THE_FOLDERS) {
-                val points = held(mine, externalFiles.getValue(action.path), action.path, external) != null
-                action.copy(shown = external.getValue(action.path), points = points)
-            } else {
-                action
-            }
+            actions += checked(action, File(projectDir, action.path), externalFiles, external)
         }.toMutableList()
         val plan = MirrorPlanResult(actions)
         Diagnostics.i(TAG, describePlan(plan, local.size, external.size))
@@ -427,6 +419,22 @@ class MirrorController(
             error("it changed in your folder during the sync, so it was left as it is")
         }
         return bytes
+    }
+
+    /** [action] as the person should get it: code and control lines in the folder's copy are looked for first. */
+    private suspend fun checked(
+        action: MirrorAction,
+        mine: File,
+        externalFiles: Map<String, DocumentFile>,
+        external: Map<String, String>,
+    ): MirrorAction = when {
+        action is MirrorAction.PullIn ->
+            held(mine, externalFiles.getValue(action.path), action.path, external) ?: action
+        action is MirrorAction.Conflict && action.kind in OFFERS_THE_FOLDERS -> {
+            val points = held(mine, externalFiles.getValue(action.path), action.path, external) != null
+            action.copy(shown = external.getValue(action.path), points = points)
+        }
+        else -> action
     }
 
     private suspend fun held(

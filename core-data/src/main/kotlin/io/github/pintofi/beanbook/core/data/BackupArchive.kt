@@ -377,6 +377,10 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
     /** Set by tests, to change a file at the moment the manifest has been worked out and the copying has not begun. */
     internal var betweenHashingAndCopying: (() -> Unit)? = null
 
+    /** What [write] would record as [projectId]'s main file; null for the usual one. */
+    fun chosenMainFile(projectId: String): String? =
+        workspace.rootPath(projectId).takeIf { !ProjectWorkspace.isDefaultRoot(it) }
+
     /** The files [write] would put in a backup of [projectId] now, with their sizes and checksums. */
     fun entries(projectId: String): List<BackupManifest.Entry> {
         val root = workspace.projectDir(projectId)
@@ -428,7 +432,7 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
         betweenHashingAndCopying?.invoke()
         val expected = entries.associateBy { it.path }
 
-        val rootFile = workspace.rootPath(projectId).takeIf { !ProjectWorkspace.isDefaultRoot(it) }
+        val rootFile = chosenMainFile(projectId)
 
         // App data is held in memory (each file is small and capped), so its size and checksum are exact.
         val appEntries = appData.sortedBy { it.path }.map {

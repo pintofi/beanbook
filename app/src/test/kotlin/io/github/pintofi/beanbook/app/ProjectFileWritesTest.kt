@@ -38,7 +38,7 @@ class ProjectFileWritesTest {
         "core/data/DocumentStore.kt" to 11, // documents and the document trash, not Beancount files
         "core/data/HeldWrites.kt" to 5, // writes held for the person's decision, outside the project
         "core/data/ImportExport.kt" to 9, // import (the person's choice) and export copies
-        "core/data/MirrorPlan.kt" to 5, // planning; applied through the writer
+        "core/data/MirrorPlan.kt" to 7, // Mirror's record and walk marker; ledger changes go through the writer
         "core/data/EntryDraftStore.kt" to 3, // the entry being typed, outside the project tree
         "core/data/EntryFileDefaults.kt" to 3, // which file each kind of entry goes to, outside the project tree
         "core/data/ProjectRegistry.kt" to 33, // whole projects (trash, restore, rename) and their app files

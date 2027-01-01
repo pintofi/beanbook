@@ -14,10 +14,7 @@ import io.github.pintofi.beanbook.app.documents.reviewActions
 import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.plainClip
 import io.github.pintofi.beanbook.core.domain.DirectiveDraft
-import io.github.pintofi.beanbook.core.data.ProjectWriter
 import io.github.pintofi.beanbook.core.data.SourceText
-import io.github.pintofi.beanbook.core.data.WriteJournal
-import io.github.pintofi.beanbook.core.data.WriteResult
 import io.github.pintofi.beanbook.core.domain.EntrySlices
 import java.io.File
 import java.time.LocalDate
@@ -142,30 +139,6 @@ internal fun findDocumentDirective(
                 ?.let { Rewrite(file, it, source) }
         }
         .firstOrNull()
-
-/** [file] with its new [text], computed from [source]. */
-internal class Rewrite(val file: File, val text: String, val source: SourceText)
-
-/** Saves [rewrite] if the file still holds what its text was made from, and never re-encodes what was not UTF-8. */
-internal suspend fun ProjectWriter.save(projectId: String, rewrite: Rewrite, operation: String): WriteResult =
-    if (!rewrite.source.rewritable) {
-        WriteResult.Refused(SourceText.NOT_UTF8)
-    } else {
-        replace(projectId, rewrite.file, rewrite.source.sha256, rewrite.text, operation)
-    }
-
-/** [file] without [entries], each found again in the very text being rewritten: a save since the search moves lines. */
-internal fun withoutEntries(file: File, entries: List<EntrySlices.Slice>): Rewrite {
-    val source = SourceText.of(file)
-    val text = checkNotNull(EntrySlices.without(source.text, entries)) {
-        "the file changed since those entries were found"
-    }
-    return Rewrite(file, text, source)
-}
-
-/** Hashes [file] before [read] reads it, so a change made after is refused rather than written over. */
-internal suspend fun <T> hashedThenRead(file: File, read: suspend () -> T): Pair<String, T> =
-    runCatching { WriteJournal.sha256(file) }.getOrDefault("") to read()
 
 /** [path], relative to the project, as a directive in [file] would write it; null if the same. */
 internal fun pathAsNamedIn(file: File, projectDir: File, path: String): String? {
@@ -537,7 +510,8 @@ internal fun MainActivity.deleteEntries(
         var failure: String? = null
         for ((path, inFile) in slices.groupBy { it.file }) {
             val updated = runCatching {
-                withoutEntries(java.io.File(path), inFile.map { EntrySlices.Slice(it.startLine, it.endLine, it.text, it.sha256) })
+                val found = inFile.map { EntrySlices.Slice(it.startLine, it.endLine, it.text, it.sha256) }
+                withoutEntries(java.io.File(path), found)
             }.getOrElse {
                 failure = it.message ?: "the file could not be read"
                 null

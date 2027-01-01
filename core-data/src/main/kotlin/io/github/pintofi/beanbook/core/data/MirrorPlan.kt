@@ -147,6 +147,21 @@ object MirrorPlan {
         !BackupArchive.isExcluded(path) && ".conflict-" !in path &&
             !path.split('/').firstOrNull { it.isNotEmpty() && it != "." }.equals("plugins", ignoreCase = true)
 
+    /** What is approved for a held file is the copy that was shown, not whatever the folder holds by now. */
+    private fun resolveHeld(
+        here: String?,
+        there: String?,
+        seen: MirrorAction.Conflict.Kind,
+        choice: MirrorChoice,
+        shown: String?,
+    ): MirrorResolution = when {
+        there == null || there != shown || (here == null) != (seen == MirrorAction.Conflict.Kind.HELD_NEW) ->
+            MirrorResolution.Stale
+        choice == MirrorChoice.KEEP_THEIRS -> MirrorResolution.PullIn
+        here != null -> MirrorResolution.PushOut
+        else -> MirrorResolution.DeleteThere
+    }
+
     /**
      * What a conflict's [choice] does, judged on the files as they are now.
      *
@@ -165,14 +180,7 @@ object MirrorPlan {
         if (here == null && there == null) return MirrorResolution.AlreadyAgreed
         if (here != null && here == there) return MirrorResolution.AlreadyAgreed
         if (seen == MirrorAction.Conflict.Kind.HELD_CHANGE || seen == MirrorAction.Conflict.Kind.HELD_NEW) {
-            // What is approved is the copy that was shown, not whatever the folder holds by now.
-            return when {
-                there == null || there != shown || (here == null) != (seen == MirrorAction.Conflict.Kind.HELD_NEW) ->
-                    MirrorResolution.Stale
-                choice == MirrorChoice.KEEP_THEIRS -> MirrorResolution.PullIn
-                here != null -> MirrorResolution.PushOut
-                else -> MirrorResolution.DeleteThere
-            }
+            return resolveHeld(here, there, seen, choice, shown)
         }
         if (choice == MirrorChoice.KEEP_THEIRS && shown != null && there != shown) return MirrorResolution.Stale
         val now = plan(

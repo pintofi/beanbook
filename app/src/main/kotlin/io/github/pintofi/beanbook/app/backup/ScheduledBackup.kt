@@ -18,7 +18,6 @@ import io.github.pintofi.beanbook.core.data.AppDataPayload
 import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.BackupManifest
 import io.github.pintofi.beanbook.core.data.BackupRecord
-import io.github.pintofi.beanbook.core.data.ProjectWorkspace
 import io.github.pintofi.beanbook.core.domain.bestEffort
 import java.io.File
 import java.time.Duration
@@ -109,7 +108,7 @@ class ScheduledBackupWorker(
             val encryption = BackupSettings(app.filesDir.resolve("state")).encryptionMark()
             val appData = scheduledAppData(app, projectId)
             // Asked before anything is built: an unchanged ledger then costs reading its files, and no more.
-            val now = markNow(app.workspace, projectId, appData, encryption)
+            val now = markNow(BackupArchive(app.workspace), projectId, appData, encryption)
             // The mark kept is the one of what went in, should a file have been saved since.
             val content = unlessAlreadyWritten(lines, folderUri, now, Folder(app)::exists) {
                 build(app, projectId, appData, passphrase, local)
@@ -318,16 +317,11 @@ internal fun scheduledMark(
 
 /** The mark a backup of [projectId] would have if it were built now. */
 internal fun markNow(
-    workspace: ProjectWorkspace,
+    archives: BackupArchive,
     projectId: String,
     appData: List<AppDataPayload>,
     encryption: String,
-): String = scheduledMark(
-    BackupArchive(workspace).entries(projectId),
-    appData,
-    encryption,
-    workspace.rootPath(projectId).takeIf { !ProjectWorkspace.isDefaultRoot(it) },
-)
+): String = scheduledMark(archives.entries(projectId), appData, encryption, archives.chosenMainFile(projectId))
 
 /** Runs [build] only when [folder] does not already hold a backup of [mark]; null when it does. */
 internal fun <T> unlessAlreadyWritten(
