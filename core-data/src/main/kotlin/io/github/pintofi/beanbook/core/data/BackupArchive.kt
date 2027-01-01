@@ -377,6 +377,25 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
     /** Set by tests, to change a file at the moment the manifest has been worked out and the copying has not begun. */
     internal var betweenHashingAndCopying: (() -> Unit)? = null
 
+    /** The files [write] would put in a backup of [projectId] now, with their sizes and checksums. */
+    fun entries(projectId: String): List<BackupManifest.Entry> {
+        val root = workspace.projectDir(projectId)
+        require(root.isDirectory) { "no such project: $projectId" }
+        return backedUp(root).map { entryOf(root, it) }
+    }
+
+    private fun backedUp(root: File): List<String> = root.walkTopDown()
+        .filter { it.isFile }
+        .map { it.relativeTo(root).path.replace(File.separatorChar, '/') }
+        .filterNot { isExcluded(it) }
+        .sorted()
+        .toList()
+
+    private fun entryOf(root: File, path: String): BackupManifest.Entry {
+        val file = File(root, path)
+        return BackupManifest.Entry(path, file.length(), sha256(file))
+    }
+
     private class FileChangedWhileCopying(val path: String) : java.io.IOException("$path changed during the backup")
 
     private fun writeOnce(
@@ -395,13 +414,7 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
     ): BackupManifest {
         val root = workspace.projectDir(projectId)
 
-        val files = root.walkTopDown()
-            .filter { it.isFile }
-            .map { it.relativeTo(root).path.replace(File.separatorChar, '/') }
-            .filterNot { isExcluded(it) }
-            .filterNot { path -> leaveOutPlugins.any { path.startsWith("plugins/$it/") } }
-            .sorted()
-            .toList()
+        val files = backedUp(root).filterNot { path -> leaveOutPlugins.any { path.startsWith("plugins/$it/") } }
 
         // The plugin list, minus the plugins left out, is held in memory and written in place of the file.
         val replaced = mutableMapOf<String, ByteArray>()
@@ -409,9 +422,7 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
             pluginIndexWithout(File(root, PLUGIN_INDEX), leaveOutPlugins)?.let { replaced[PLUGIN_INDEX] = it }
         }
         val entries = files.map { path ->
-            val file = File(root, path)
-            replaced[path]?.let { BackupManifest.Entry(path, it.size.toLong(), sha256(it)) }
-                ?: BackupManifest.Entry(path, file.length(), sha256(file))
+            replaced[path]?.let { BackupManifest.Entry(path, it.size.toLong(), sha256(it)) } ?: entryOf(root, path)
         }
 
         betweenHashingAndCopying?.invoke()

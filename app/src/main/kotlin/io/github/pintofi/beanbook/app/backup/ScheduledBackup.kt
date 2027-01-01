@@ -14,6 +14,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.github.pintofi.beanbook.app.BeancountApplication
 import io.github.pintofi.beanbook.core.data.AppDataGroup
+import io.github.pintofi.beanbook.core.data.AppDataPayload
 import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.BackupManifest
 import io.github.pintofi.beanbook.core.data.BackupRecord
@@ -102,11 +103,15 @@ class ScheduledBackupWorker(
         checkNotNull(folder) { "the backup folder is no longer reachable" }
         val local = File(app.cacheDir, "scheduled-write.bcaz")
         try {
-            val content = build(app, projectId, passphrase, local)
             val record = app.backupRecord
             val lines = record.load(projectId)
-            val last = lines.lastOrNull { it.done && it.folder == folderUri }
-            if (last?.content == content && Folder(app).exists(last.document)) return null
+            val encryption = BackupSettings(app.filesDir.resolve("state")).encryptionMark()
+            val appData = scheduledAppData(app, projectId)
+            // Asked before anything is built: an unchanged ledger then costs reading its files, and no more.
+            val now = scheduledMark(BackupArchive(app.workspace).entries(projectId), appData, encryption)
+            if (alreadyWritten(lines, folderUri, now, Folder(app)::exists)) return null
+            // The mark kept is the one of what went in, should a file have been saved since.
+            val content = build(app, projectId, appData, passphrase, local)
 
             val name = app.backupController.suggestedName(projectId)
             val document = folder.createFile(MIME_TYPE, name) ?: error("could not create $name in the backup folder")
@@ -140,14 +145,24 @@ class ScheduledBackupWorker(
         }
     }
 
+    private fun scheduledAppData(app: BeancountApplication, projectId: String): List<AppDataPayload> {
+        val source = AppDataSource(app.workspace, app.filesDir.resolve("state"))
+        val chosen = source.available(projectId).filter { it.selectable && it.group in SCHEDULED_APP_DATA }
+        return source.payloads(projectId, chosen.map { it.key }.toSet())
+    }
+
     /**
      * Builds [projectId]'s backup in [into], with the settings that belong to the ledger: templates, entry files,
      * share rules, layouts, colour and the list of catalogue plugins. Scripts and server addresses stay out.
      * Returns a mark of what went in.
      */
-    private fun build(app: BeancountApplication, projectId: String, passphrase: CharArray?, into: File): String {
-        val source = AppDataSource(app.workspace, app.filesDir.resolve("state"))
-        val chosen = source.available(projectId).filter { it.selectable && it.group in SCHEDULED_APP_DATA }
+    private fun build(
+        app: BeancountApplication,
+        projectId: String,
+        appData: List<AppDataPayload>,
+        passphrase: CharArray?,
+        into: File,
+    ): String {
         val manifest = into.outputStream().use { out ->
             BackupArchive(app.workspace).write(
                 projectId = projectId,
@@ -156,12 +171,14 @@ class ScheduledBackupWorker(
                 projectTitle = app.registry.summarise(projectId).title,
                 passphrase = passphrase,
                 derivation = passphrase?.let { Argon2idKeyDerivation() },
-                appData = source.payloads(projectId, chosen.map { it.key }.toSet()),
+                appData = appData,
             )
         }
-        val listed = manifest.files.map { "${it.path} ${it.sha256}" } +
-            manifest.appData.map { "${it.path} ${it.sha256}" }
-        return contentMark(listed, BackupSettings(app.filesDir.resolve("state")).encryptionMark())
+        return scheduledMark(
+            manifest.files,
+            manifest.appData.map { it.path to it.sha256 },
+            BackupSettings(app.filesDir.resolve("state")).encryptionMark(),
+        )
     }
 
     private inner class Folder(private val app: BeancountApplication) : BackupRecord.Files {
@@ -271,6 +288,32 @@ internal fun backUpEach(
         detail = what + removed + kept,
         retry = failed.isNotEmpty(),
     )
+}
+
+/** The mark of a backup holding [files] and [appData] (path and checksum), worked out before or after it is built. */
+internal fun scheduledMark(
+    files: List<BackupManifest.Entry>,
+    appData: List<Pair<String, String>>,
+    encryption: String,
+): String =
+    contentMark(files.map { "${it.path} ${it.sha256}" } + appData.map { "${it.first} ${it.second}" }, encryption)
+
+@JvmName("scheduledMarkOfPayloads")
+internal fun scheduledMark(
+    files: List<BackupManifest.Entry>,
+    appData: List<AppDataPayload>,
+    encryption: String,
+): String = scheduledMark(files, appData.map { it.path to BackupArchive.sha256(it.bytes) }, encryption)
+
+/** Whether the newest finished backup in [folder] already holds [mark] and is still there. */
+internal fun alreadyWritten(
+    lines: List<BackupRecord.Entry>,
+    folder: String,
+    mark: String,
+    exists: (String) -> Boolean,
+): Boolean {
+    val last = lines.lastOrNull { it.done && it.folder == folder } ?: return false
+    return last.content == mark && exists(last.document)
 }
 
 /** Equal for two runs only when the same files would be written under the same encryption. */
