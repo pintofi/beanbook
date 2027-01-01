@@ -134,6 +134,24 @@ class MirrorHeldPullTest {
         assertTrue(mirror.message.value, mirror.message.value.orEmpty().contains("x.py: "))
     }
 
+    /** The file is readable here, so only the refusal keeps it out: a failed check must not become a plain pull. */
+    @Test fun aFileWhoseCheckFailsIsNotBroughtInUnchecked() = runBlocking {
+        val failing = MirrorController(
+            app, app.workspace, app.journal, app.writer, scope, settings,
+            changesControl = { _, _, mine -> if (mine.name == "notes.txt") error("check failed") else false },
+        ) { DocumentFile.fromFile(folder) }
+        failing.useProject(id)
+        File(folder, main).appendText("\n2024-01-01 open Assets:FromTheFolder\n")
+        File(folder, "notes.txt").writeText("changed in the folder\n")
+
+        failing.sync(id)
+        val message = withTimeout(60_000) { failing.message.first { it != null } }.orEmpty()
+
+        assertEquals(File(folder, main).readText(), File(project, main).readText())
+        assertEquals("as synced\n", File(project, "notes.txt").readText())
+        assertTrue(message, message.contains("notes.txt: check failed"))
+    }
+
     @Test fun aScriptWaitsUntilItIsChosen() = runBlocking {
         File(folder, main).appendText("\n2024-01-01 open Assets:Linked\n2024-01-02 document Assets:Linked \"x.py\"\n")
         File(folder, "x.py").writeText("print(1)\n")
