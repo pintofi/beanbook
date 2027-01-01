@@ -270,7 +270,7 @@ Conflict semantics: the rule is **never silently pick a winner**:
 |:--:|:--:|---|
 | ✅ | ❌ | Mirror out |
 | ❌ | ✅ | Offer to pull in, showing a diff |
-| ✅ | ✅ | **Conflict**: both versions preserved (`<file>.conflict-<timestamp>`), a conflict card appears, user chooses per file with a diff view. Nothing is overwritten until they choose. |
+| ✅ | ✅ | **Conflict**: both versions preserved (`<file>.conflict-<timestamp>`), a conflict card appears, user chooses per file. The card shows no diff. Nothing is overwritten until they choose. |
 
 A file deleted in the folder is never deleted on this device without a decision. A file deleted here, on purpose in Files or by a script, is deleted from the folder at the next pass unless the folder's copy changed since the last one, and Files keeps a copy in the trash for 30 days. Each choice is
 checked against the files as they are when it is made (if they changed again since the card was

@@ -10,7 +10,7 @@ Mirror keeps a copy of your ledger in a folder you choose, in step with the phon
 
 ## If both copies changed
 
-Beanbook never picks a winner silently. If a file changed both in the app and in the folder, both are kept and a conflict is shown. You decide per file, with the difference in front of you. The version on the phone stays as it is until you choose.
+Beanbook never picks a winner silently. If a file changed both in the app and in the folder, both are kept and a conflict is shown. You decide per file. The page names the file and what happened to it, but does not show the differences. When the folder still has a copy that differs, it is saved beside yours with a name containing `.conflict-`, so you can open it in Files before you choose. The version on the phone stays as it is until you choose.
 
 ## Good to know
 
