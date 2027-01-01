@@ -953,9 +953,11 @@ class AccessibilityTest {
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
 
-    private fun SemanticsNode.scrollsSideways(): Boolean = generateSequence(this) { it.parent }.any {
+    private fun SemanticsNode.scrollsSideways(): Boolean = generateSequence(parent) { it.parent }.any {
+        // A pager or lazy row also has a sideways range; what is out of view there is still checked.
         it.config.contains(SemanticsProperties.EditableText) ||
-            it.config.contains(SemanticsProperties.HorizontalScrollAxisRange)
+            it.config.contains(SemanticsProperties.HorizontalScrollAxisRange) &&
+            !it.config.contains(SemanticsProperties.IndexForKey)
     }
 
     private fun SemanticsNode.isActionable(): Boolean =
