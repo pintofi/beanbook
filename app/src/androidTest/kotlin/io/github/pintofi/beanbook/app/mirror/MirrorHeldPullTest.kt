@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -65,6 +66,21 @@ class MirrorHeldPullTest {
         pass()
 
         assertEquals(File(folder, main).readText(), File(project, main).readText())
+    }
+
+    /** The copy that was checked is the only one that may come in: one swapped in afterwards waits. */
+    @Test fun aCopySwappedInAfterTheCheckDoesNotComeIn() = runBlocking {
+        val before = File(project, main).readText()
+        File(folder, main).appendText("\n2024-01-01 open Assets:FromTheFolder\n")
+        val swap = scope.launch(Dispatchers.Unconfined) {
+            mirror.status.first { it is MirrorStatus.Copying && it.done == 0 }
+            File(folder, main).appendText("\nplugin \"beancount.plugins.auto_accounts\"\n")
+        }
+
+        pass()
+        withTimeout(1_000) { swap.join() }
+
+        assertEquals(before, File(project, main).readText())
     }
 
     @Test fun aControlLineWaitsAndIsBroughtInOnlyAsShown() = runBlocking {

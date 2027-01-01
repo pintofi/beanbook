@@ -372,7 +372,7 @@ class MirrorController(
                     //
                     // Containment is ProjectWriter's own first check, so the explicit one that
                     // stood here is no longer needed.
-                    val bytes = read(externalFiles.getValue(action.path))
+                    val bytes = readCompared(projectId, externalFiles.getValue(action.path), external[action.path])
                     val target = File(projectDir, action.path)
                     val result = MirrorApply.pullIn(writer, projectId, target, local[action.path], bytes)
                     // Only what actually committed is recorded as agreed. Recording a refused
@@ -414,6 +414,16 @@ class MirrorController(
         return MirrorPassOutcome(plan, committed, refused)
     }
 
+    /** Only the copy that was compared, and checked for code and control lines, comes in. */
+    private fun readCompared(projectId: String, document: DocumentFile, compared: String?): ByteArray {
+        val bytes = read(document)
+        if (BackupArchive.sha256(bytes) != compared) {
+            hashCaches.remove(projectId)
+            error("it changed in your folder during the sync, so it was left as it is")
+        }
+        return bytes
+    }
+
     private suspend fun held(
         mine: File,
         theirs: DocumentFile,
@@ -422,7 +432,10 @@ class MirrorController(
     ): MirrorAction.Conflict? {
         val current = mine.takeIf { it.isFile }?.readBytes()
         val code = path.substringAfterLast('.').lowercase() in CODE_EXTENSIONS
-        if (!code && !changesControl(current, read(theirs), mine)) return null
+        // What is judged must be what was compared: a copy that differs by now is not let through on this one.
+        val incoming = read(theirs)
+        val compared = BackupArchive.sha256(incoming) == external[path]
+        if (!code && compared && !changesControl(current, incoming, mine)) return null
         val kind = if (current == null) {
             MirrorAction.Conflict.Kind.HELD_NEW
         } else {
