@@ -17,6 +17,7 @@ import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -104,6 +105,33 @@ class MirrorHeldPullTest {
         withTimeout(60_000) { mirror.message.first { it != null && it.startsWith("Could not") } }
 
         assertEquals(before, File(project, main).readText())
+    }
+
+    /**
+     * A file the check cannot open is reported on its own; the rest of the pass still runs, and it is not brought
+     * in unchecked. A script, so that only the check opens it: the walk over the ledger's links does not.
+     */
+    @Test fun aWaitingFileThatCannotBeOpenedDoesNotFailThePass() = runBlocking {
+        File(project, "x.py").writeText("print(1)\n")
+        val theirs = File(folder, "x.py")
+        theirs.writeText("print(1)\n")
+        pass()
+        theirs.writeText("print(2)\n")
+        // An old stamp, so that its hash is remembered and only the check has to open it again.
+        theirs.setLastModified(System.currentTimeMillis() - 3_600_000)
+        pass()
+        theirs.setReadable(false)
+
+        // Alone, it must still be reported rather than called in sync.
+        pass()
+        assertTrue(mirror.message.value, mirror.message.value.orEmpty().contains("x.py: "))
+
+        File(folder, "notes.txt").writeText("changed in the folder\n")
+        pass()
+
+        assertEquals("changed in the folder\n", File(project, "notes.txt").readText())
+        assertEquals("print(1)\n", File(project, "x.py").readText())
+        assertTrue(mirror.message.value, mirror.message.value.orEmpty().contains("x.py: "))
     }
 
     @Test fun aScriptWaitsUntilItIsChosen() = runBlocking {

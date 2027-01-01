@@ -266,7 +266,7 @@ class MirrorController(
                 "for those: ${result.refused.first()}"
         }
         return when {
-            plan.isClean -> "Everything is already in sync."
+            plan.isClean && result.refused.isEmpty() -> "Everything is already in sync."
             plan.conflicts.isNotEmpty() ->
                 context.resources.getQuantityString(R.plurals.mirror_synced, landed, landed) + " " +
                     context.resources.getQuantityString(
@@ -327,21 +327,21 @@ class MirrorController(
         val planLocal = local - skipped
         val planned = MirrorPlan.plan(planLocal, external, state.read(projectId) - skipped)
         // Code and control lines are not brought in without the person: such a pull becomes a choice.
-        val plan = MirrorPlanResult(
-            planned.actions.map { action ->
-                if (action is MirrorAction.PullIn) {
-                    held(File(projectDir, action.path), externalFiles.getValue(action.path), action.path, external)
-                        ?: action
-                } else {
-                    action
-                }
-            },
-        )
+        // A file the check cannot open is refused on its own, and is not pulled in unchecked.
+        val actions = mutableListOf<MirrorAction>()
+        val refused = MirrorApply.each(planned.actions, { it.path }) { action ->
+            actions += if (action is MirrorAction.PullIn) {
+                held(File(projectDir, action.path), externalFiles.getValue(action.path), action.path, external)
+                    ?: action
+            } else {
+                action
+            }
+        }.toMutableList()
+        val plan = MirrorPlanResult(actions)
         Diagnostics.i(TAG, describePlan(plan, local.size, external.size))
 
         val synced = state.read(projectId).toMutableMap()
         val committed = mutableListOf<String>()
-        val refused = mutableListOf<String>()
         // Files that already match on both sides are recorded, so a lost state file heals
         // itself on the next pass instead of re-copying everything for ever; a record for a
         // file gone from both sides is dropped.
