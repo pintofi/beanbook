@@ -483,7 +483,8 @@ class MirrorController(
         projectDir: File,
         external: DocumentFile?,
     ) {
-        if (external == null) return
+        // A held file is code or points at files: not one byte of it goes into the project until chosen.
+        if (external == null || conflict.shown != null) return
         val theirs = read(external)
         // The same copy is already kept while the conflict stands: keeping another on every pass fills the folder
         // and pushes the person's own saves out of Undo.

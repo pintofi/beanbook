@@ -60,6 +60,11 @@ class MirrorHeldPullTest {
         withTimeout(60_000) { mirror.message.first { it != null } }
     }
 
+    /** Held means not written here at all, not even beside the file. */
+    private fun assertNoCopyInTheLedger() {
+        assertFalse(project.walkTopDown().any { ".conflict-" in it.name })
+    }
+
     @Test fun anOrdinaryChangeStillComesInByItself() = runBlocking {
         File(folder, main).appendText("\n2024-01-01 open Assets:FromTheFolder\n")
 
@@ -91,6 +96,7 @@ class MirrorHeldPullTest {
 
         assertEquals(before, File(project, main).readText())
         assertEquals(MirrorAction.Conflict.Kind.HELD_CHANGE, mirror.conflicts.value.single().kind)
+        assertNoCopyInTheLedger()
 
         File(folder, main).appendText("\noption \"title\" \"swapped\"\n")
         mirror.clearMessage()
@@ -107,6 +113,7 @@ class MirrorHeldPullTest {
         pass()
 
         assertFalse(File(project, "x.py").exists())
+        assertNoCopyInTheLedger()
         val held = mirror.conflicts.value.associate { it.path to it.kind }
         assertEquals(MirrorAction.Conflict.Kind.HELD_NEW, held["x.py"])
 
