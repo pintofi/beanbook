@@ -22,7 +22,7 @@ network interactions. Revised as the app changes.
 | # | Adversary | Capability |
 |---|---|---|
 | T1 | Malicious ledger file | Arbitrary text the parser must survive; crafted `include` paths, huge inputs |
-| T2 | Malicious plugin / script (expert) | **Arbitrary code with full app privileges**. A backup can carry saved scripts; they come back unticked and never run by themselves |
+| T2 | Malicious plugin / script | **Arbitrary code with full app privileges**. A backup can carry saved scripts; they come back unticked and never run by themselves |
 | T3 | Malicious archive | Zip bomb, traversal, symlink, case collision |
 | T4 | Malicious PDF / image | Parser exploits in system components |
 | T5 | Malicious or compromised remote server | Hostile HTML/JS in the WebView, hostile API responses |
@@ -44,7 +44,7 @@ timeout. `include` targets that escape the project root are reported, never foll
 silently. Files are read as bytes and decoded explicitly; encoding failures are errors,
 not silent replacements.
 
-### 3.2 Expert plugin execution: accepted residual risk
+### 3.2 Plugin execution, both editions: accepted residual risk
 
 User Python runs **in the engine process (`:engine`), with the app's permissions**: the same
 user id, so it can read and destroy the ledger, read anything the app can read, and use the
@@ -70,7 +70,9 @@ We therefore do not claim safety. We provide:
   stopped.
 - Native imports that cannot work fail at import time with an explanation.
 
-The `play` edition removes this surface entirely.
+The `play` edition has this surface too: a plugin you add there runs as ordinary Python with the
+same reach. It refuses native code and withholds the Android bridge because store policy requires it,
+and neither is a security boundary (see [editions.md](../editions.md)).
 
 ### 3.3 Loopback service (T6)
 
@@ -332,7 +334,7 @@ says how that is kept deliberate.
 
 | # | Risk | Why accepted |
 |---|---|---|
-| R1 | Expert plugins are unsandboxed | No Android mechanism achieves isolation with in-process Fava; disclosed, controllable, and absent from `play` |
+| R1 | Plugins are unsandboxed in both editions | No Android mechanism achieves isolation with in-process Fava; disclosed and controllable. `play` refuses native code and the Android bridge, which is not a sandbox |
 | R4 | Loopback port is visible to other apps on the device | Mitigated by the per-process token and the `Host` check; documented |
 | R5 | A forgotten backup passphrase is unrecoverable | Correct cryptographic behaviour; warned about explicitly, and encryption is off by default |
 | R6 | ML Kit (future OCR) is proprietary and GPL-incompatible without a linking exception | Tracked as a licensing task before OCR ships; no OCR in v1 |
