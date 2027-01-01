@@ -12,11 +12,13 @@ import io.github.pintofi.beanbook.core.data.AppDataGroup
 import io.github.pintofi.beanbook.core.data.AppDataPayload
 import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.CatalogueInstaller
+import io.github.pintofi.beanbook.core.data.MirrorState
 import io.github.pintofi.beanbook.core.domain.Valuation
 import java.io.File
 import java.net.URL
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -91,6 +93,37 @@ class BackupRestoreEndToEndTest {
         controller.discardRestore(staged)
         app.workspace.projectDir(staged).deleteRecursively()
         app.workspace.projectDir(other).deleteRecursively()
+    }
+
+    /** The app's own wiring, not the controller's seam: a restore must not be copied on into the mirror folder. */
+    @Test fun anAcceptedRestoreTurnsMirrorOffAndForgetsWhatWasSynced() {
+        val id = "e2e-mirror-${System.nanoTime()}"
+        app.workspace.createProject(id, title = "E2E mirror")
+        val file = File(dir, "mirrored.bcaz")
+        file.outputStream().use { BackupArchive(app.workspace).write(id, it, appVersion = "1.0.6") }
+        val settings = app.mirrorSettings
+        val previous = settings.project
+        try {
+            settings.use(id)
+            settings.setFolder("file://${dir.path}/folder")
+            settings.setEnabled(true)
+            val record = MirrorState(app.workspace)
+            record.write(id, mapOf("main.beancount" to "as synced"))
+            val controller = app.backupController
+            controller.stageRestore(context.contentResolver, Uri.fromFile(file), id)
+            waitFor("the staged restore") { controller.pendingRestore.value != null }
+
+            controller.acceptRestore(id, emptySet(), Clash.KEEP_MINE) {}
+            waitFor("the restore") { controller.message.value?.startsWith("Restored") == true }
+
+            assertFalse(settings.enabled())
+            assertTrue(record.read(id).isEmpty())
+        } finally {
+            settings.setFolder(null)
+            settings.setEnabled(false)
+            previous?.let(settings::use)
+            app.workspace.projectDir(id).deleteRecursively()
+        }
     }
 
     @Test fun installAgainInstallsTheCataloguePluginAListedBackupNamed() {
