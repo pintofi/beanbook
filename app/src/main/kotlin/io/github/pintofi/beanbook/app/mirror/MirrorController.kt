@@ -314,13 +314,15 @@ class MirrorController(
             }
         }
         externalFiles.forEach { (path, document) -> hashed(path, document) }
-        if (MirrorPlan.linksMayHaveChanged(external, lastSynced)) {
-            for ((path, document) in externals.linked(root, workspace.rootPath(projectId))) {
+        if (MirrorPlan.linksMayHaveChanged(external, lastSynced) || state.walkAgain(projectId)) {
+            val unopened = mutableSetOf<String>()
+            for ((path, document) in externals.linked(root, workspace.rootPath(projectId), unopened)) {
                 if (path !in externalFiles) {
                     externalFiles[path] = document
                     hashed(path, document)
                 }
             }
+            state.setWalkAgain(projectId, unopened.isNotEmpty())
         }
         cache.retain(local.keys.map { "$LOCAL$it" }.toSet() + externalFiles.keys.map { "$EXTERNAL$it" })
         val skipped = unreadable.keys

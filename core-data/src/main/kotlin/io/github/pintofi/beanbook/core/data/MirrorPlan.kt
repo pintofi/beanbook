@@ -333,5 +333,24 @@ class MirrorState(private val workspace: ProjectWorkspace) {
 
     fun clear(projectId: String) {
         stateFile(projectId).delete()
+        walkMarker(projectId).delete()
     }
+
+    /**
+     * Whether the last walk over the folder's links could not open a file. A new link behind it would otherwise be
+     * lost: once the file that names it is recorded as synced, nothing differs and no walk runs.
+     */
+    fun walkAgain(projectId: String): Boolean = walkMarker(projectId).isFile
+
+    fun setWalkAgain(projectId: String, again: Boolean) {
+        val marker = walkMarker(projectId)
+        if (again) {
+            marker.parentFile?.mkdirs()
+            marker.createNewFile()
+        } else {
+            marker.delete()
+        }
+    }
+
+    private fun walkMarker(projectId: String): File = stateFile(projectId).resolveSibling("mirror-walk-again")
 }

@@ -165,6 +165,29 @@ class MirrorHeldPullTest {
         assertEquals(before, File(project, main).readText())
     }
 
+    /** The walk over the ledger's links opens ledger files: one it cannot open must not fail the pass. */
+    @Test fun aLinkedFileThatCannotBeOpenedIsReportedAndFoundLater() = runBlocking {
+        val include = "\ninclude \"new.beancount\"\n"
+        // The same line typed on both sides, so the parent is recorded as synced while its include is out of reach.
+        File(project, main).appendText(include)
+        File(folder, main).appendText(include)
+        val theirs = File(folder, "new.beancount").apply { writeText("2024-01-01 open Assets:New\n") }
+        theirs.setReadable(false)
+        File(folder, "notes.txt").writeText("changed in the folder\n")
+
+        pass()
+
+        assertEquals("changed in the folder\n", File(project, "notes.txt").readText())
+        assertTrue(mirror.message.value, mirror.message.value.orEmpty().contains("new.beancount: "))
+        assertFalse(File(project, "new.beancount").exists())
+
+        theirs.setReadable(true)
+        // A pass of its own, as after the app was closed: what is still to be looked for is on disk.
+        pass()
+
+        assertEquals("2024-01-01 open Assets:New\n", File(project, "new.beancount").readText())
+    }
+
     @Test fun aScriptWaitsUntilItIsChosen() = runBlocking {
         File(folder, main).appendText("\n2024-01-01 open Assets:Linked\n2024-01-02 document Assets:Linked \"x.py\"\n")
         File(folder, "x.py").writeText("print(1)\n")

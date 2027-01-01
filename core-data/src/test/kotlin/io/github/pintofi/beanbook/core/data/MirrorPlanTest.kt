@@ -320,6 +320,16 @@ class MirrorLookupTest {
         assertTrue(MirrorPlan.isMirrored("files/plugins/notes.txt"))
     }
 
+    @Test fun `a walk still to be finished survives a restart and goes with the record`() {
+        val root = java.nio.file.Files.createTempDirectory("walk").toFile()
+        val state = MirrorState(ProjectWorkspace(root))
+        state.setWalkAgain("p", true)
+        assertTrue(MirrorState(ProjectWorkspace(root)).walkAgain("p"))
+        state.clear("p")
+        assertTrue(!state.walkAgain("p"))
+        root.deleteRecursively()
+    }
+
     @Test fun `a held file is brought in only as the copy that was shown`() {
         fun choose(there: String?, choice: MirrorChoice, here: String? = null, kind: Kind = Kind.HELD_NEW) =
             MirrorPlan.resolve(here, there, null, kind, choice, shown = "shown")
