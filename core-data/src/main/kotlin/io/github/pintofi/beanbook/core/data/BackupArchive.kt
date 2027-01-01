@@ -664,85 +664,90 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
         block: (BackupManifest, Payload) -> List<ArchiveProblem>,
     ): List<ArchiveProblem> {
         var decrypted: File? = null
-        return runCatching {
-            ZipFile(archive).use { zip ->
-                checkEntryCount(zip)
-                val manifestEntry = zip.getEntry(BackupManifest.MANIFEST_NAME)
-                    ?: return listOf(ArchiveProblem.NotAnArchive)
-                val manifest = BackupManifest.fromJson(
-                    Json.parse(readEntry(zip, manifestEntry, MAX_MANIFEST_BYTES, "manifest").decodeToString()),
-                ) ?: return listOf(ArchiveProblem.NotAnArchive)
+        // In a finally, because the returns below leave this function past anything chained after the block.
+        try {
+            return runCatching {
+                ZipFile(archive).use { zip ->
+                    checkEntryCount(zip)
+                    val manifestEntry = zip.getEntry(BackupManifest.MANIFEST_NAME)
+                        ?: return listOf(ArchiveProblem.NotAnArchive)
+                    val manifest = BackupManifest.fromJson(
+                        Json.parse(readEntry(zip, manifestEntry, MAX_MANIFEST_BYTES, "manifest").decodeToString()),
+                    ) ?: return listOf(ArchiveProblem.NotAnArchive)
 
-                if (manifest.schemaVersion > BackupManifest.SCHEMA_VERSION) {
-                    return listOf(ArchiveProblem.UnsupportedSchema(manifest.schemaVersion))
-                }
-                // A main file the backup does not hold is a backup that cannot be opened.
-                if (manifest.rootFile != null && manifest.files.none { it.path == manifest.rootFile }) {
-                    return listOf(ArchiveProblem.Unreadable("its main file ${manifest.rootFile} is not in the backup"))
-                }
+                    if (manifest.schemaVersion > BackupManifest.SCHEMA_VERSION) {
+                        return listOf(ArchiveProblem.UnsupportedSchema(manifest.schemaVersion))
+                    }
+                    // A main file the backup does not hold is a backup that cannot be opened.
+                    if (manifest.rootFile != null && manifest.files.none { it.path == manifest.rootFile }) {
+                        return listOf(ArchiveProblem.Unreadable(
+                            "its main file ${manifest.rootFile} is not in the backup"
+                        ))
+                    }
 
-                when (val encryption = manifest.encryption) {
-                    ArchiveEncryption.None -> block(manifest, plainPayload(zip, manifest.schemaVersion >= 3))
+                    when (val encryption = manifest.encryption) {
+                        ArchiveEncryption.None -> block(manifest, plainPayload(zip, manifest.schemaVersion >= 3))
 
-                    is ArchiveEncryption.Encrypted -> {
-                        if (passphrase == null || derivation == null) {
-                            return listOf(ArchiveProblem.PassphraseNeeded)
-                        }
-                        val sealed = zip.getEntry(BackupManifest.PAYLOAD_NAME)
-                            ?: return listOf(ArchiveProblem.NotAnArchive)
-
-                        // Staged in the app's own cache, never beside the archive. The
-                        // archive can sit anywhere the user picked -- a Downloads folder, a
-                        // synced folder, external storage -- and writing the whole decrypted
-                        // project next to it put every account name and amount somewhere the
-                        // user did not choose, for as long as the verify took.
-                        //
-                        // The temporary file is for `ZipFile`, which needs random access.
-                        val scratch = workspace.cacheDir.apply { mkdirs() }
-                        val temp = File.createTempFile("payload", ".zip", scratch)
-                        decrypted = temp
-
-                        try {
-                            if (encryption.cipher == ArchiveEncryption.CHUNKED_CIPHER) {
-                                // Streamed: the ciphertext is opened a chunk at a time and written
-                                // straight to the temporary file (#54).
-                                temp.outputStream().buffered().use { sink ->
-                                    zip.getInputStream(sealed).use { source ->
-                                        PayloadCipher.decryptTo(
-                                            LimitedInput(source, MAX_STREAMED_PAYLOAD_BYTES, "encrypted project"),
-                                            sink, passphrase, derivation, encryption,
-                                        )
-                                    }
-                                }
-                            } else {
-                                // Archives from before chunking: sealed in one piece, so read whole.
-                                temp.writeBytes(
-                                    PayloadCipher.decrypt(
-                                        ciphertext = readEntry(zip, sealed, MAX_PAYLOAD_BYTES, "encrypted project"),
-                                        passphrase = passphrase,
-                                        derivation = derivation,
-                                        encryption = encryption,
-                                    ),
-                                )
+                        is ArchiveEncryption.Encrypted -> {
+                            if (passphrase == null || derivation == null) {
+                                return listOf(ArchiveProblem.PassphraseNeeded)
                             }
-                        } catch (ignored: PayloadCipher.WrongPassphrase) {
-                            return listOf(ArchiveProblem.WrongPassphrase)
-                        }
+                            val sealed = zip.getEntry(BackupManifest.PAYLOAD_NAME)
+                                ?: return listOf(ArchiveProblem.NotAnArchive)
 
-                        ZipFile(temp).use { inner ->
-                            checkEntryCount(inner)
-                            block(manifest, innerPayload(inner, manifest.schemaVersion >= 3))
+                            // Staged in the app's own cache, never beside the archive. The
+                            // archive can sit anywhere the user picked -- a Downloads folder, a
+                            // synced folder, external storage -- and writing the whole decrypted
+                            // project next to it put every account name and amount somewhere the
+                            // user did not choose, for as long as the verify took.
+                            //
+                            // The temporary file is for `ZipFile`, which needs random access.
+                            val scratch = workspace.cacheDir.apply { mkdirs() }
+                            val temp = File.createTempFile("payload", ".zip", scratch)
+                            decrypted = temp
+
+                            try {
+                                if (encryption.cipher == ArchiveEncryption.CHUNKED_CIPHER) {
+                                    // Streamed: the ciphertext is opened a chunk at a time and written
+                                    // straight to the temporary file (#54).
+                                    temp.outputStream().buffered().use { sink ->
+                                        zip.getInputStream(sealed).use { source ->
+                                            PayloadCipher.decryptTo(
+                                                LimitedInput(source, MAX_STREAMED_PAYLOAD_BYTES, "encrypted project"),
+                                                sink, passphrase, derivation, encryption,
+                                            )
+                                        }
+                                    }
+                                } else {
+                                    // Archives from before chunking: sealed in one piece, so read whole.
+                                    temp.writeBytes(
+                                        PayloadCipher.decrypt(
+                                            ciphertext = readEntry(zip, sealed, MAX_PAYLOAD_BYTES, "encrypted project"),
+                                            passphrase = passphrase,
+                                            derivation = derivation,
+                                            encryption = encryption,
+                                        ),
+                                    )
+                                }
+                            } catch (ignored: PayloadCipher.WrongPassphrase) {
+                                return listOf(ArchiveProblem.WrongPassphrase)
+                            }
+
+                            ZipFile(temp).use { inner ->
+                                checkEntryCount(inner)
+                                block(manifest, innerPayload(inner, manifest.schemaVersion >= 3))
+                            }
                         }
                     }
                 }
+            }.getOrElse { failure ->
+                if (failure is TooLargeException) {
+                    listOf(ArchiveProblem.TooLarge(failure.what, failure.limit))
+                } else {
+                    listOf(ArchiveProblem.Unreadable(failure.message ?: failure.javaClass.simpleName))
+                }
             }
-        }.getOrElse { failure ->
-            if (failure is TooLargeException) {
-                listOf(ArchiveProblem.TooLarge(failure.what, failure.limit))
-            } else {
-                listOf(ArchiveProblem.Unreadable(failure.message ?: failure.javaClass.simpleName))
-            }
-        }.also {
+        } finally {
             decrypted?.delete()
         }
     }

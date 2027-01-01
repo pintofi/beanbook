@@ -243,4 +243,12 @@ class ArchiveEncryptionTest {
 
         assertEquals(encryption, parsed)
     }
+
+    @Test
+    fun `a refused passphrase leaves no temporary file`() {
+        val problems = archives.verify(encrypted("clean.bcaz"), "not it".toCharArray(), stubKdf)
+
+        assertEquals(listOf(ArchiveProblem.WrongPassphrase), problems)
+        assertTrue(workspace.cacheDir.listFiles().orEmpty().none { it.name.startsWith("payload") })
+    }
 }
