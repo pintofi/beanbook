@@ -30,10 +30,42 @@ GUARD_REFUSAL = (
 )
 
 
+# Options the parser works out for itself, which change with ordinary edits.
+_DERIVED_OPTIONS = ("filename", "dcontext", "commodities", "input_hash")
+
+
 def control_lines(text: str) -> Counter:
     return Counter(
         line.rstrip() for line in text.splitlines() if CONTROL_LINE.match(line)
     )
+
+
+def control_signature(data: bytes, filename: str) -> tuple:
+    """What Beancount's parser reads in ``data`` that points at files or code. Loads nothing."""
+    from beancount.core.data import Custom, Document
+    from beancount.parser import parser
+
+    entries, _errors, options = parser.parse_string(data, report_filename=filename)
+    return (
+        {name: repr(value) for name, value in options.items() if name not in _DERIVED_OPTIONS},
+        Counter((str(e.date), e.account, e.filename) for e in entries if isinstance(e, Document)),
+        Counter(
+            (str(e.date), e.type, repr([v.value for v in e.values]))
+            for e in entries
+            if isinstance(e, Custom) and e.type.startswith("fava-")
+        ),
+    )
+
+
+def changes_control(before: bytes, after: bytes, filename: str) -> bool:
+    """Whether going from ``before`` to ``after`` adds or alters such a thing. Yes when it cannot be told."""
+    try:
+        # Two readings: the lines as written, and what the parser makes of them (indented, unspaced, and so on).
+        if control_lines(before.decode("utf-8", "replace")) != control_lines(after.decode("utf-8", "replace")):
+            return True
+        return control_signature(before, filename) != control_signature(after, filename)
+    except Exception:  # noqa: BLE001 - a text that cannot be compared is not let through
+        return True
 
 
 _local = threading.local()
@@ -56,10 +88,11 @@ class _RoutedWrite(io.StringIO):
         super().__init__()
         self._path, self._encoding, self._newline = pathlib.Path(path), encoding or "utf-8", newline
         self._operation, self._via_share = operation, via_share
-        try:
-            self._before = self._path.read_bytes()
-        except FileNotFoundError:
-            self._before = None
+        # The bytes Fava built its text from, so a change made since then is refused as stale.
+        seen = getattr(_local, "seen", {})
+        self._before = seen.pop(str(self._path), None)
+        if self._before is None:
+            self._before = _bytes_of(self._path)
 
     def __exit__(self, exc_type, exc, traceback):
         text = self.getvalue()
@@ -68,13 +101,20 @@ class _RoutedWrite(io.StringIO):
             return False
         if self._newline in ("\r\n", "\r"):
             text = text.replace("\n", self._newline)
-        if self._via_share and self._before is not None:
-            before = self._before.decode(self._encoding, "replace")
-            if control_lines(before) != control_lines(text.replace("\r\n", "\n")):
-                raise _refusal(GUARD_REFUSAL)
+        data = text.encode(self._encoding)
+        if self._via_share and changes_control(self._before or b"", data, str(self._path)):
+            raise _refusal(GUARD_REFUSAL)
         expected = hashlib.sha256(self._before).hexdigest() if self._before is not None else ""
-        _commit(self._path, text.encode(self._encoding), expected, self._operation, self._via_share)
+        _commit(self._path, data, expected, self._operation, self._via_share)
         return False
+
+
+def _bytes_of(path):
+    try:
+        with _original_open(path, "rb") as handle:
+            return handle.read()
+    except FileNotFoundError:
+        return None
 
 
 def _refusal(reason: str):
@@ -114,6 +154,10 @@ def _open(self, mode="r", *args, **kwargs):
         names = ("buffering", "encoding", "errors", "newline")
         given = {**dict(zip(names, args)), **kwargs}
         return _RoutedWrite(self, given.get("encoding"), given.get("newline"), *route)
+    if route is not None and str(self) not in _local.seen:
+        data = _bytes_of(self)
+        if data is not None:
+            _local.seen[str(self)] = data
     return _original_open(self, mode, *args, **kwargs)
 
 
@@ -123,6 +167,7 @@ def _routed(original, operation):
             raise _refusal("Saving is not available right now. Make the change in the app.")
         previous = getattr(_local, "route", None)
         _local.route = (operation, _via_share())
+        _local.seen = {}
         try:
             return original(self, *args, **kwargs)
         finally:
@@ -166,17 +211,18 @@ def install() -> None:
         if sink is None:
             raise SaveRefused("Saving is not available right now. Make the change in the app.")
         with self._lock:
-            _, original_sha256sum = self.get_source(path)
-            if original_sha256sum != sha256sum:
+            self.get_source(path)  # Fava's own check that this is one of the ledger's files
+            # One read for the stale check, the guard and the hash the app checks.
+            before = path.read_bytes()
+            as_read = io.TextIOWrapper(io.BytesIO(before), encoding="utf-8").read()
+            if fava_file._sha256_str(as_read) != sha256sum:
                 raise fava_file.ExternallyChangedError(path)
             via_share = _via_share()
-            if via_share:
-                before = path.read_text("utf-8")
-                if control_lines(before) != control_lines(source):
-                    raise SaveRefused(GUARD_REFUSAL)
             newline = fava_file._file_newline_character(path)
             data = source.replace("\n", newline).encode("utf-8")
-            expected = hashlib.sha256(path.read_bytes()).hexdigest()
+            if via_share and changes_control(before, data, str(path)):
+                raise SaveRefused(GUARD_REFUSAL)
+            expected = hashlib.sha256(before).hexdigest()
             descriptor, content_path = tempfile.mkstemp(prefix="editor-save-", suffix=".bin")
             try:
                 with os.fdopen(descriptor, "wb") as handle:

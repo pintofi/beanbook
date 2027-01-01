@@ -1,10 +1,12 @@
 """Fava's file editor saves through the app's write protocol, not by writing the file itself."""
 
 import hashlib
+import pathlib
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "main" / "python"))
 
@@ -141,6 +143,45 @@ class EditorSaveTest(unittest.TestCase):
         self.assertEqual([], sink.calls)
         self.assertEqual(LEDGER, self.main.read_text(encoding="utf-8"))
 
+    def test_the_guard_reads_lines_as_beancount_does_not_as_text(self):
+        sink = Sink()
+        source_saves.set_sink(sink)
+        for added in [
+            '\n  include "other.beancount"\n',
+            '\n  plugin "beancount.plugins.auto"\n',
+            '\n  option "operating_currency" "EUR"\n',
+            '\n  2020-01-01 document Assets:Cash "/tmp/x"\n',
+            '\n2020-01-01document Assets:Cash "/tmp/x"\n',
+            '\n2020-01-01\rdocument Assets:Cash "/tmp/x"\n',
+            '\n2020-01-01custom"fava-option" "import-dirs" "/"\n',
+            '\rinclude "other.beancount"\n',
+        ]:
+            response = self.shared_put(LEDGER + added)
+            self.assertNotEqual(200, response.status_code, repr(added))
+            self.assertIn("in the app", response.get_json()["error"], repr(added))
+        self.assertEqual([], sink.calls)
+
+    def test_a_shared_page_cannot_change_a_plugin_setting_on_its_later_lines(self):
+        text = 'plugin "beancount.plugins.auto" "one\ntwo"\n' + LEDGER
+        self.main.write_text(text, encoding="utf-8")
+        sink = Sink()
+        source_saves.set_sink(sink)
+        response = self.client.put(
+            f"/{self.slug}/api/source",
+            json={"file_path": str(self.main), "source": text.replace("two", "three"), "sha256sum": sha(text)},
+            environ_overrides={"beanbook.via": "share"},
+        )
+        self.assertNotEqual(200, response.status_code)
+        self.assertEqual([], sink.calls)
+
+    def test_a_shared_edit_is_refused_when_the_text_cannot_be_compared(self):
+        sink = Sink()
+        source_saves.set_sink(sink)
+        with mock.patch("beancount.parser.parser.parse_string", side_effect=RuntimeError("boom")):
+            response = self.shared_put(LEDGER + "\n; note\n")
+        self.assertNotEqual(200, response.status_code)
+        self.assertEqual([], sink.calls)
+
     def test_the_same_lines_are_the_apps_own_to_change(self):
         sink = Sink()
         source_saves.set_sink(sink)
@@ -256,6 +297,53 @@ class DifferentialTest(unittest.TestCase):
         )
         self.assertNotEqual(200, response.status_code)
         self.assertEqual([], sink.calls)
+
+    def test_a_shared_add_entry_cannot_smuggle_a_line_in_a_tag(self):
+        client, slug, main, entry_hash, _ = self.fresh()
+        sink = Sink()
+        source_saves.set_sink(sink)
+        self.addCleanup(source_saves.set_sink, None)
+        entry = {
+            "t": "Transaction", "date": "2024-01-04", "flag": "*", "payee": "", "narration": "Tea",
+            "tags": ['a\n\n  include "other.beancount"'], "links": [], "meta": {},
+            "postings": [{"account": "Expenses:Food", "amount": "2.00 USD"}, {"account": "Assets:Cash", "amount": ""}],
+        }
+        response = client.put(
+            f"/{slug}/api/add_entries", json={"entries": [entry]}, environ_overrides={"beanbook.via": "share"}
+        )
+        self.assertNotEqual(200, response.status_code)
+        self.assertEqual([], sink.calls)
+
+    def test_a_shared_write_of_a_new_file_is_checked_too(self):
+        _, _, main, _, _ = self.fresh()
+        sink = Sink()
+        source_saves.set_sink(sink)
+        self.addCleanup(source_saves.set_sink, None)
+        new = main.parent / "new.beancount"
+        from fava.helpers import FavaAPIError
+
+        with self.assertRaises(FavaAPIError):
+            with source_saves._RoutedWrite(new, "utf-8", None, "add-entries", True) as handle:
+                handle.write('include "other.beancount"\n')
+        self.assertEqual([], sink.calls)
+
+    def test_a_change_made_after_fava_read_the_file_is_refused_not_overwritten(self):
+        """The hash handed to the app is of the bytes the new text was built from."""
+        client, slug, main, entry_hash, _ = self.fresh()
+        read = source_saves._RoutedWrite.__init__
+        original = main.read_bytes()
+
+        def changed_in_between(handle, path, *args):
+            with source_saves._original_open(pathlib.Path(path), "ab") as other:
+                other.write(b"; saved by the app meanwhile\n")
+            read(handle, path, *args)
+
+        sink = Sink()
+        source_saves.set_sink(sink)
+        self.addCleanup(source_saves.set_sink, None)
+        with mock.patch.object(source_saves._RoutedWrite, "__init__", changed_in_between):
+            self.add_entries(client, slug, main, entry_hash)
+        self.assertEqual(hashlib.sha256(original).hexdigest(), sink.calls[0][2])
 
     def test_a_shared_page_cannot_use_an_entry_edit_to_add_a_document_line(self):
         client, slug, main, entry_hash, _ = self.fresh()
