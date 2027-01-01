@@ -229,10 +229,13 @@ class ProjectWriter(
         operation: String = "append",
         policy: ErrorPolicy = ErrorPolicy.ROLLBACK_ON_NEW_ERRORS,
     ): WriteResult {
-        val existing = if (file.isFile) file.readText() else ""
+        // Read once: the hash is of the bytes that are kept, so a save landing in between is refused, not lost.
+        val bytes = if (file.isFile) file.readBytes() else null
+        // One character per byte: enough to see the line endings, whatever the file's encoding.
+        val existing = bytes?.toString(Charsets.ISO_8859_1).orEmpty()
         val separator = when {
             existing.isEmpty() -> ""
-            existing.endsWith("\n\n") -> ""
+            existing.endsWith("\n\n") || existing.endsWith("\r\n\r\n") -> ""
             existing.endsWith("\n") -> "\n"
             else -> "\n\n"
         }
@@ -241,8 +244,10 @@ class ProjectWriter(
             file = file,
             // Every entry is followed by one blank line, as Fava writes them, so the next entry
             // is already set apart and a delete can take that line with it.
-            newContent = (existing + separator + text.trimEnd() + "\n\n").toByteArray(Charsets.UTF_8),
-            expectedSha = if (file.isFile) WriteJournal.sha256(file) else "",
+            // The old bytes stay as they are; only what is added follows the file's line endings.
+            newContent = (bytes ?: ByteArray(0)) +
+                LineEndings.matching(existing, separator + text.trimEnd() + "\n\n").toByteArray(Charsets.UTF_8),
+            expectedSha = bytes?.let(BackupArchive::sha256).orEmpty(),
             operation = operation,
             policy = policy,
         ).also { report(operation, file, it) }

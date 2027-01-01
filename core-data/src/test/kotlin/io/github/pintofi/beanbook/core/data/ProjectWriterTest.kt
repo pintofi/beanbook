@@ -4,6 +4,8 @@ import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertIs
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -366,5 +368,26 @@ class ProjectWriterTest {
         save.join()
 
         assertEquals(listOf("block starts", "block ends", "save done"), order.toList())
+    }
+
+    @Test fun `appending keeps bytes that are not UTF-8 and the file's CRLF endings`(): Unit = runBlocking {
+        val file = newProject()
+        val before = "; caf".toByteArray() + byteArrayOf(0xE9.toByte()) + "\r\n\r\n".toByteArray()
+        file.writeBytes(before)
+
+        assertIs<WriteResult.Committed>(writer().append(projectId, file, "2026-01-01 open Assets:A\n"))
+
+        val expected = before + "2026-01-01 open Assets:A\r\n\r\n".toByteArray()
+        assertContentEquals(expected, file.readBytes())
+    }
+
+    @Test fun `a rewrite is refused for text that a round trip would change`() {
+        val file = newProject()
+        file.writeBytes(byteArrayOf(';'.code.toByte(), 0xE9.toByte()))
+        assertFalse(SourceText.of(file).rewritable)
+        file.writeText("; café\n")
+        val source = SourceText.of(file)
+        assertTrue(source.rewritable)
+        assertEquals(WriteJournal.sha256(file), source.sha256)
     }
 }

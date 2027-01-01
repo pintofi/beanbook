@@ -1,8 +1,8 @@
 package io.github.pintofi.beanbook.app
 
 import androidx.lifecycle.lifecycleScope
+import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.ProjectRename
-import io.github.pintofi.beanbook.core.data.WriteJournal
 import io.github.pintofi.beanbook.core.data.WriteResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -16,8 +16,13 @@ import kotlinx.coroutines.withContext
 internal fun MainActivity.renameProject(app: BeancountApplication, projectId: String, title: String) {
     lifecycleScope.launch {
         val main = app.workspace.mainFile(projectId)
+        var expectedSha = ""
         val updated = withContext(Dispatchers.IO) {
-            runCatching { ProjectRename.apply(main.readBytes(), title).getOrThrow() }
+            runCatching {
+                val bytes = main.readBytes()
+                expectedSha = BackupArchive.sha256(bytes)
+                ProjectRename.apply(bytes, title).getOrThrow()
+            }
         }.getOrElse {
             app.undo.tell("Not renamed: ${it.plainReason()}. Your ledger is unchanged.")
             return@launch
@@ -25,7 +30,7 @@ internal fun MainActivity.renameProject(app: BeancountApplication, projectId: St
         val result = app.writer.replace(
             projectId = projectId,
             file = main,
-            expectedSha = WriteJournal.sha256(main),
+            expectedSha = expectedSha,
             newContent = updated,
             operation = "rename-project",
         )
