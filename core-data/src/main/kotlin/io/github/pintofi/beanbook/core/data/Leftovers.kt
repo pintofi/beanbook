@@ -16,7 +16,7 @@ object Leftovers {
     /** A write that began this long ago and is still a temporary file is not in progress. */
     private const val STALE_MS = 60 * 60 * 1000L
     private const val SCAN_LIMIT = 50_000
-    
+
     fun find(projectDir: File, now: Long = System.currentTimeMillis()): List<Item> {
         val root = projectDir.canonicalFile
         val found = mutableListOf<Item>()
