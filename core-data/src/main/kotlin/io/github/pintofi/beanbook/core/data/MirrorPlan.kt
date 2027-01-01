@@ -31,6 +31,8 @@ sealed interface MirrorAction {
     data class Conflict(
         override val path: String,
         val kind: Kind,
+        /** For a held file: the hash of the folder's copy the card speaks of, which is all an approval covers. */
+        val shown: String? = null,
     ) : MirrorAction {
         enum class Kind {
             BOTH_CHANGED,
@@ -47,9 +49,18 @@ sealed interface MirrorAction {
              * kind of "obvious" inference that loses someone their books.
              */
             DELETED_THERE,
+
+            /** The folder's change to a file here is code, or points at files or code: brought in only if chosen. */
+            HELD_CHANGE,
+
+            /** As [HELD_CHANGE], for a file that is only in the folder. */
+            HELD_NEW,
         }
 
         fun describe(): String = when (kind) {
+            Kind.HELD_CHANGE, Kind.HELD_NEW ->
+                "\"$path\" in your folder is code, or changes lines that point at files or code. " +
+                    "It has not been brought in."
             Kind.BOTH_CHANGED ->
                 "\"$path\" changed both on this device and in your folder. Both versions are " +
                     "kept; choose which one to keep."
@@ -141,9 +152,20 @@ object MirrorPlan {
         synced: String?,
         seen: MirrorAction.Conflict.Kind,
         choice: MirrorChoice,
+        shown: String? = null,
     ): MirrorResolution {
         if (here == null && there == null) return MirrorResolution.AlreadyAgreed
         if (here != null && here == there) return MirrorResolution.AlreadyAgreed
+        if (seen == MirrorAction.Conflict.Kind.HELD_CHANGE || seen == MirrorAction.Conflict.Kind.HELD_NEW) {
+            // What is approved is the copy that was shown, not whatever the folder holds by now.
+            return when {
+                there == null || there != shown || (here == null) != (seen == MirrorAction.Conflict.Kind.HELD_NEW) ->
+                    MirrorResolution.Stale
+                choice == MirrorChoice.KEEP_THEIRS -> MirrorResolution.PullIn
+                here != null -> MirrorResolution.PushOut
+                else -> MirrorResolution.DeleteThere
+            }
+        }
         val now = plan(
             local = listOfNotNull(here?.let { "f" to it }).toMap(),
             external = listOfNotNull(there?.let { "f" to it }).toMap(),

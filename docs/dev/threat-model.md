@@ -124,7 +124,9 @@ one, which is unchanged.
 - The engine refuses a shared-page write that adds or changes an `include`, `plugin`, `option`,
   `document` or `custom "fava-…"` line, on any file. Otherwise a browser that can write ledger text
   could name any file the app can read in a `document` line and have Fava serve it (the sharing
-  password hash, another project), or pull in code. Those lines are changed in the app.
+  password hash, another project), or pull in code. Those lines are changed in the app. The engine
+  compares what Beancount's parser reads in the old and new bytes, not only the lines as text, and
+  refuses when it cannot compare.
 - `/api/extract` is refused on a shared page: it runs the importers the ledger configures, which is
   code and not a view of the ledger.
 - Five wrong attempts from one address lock that address out for a minute, doubling each
@@ -188,6 +190,20 @@ Beancount versions are shown when it reports them.
 See [storage-and-backup.md](storage-and-backup.md) §4 for archive validation. Documents
 are rendered by the platform's own PDF and image decoders, shared only via `FileProvider`
 with per-URI grants, and never handed to a component with elevated privileges.
+
+### 3.6a A mirror folder others can write to
+
+A folder kept by a sync service or a shared computer can be changed by others. Mirror never
+copies the project's `plugins/` folder in either direction. A change from the folder that adds or
+alters a line of the kinds listed in §3.3a, or that is a `.py`, `.pyc` or `.so` file, is not
+brought in by itself: it waits for the person's choice, and the choice covers only the copy that
+was shown. Other changes come in without asking, through the write protocol.
+
+**What stays open.** This covers the mirror only. A ledger that is **imported**, **restored from a
+backup** or **opened from someone else** is taken as it is, with its `include`, `plugin`, `option`,
+`document` and Fava settings lines and any code beside it, and Beancount and Fava act on them when
+it loads. Open only ledgers you trust. The mirror check is also not a sandbox: a file of code the
+ledger already points at, with an ending not listed above, is not recognised.
 
 ### 3.7 Supply chain (T8)
 

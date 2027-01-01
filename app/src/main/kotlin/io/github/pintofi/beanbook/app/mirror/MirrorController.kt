@@ -18,6 +18,7 @@ import io.github.pintofi.beanbook.core.data.MirrorState
 import io.github.pintofi.beanbook.core.data.ProjectWorkspace
 import io.github.pintofi.beanbook.core.data.ProjectWriter
 import io.github.pintofi.beanbook.core.data.WriteJournal
+import io.github.pintofi.beanbook.engine.local.ControlCheck
 import io.github.pintofi.beanbook.core.data.WriteResult
 import io.github.pintofi.beanbook.app.mirror.MirrorHistoryEntry.Kind
 import java.io.File
@@ -57,6 +58,8 @@ class MirrorController(
     private val writer: ProjectWriter,
     private val scope: CoroutineScope,
     private val settings: MirrorSettings,
+    /** Whether bringing in the second bytes over the first would add or alter lines that point at files or code. */
+    private val changesControl: suspend (ByteArray?, ByteArray, File) -> Boolean = ControlCheck(context)::changes,
     /** The folder behind the chosen address. A test hands in a plain directory, which no picker can give it. */
     private val openFolder: (Uri) -> DocumentFile? = { DocumentFile.fromTreeUri(context, it) },
 ) {
@@ -302,7 +305,18 @@ class MirrorController(
         cache.retain(local.keys.map { "$LOCAL$it" }.toSet() + externalFiles.keys.map { "$EXTERNAL$it" })
         val skipped = unreadable.keys
         val planLocal = local - skipped
-        val plan = MirrorPlan.plan(planLocal, external, state.read(projectId) - skipped)
+        val planned = MirrorPlan.plan(planLocal, external, state.read(projectId) - skipped)
+        // Code and control lines are not brought in without the person: such a pull becomes a choice.
+        val plan = MirrorPlanResult(
+            planned.actions.map { action ->
+                if (action is MirrorAction.PullIn) {
+                    held(File(projectDir, action.path), externalFiles.getValue(action.path), action.path, external)
+                        ?: action
+                } else {
+                    action
+                }
+            },
+        )
         Diagnostics.i(TAG, describePlan(plan, local.size, external.size))
 
         val synced = state.read(projectId).toMutableMap()
@@ -378,6 +392,23 @@ class MirrorController(
             Log.w(TAG, "mirror: ${refused.size} file(s) not pulled in: $refused")
         }
         return MirrorPassOutcome(plan, committed, refused)
+    }
+
+    private suspend fun held(
+        mine: File,
+        theirs: DocumentFile,
+        path: String,
+        external: Map<String, String>,
+    ): MirrorAction.Conflict? {
+        val current = mine.takeIf { it.isFile }?.readBytes()
+        val code = path.substringAfterLast('.').lowercase() in CODE_EXTENSIONS
+        if (!code && !changesControl(current, read(theirs), mine)) return null
+        val kind = if (current == null) {
+            MirrorAction.Conflict.Kind.HELD_NEW
+        } else {
+            MirrorAction.Conflict.Kind.HELD_CHANGE
+        }
+        return MirrorAction.Conflict(path, kind, shown = external.getValue(path))
     }
 
     /** One line for the log: how many files each side has and what the pass decided, by path. */
@@ -461,7 +492,7 @@ class MirrorController(
             _message.value = "Choose the mirror folder again, then resolve \"$path\"."
             return
         }
-        val seen = _conflicts.value.firstOrNull { it.path == path }?.kind ?: run {
+        val seen = _conflicts.value.firstOrNull { it.path == path } ?: run {
             _message.value = "\"$path\" is no longer in conflict."
             return
         }
@@ -498,7 +529,7 @@ class MirrorController(
         projectId: String,
         root: DocumentFile,
         path: String,
-        seen: MirrorAction.Conflict.Kind,
+        seen: MirrorAction.Conflict,
         choice: MirrorChoice,
     ) {
         val projectDir = workspace.projectDir(projectId)
@@ -506,14 +537,16 @@ class MirrorController(
         val theirs = externals.findOne(root, path)
         val here = mine.takeIf { it.isFile }?.let { BackupArchive.sha256(it) }
         val there = theirs?.let { hash(it) }
-        when (MirrorPlan.resolve(here, there, state.read(projectId)[path], seen, choice)) {
+        when (MirrorPlan.resolve(here, there, state.read(projectId)[path], seen.kind, choice, seen.shown)) {
             MirrorResolution.PushOut -> write(root, path, mine.readBytes())
             MirrorResolution.PullIn -> {
                 val result = writer.replaceBytes(
                     projectId = projectId,
                     file = mine,
                     expectedSha = here.orEmpty(),
-                    newContent = read(requireNotNull(theirs)),
+                    newContent = read(requireNotNull(theirs)).also {
+                        check(seen.shown == null || BackupArchive.sha256(it) == seen.shown) { CHANGED_AGAIN }
+                    },
                     operation = "mirror-keep-theirs",
                 )
                 check(result is WriteResult.Committed) { describeFailure(result) }
@@ -531,7 +564,7 @@ class MirrorController(
                 check(requireNotNull(theirs).delete()) { "your folder's app refused to delete it" }
             MirrorResolution.AlreadyAgreed -> Unit
             MirrorResolution.Stale ->
-                error("it changed again since it was shown. Sync, then choose again")
+                error(CHANGED_AGAIN)
         }
     }
 
@@ -602,6 +635,11 @@ class MirrorController(
     private companion object {
         const val TAG = "MirrorController"
         const val LOCAL = "local:"
+        const val CHANGED_AGAIN = "it changed again since it was shown. Sync, then choose again"
+
+        /** Files Python or the app would run if a ledger pointed at their folder. */
+        val CODE_EXTENSIONS = setOf("py", "pyc", "so")
+
         const val EXTERNAL = "external:"
     }
 }

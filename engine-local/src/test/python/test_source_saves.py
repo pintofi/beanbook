@@ -189,6 +189,25 @@ class EditorSaveTest(unittest.TestCase):
         self.assertEqual(200, response.status_code, response.get_data(as_text=True))
 
 
+class ControlChangeTest(unittest.TestCase):
+    """The same comparison, asked for two files: what Mirror uses before bringing a change in."""
+
+    def ask(self, before, after):
+        import writer
+
+        with tempfile.TemporaryDirectory() as directory:
+            old, new = Path(directory) / "old", Path(directory) / "new"
+            old.write_bytes(before)
+            new.write_bytes(after)
+            return writer.control_change(str(old), str(new), str(Path(directory) / "main.beancount"))
+
+    def test_entries_are_not_a_control_change_and_a_plugin_line_is(self):
+        self.assertEqual("no", self.ask(LEDGER.encode(), (LEDGER + "; note\n").encode()))
+        self.assertEqual("yes", self.ask(LEDGER.encode(), (LEDGER + '\n  plugin "x"\n').encode()))
+        self.assertEqual("yes", self.ask(b"", b'include "other.beancount"\n'))
+        self.assertEqual("no", self.ask(b"", b"%PDF-1.4\n\x00\xff\xfe binary"))
+
+
 class DifferentialTest(unittest.TestCase):
     """Each routed Fava write leaves the same bytes as Fava's own, and only the app writes them."""
 

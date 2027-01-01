@@ -319,4 +319,15 @@ class MirrorLookupTest {
         assertEquals(emptySet(), MirrorPlan.knownPaths(emptyMap(), mapOf("./plugins/y.py" to "old")))
         assertTrue(MirrorPlan.isMirrored("files/plugins/notes.txt"))
     }
+
+    @Test fun `a held file is brought in only as the copy that was shown`() {
+        fun choose(there: String?, choice: MirrorChoice, here: String? = null, kind: Kind = Kind.HELD_NEW) =
+            MirrorPlan.resolve(here, there, null, kind, choice, shown = "shown")
+
+        assertEquals(MirrorResolution.PullIn, choose("shown", MirrorChoice.KEEP_THEIRS))
+        assertEquals(MirrorResolution.Stale, choose("swapped", MirrorChoice.KEEP_THEIRS))
+        assertEquals(MirrorResolution.Stale, choose(null, MirrorChoice.KEEP_THEIRS, "mine", Kind.HELD_CHANGE))
+        assertEquals(MirrorResolution.DeleteThere, choose("shown", MirrorChoice.KEEP_MINE))
+        assertEquals(MirrorResolution.PushOut, choose("shown", MirrorChoice.KEEP_MINE, "mine", Kind.HELD_CHANGE))
+    }
 }

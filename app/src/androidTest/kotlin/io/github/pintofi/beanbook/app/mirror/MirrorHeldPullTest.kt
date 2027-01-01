@@ -1,0 +1,103 @@
+package io.github.pintofi.beanbook.app.mirror
+
+import androidx.documentfile.provider.DocumentFile
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import io.github.pintofi.beanbook.app.BeancountApplication
+import io.github.pintofi.beanbook.core.data.MirrorAction
+import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Code and lines that point at files or code come in from the folder only when the person chooses them. */
+@RunWith(AndroidJUnit4::class)
+class MirrorHeldPullTest {
+    private val app =
+        InstrumentationRegistry.getInstrumentation().targetContext.applicationContext as BeancountApplication
+    private val id = "mirror-held-pull-test"
+    private val folder = File(app.cacheDir, "mirror-held-${System.nanoTime()}")
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val settings = MirrorSettings(File(folder.path + "-state"))
+    private val mirror = MirrorController(app, app.workspace, app.journal, app.writer, scope, settings) {
+        DocumentFile.fromFile(folder)
+    }
+    private val project get() = app.workspace.projectDir(id)
+    private val main get() = app.workspace.rootPath(id)
+
+    @Before fun setUp() = runBlocking {
+        project.deleteRecursively()
+        app.workspace.createProject(id, title = "Mirror held pull test")
+        File(project, "notes.txt").writeText("as synced\n")
+        project.copyRecursively(folder)
+        settings.use(id)
+        settings.setFolder("file://${folder.path}")
+        mirror.useProject(id)
+        pass()
+    }
+
+    @After fun tearDown() {
+        scope.cancel()
+        project.deleteRecursively()
+        folder.deleteRecursively()
+        File(folder.path + "-state").deleteRecursively()
+    }
+
+    private suspend fun pass() {
+        mirror.clearMessage()
+        mirror.sync(id)
+        withTimeout(60_000) { mirror.message.first { it != null } }
+    }
+
+    @Test fun anOrdinaryChangeStillComesInByItself() = runBlocking {
+        File(folder, main).appendText("\n2024-01-01 open Assets:FromTheFolder\n")
+
+        pass()
+
+        assertEquals(File(folder, main).readText(), File(project, main).readText())
+    }
+
+    @Test fun aControlLineWaitsAndIsBroughtInOnlyAsShown() = runBlocking {
+        val before = File(project, main).readText()
+        File(folder, main).appendText("\n  plugin \"beancount.plugins.auto_accounts\"\n")
+
+        pass()
+
+        assertEquals(before, File(project, main).readText())
+        assertEquals(MirrorAction.Conflict.Kind.HELD_CHANGE, mirror.conflicts.value.single().kind)
+
+        File(folder, main).appendText("\noption \"title\" \"swapped\"\n")
+        mirror.clearMessage()
+        mirror.keepTheirs(id, main)
+        withTimeout(60_000) { mirror.message.first { it != null && it.startsWith("Could not") } }
+
+        assertEquals(before, File(project, main).readText())
+    }
+
+    @Test fun aScriptWaitsUntilItIsChosen() = runBlocking {
+        File(folder, main).appendText("\n2024-01-01 open Assets:Linked\n2024-01-02 document Assets:Linked \"x.py\"\n")
+        File(folder, "x.py").writeText("print(1)\n")
+
+        pass()
+
+        assertFalse(File(project, "x.py").exists())
+        val held = mirror.conflicts.value.associate { it.path to it.kind }
+        assertEquals(MirrorAction.Conflict.Kind.HELD_NEW, held["x.py"])
+
+        mirror.clearMessage()
+        mirror.keepTheirs(id, "x.py")
+        withTimeout(60_000) { mirror.message.first { it == "\"x.py\" resolved." } }
+
+        assertEquals("print(1)\n", File(project, "x.py").readText())
+    }
+}

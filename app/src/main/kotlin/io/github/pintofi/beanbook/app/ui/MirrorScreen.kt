@@ -240,7 +240,8 @@ private fun keepMineLabel(kind: MirrorAction.Conflict.Kind): String = when (kind
     MirrorAction.Conflict.Kind.DELETED_THERE, MirrorAction.Conflict.Kind.CHANGED_HERE_DELETED_THERE ->
         "Put it back in the folder"
     MirrorAction.Conflict.Kind.DELETED_HERE_CHANGED_THERE -> "Delete it from the folder"
-    MirrorAction.Conflict.Kind.BOTH_CHANGED -> "Keep this device's"
+    MirrorAction.Conflict.Kind.BOTH_CHANGED, MirrorAction.Conflict.Kind.HELD_CHANGE -> "Keep this device's"
+    MirrorAction.Conflict.Kind.HELD_NEW -> "Delete it from the folder"
 }
 
 /** What the second choice does, in words: a file deleted in the folder is deleted here too. */
@@ -249,6 +250,7 @@ private fun keepTheirsLabel(kind: MirrorAction.Conflict.Kind): String = when (ki
         "Delete it here too"
     MirrorAction.Conflict.Kind.DELETED_HERE_CHANGED_THERE -> "Bring it back"
     MirrorAction.Conflict.Kind.BOTH_CHANGED -> "Keep the folder's"
+    MirrorAction.Conflict.Kind.HELD_CHANGE, MirrorAction.Conflict.Kind.HELD_NEW -> "Bring it in"
 }
 
 /**

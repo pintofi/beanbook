@@ -269,7 +269,7 @@ Conflict semantics: the rule is **never silently pick a winner**:
 | Internal changed | External changed | Behaviour |
 |:--:|:--:|---|
 | ✅ | ❌ | Mirror out |
-| ❌ | ✅ | Pull in without asking, through the write protocol; a file that would add ledger errors is rolled back and reported |
+| ❌ | ✅ | Pull in without asking, through the write protocol; a file that would add ledger errors is rolled back and reported. A change to `include`, `plugin`, `option`, `document` or Fava settings lines, or a `.py`, `.pyc` or `.so` file, waits for a choice (threat-model.md §3.6a) |
 | ✅ | ✅ | **Conflict**: both versions preserved (`<file>.conflict-<timestamp>`), a conflict card appears, user chooses per file. The card shows no diff. Nothing is overwritten until they choose. |
 
 A file deleted in the folder is never deleted on this device without a decision. A file deleted here, on purpose in Files or by a script, is deleted from the folder at the next pass unless the folder's copy changed since the last one, and Files keeps a copy in the trash for 30 days. Each choice is
