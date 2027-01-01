@@ -152,6 +152,19 @@ class MirrorHeldPullTest {
         assertTrue(message, message.contains("notes.txt: check failed"))
     }
 
+    @Test fun aCopySwappedInWhileItIsBeingBroughtInStaysOut() = runBlocking {
+        val before = File(project, main).readText()
+        File(folder, main).appendText("\nplugin \"beancount.plugins.auto_accounts\"\n")
+        pass()
+        mirror.betweenHashingAndReading = { File(folder, main).appendText("\noption \"title\" \"swapped\"\n") }
+
+        mirror.clearMessage()
+        mirror.keepTheirs(id, main)
+        withTimeout(60_000) { mirror.message.first { it != null && (it.startsWith("Could not") || "resolved" in it) } }
+
+        assertEquals(before, File(project, main).readText())
+    }
+
     @Test fun aScriptWaitsUntilItIsChosen() = runBlocking {
         File(folder, main).appendText("\n2024-01-01 open Assets:Linked\n2024-01-02 document Assets:Linked \"x.py\"\n")
         File(folder, "x.py").writeText("print(1)\n")

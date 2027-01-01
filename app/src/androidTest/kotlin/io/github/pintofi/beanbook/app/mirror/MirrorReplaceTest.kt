@@ -5,12 +5,15 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.pintofi.beanbook.app.BeancountApplication
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -57,6 +60,27 @@ class MirrorReplaceTest {
         mirror.clearMessage()
         mirror.sync(id)
         withTimeout(60_000) { mirror.message.first { it != null } }
+    }
+
+    @Test fun theSwapWaitsForAPassThatIsRunning() = runBlocking {
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val held = MirrorController(
+            app, app.workspace, app.journal, app.writer, scope, settings,
+            changesControl = { _, _, _ -> entered.complete(Unit).also { release.await() }.let { false } },
+        ) { DocumentFile.fromFile(folder) }
+        held.useProject(id)
+        File(folder, "added-later.txt").writeText("changed there\n")
+        held.sync(id)
+        withTimeout(60_000) { entered.await() }
+        var swapped = false
+
+        val swap = launch(start = CoroutineStart.UNDISPATCHED) { held.replacing(id) { swapped = true } }
+
+        assertFalse(swapped)
+        release.complete(Unit)
+        withTimeout(60_000) { swap.join() }
+        assertTrue(swapped)
     }
 
     @Test fun aWaitingPassDoesNothingAfterwardsAndTheFolderKeepsItsFiles() = runBlocking {

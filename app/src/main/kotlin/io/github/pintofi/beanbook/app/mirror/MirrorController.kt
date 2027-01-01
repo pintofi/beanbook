@@ -555,6 +555,9 @@ class MirrorController(
         }
     }
 
+    /** Set by tests, to change the folder's copy between its check and its read. */
+    internal var betweenHashingAndReading: (() -> Unit)? = null
+
     /**
      * Carries out [choice] on the files as they are now. The two sides are hashed again, and a conflict
      * that changed since it was shown is refused rather than resolved on stale information.
@@ -574,6 +577,7 @@ class MirrorController(
         when (MirrorPlan.resolve(here, there, state.read(projectId)[path], seen.kind, choice, seen.shown)) {
             MirrorResolution.PushOut -> write(root, path, mine.readBytes())
             MirrorResolution.PullIn -> {
+                betweenHashingAndReading?.invoke()
                 val result = writer.replaceBytes(
                     projectId = projectId,
                     file = mine,
