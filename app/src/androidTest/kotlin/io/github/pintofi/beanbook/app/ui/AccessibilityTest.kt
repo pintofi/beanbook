@@ -936,10 +936,11 @@ class AccessibilityTest {
             unmerged.forEach { node ->
                 // Scrolled out of view, a node has empty bounds; its place and size still say how wide it lies,
                 // which scrolling down would not change. Scrolling to it never settled on the introduction's
-                // pager. One wholly to the side is another page's, not this one's.
+                // pager. One wholly to the side is another page's, not this one's, and what scrolls sideways (a row,
+                // or a text field, which moves with its text) is reached by scrolling it.
                 val bounds = node.boundsInRoot.takeIf { !it.isEmpty }
-                    ?: Rect(node.positionInRoot, node.size.toSize())
-                        .takeIf { !it.isEmpty && it.right > 0f && it.left < windowWidth }
+                    ?: Rect(node.positionInRoot, node.size.toSize()).takeIf { !node.scrollsSideways() }
+                        ?.takeIf { !it.isEmpty && it.right > 0f && it.left < windowWidth }
                     ?: return@forEach
                 if (bounds.left < -1f || bounds.right > windowWidth + 1f) {
                     add(
@@ -951,6 +952,10 @@ class AccessibilityTest {
         }
         assertTrue(problems.joinToString("\n"), problems.isEmpty())
     }
+
+    private fun SemanticsNode.scrollsSideways(): Boolean = config.contains(SemanticsProperties.EditableText) ||
+        generateSequence(parent) { it.parent }
+            .any { it.config.contains(SemanticsProperties.HorizontalScrollAxisRange) }
 
     private fun SemanticsNode.isActionable(): Boolean =
         config.contains(SemanticsActions.OnClick) || config.contains(SemanticsActions.SetText)

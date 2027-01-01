@@ -114,7 +114,7 @@ class AccountDetailsTest {
 
         compose.onNodeWithContentDescription("Detail value 1").performTextClearance()
         compose.onNodeWithContentDescription("Detail value 1").performTextInput("Harbour Bank")
-        compose.onNodeWithContentDescription("Remove detail 2").performClick()
+        compose.onNodeWithContentDescription("Remove detail 2").performScrollTo().performClick()
         compose.onNode(hasText("Add a detail") and hasAnyAncestor(isDialog())).performClick()
         compose.onNodeWithContentDescription("Detail name 2").performTextInput("number")
         compose.onNodeWithContentDescription("Detail value 2").performTextInput("0123")

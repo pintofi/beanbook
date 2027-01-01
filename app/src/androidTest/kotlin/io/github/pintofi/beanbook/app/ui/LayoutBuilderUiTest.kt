@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.espresso.Espresso
@@ -120,7 +121,7 @@ class LayoutBuilderUiTest {
 
     @Test fun markingAPieceShowsItInWhatTheLayoutReads() {
         show {}
-        compose.onNodeWithText("Not marked").assertIsDisplayed()
+        compose.onNodeWithText("Not marked").performScrollTo().assertIsDisplayed()
         compose.onNode(hasText("AMAZON") and hasClickAction()).performClick()
         compose.onAllNodesWithText("AMAZON").assertCountEquals(2)
         compose.onNode(hasText("AMAZON") and hasClickAction() and hasStateDescription("Payee")).assertIsDisplayed()
@@ -142,7 +143,7 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Next").performClick()
         compose.onNodeWithText("Name of this layout").performTextInput("Card spend")
         compose.onNodeWithText("Bank account").performTextInput("Bank")
-        compose.onNodeWithText("Use a full account name, such as Assets:Bank.").assertIsDisplayed()
+        compose.onNodeWithText("Use a full account name, such as Assets:Bank.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Save").assertIsNotEnabled()
     }
 
