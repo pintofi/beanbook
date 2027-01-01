@@ -269,7 +269,7 @@ Conflict semantics: the rule is **never silently pick a winner**:
 | Internal changed | External changed | Behaviour |
 |:--:|:--:|---|
 | ✅ | ❌ | Mirror out |
-| ❌ | ✅ | Offer to pull in, showing a diff |
+| ❌ | ✅ | Pull in without asking, through the write protocol; a file that would add ledger errors is rolled back and reported |
 | ✅ | ✅ | **Conflict**: both versions preserved (`<file>.conflict-<timestamp>`), a conflict card appears, user chooses per file. The card shows no diff. Nothing is overwritten until they choose. |
 
 A file deleted in the folder is never deleted on this device without a decision. A file deleted here, on purpose in Files or by a script, is deleted from the folder at the next pass unless the folder's copy changed since the last one, and Files keeps a copy in the trash for 30 days. Each choice is
@@ -287,9 +287,9 @@ project's base folder, the folder a ledger was imported from when it was importe
 only for the folders that hold a project file, and every other file in the folder (a repository, other
 ledgers, scans, the `.git` folder) is never listed, hashed, offered or deleted, whatever it is. The paths asked about are
 the project's files and the ones recorded as synced, so a file deleted here is still found there and its
-deletion is offered, never undone. A new file reaches the project only when a ledger file in the folder now
+deletion is carried to the folder, never undone. A new file reaches the project only when a ledger file in the folder now
 links to it (a new `include`, a new `document` line): the mirror walks the links of the main file as it is
-in the folder (`LedgerLinks`, §4) and offers the files it names as ordinary pull-ins, through the write
+in the folder (`LedgerLinks`, §4) and brings in the files it names as ordinary pull-ins, through the write
 protocol like any other. The walk reads every ledger file over the provider, so it runs only on the first
 pass and when a file known there differs from what was last synced, never on a pass where nothing changed. A link that goes above the
 folder is not followed. A file the ledger no longer links to stays in the project and is still mirrored;
