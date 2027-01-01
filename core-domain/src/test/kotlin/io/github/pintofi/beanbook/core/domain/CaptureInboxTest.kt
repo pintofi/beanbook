@@ -25,6 +25,17 @@ class CaptureInboxTest {
             date,
         )
 
+    @Test fun `a date with the month first is taken, and a misread amount is not`() {
+        val dated = MessageLayout(
+            "Card", "Rs.{amount} on {date} {ignore}", currency = "INR", numbers = NumberStyle.BY_SHAPE,
+            dates = DateStyle.BY_SHAPE,
+        )
+        val read = CaptureInbox.read("Rs.99.50 on Jan 01, 2027 15:27", listOf("a" to listOf(dated)), now, "x")
+        assertEquals(LocalDate.of(2027, 1, 1), read?.date)
+        val point = MessageLayout("Old", "Paid {amount} EUR", currency = "EUR")
+        assertNull(CaptureInbox.read("Paid 12,50 EUR", listOf("a" to listOf(point)), now, "y"))
+    }
+
     @Test fun `a message is read with the first project whose layout fits`() {
         val layout = MessageLayout("Card", "Rs.{amount} spent at {payee}", currency = "INR")
         val other = MessageLayout("Other", "Paid {amount}", currency = "USD")

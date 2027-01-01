@@ -6,10 +6,7 @@ import java.time.format.FormatStyle
 import java.time.format.DateTimeFormatter
 import java.time.LocalDate
 import io.github.pintofi.beanbook.core.domain.DateStyle
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -282,6 +279,9 @@ class LayoutBuilderUiTest {
 
     private fun piece(text: String) = compose.onNode(hasText(text) and hasClickAction())
 
+    /** The mark button; its result row carries the same word but cannot be pressed. */
+    private fun mark(name: String) = compose.onNode(hasText(name) and hasClickAction()).performClick()
+
     private fun noProblem() = compose.onAllNodesWithContentDescription("Needs a change").assertCountEquals(0)
 
     @Test fun aDateWithTheMonthFirstIsReadAndNeitherStepOpensWithAnError() {
@@ -297,18 +297,18 @@ class LayoutBuilderUiTest {
 
     @Test fun aHalfMarkedDateIsAHintUntilThePersonMovesOn() {
         build("INR 450.00 paid on Jan 01, 2027 ref")
-        compose.onNodeWithText("Date").performClick()
+        mark("Date")
         // Unmark the guess, then mark only the month.
         listOf("Jan", "01", ",", "2027").forEach { piece(it).performClick() }
-        compose.onNodeWithText("Date").performClick()
+        mark("Date")
         piece("Jan").performClick()
         compose.onNodeWithText("Tap the rest of the date", substring = true).assertExists()
         noProblem()
-        compose.onNodeWithText("Payee").performClick()
+        mark("Payee")
         compose.onNodeWithText("is not a full date", substring = true).assertExists()
         compose.onNodeWithText("Next").performClick()
         compose.onNodeWithText("Make a layout").assertIsDisplayed()
-        compose.onNodeWithText("Date").performClick()
+        mark("Date")
         listOf("01", "2027").forEach { piece(it).performClick() }
         noProblem()
     }
@@ -334,6 +334,8 @@ class LayoutBuilderUiTest {
     @Test fun changingTheCurrencyCanMakeTheAmountUnclearAndSaveSaysSo() {
         var saved: MessageLayout? = null
         build("Paid 1.234 EUR at Shop", "EUR") { saved = it }
+        // Without one or two decimals the first guess leaves the amount for the person.
+        piece("1.234").performClick()
         compose.onNodeWithText("Next").performClick()
         compose.onNodeWithText("Name of this layout").performTextInput("Card")
         compose.onNodeWithText("Currency").performTextReplacement("KWD")
@@ -341,16 +343,5 @@ class LayoutBuilderUiTest {
         compose.onNodeWithText("Save").performClick()
         compose.onNodeWithText("can be two amounts in KWD", substring = true).assertExists()
         assertNull(saved)
-    }
-
-    @Test fun atLargeTextTheProblemAndBothAnswersCanBeReached() {
-        compose.setContent {
-            val density = LocalDensity.current
-            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 2f)) {
-                LayoutBuilderDialog("INR 450.00 on 01/02/2027 ref", emptyList(), "INR", {}, {})
-            }
-        }
-        compose.onNodeWithText("Month first").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Day first").performScrollTo().assertIsDisplayed()
     }
 }

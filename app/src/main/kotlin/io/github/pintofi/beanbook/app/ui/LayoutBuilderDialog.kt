@@ -191,7 +191,9 @@ internal fun LayoutBuilderDialog(
                 modifier = Modifier.fillMaxSize().clearFocusOnBlankTap(),
                 color = MaterialTheme.colorScheme.surface,
             ) {
-                val short = LocalConfiguration.current.screenHeightDp < SHORT_SCREEN_DP
+                val screen = LocalConfiguration.current
+                // Larger text leaves a pinned heading as little room as a short screen does.
+                val short = screen.screenHeightDp < SHORT_SCREEN_DP * screen.fontScale
                 val header: @Composable ColumnScope.() -> Unit = {
                     Text(
                         stringResource(if (editing == null) R.string.layout_make else R.string.layout_edit_title),

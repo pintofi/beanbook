@@ -36,6 +36,14 @@ class MessageLayoutStoreTest {
         assertEquals(listOf(upi, credit), store.load("home"))
     }
 
+    @Test fun `the styles that read any date and amount survive a save and a load`() {
+        workspace.createProject("home", title = "Home")
+        val all = listOf(DateStyle.BY_SHAPE, DateStyle.DAY_FIRST, DateStyle.MONTH_FIRST)
+            .map { upi.copy(name = it.name, numbers = NumberStyle.BY_SHAPE, dates = it) }
+        store.save("home", all)
+        assertEquals(all, store.load("home"))
+    }
+
     @Test fun `no layouts leaves no file`() {
         workspace.createProject("home", title = "Home")
         store.save("home", listOf(upi))

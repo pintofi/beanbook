@@ -126,7 +126,8 @@ read its numbers and dates. They are kept per project, outside it, in `<app file
 eight tab-separated fields per layout, written durably, at most 50. Like the rules, the file follows the project to the
 trash and back and is deleted with it. A backup carries it as the app data item "Bank message layouts" (backup format 5,
 so an older app says the backup was made by a newer version), and it is brought back automatically when a backup is
-restored as a new project.
+restored as a new project. The number style `BY_SHAPE` and the date styles `BY_SHAPE`, `DAY_FIRST` and `MONTH_FIRST`
+read any written form; an older app skips a line with one of them and drops it at its next save.
 
 **The capture inbox.** A bank message that a layout reads (see `docs/adding-from-elsewhere.md`) waits in
 `<app files>/capture-inbox` until the person adds or dismisses it: one tab-separated line per message with an id, the
