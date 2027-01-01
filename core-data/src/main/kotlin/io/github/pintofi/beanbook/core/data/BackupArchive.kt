@@ -533,7 +533,9 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
         archive: File,
         passphrase: CharArray? = null,
         derivation: KeyDerivation? = null,
-    ): List<ArchiveProblem> = withPayload(archive, passphrase, derivation) { manifest, payload ->
+    ): List<ArchiveProblem> = withPayload(archive, passphrase, derivation, ::problemsIn)
+
+    private fun problemsIn(manifest: BackupManifest, payload: Payload): List<ArchiveProblem> {
         val problems = mutableListOf<ArchiveProblem>()
         val listed = manifest.files.associateBy { it.path }
 
@@ -588,7 +590,7 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
             if (name !in listedAppData) problems += ArchiveProblem.UnexpectedFile(BackupManifest.APP_DATA_PREFIX + name)
         }
 
-        problems
+        return problems
     }
 
     /**
@@ -606,12 +608,14 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
         /** Where to put the backup's app data, a folder of its own that must not exist; null leaves it unread. */
         appDataTarget: File? = null,
     ): List<ArchiveProblem> {
-        val problems = verify(archive, passphrase, derivation)
-        if (problems.isNotEmpty()) return problems
         require(!target.exists()) { "restore target already exists: $target" }
         require(appDataTarget == null || !appDataTarget.exists()) { "app-data target already exists: $appDataTarget" }
 
+        // Checked and written from the one opened (and, if encrypted, once decrypted) copy.
         val outcome = withPayload(archive, passphrase, derivation) { manifest, payload ->
+            // Every check is over before the first file is written.
+            val problems = problemsIn(manifest, payload)
+            if (problems.isNotEmpty()) return@withPayload problems
             manifest.files.forEach { entry ->
                 val destination = File(target, entry.path)
                 // Belt and braces: the manifest is ours, but a path in it is still input.
