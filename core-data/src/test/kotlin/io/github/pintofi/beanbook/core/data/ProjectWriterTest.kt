@@ -334,7 +334,7 @@ class ProjectWriterTest {
         writer().append(projectId, file, "2026-01-02 note Assets:Cash \"x\"")
 
         val projectFiles = workspace.projectDir(projectId).walkTopDown().map { it.name }.toList()
-        assertFalse(projectFiles.any { it.endsWith(".tmp") }, "temp files must not survive")
+        assertFalse(projectFiles.any { it.endsWith(".bbtmp") }, "temp files must not survive")
         assertFalse(projectFiles.contains("state"), "journal state must not live in the project")
     }
 

@@ -168,7 +168,7 @@ class WriteJournal(
     /** Through a temp file, so a crash mid-restore cannot leave a truncated ledger behind. */
     private fun putBack(saved: File, live: File, relative: String) {
         live.parentFile?.mkdirs()
-        val tmp = File(live.parentFile, "${live.name}.restore")
+        val tmp = File(live.parentFile, live.name + BackupArchive.TEMP_SUFFIX)
         Durable.copy(saved, tmp)
         if (!tmp.renameTo(live)) {
             tmp.delete()

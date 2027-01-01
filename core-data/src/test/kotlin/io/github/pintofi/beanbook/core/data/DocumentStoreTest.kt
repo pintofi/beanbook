@@ -82,7 +82,7 @@ class DocumentStoreTest {
         store.store("p", "Assets:Cash", date, "receipt".toByteArray())
 
         assertTrue(
-            store.list("p").none { it.endsWith(".part") },
+            store.list("p").none { it.endsWith(".bbtmp") },
             "a temporary file was left in the tree: ${store.list("p")}",
         )
     }

@@ -573,7 +573,7 @@ class ProjectWriter(
      */
     private fun writeAtomically(file: File, content: ByteArray) {
         file.parentFile?.mkdirs()
-        val tmp = File(file.parentFile, "${file.name}.tmp")
+        val tmp = File(file.parentFile, file.name + BackupArchive.TEMP_SUFFIX)
 
         Durable.writeBytes(tmp, content)
         if (!tmp.renameTo(file)) {

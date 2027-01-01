@@ -94,7 +94,9 @@ class ReviewHardeningTest {
         assertFalse(BackupArchive.isExcluded("entitlement"))
         // What is runtime state still is.
         assertTrue(BackupArchive.isExcluded("files/.main.beancount.0123.picklecache"))
-        assertTrue(BackupArchive.isExcluded("files/x.beancount.tmp"))
+        assertTrue(BackupArchive.isExcluded("files/x.beancount.bbtmp"))
+        assertFalse(BackupArchive.isExcluded("files/x.tmp"))
+        assertFalse(BackupArchive.isExcluded("files/trip.part"))
     }
 
     private fun encryptionJson(

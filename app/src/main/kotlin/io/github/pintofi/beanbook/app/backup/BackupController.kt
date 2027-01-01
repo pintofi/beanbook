@@ -151,7 +151,7 @@ class BackupController(
             }
             ownPassphrase?.fill('\u0000')
             _message.value = result.fold(
-                onSuccess = { manifest -> describe(manifest) },
+                onSuccess = { manifest -> describe(manifest) + namesLeftOut(archives.leftOut(projectId)) },
                 onFailure = { failure ->
                     Log.w(TAG, "backup failed", failure)
                     // Opening the destination for writing empties it, so a failure part-way
@@ -168,6 +168,13 @@ class BackupController(
                 },
             )
         }
+    }
+
+    /** The files the backup did not take, by name: a backup that leaves one out must say which. */
+    private fun namesLeftOut(paths: List<String>): String {
+        if (paths.isEmpty()) return ""
+        val more = (paths.size - NAMED).takeIf { it > 0 }?.let { " and $it more" }.orEmpty()
+        return " Not included, as the app's own working files: ${paths.take(NAMED).joinToString()}$more."
     }
 
     private fun describe(manifest: BackupManifest): String {
@@ -362,6 +369,7 @@ class BackupController(
     }
 
     private companion object {
+        const val NAMED = 3
         const val TAG = "BackupController"
     }
 }

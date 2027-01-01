@@ -160,7 +160,7 @@ Every mutation, whether from guided entry or the raw editor:
 1. **Lock** the project: one in-process mutex, and only the app process writes (the engine hands writes back to it); there is no lock file on disk (`ProjectWriter.kt`).
 2. **Snapshot** the affected files into `snapshots/<project>/<txn-id>/`.
 3. **Journal** an intent record (`txn-id`, files, hashes before, operation).
-4. Write each file to `<name>.tmp`, `fsync`, `rename()` over the original (atomic on the
+4. Write each file to `<name>.bbtmp`, `fsync`, `rename()` over the original (atomic on the
    same filesystem), `fsync` the directory.
 5. **Re-parse** the whole project with Beancount.
 6. On success: commit the journal record, drop the lock, *then* show success in the UI.

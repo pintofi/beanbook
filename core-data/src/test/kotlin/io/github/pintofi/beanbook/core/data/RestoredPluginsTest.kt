@@ -134,7 +134,7 @@ class RestoredPluginsTest {
         File(project, "plugins/loading.marker").writeText("x\ny\n")
         File(project, "plugins/safe-mode").writeText("on")
         File(project, "main.beancount.picklecache").writeText("cache")
-        File(project, "files/transactions.beancount.tmp").writeText("half")
+        File(project, "files/transactions.beancount.bbtmp").writeText("half")
 
         val out = File(root, "out").apply { mkdirs() }
         ProjectExporter(workspace).exportFolder("e", DirectoryExportTarget(out))
@@ -143,6 +143,6 @@ class RestoredPluginsTest {
         assertTrue("plugins/installed.json" in names, "the plugins folder still travels: $names")
         assertFalse("plugins/loading.marker" in names)
         assertFalse("plugins/safe-mode" in names)
-        assertFalse(names.any { it.endsWith(".picklecache") || it.endsWith(".tmp") })
+        assertFalse(names.any { it.endsWith(".picklecache") || it.endsWith(".bbtmp") })
     }
 }

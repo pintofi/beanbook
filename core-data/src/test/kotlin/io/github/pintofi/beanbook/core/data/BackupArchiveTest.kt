@@ -90,7 +90,7 @@ class BackupArchiveTest {
         File(project, ".journal/write.wal").apply { parentFile.mkdirs() }.writeText("journal")
         // The person's own file, which a name-based exclusion used to leave out without a word.
         File(project, "key").writeText("theirs")
-        File(project, "main.beancount.tmp").writeText("half a write")
+        File(project, "main.beancount.bbtmp").writeText("half a write")
 
         val manifest = assertNotNull(archives.peek(writeArchive()))
 
@@ -98,7 +98,12 @@ class BackupArchiveTest {
         assertFalse(paths.any { it.contains(".cache") }, paths.toString())
         assertFalse(paths.any { it.contains(".journal") }, paths.toString())
         assertTrue(paths.contains("key"), "a file the person called key was left out of the backup")
-        assertFalse(paths.any { it.endsWith(".tmp") }, paths.toString())
+        assertFalse(paths.any { it.endsWith(".bbtmp") }, paths.toString())
+        File(project, "main.beancount.picklecache").writeText("rebuilt on every load")
+        assertEquals(
+            listOf(".cache/parse.cache", ".journal/write.wal", "main.beancount.bbtmp"),
+            archives.leftOut("p"),
+        )
     }
 
     @Test

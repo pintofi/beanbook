@@ -304,6 +304,19 @@ sealed interface ArchiveProblem {
  */
 class BackupArchive(private val workspace: ProjectWorkspace) {
 
+    /** Files in the ledger's folder that a backup does not carry, so the person can be told their names. */
+    fun leftOut(projectId: String): List<String> {
+        val root = workspace.projectDir(projectId)
+        return root.walkTopDown()
+            .filter { it.isFile }
+            .map { it.relativeTo(root).path.replace(File.separatorChar, '/') }
+            // The load cache and the plugin markers are rebuilt or belong to this device: naming them says nothing.
+            .filter { isExcluded(it) && !it.endsWith(".picklecache") }
+            .filterNot { it.substringAfterLast('/') in DEVICE_PLUGIN_STATE }
+            .sorted()
+            .toList()
+    }
+
     /**
      * Writes a backup of [projectId] to [out].
      *
@@ -896,6 +909,12 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
         internal val EXCLUDED_NAMES = setOf("mirror-state")
         private val DEVICE_PLUGIN_STATE = setOf("loading.marker", "safe-mode")
 
+        /**
+         * What the app's half-written files end in, and nothing a person would call theirs: only these are left
+         * out of backups and the mirror by their ending, and only these are tidied away.
+         */
+        const val TEMP_SUFFIX = ".bbtmp"
+
         fun isExcluded(relativePath: String): Boolean {
             val segments = relativePath.split('/')
             if (segments.any { it in EXCLUDED_DIRECTORIES }) return true
@@ -910,7 +929,7 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
             // produced a new conflict every time and restored nothing worth having.
             if (segments.last().endsWith(".picklecache")) return true
             // Temporary files from an interrupted write; the real file is beside them.
-            return segments.last().endsWith(".tmp") || segments.last().endsWith(".part")
+            return segments.last().endsWith(TEMP_SUFFIX)
         }
 
         /**
