@@ -257,7 +257,7 @@ class FavaClient(
                     "a total price (@@), a lot label or another lot or price form"
                 else -> return null
             }
-            return "Not sent: a server cannot keep $dropped. Your entry is still in the form."
+            return "Not sent: a server cannot keep $dropped."
         }
 
         private fun carries(posting: PostingDraft): Boolean {
