@@ -114,8 +114,8 @@ android {
         // below), so 10 produces 100 (universal), 101 (arm64-v8a) and 102 (x86_64). Raise this to the next multiple of 100
         // for every release (100, 200 and so on), and versionName with it: the numbers between are for the prereleases
         // of the next release (tools/prerelease.py).
-        versionCode = 100
-        versionName = "1.1.2"
+        versionCode = 200
+        versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }

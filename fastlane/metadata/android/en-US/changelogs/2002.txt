@@ -1,0 +1,6 @@
+New layouts, better backups, safer imports and many fixes.
+• Imported and restored ledgers keep their code off until you allow it.
+• Make a bank message layout from a pasted message.
+• Choose how many backups to keep, and check one.
+• Drag through months in the Journal.
+• Fixes to Mirror, restore, sharing, saving and Undo.

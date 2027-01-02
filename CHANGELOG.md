@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2027-01-02
+
 ### Added
 
 - Scheduled backups skip unchanged ledgers, include templates and layouts, and tell you when they keep failing; a backup can be checked without restoring it. ([#775])
@@ -527,7 +529,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A refused save names the errors it would add; accounts the ledger has not opened are refused.
 - Widgets keep each project's figures.
 
-[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/pintofi/beanbook/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/pintofi/beanbook/compare/v1.1.2...v1.2.0
 [1.1.2]: https://github.com/pintofi/beanbook/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/pintofi/beanbook/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/pintofi/beanbook/compare/v1.0.8...v1.1.0
