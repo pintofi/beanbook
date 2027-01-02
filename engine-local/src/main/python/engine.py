@@ -149,6 +149,7 @@ def _start(ledger_path: str, token: str, poll_watcher: bool, plugin_dirs: str) -
 
     ledger.share_with_fava()
     _keep_queries_off_files()
+    guard_fava()
 
     from fava.application import create_app
 
@@ -182,6 +183,14 @@ def _start(ledger_path: str, token: str, poll_watcher: bool, plugin_dirs: str) -
     )
 
 
+def guard_fava() -> None:
+    """Fava runs no code that arrived with a ledger until it is allowed; see ``held_code``."""
+    import held_code
+
+    held_code.install()
+    held_code.guard_fava()
+
+
 def _keep_queries_off_files() -> None:
     """The query page answers on screen only: the shell's command for writing to a file does nothing."""
     from fava.core.query_shell import FavaBQLShell
@@ -197,7 +206,8 @@ def _record_extension_errors(flask_app) -> None:
 
     found: dict = {}
     try:
-        for ledger in (flask_app.config.get("LEDGERS") or {}).values():
+        # Fava's own mapping has `items` but no `values`.
+        for _slug, ledger in (flask_app.config.get("LEDGERS") or {}).items():
             for error in getattr(ledger, "errors", None) or []:
                 message = str(getattr(error, "message", error))
                 named = re.match(r'Importing module "([^"]+)" failed', message)

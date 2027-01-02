@@ -752,8 +752,12 @@ def loader_cache_root():
 
 def _ledger_tag(filename) -> str:
     """Tells apart two projects whose main files have the same name."""
+    import held_code
+
     folder = os.path.dirname(os.path.abspath(filename))
-    return hashlib.sha256(folder.encode()).hexdigest()[:12]
+    # A parse made with the code held back must not answer for one made with it, or the other way round.
+    held = "-held" if held_code.is_held(filename) else ""
+    return hashlib.sha256(folder.encode()).hexdigest()[:12] + held
 
 
 def _cache_filename(pattern: str, filename: str) -> str:
@@ -773,6 +777,10 @@ def use_loader_cache(directories) -> str:
     """Points Beancount's load cache at the file for `directories`, and returns its pattern."""
     global _BEANCOUNT_CACHE_FILENAME
     from beancount import loader
+
+    import held_code
+
+    held_code.install()
 
     # `initialize` binds `get_cache_filename` by name each time it runs, so replacing the
     # module's function here places every cache it makes from now on.
