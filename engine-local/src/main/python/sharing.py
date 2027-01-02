@@ -173,7 +173,7 @@ class LoginGate:
             self._end_session(environ)
             return self._redirect(start_response, LOGIN_PATH, clear=True)
         if self._session(environ, client):
-            if path.rstrip("/").endswith("/api/extract"):
+            if path.rstrip("/").endswith(("/api/extract", "/api/imports")):
                 # It runs the importers the ledger configures: code, not a view of the ledger.
                 self.refused += 1
                 return self._plain(
