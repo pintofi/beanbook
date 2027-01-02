@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mirror says when the folder's side of a conflict is code or points at files. ([#792])
 - A scheduled backup of an unchanged ledger finishes much sooner, and an encrypted backup is quicker to open for a restore. ([#792])
 - Bank message layouts read dates with month names or without a year, and more amount formats, and say what they cannot read. ([#793])
+- An imported or restored ledger opens with its plugins, extensions and import settings off until you allow them. ([#794])
 
 ### Fixed
 
@@ -61,6 +62,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mirror reports a file it cannot open and carries on with the others. ([#792])
 - A wrong passphrase or a damaged backup no longer leaves a decrypted copy in the app's private cache. ([#792])
 - A scheduled backup is written when only the main file choice changed. ([#792])
+- The query page no longer opens other files. ([#794])
+- A shared browser can no longer run a ledger's importers or read folders that only look like its document folders. ([#794])
+- A Fava extension that fails to load is reported again. ([#794])
 
 ## [1.1.2] - 2026-12-29
 
@@ -863,3 +867,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#790]: https://github.com/pintofi/beanbook/issues/790
 [#792]: https://github.com/pintofi/beanbook/issues/792
 [#793]: https://github.com/pintofi/beanbook/issues/793
+[#794]: https://github.com/pintofi/beanbook/issues/794
