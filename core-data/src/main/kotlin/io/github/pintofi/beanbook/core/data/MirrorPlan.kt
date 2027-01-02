@@ -31,6 +31,10 @@ sealed interface MirrorAction {
     data class Conflict(
         override val path: String,
         val kind: Kind,
+        /** The hash of the folder's copy the card speaks of, which is all that choosing the folder's covers. */
+        val shown: String? = null,
+        /** For a conflict: the folder's copy is code, or changes lines that point at files or code. */
+        val points: Boolean = false,
     ) : MirrorAction {
         enum class Kind {
             BOTH_CHANGED,
@@ -47,9 +51,24 @@ sealed interface MirrorAction {
              * kind of "obvious" inference that loses someone their books.
              */
             DELETED_THERE,
+
+            /** The folder's change to a file here is code, or points at files or code: brought in only if chosen. */
+            HELD_CHANGE,
+
+            /** As [HELD_CHANGE], for a file that is only in the folder. */
+            HELD_NEW,
         }
 
-        fun describe(): String = when (kind) {
+        fun describe(): String = if (points) {
+            "${summary()} The folder's version is code, or changes lines that point at files or code."
+        } else {
+            summary()
+        }
+
+        private fun summary(): String = when (kind) {
+            Kind.HELD_CHANGE, Kind.HELD_NEW ->
+                "\"$path\" in your folder is code, or changes lines that point at files or code. " +
+                    "It has not been brought in."
             Kind.BOTH_CHANGED ->
                 "\"$path\" changed both on this device and in your folder. Both versions are " +
                     "kept; choose which one to keep."
@@ -121,6 +140,29 @@ data class MirrorPlanResult(
 object MirrorPlan {
 
     /**
+     * Whether [path] is the mirror's to compare at all. Never the app's working files or conflict copies, and
+     * never the plugins: code the app runs does not come in from, or get removed by, a folder others can write to.
+     */
+    fun isMirrored(path: String): Boolean =
+        !BackupArchive.isExcluded(path) && ".conflict-" !in path &&
+            !path.split('/').firstOrNull { it.isNotEmpty() && it != "." }.equals("plugins", ignoreCase = true)
+
+    /** What is approved for a held file is the copy that was shown, not whatever the folder holds by now. */
+    private fun resolveHeld(
+        here: String?,
+        there: String?,
+        seen: MirrorAction.Conflict.Kind,
+        choice: MirrorChoice,
+        shown: String?,
+    ): MirrorResolution = when {
+        there == null || there != shown || (here == null) != (seen == MirrorAction.Conflict.Kind.HELD_NEW) ->
+            MirrorResolution.Stale
+        choice == MirrorChoice.KEEP_THEIRS -> MirrorResolution.PullIn
+        here != null -> MirrorResolution.PushOut
+        else -> MirrorResolution.DeleteThere
+    }
+
+    /**
      * What a conflict's [choice] does, judged on the files as they are now.
      *
      * The conflict is worked out again from the current hashes. If it is no longer the same
@@ -133,9 +175,14 @@ object MirrorPlan {
         synced: String?,
         seen: MirrorAction.Conflict.Kind,
         choice: MirrorChoice,
+        shown: String? = null,
     ): MirrorResolution {
         if (here == null && there == null) return MirrorResolution.AlreadyAgreed
         if (here != null && here == there) return MirrorResolution.AlreadyAgreed
+        if (seen == MirrorAction.Conflict.Kind.HELD_CHANGE || seen == MirrorAction.Conflict.Kind.HELD_NEW) {
+            return resolveHeld(here, there, seen, choice, shown)
+        }
+        if (choice == MirrorChoice.KEEP_THEIRS && shown != null && there != shown) return MirrorResolution.Stale
         val now = plan(
             local = listOfNotNull(here?.let { "f" to it }).toMap(),
             external = listOfNotNull(there?.let { "f" to it }).toMap(),
@@ -171,7 +218,7 @@ object MirrorPlan {
      * untracked, and, if a ledger there still named it, brought it back as if it were new.
      */
     fun knownPaths(local: Map<String, String>, lastSynced: Map<String, String>): Set<String> =
-        local.keys + lastSynced.keys
+        (local.keys + lastSynced.keys).filter { isMirrored(it) }.toSet()
 
     /**
      * What to tell the person when the chosen folder is the one that holds the project's main file rather than
@@ -206,7 +253,7 @@ object MirrorPlan {
         external: Map<String, String>,
         lastSynced: Map<String, String>,
     ): MirrorPlanResult {
-        val paths = (local.keys + external.keys + lastSynced.keys).sorted()
+        val paths = (local.keys + external.keys + lastSynced.keys).filter { isMirrored(it) }.sorted()
 
         val actions = paths.mapNotNull { path ->
             val here = local[path]
@@ -303,5 +350,24 @@ class MirrorState(private val workspace: ProjectWorkspace) {
 
     fun clear(projectId: String) {
         stateFile(projectId).delete()
+        walkMarker(projectId).delete()
     }
+
+    /**
+     * Whether the last walk over the folder's links could not open a file. A new link behind it would otherwise be
+     * lost: once the file that names it is recorded as synced, nothing differs and no walk runs.
+     */
+    fun walkAgain(projectId: String): Boolean = walkMarker(projectId).isFile
+
+    fun setWalkAgain(projectId: String, again: Boolean) {
+        val marker = walkMarker(projectId)
+        if (again) {
+            marker.parentFile?.mkdirs()
+            marker.createNewFile()
+        } else {
+            marker.delete()
+        }
+    }
+
+    private fun walkMarker(projectId: String): File = stateFile(projectId).resolveSibling("mirror-walk-again")
 }

@@ -13,10 +13,9 @@ object Leftovers {
 
     data class Item(val relativePath: String, val kind: Kind, val bytes: Long)
 
-    /** A write that began this long ago and is still a `.tmp` is not in progress. */
+    /** A write that began this long ago and is still a temporary file is not in progress. */
     private const val STALE_MS = 60 * 60 * 1000L
     private const val SCAN_LIMIT = 50_000
-    private val temporary = listOf(".tmp", ".part", ".restore")
 
     fun find(projectDir: File, now: Long = System.currentTimeMillis()): List<Item> {
         val root = projectDir.canonicalFile
@@ -61,7 +60,7 @@ object Leftovers {
 
     private fun kindOf(file: File, now: Long): Kind? = when {
         file.name.endsWith(".picklecache") -> Kind.LOAD_CACHE
-        temporary.any { file.name.endsWith(it) } && now - file.lastModified() > STALE_MS -> Kind.INTERRUPTED_WRITE
+        file.name.endsWith(BackupArchive.TEMP_SUFFIX) && now - file.lastModified() > STALE_MS -> Kind.INTERRUPTED_WRITE
         sameConflictCopy(file) -> Kind.SAME_CONFLICT_COPY
         else -> null
     }

@@ -140,6 +140,12 @@ interface IEngineService {
     String validate(String mainFile, String pluginDirs, boolean allowBridge);
 
     /**
+     * Whether the text in afterPath, taking the place of that in beforePath as the file filename, adds or
+     * alters include, plugin, option, document or Fava settings lines. Returns "yes" or "no".
+     */
+    String controlChange(String beforePath, String afterPath, String filename);
+
+    /**
      * Computes edited file content without writing to the project, and puts it at
      * outPath. op is "replace" or "delete".
      */

@@ -1,6 +1,6 @@
 package io.github.pintofi.beanbook.app.mirror
 
-import io.github.pintofi.beanbook.core.data.BackupArchive
+import io.github.pintofi.beanbook.core.data.MirrorPlan
 import io.github.pintofi.beanbook.core.data.ProjectWriter
 import io.github.pintofi.beanbook.core.data.WriteResult
 import java.io.File
@@ -45,8 +45,7 @@ internal object MirrorApply {
         val files = projectDir.walkTopDown()
             .filter { it.isFile }
             .map { it.relativeTo(projectDir).path.replace(File.separatorChar, '/') }
-            // Runtime state and the conflict copies themselves are ours, not the folder's.
-            .filterNot { BackupArchive.isExcluded(it) || it.contains(".conflict-") }
+            .filter { MirrorPlan.isMirrored(it) }
             .toList()
         // Asked after the walk, so a move during it is caught too.
         check(projectDir.isDirectory) { "this ledger is not there any more" }

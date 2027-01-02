@@ -41,6 +41,14 @@ class ExternalFilesTest {
         assertEquals(listOf("a.bean", "hmw", "scans/x.pdf"), names(found))
     }
 
+    @Test fun aPluginInTheFolderIsNotLookedAt() {
+        val root = folder("hmw" to "", "plugins/p.py" to "print(1)\n")
+
+        val found = external.find(root, listOf("hmw", "plugins/p.py"), "hmw")
+
+        assertEquals(listOf("hmw"), names(found))
+    }
+
     @Test fun aFileThatIsNotThereIsAbsent() {
         val root = folder("hmw" to "")
 

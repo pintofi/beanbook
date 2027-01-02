@@ -38,6 +38,7 @@ class FileNameTest {
         assertEquals(FileName.Problem.RESERVED, check(".journal"))
         assertEquals(FileName.Problem.RESERVED, check("mirror-state"))
         assertEquals(FileName.Problem.RESERVED, check("main.beancount.tmp"))
+        assertEquals(FileName.Problem.RESERVED, check("main.beancount.bbtmp"))
         assertEquals(FileName.Problem.RESERVED, check("main.beancount.restore"))
         assertEquals(FileName.Problem.RESERVED, check("a.conflict-17"))
     }

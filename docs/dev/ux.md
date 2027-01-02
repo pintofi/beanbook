@@ -121,7 +121,8 @@ handling, and drafts persisted on `onStop`. An open file and a finished message 
 the page, or 30 minutes away from the app, ends it. A file with unsaved typing stays open over the
 absence, and closing it keeps the typing as a draft.
 
-Save is refused when the on-disk hash changed since open, with a diff-based conflict UI.
+Save is refused when the on-disk hash changed since open: the editor says it was not saved and keeps the typed
+text. A side-by-side diff is designed, not built.
 Save asks first when the edit adds lines Beancount cannot read: **Save anyway** keeps the text and the errors stay marked, **Show the error** goes to the first one. A file that already had errors saves without asking. A guided change (the entry form, editing or deleting an entry, a directive from
 the Add form, opening an account or changing its details, refiling a document) that would add errors to the ledger raises a dialog that says how many, lists the first few
 as the ledger reports them, and says nothing has been saved: **Don't save** (the first button, and what

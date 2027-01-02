@@ -22,7 +22,7 @@ network interactions. Revised as the app changes.
 | # | Adversary | Capability |
 |---|---|---|
 | T1 | Malicious ledger file | Arbitrary text the parser must survive; crafted `include` paths, huge inputs |
-| T2 | Malicious plugin / script (expert) | **Arbitrary code with full app privileges**. A backup can carry saved scripts; they come back unticked and never run by themselves |
+| T2 | Malicious plugin / script | **Arbitrary code with full app privileges**. A backup can carry saved scripts; they come back unticked and never run by themselves |
 | T3 | Malicious archive | Zip bomb, traversal, symlink, case collision |
 | T4 | Malicious PDF / image | Parser exploits in system components |
 | T5 | Malicious or compromised remote server | Hostile HTML/JS in the WebView, hostile API responses |
@@ -44,7 +44,7 @@ timeout. `include` targets that escape the project root are reported, never foll
 silently. Files are read as bytes and decoded explicitly; encoding failures are errors,
 not silent replacements.
 
-### 3.2 Expert plugin execution: accepted residual risk
+### 3.2 Plugin execution, both editions: accepted residual risk
 
 User Python runs **in the engine process (`:engine`), with the app's permissions**: the same
 user id, so it can read and destroy the ledger, read anything the app can read, and use the
@@ -70,7 +70,9 @@ We therefore do not claim safety. We provide:
   stopped.
 - Native imports that cannot work fail at import time with an explanation.
 
-The `play` edition removes this surface entirely.
+The `play` edition has this surface too: a plugin you add there runs as ordinary Python with the
+same reach. It refuses native code and withholds the Android bridge because store policy requires it,
+and neither is a security boundary (see [editions.md](../editions.md)).
 
 ### 3.3 Loopback service (T6)
 
@@ -122,7 +124,9 @@ one, which is unchanged.
 - The engine refuses a shared-page write that adds or changes an `include`, `plugin`, `option`,
   `document` or `custom "fava-…"` line, on any file. Otherwise a browser that can write ledger text
   could name any file the app can read in a `document` line and have Fava serve it (the sharing
-  password hash, another project), or pull in code. Those lines are changed in the app.
+  password hash, another project), or pull in code. Those lines are changed in the app. The engine
+  compares what Beancount's parser reads in the old and new bytes, not only the lines as text, and
+  refuses when it cannot compare.
 - `/api/extract` is refused on a shared page: it runs the importers the ledger configures, which is
   code and not a view of the ledger.
 - Five wrong attempts from one address lock that address out for a minute, doubling each
@@ -186,6 +190,20 @@ Beancount versions are shown when it reports them.
 See [storage-and-backup.md](storage-and-backup.md) §4 for archive validation. Documents
 are rendered by the platform's own PDF and image decoders, shared only via `FileProvider`
 with per-URI grants, and never handed to a component with elevated privileges.
+
+### 3.6a A mirror folder others can write to
+
+A folder kept by a sync service or a shared computer can be changed by others. Mirror never
+copies the project's `plugins/` folder in either direction. A change from the folder that adds or
+alters a line of the kinds listed in §3.3a, or that is a `.py`, `.pyc` or `.so` file, is not
+brought in by itself: it waits for the person's choice, and the choice covers only the copy that
+was shown. Other changes come in without asking, through the write protocol.
+
+**What stays open.** This covers the mirror only. A ledger that is **imported**, **restored from a
+backup** or **opened from someone else** is taken as it is, with its `include`, `plugin`, `option`,
+`document` and Fava settings lines and any code beside it, and Beancount and Fava act on them when
+it loads. Open only ledgers you trust. The mirror check is also not a sandbox: a file of code the
+ledger already points at, with an ending not listed above, is not recognised.
 
 ### 3.7 Supply chain (T8)
 
@@ -332,7 +350,7 @@ says how that is kept deliberate.
 
 | # | Risk | Why accepted |
 |---|---|---|
-| R1 | Expert plugins are unsandboxed | No Android mechanism achieves isolation with in-process Fava; disclosed, controllable, and absent from `play` |
+| R1 | Plugins are unsandboxed in both editions | No Android mechanism achieves isolation with in-process Fava; disclosed and controllable. `play` refuses native code and the Android bridge, which is not a sandbox |
 | R4 | Loopback port is visible to other apps on the device | Mitigated by the per-process token and the `Host` check; documented |
 | R5 | A forgotten backup passphrase is unrecoverable | Correct cryptographic behaviour; warned about explicitly, and encryption is off by default |
 | R6 | ML Kit (future OCR) is proprietary and GPL-incompatible without a linking exception | Tracked as a licensing task before OCR ships; no OCR in v1 |

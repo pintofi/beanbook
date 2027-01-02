@@ -3,10 +3,12 @@ package io.github.pintofi.beanbook.app.mirror
 import android.content.ContentResolver
 import androidx.documentfile.provider.DocumentFile
 import io.github.pintofi.beanbook.app.storage.TreeLinkedSource
-import io.github.pintofi.beanbook.core.data.BackupArchive
+import io.github.pintofi.beanbook.core.data.MirrorPlan
 import io.github.pintofi.beanbook.core.data.rebaseLinkedPath
 import io.github.pintofi.beanbook.core.domain.LedgerLinks
+import io.github.pintofi.beanbook.core.domain.LinkedSource
 import io.github.pintofi.beanbook.core.domain.PluginPreflight
+import java.util.concurrent.CancellationException
 
 /**
  * The files of the mirror folder that belong to a project: the ones the project has, looked up by path, and
@@ -59,17 +61,45 @@ class ExternalFiles(private val resolver: ContentResolver) {
         return found
     }
 
-    /** What the project's main file, as it is in the folder, links to. Empty when it is not there. */
-    fun linked(root: DocumentFile, main: String): Map<String, DocumentFile> {
+    /**
+     * What the project's main file, as it is in the folder, links to. Empty when it is not there.
+     *
+     * A ledger file that cannot be opened is still returned, so it is read on its own and named, and is added
+     * to [unopened]: what it links to is not known, so the walk has to be run again.
+     */
+    fun linked(
+        root: DocumentFile,
+        main: String,
+        unopened: MutableSet<String> = mutableSetOf(),
+    ): Map<String, DocumentFile> {
         val chain = main.split('/').dropLast(1)
-        val source = TreeLinkedSource(resolver, root, chain)
+        val source = PerFile(TreeLinkedSource(resolver, root, chain), unopened)
         val ledger = LedgerLinks(source, maxUp = chain.size).walk(main.substringAfterLast('/'))
-        val paths = ledger.files.map { rebaseLinkedPath(it.path, chain) }.filter { allowed(it) }
+        val paths = (ledger.files.map { it.path } + unopened)
+            .map { rebaseLinkedPath(it, chain) }
+            .filter { allowed(it) }
         return lookUp(root, paths)
     }
 
+    /** One file that cannot be opened reads as absent and is noted; the folder being gone still ends the walk. */
+    private class PerFile(private val source: LinkedSource, private val unopened: MutableSet<String>) :
+        LinkedSource by source {
+        @Suppress("TooGenericExceptionCaught", "ThrowsCount") // any one file may fail in any way
+        override fun read(path: String): ByteArray? = try {
+            source.read(path)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: SecurityException) {
+            throw e
+        } catch (e: Exception) {
+            if (e.message?.contains("no longer reachable") == true) throw e
+            unopened += path
+            null
+        }
+    }
+
     private fun allowed(path: String): Boolean =
-        !BackupArchive.isExcluded(path) && !path.contains(".conflict-") &&
+        MirrorPlan.isMirrored(path) &&
             // The names come from a provider this app does not control and are joined into a path under the
             // project: a name with ".." must never get that far.
             !PluginPreflight.escapesRoot(path)

@@ -493,7 +493,7 @@ class PluginStore(private val projectRoot: File, private val keepRoot: File? = n
                 "plugins" to Json.Arr(plugins.sortedBy { it.id }.map { it.toJson() }),
             ),
         )
-        val tmp = File(pluginsDir, "installed.json.tmp")
+        val tmp = File(pluginsDir, "installed.json" + BackupArchive.TEMP_SUFFIX)
         // Synced before the rename: the index is the commit point of a replace, and a name that
         // points at bytes that never reached the disk is a plugin that is gone after a power cut.
         java.io.FileOutputStream(tmp).use { out ->

@@ -12,11 +12,17 @@ import io.github.pintofi.beanbook.core.data.AppDataGroup
 import io.github.pintofi.beanbook.core.data.AppDataPayload
 import io.github.pintofi.beanbook.core.data.BackupArchive
 import io.github.pintofi.beanbook.core.data.CatalogueInstaller
+import io.github.pintofi.beanbook.core.data.MirrorState
 import io.github.pintofi.beanbook.core.domain.Valuation
 import java.io.File
 import java.net.URL
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -70,6 +76,96 @@ class BackupRestoreEndToEndTest {
         app.themeSettings.setComfort(Comfort(highContrast = true))
         assertTrue(File(context.filesDir, "state/appearance").readText().contains("theme=DARK"))
         assertEquals(ThemeChoice.DARK, app.themeSettings.choice.value)
+    }
+
+    @Test fun aRestoreWaitsForASaveThatIsRunning() {
+        val id = "e2e-busy-${System.nanoTime()}"
+        app.workspace.createProject(id, title = "E2E busy")
+        val file = File(dir, "busy.bcaz")
+        file.outputStream().use { BackupArchive(app.workspace).write(id, it, appVersion = "1.0.6") }
+        val controller = app.backupController
+        controller.stageRestore(context.contentResolver, Uri.fromFile(file), id)
+        waitFor("the staged restore") { controller.pendingRestore.value != null }
+        val save = CompletableDeferred<Unit>()
+        // Unconfined: the writer's lock is held by the time this returns.
+        CoroutineScope(Dispatchers.Unconfined).launch { app.writer.exclusive { save.await() } }
+
+        try {
+            controller.acceptRestore(id, emptySet(), Clash.KEEP_MINE) {}
+            Thread.sleep(3_000)
+            assertEquals("Restoring…", controller.message.value)
+        } finally {
+            save.complete(Unit)
+        }
+        waitFor("the restore") { controller.message.value?.startsWith("Restored") == true }
+        app.workspace.projectDir(id).deleteRecursively()
+    }
+
+    @Test fun aBackupNamesTheFilesItLeftOut() {
+        val id = "e2e-left-${System.nanoTime()}"
+        app.workspace.createProject(id, title = "E2E left out")
+        File(app.workspace.projectDir(id), "half.bbtmp").writeText("x")
+        val controller = app.backupController
+        controller.appDataForNextBackup = emptySet()
+
+        controller.backupTo(context.contentResolver, Uri.fromFile(File(dir, "left.bcaz")), id)
+        waitFor("the backup") { controller.message.value?.startsWith("Backed up") == true }
+
+        assertTrue(controller.message.value, "half.bbtmp" in controller.message.value.orEmpty())
+        app.workspace.projectDir(id).deleteRecursively()
+    }
+
+    @Test fun aPreviewNeverReplacesAnotherLedger() {
+        val staged = "e2e-staged-${System.nanoTime()}"
+        val other = "e2e-other-${System.nanoTime()}"
+        app.workspace.createProject(staged, title = "Staged")
+        app.workspace.createProject(other, title = "Other")
+        val kept = File(app.workspace.projectDir(other), "kept.txt").apply { writeText("kept") }
+        val file = File(dir, "staged.bcaz")
+        file.outputStream().use { BackupArchive(app.workspace).write(staged, it, appVersion = "1.0.6") }
+        val controller = app.backupController
+        controller.stageRestore(context.contentResolver, Uri.fromFile(file), staged)
+        waitFor("the staged restore") { controller.pendingRestore.value != null }
+
+        controller.acceptRestore(other, emptySet(), Clash.KEEP_MINE) {}
+        waitFor("the answer") { controller.message.value?.startsWith("That backup") == true }
+
+        assertTrue(kept.isFile)
+        controller.discardRestore(staged)
+        app.workspace.projectDir(staged).deleteRecursively()
+        app.workspace.projectDir(other).deleteRecursively()
+    }
+
+    /** The app's own wiring, not the controller's seam: a restore must not be copied on into the mirror folder. */
+    @Test fun anAcceptedRestoreTurnsMirrorOffAndForgetsWhatWasSynced() {
+        val id = "e2e-mirror-${System.nanoTime()}"
+        app.workspace.createProject(id, title = "E2E mirror")
+        val file = File(dir, "mirrored.bcaz")
+        file.outputStream().use { BackupArchive(app.workspace).write(id, it, appVersion = "1.0.6") }
+        val settings = app.mirrorSettings
+        val previous = settings.project
+        try {
+            settings.use(id)
+            settings.setFolder("file://${dir.path}/folder")
+            settings.setEnabled(true)
+            val record = MirrorState(app.workspace)
+            record.write(id, mapOf("main.beancount" to "as synced"))
+            val controller = app.backupController
+            controller.stageRestore(context.contentResolver, Uri.fromFile(file), id)
+            waitFor("the staged restore") { controller.pendingRestore.value != null }
+
+            controller.acceptRestore(id, emptySet(), Clash.KEEP_MINE) {}
+            waitFor("the restore") { controller.message.value?.startsWith("Restored") == true }
+
+            assertFalse(settings.enabled())
+            assertTrue(controller.message.value, "Mirroring is now off" in controller.message.value.orEmpty())
+            assertTrue(record.read(id).isEmpty())
+        } finally {
+            settings.setFolder(null)
+            settings.setEnabled(false)
+            previous?.let(settings::use)
+            app.workspace.projectDir(id).deleteRecursively()
+        }
     }
 
     @Test fun installAgainInstallsTheCataloguePluginAListedBackupNamed() {

@@ -231,6 +231,10 @@ class EngineService : Service() {
             python().getModule("writer").callAttr("validate", mainFile, pluginDirs.orEmpty(), allowBridge).toString()
         }
 
+        override fun controlChange(beforePath: String, afterPath: String, filename: String): String = guarded {
+            python().getModule("writer").callAttr("control_change", beforePath, afterPath, filename).toString()
+        }
+
         override fun checkSourceToFile(
             textPath: String,
             reportFilename: String,

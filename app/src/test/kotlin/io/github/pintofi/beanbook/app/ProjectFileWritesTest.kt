@@ -31,14 +31,14 @@ class ProjectFileWritesTest {
         "app/MainActivity.kt" to 2, // debug-only test hooks, behind BuildConfig.DEBUG
         "app/ScreenWiring.kt" to 1, // the raw editor save reloads the main file; the write is EditorController's
         "app/engine/EditorController.kt" to 5, // empty folders, and writer.delete calls
-        "app/mirror/MirrorController.kt" to 11, // Mirror's own state; ledger files go through the writer
+        "app/mirror/MirrorController.kt" to 12, // Mirror's own state; ledger files go through the writer
         "app/onboarding/NewLedgerSetup.kt" to 6, // the setup draft, outside the project tree
         "app/storage/SafBridge.kt" to 1, // copies out to a folder the person chose
         "core/data/BackupArchive.kt" to 12, // writes the archive, app data and plugin list; restore stages them
         "core/data/DocumentStore.kt" to 11, // documents and the document trash, not Beancount files
         "core/data/HeldWrites.kt" to 5, // writes held for the person's decision, outside the project
         "core/data/ImportExport.kt" to 9, // import (the person's choice) and export copies
-        "core/data/MirrorPlan.kt" to 5, // planning; applied through the writer
+        "core/data/MirrorPlan.kt" to 7, // Mirror's record and walk marker; ledger changes go through the writer
         "core/data/EntryDraftStore.kt" to 3, // the entry being typed, outside the project tree
         "core/data/EntryFileDefaults.kt" to 3, // which file each kind of entry goes to, outside the project tree
         "core/data/ProjectRegistry.kt" to 33, // whole projects (trash, restore, rename) and their app files

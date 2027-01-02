@@ -218,20 +218,19 @@ private fun ConflictRow(
             horizontalArrangement = Arrangement.spacedBy(Measure.snug),
             verticalArrangement = Arrangement.spacedBy(Measure.tight),
         ) {
+            // Spoken as the visible words plus the file: a fixed "keep" would name a delete wrongly.
+            val mine = keepMineLabel(conflict.kind)
+            val theirs = keepTheirsLabel(conflict.kind)
             TonalButton(
                 onClick = { onKeepMine(conflict.path) },
-                modifier = Modifier.semantics {
-                    contentDescription = "Keep this device's version of ${conflict.path}"
-                },
+                modifier = Modifier.semantics { contentDescription = "$mine: ${conflict.path}" },
                 shapes = ButtonDefaults.shapes(),
-            ) { Text(keepMineLabel(conflict.kind)) }
+            ) { Text(mine) }
             TonalButton(
                 onClick = { onKeepTheirs(conflict.path) },
-                modifier = Modifier.semantics {
-                    contentDescription = "Keep the folder's version of ${conflict.path}"
-                },
+                modifier = Modifier.semantics { contentDescription = "$theirs: ${conflict.path}" },
                 shapes = ButtonDefaults.shapes(),
-            ) { Text(keepTheirsLabel(conflict.kind)) }
+            ) { Text(theirs) }
         }
     }
 }
@@ -241,7 +240,8 @@ private fun keepMineLabel(kind: MirrorAction.Conflict.Kind): String = when (kind
     MirrorAction.Conflict.Kind.DELETED_THERE, MirrorAction.Conflict.Kind.CHANGED_HERE_DELETED_THERE ->
         "Put it back in the folder"
     MirrorAction.Conflict.Kind.DELETED_HERE_CHANGED_THERE -> "Delete it from the folder"
-    MirrorAction.Conflict.Kind.BOTH_CHANGED -> "Keep this device's"
+    MirrorAction.Conflict.Kind.BOTH_CHANGED, MirrorAction.Conflict.Kind.HELD_CHANGE -> "Keep this device's"
+    MirrorAction.Conflict.Kind.HELD_NEW -> "Delete it from the folder"
 }
 
 /** What the second choice does, in words: a file deleted in the folder is deleted here too. */
@@ -250,6 +250,7 @@ private fun keepTheirsLabel(kind: MirrorAction.Conflict.Kind): String = when (ki
         "Delete it here too"
     MirrorAction.Conflict.Kind.DELETED_HERE_CHANGED_THERE -> "Bring it back"
     MirrorAction.Conflict.Kind.BOTH_CHANGED -> "Keep the folder's"
+    MirrorAction.Conflict.Kind.HELD_CHANGE, MirrorAction.Conflict.Kind.HELD_NEW -> "Bring it in"
 }
 
 /**
@@ -277,9 +278,9 @@ private fun MirrorStatusCard(status: MirrorStatus) {
             " Turn on \"Mirror after every change\" to keep it in step by itself."
         is MirrorStatus.Watching -> lastPass(status.lastPassAtEpochMs)
         MirrorStatus.Comparing -> "Reading what is here and what is in your folder."
-        is MirrorStatus.Copying -> "Nothing is overwritten without asking."
+        is MirrorStatus.Copying -> "A file changed on both sides waits for your choice."
         is MirrorStatus.NeedsDecision -> "Both versions are kept until you choose, below."
-        is MirrorStatus.Failed -> "${status.reason}. Your ledger is unchanged."
+        is MirrorStatus.Failed -> "${status.reason}. Files already copied stay as they are."
     }
     val tone = when (status) {
         is MirrorStatus.NeedsDecision -> FolioTone.ATTENTION

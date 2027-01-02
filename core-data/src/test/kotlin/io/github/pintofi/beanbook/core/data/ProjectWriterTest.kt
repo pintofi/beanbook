@@ -4,12 +4,17 @@ import java.io.File
 import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
+import kotlin.test.assertIs
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.async
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.CompletableDeferred
 
 /**
  * Every release-blocking invariant in that the write protocol owns, with a
@@ -334,7 +339,7 @@ class ProjectWriterTest {
         writer().append(projectId, file, "2026-01-02 note Assets:Cash \"x\"")
 
         val projectFiles = workspace.projectDir(projectId).walkTopDown().map { it.name }.toList()
-        assertFalse(projectFiles.any { it.endsWith(".tmp") }, "temp files must not survive")
+        assertFalse(projectFiles.any { it.endsWith(".bbtmp") }, "temp files must not survive")
         assertFalse(projectFiles.contains("state"), "journal state must not live in the project")
     }
 
@@ -366,5 +371,55 @@ class ProjectWriterTest {
         save.join()
 
         assertEquals(listOf("block starts", "block ends", "save done"), order.toList())
+    }
+
+    @Test fun `appending keeps bytes that are not UTF-8 and the file's CRLF endings`(): Unit = runBlocking {
+        val file = newProject()
+        val before = "; caf".toByteArray() + byteArrayOf(0xE9.toByte()) + "\r\n\r\n".toByteArray()
+        file.writeBytes(before)
+
+        assertIs<WriteResult.Committed>(writer().append(projectId, file, "2026-01-01 open Assets:A\n"))
+
+        val expected = before + "2026-01-01 open Assets:A\r\n\r\n".toByteArray()
+        assertContentEquals(expected, file.readBytes())
+    }
+
+    @Test fun `a rewrite is refused for text that a round trip would change`() {
+        val file = newProject()
+        file.writeBytes(byteArrayOf(';'.code.toByte(), 0xE9.toByte()))
+        assertFalse(SourceText.of(file).rewritable)
+        file.writeText("; café\n")
+        val source = SourceText.of(file)
+        assertTrue(source.rewritable)
+        assertEquals(WriteJournal.sha256(file), source.sha256)
+    }
+
+    @Test fun `an undo never takes back a save that was queued behind it`(): Unit = runBlocking {
+        val file = newProject()
+        val w = writer()
+        val first = assertIs<WriteResult.Committed>(w.append(projectId, file, "2026-01-01 open A:First"))
+        val gate = CompletableDeferred<Unit>()
+        launch(start = CoroutineStart.UNDISPATCHED) { w.exclusive { gate.await() } }
+        val undo = async(start = CoroutineStart.UNDISPATCHED) { w.undoIfLatest(projectId, first.txnId) }
+        val second = async(start = CoroutineStart.UNDISPATCHED) { w.append(projectId, file, "2026-01-02 open A:B") }
+        gate.complete(Unit)
+
+        // The undo ran first and alone; the save read the file before it, so it is refused, not undone.
+        assertIs<WriteResult.Committed>(undo.await())
+        assertIs<WriteResult.Refused>(second.await())
+        assertFalse(file.readText().contains("A:First"))
+    }
+
+    @Test fun `an undo that could not be checked does not call the ledger unreadable`(): Unit = runBlocking {
+        val file = newProject()
+        assertIs<WriteResult.Committed>(writer().append(projectId, file, "2026-01-01 open A:First"))
+        val after = file.readText()
+
+        val away = writer(LedgerValidator { Result.failure(LedgerUnavailable("engine gone")) })
+        val result = assertIs<WriteResult.RolledBack>(away.undoLast(projectId))
+
+        assertEquals(RollbackCause.UNCHECKED, result.cause)
+        assertFalse("cannot read" in result.reason)
+        assertEquals(after, file.readText())
     }
 }

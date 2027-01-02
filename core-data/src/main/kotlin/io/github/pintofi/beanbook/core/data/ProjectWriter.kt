@@ -229,10 +229,13 @@ class ProjectWriter(
         operation: String = "append",
         policy: ErrorPolicy = ErrorPolicy.ROLLBACK_ON_NEW_ERRORS,
     ): WriteResult {
-        val existing = if (file.isFile) file.readText() else ""
+        // Read once: the hash is of the bytes that are kept, so a save landing in between is refused, not lost.
+        val bytes = if (file.isFile) file.readBytes() else null
+        // One character per byte: enough to see the line endings, whatever the file's encoding.
+        val existing = bytes?.toString(Charsets.ISO_8859_1).orEmpty()
         val separator = when {
             existing.isEmpty() -> ""
-            existing.endsWith("\n\n") -> ""
+            existing.endsWith("\n\n") || existing.endsWith("\r\n\r\n") -> ""
             existing.endsWith("\n") -> "\n"
             else -> "\n\n"
         }
@@ -241,8 +244,10 @@ class ProjectWriter(
             file = file,
             // Every entry is followed by one blank line, as Fava writes them, so the next entry
             // is already set apart and a delete can take that line with it.
-            newContent = (existing + separator + text.trimEnd() + "\n\n").toByteArray(Charsets.UTF_8),
-            expectedSha = if (file.isFile) WriteJournal.sha256(file) else "",
+            // The old bytes stay as they are; only what is added follows the file's line endings.
+            newContent = (bytes ?: ByteArray(0)) +
+                LineEndings.matching(existing, separator + text.trimEnd() + "\n\n").toByteArray(Charsets.UTF_8),
+            expectedSha = bytes?.let(BackupArchive::sha256).orEmpty(),
             operation = operation,
             policy = policy,
         ).also { report(operation, file, it) }
@@ -464,12 +469,13 @@ class ProjectWriter(
      * edit may have committed since, and restoring the older snapshot would silently discard
      * that too. Refused, with nothing changed, when anything came after.
      */
-    suspend fun undoIfLatest(projectId: String, txnId: String): WriteResult {
-        val latest = lock.withLock { journal.committed(projectId).firstOrNull()?.txnId }
-        if (latest != txnId) {
-            return WriteResult.Refused("something else has been saved since, so this cannot be undone safely")
+    suspend fun undoIfLatest(projectId: String, txnId: String): WriteResult = lock.withLock {
+        // Asked and undone under one hold of the lock, or a save waiting for it would be the one undone.
+        if (journal.committed(projectId).firstOrNull()?.txnId != txnId) {
+            WriteResult.Refused("something else has been saved since, so this cannot be undone safely")
+        } else {
+            undoLocked(projectId)
         }
-        return undoLast(projectId)
     }
 
     /**
@@ -478,7 +484,9 @@ class ProjectWriter(
      * Backed by durable snapshots, not UI state (invariant 8), so it survives process
      * death.
      */
-    suspend fun undoLast(projectId: String): WriteResult = lock.withLock {
+    suspend fun undoLast(projectId: String): WriteResult = lock.withLock { undoLocked(projectId) }
+
+    private suspend fun undoLocked(projectId: String): WriteResult {
         val last = journal.committed(projectId).firstOrNull()
             ?: return WriteResult.Refused("nothing to undo")
 
@@ -488,7 +496,7 @@ class ProjectWriter(
             last.filesBefore.keys.map { File(workspace.projectDir(projectId), it) },
         )
         // Not cancellable once the snapshot is being put back, for the reason a write is not.
-        withContext(NonCancellable) {
+        return withContext(NonCancellable) {
             journal.restoreSnapshot(last)
             journal.markRenamed(record)
 
@@ -497,9 +505,16 @@ class ProjectWriter(
                 // Undoing produced an unparseable ledger: put it back and say so.
                 journal.restoreSnapshot(record)
                 journal.markRolledBack(record)
+                // The engine being away says nothing about the ledger.
+                val unchecked = validation.exceptionOrNull() is LedgerUnavailable
                 WriteResult.RolledBack(
-                    "undoing it would leave a ledger Beancount cannot read",
+                    if (unchecked) {
+                        "Beanbook could not check your ledger, so nothing was undone; try again in a moment"
+                    } else {
+                        "undoing it would leave a ledger Beancount cannot read"
+                    },
                     listOfNotNull(validation.exceptionOrNull()?.message),
+                    cause = if (unchecked) RollbackCause.UNCHECKED else RollbackCause.UNREADABLE,
                 )
             } else {
                 journal.markRolledBack(last)
@@ -573,7 +588,7 @@ class ProjectWriter(
      */
     private fun writeAtomically(file: File, content: ByteArray) {
         file.parentFile?.mkdirs()
-        val tmp = File(file.parentFile, "${file.name}.tmp")
+        val tmp = File(file.parentFile, file.name + BackupArchive.TEMP_SUFFIX)
 
         Durable.writeBytes(tmp, content)
         if (!tmp.renameTo(file)) {

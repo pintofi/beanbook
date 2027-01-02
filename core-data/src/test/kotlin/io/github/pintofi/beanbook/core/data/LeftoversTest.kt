@@ -23,15 +23,15 @@ class LeftoversTest {
     @Test fun `only things the app left behind are listed`() {
         put("main.beancount", "a")
         put("files/notes.txt")
-        put("files/a.beancount.tmp", modified = 1)
-        put("files/b.restore", modified = 1)
+        put("files/a.beancount.bbtmp", modified = 1)
+        put("files/b.bbtmp", modified = 1)
         put("main.beancount.picklecache")
         put("plugins/__pycache__/p.pyc")
 
         assertEquals(
             mapOf(
-                "files/a.beancount.tmp" to Leftovers.Kind.INTERRUPTED_WRITE,
-                "files/b.restore" to Leftovers.Kind.INTERRUPTED_WRITE,
+                "files/a.beancount.bbtmp" to Leftovers.Kind.INTERRUPTED_WRITE,
+                "files/b.bbtmp" to Leftovers.Kind.INTERRUPTED_WRITE,
                 "main.beancount.picklecache" to Leftovers.Kind.LOAD_CACHE,
                 "plugins/__pycache__" to Leftovers.Kind.BYTECODE,
             ),
@@ -39,8 +39,16 @@ class LeftoversTest {
         )
     }
 
+    @Test fun `a file the person could have named is never a leftover, however old`() {
+        put("files/trip.part", modified = 1)
+        put("files/notes.tmp", modified = 1)
+        put("files/a.restore", modified = 1)
+
+        assertTrue(found().isEmpty())
+    }
+
     @Test fun `a write that may still be happening is not a leftover`() {
-        put("files/a.tmp", modified = now - 1_000)
+        put("files/a.bbtmp", modified = now - 1_000)
 
         assertTrue(found().isEmpty())
     }
@@ -56,18 +64,18 @@ class LeftoversTest {
     }
 
     @Test fun `remove takes away only what is still listed`() {
-        put("files/a.tmp", modified = 1)
+        put("files/a.bbtmp", modified = 1)
         put("files/mine.txt")
         val items = Leftovers.find(dir, now) + Leftovers.Item("files/mine.txt", Leftovers.Kind.LOAD_CACHE, 1)
 
         assertEquals(1, Leftovers.remove(dir, items, now))
         assertTrue(File(dir, "files/mine.txt").exists())
-        assertTrue(!File(dir, "files/a.tmp").exists())
+        assertTrue(!File(dir, "files/a.bbtmp").exists())
     }
 
     @Test fun `a link out of the folder is never followed`() {
         val outside = Files.createTempDirectory("outside").toFile()
-        File(outside, "x.tmp").also { it.writeText("x"); it.setLastModified(1) }
+        File(outside, "x.bbtmp").also { it.writeText("x"); it.setLastModified(1) }
         Files.createSymbolicLink(File(dir, "link").toPath(), outside.toPath())
 
         try {

@@ -37,6 +37,15 @@ def split_lines(text: str) -> list[str]:
     return lines
 
 
+def control_change(before_path: str, after_path: str, filename: str) -> str:
+    """ "yes" when the second text adds or alters a line that points at files or code; see ``source_saves``."""
+    from pathlib import Path
+
+    from source_saves import changes_control
+
+    return "yes" if changes_control(Path(before_path).read_bytes(), Path(after_path).read_bytes(), filename) else "no"
+
+
 def validate(main_file: str, plugin_dirs: str = "", allow_bridge: bool = True) -> str:
     """Re-parse a project. Returns JSON: {"ok": bool, "errors": [...]}.
 

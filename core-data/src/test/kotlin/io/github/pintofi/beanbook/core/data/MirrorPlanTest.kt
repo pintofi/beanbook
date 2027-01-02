@@ -307,4 +307,45 @@ class MirrorLookupTest {
         assertEquals(null, MirrorPlan.misplacedRoot("books/main.beancount", atRecordedPath = true, atTop = true))
         assertEquals(null, MirrorPlan.misplacedRoot("main.beancount", atRecordedPath = false, atTop = true))
     }
+
+    @Test fun `plugins are neither brought in nor deleted, whatever an older record says`() {
+        val actions = MirrorPlan.plan(
+            local = mapOf("plugins/installed.json" to "here"),
+            external = mapOf("plugins/x/x.py" to "new", "plugins/y.py" to "old", "Plugins/z.py" to "new"),
+            lastSynced = mapOf("plugins/y.py" to "old", "plugins/gone.py" to "old"),
+        ).actions
+
+        assertEquals(emptyList(), actions)
+        assertEquals(emptySet(), MirrorPlan.knownPaths(emptyMap(), mapOf("./plugins/y.py" to "old")))
+        assertTrue(MirrorPlan.isMirrored("files/plugins/notes.txt"))
+    }
+
+    @Test fun `a walk still to be finished survives a restart and goes with the record`() {
+        val root = java.nio.file.Files.createTempDirectory("walk").toFile()
+        val state = MirrorState(ProjectWorkspace(root))
+        state.setWalkAgain("p", true)
+        assertTrue(MirrorState(ProjectWorkspace(root)).walkAgain("p"))
+        state.clear("p")
+        assertTrue(!state.walkAgain("p"))
+        root.deleteRecursively()
+    }
+
+    @Test fun `the folder's side of a conflict is taken only as the copy that was described`() {
+        fun choose(choice: MirrorChoice) =
+            MirrorPlan.resolve("here", "swapped", "synced", Kind.BOTH_CHANGED, choice, shown = "shown")
+
+        assertEquals(MirrorResolution.Stale, choose(MirrorChoice.KEEP_THEIRS))
+        assertEquals(MirrorResolution.PushOut, choose(MirrorChoice.KEEP_MINE))
+    }
+
+    @Test fun `a held file is brought in only as the copy that was shown`() {
+        fun choose(there: String?, choice: MirrorChoice, here: String? = null, kind: Kind = Kind.HELD_NEW) =
+            MirrorPlan.resolve(here, there, null, kind, choice, shown = "shown")
+
+        assertEquals(MirrorResolution.PullIn, choose("shown", MirrorChoice.KEEP_THEIRS))
+        assertEquals(MirrorResolution.Stale, choose("swapped", MirrorChoice.KEEP_THEIRS))
+        assertEquals(MirrorResolution.Stale, choose(null, MirrorChoice.KEEP_THEIRS, "mine", Kind.HELD_CHANGE))
+        assertEquals(MirrorResolution.DeleteThere, choose("shown", MirrorChoice.KEEP_MINE))
+        assertEquals(MirrorResolution.PushOut, choose("shown", MirrorChoice.KEEP_MINE, "mine", Kind.HELD_CHANGE))
+    }
 }

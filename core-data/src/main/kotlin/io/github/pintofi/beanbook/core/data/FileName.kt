@@ -6,6 +6,7 @@ object FileName {
 
     private const val BAD = "/\\:*?\"<>|"
     private const val LONGEST_BYTES = 255
+    private val TEMPORARY = listOf(".tmp", ".restore", ".part", BackupArchive.TEMP_SUFFIX)
 
     /**
      * What is wrong with [name], or null when it is fine. [siblings] are the names already in the folder,
@@ -25,5 +26,5 @@ object FileName {
     /** Names the app owns: its working folders, and what an interrupted write or a conflict leaves behind. */
     private fun reserved(name: String): Boolean =
         name in BackupArchive.EXCLUDED_DIRECTORIES || name in BackupArchive.EXCLUDED_NAMES ||
-            ConflictCopies.MARK in name || name.endsWith(".tmp") || name.endsWith(".restore") || name.endsWith(".part")
+            ConflictCopies.MARK in name || TEMPORARY.any { name.endsWith(it) }
 }

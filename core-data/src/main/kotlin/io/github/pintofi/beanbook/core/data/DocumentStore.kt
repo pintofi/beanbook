@@ -63,7 +63,7 @@ class DocumentStore(private val workspace: ProjectWorkspace) {
             }
 
             target.parentFile?.mkdirs()
-            val tmp = File(target.parentFile, "${target.name}.part")
+            val tmp = File(target.parentFile, target.name + BackupArchive.TEMP_SUFFIX)
             // Flushed before it is named, and the folder after: the entry that links to this
             // document is written next, and a link to a file that came back empty after a power
             // loss is a broken link the user finds months later.

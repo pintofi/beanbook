@@ -243,4 +243,32 @@ class ArchiveEncryptionTest {
 
         assertEquals(encryption, parsed)
     }
+
+    @Test
+    fun `a refused passphrase leaves no temporary file`() {
+        val problems = archives.verify(encrypted("clean.bcaz"), "not it".toCharArray(), stubKdf)
+
+        assertEquals(listOf(ArchiveProblem.WrongPassphrase), problems)
+        assertTrue(workspace.cacheDir.listFiles().orEmpty().none { it.name.startsWith("payload") })
+    }
+
+    @Test
+    fun `an encrypted restore derives the key once, and a refused one leaves nothing`() {
+        val archive = encrypted("once.bcaz")
+        var derived = 0
+        val counting = KeyDerivation { given, salt, cost ->
+            derived++
+            stubKdf.derive(given, salt, cost)
+        }
+        val target = File(root, "once")
+
+        assertEquals(emptyList(), archives.extract(archive, target, passphrase, counting, File(root, "once-data")))
+        assertEquals(1, derived)
+
+        val refused = File(root, "refused")
+        val problems = archives.extract(archive, refused, "not it".toCharArray(), stubKdf)
+        assertEquals(listOf(ArchiveProblem.WrongPassphrase), problems)
+        assertFalse(refused.exists())
+        assertTrue(workspace.cacheDir.listFiles().orEmpty().none { it.name.startsWith("payload") })
+    }
 }

@@ -106,7 +106,7 @@ class RemindersUiTest {
         compose.onNodeWithText("Remind me").assertIsDisplayed()
         compose.onNodeWithText("First due").performTextClearance()
         compose.onNodeWithText("First due").performTextInput("2020-01-01")
-        compose.onNodeWithText("Pick a day from today on.").assertIsDisplayed()
+        compose.onNodeWithText("Pick a day from today on.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Remind me").assertIsNotEnabled()
     }
 

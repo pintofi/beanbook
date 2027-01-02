@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The file picker's menu shows its whole shadow. ([#782])
 - A change of theme or colour fades across the screen, and the Appearance preview follows every setting. ([#782])
 - Going back from search shrinks it into its pill instead of squeezing it. ([#789])
+- Mirror no longer copies the plugins folder out, brings it in or deletes it. ([#792])
+- Mirror asks before bringing in code, or changes to include, plugin, option, document or Fava settings lines. ([#792])
+- Mirror says when the folder's side of a conflict is code or points at files. ([#792])
+- A scheduled backup of an unchanged ledger finishes much sooner, and an encrypted backup is quicker to open for a restore. ([#792])
 
 ### Fixed
 
@@ -42,6 +46,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Balances groups can be folded while a period, tag or payee filter is on. ([#785])
 - A period filter no longer lists Fava's opening balances as entries of the month before; they show under Opening balances with Other flags. Search groups its results by month. ([#784])
 - On Android 10, saving an incomplete entry now scrolls the error into view. ([#790])
+- Restoring a backup no longer lets Mirror delete newer files from your folder; Mirror is turned off after a restore. ([#792])
+- Share on Wi-Fi with editing checks saved text the way Beancount reads it before accepting it. ([#792])
+- The query page can no longer write to files. ([#792])
+- Entries saved to a server keep their cost, price and posting metadata; an entry a server cannot keep whole is not sent. ([#792])
+- After a failed send, the app says where the entry is kept and that the server may already have it. ([#792])
+- Adding an entry no longer changes bytes already in the file that are not UTF-8, and keeps Windows line endings. ([#792])
+- Undo can no longer take back a different change than the one offered, or call the ledger unreadable when it only could not be checked. ([#792])
+- Deleting several journal entries only removes them where they still are. ([#792])
+- TalkBack reads each Mirror conflict button as the words on it. ([#792])
+- The engine starts again at once after Android ends its process. ([#792])
+- Files you name *.tmp, *.part or *.restore are no longer deleted when a ledger opens, or left out of backups and the mirror. ([#792])
+- Mirror reports a file it cannot open and carries on with the others. ([#792])
+- A wrong passphrase or a damaged backup no longer leaves a decrypted copy in the app's private cache. ([#792])
+- A scheduled backup is written when only the main file choice changed. ([#792])
 
 ## [1.1.2] - 2026-12-29
 
@@ -842,3 +860,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#786]: https://github.com/pintofi/beanbook/issues/786
 [#789]: https://github.com/pintofi/beanbook/issues/789
 [#790]: https://github.com/pintofi/beanbook/issues/790
+[#792]: https://github.com/pintofi/beanbook/issues/792

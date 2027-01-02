@@ -100,15 +100,32 @@ class MirrorStatusTest {
 
         compose.onNodeWithText("1 file needs your decision").assertIsDisplayed()
         compose.onNodeWithContentDescription(
-            "Keep this device's version of files/transactions.beancount",
+            "Keep this device's: files/transactions.beancount",
         ).performScrollTo().assertIsDisplayed()
     }
 
-    @Test fun aFailedPassSaysTheProjectIsUnchanged() {
+    @Test fun aChoiceThatDeletesIsReadAsADelete() {
+        show(
+            MirrorStatus.NeedsDecision(2),
+            conflicts = listOf(
+                MirrorAction.Conflict("main/gone", MirrorAction.Conflict.Kind.DELETED_THERE),
+                MirrorAction.Conflict("main/dropped", MirrorAction.Conflict.Kind.DELETED_HERE_CHANGED_THERE),
+            ),
+        )
+
+        listOf(
+            "Put it back in the folder: main/gone",
+            "Delete it here too: main/gone",
+            "Delete it from the folder: main/dropped",
+            "Bring it back: main/dropped",
+        ).forEach { compose.onNodeWithContentDescription(it).performScrollTo().assertIsDisplayed() }
+    }
+
+    @Test fun aFailedPassDoesNotClaimNothingChanged() {
         show(MirrorStatus.Failed("that folder is no longer reachable"))
 
         compose.onNodeWithText("The last pass did not finish").assertIsDisplayed()
-        compose.onNodeWithText("that folder is no longer reachable. Your ledger is unchanged.")
+        compose.onNodeWithText("that folder is no longer reachable. Files already copied stay as they are.")
             .assertIsDisplayed()
     }
 

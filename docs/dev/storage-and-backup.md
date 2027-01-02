@@ -160,7 +160,7 @@ Every mutation, whether from guided entry or the raw editor:
 1. **Lock** the project: one in-process mutex, and only the app process writes (the engine hands writes back to it); there is no lock file on disk (`ProjectWriter.kt`).
 2. **Snapshot** the affected files into `snapshots/<project>/<txn-id>/`.
 3. **Journal** an intent record (`txn-id`, files, hashes before, operation).
-4. Write each file to `<name>.tmp`, `fsync`, `rename()` over the original (atomic on the
+4. Write each file to `<name>.bbtmp`, `fsync`, `rename()` over the original (atomic on the
    same filesystem), `fsync` the directory.
 5. **Re-parse** the whole project with Beancount.
 6. On success: commit the journal record, drop the lock, *then* show success in the UI.
@@ -269,8 +269,8 @@ Conflict semantics: the rule is **never silently pick a winner**:
 | Internal changed | External changed | Behaviour |
 |:--:|:--:|---|
 | ✅ | ❌ | Mirror out |
-| ❌ | ✅ | Offer to pull in, showing a diff |
-| ✅ | ✅ | **Conflict**: both versions preserved (`<file>.conflict-<timestamp>`), a conflict card appears, user chooses per file with a diff view. Nothing is overwritten until they choose. |
+| ❌ | ✅ | Pull in without asking, through the write protocol; a file that would add ledger errors is rolled back and reported. A change to `include`, `plugin`, `option`, `document` or Fava settings lines, or a `.py`, `.pyc` or `.so` file, waits for a choice (threat-model.md §3.6a) |
+| ✅ | ✅ | **Conflict**: both versions preserved (`<file>.conflict-<timestamp>`), a conflict card appears, user chooses per file. The card shows no diff. Nothing is overwritten until they choose. |
 
 A file deleted in the folder is never deleted on this device without a decision. A file deleted here, on purpose in Files or by a script, is deleted from the folder at the next pass unless the folder's copy changed since the last one, and Files keeps a copy in the trash for 30 days. Each choice is
 checked against the files as they are when it is made (if they changed again since the card was
@@ -287,13 +287,13 @@ project's base folder, the folder a ledger was imported from when it was importe
 only for the folders that hold a project file, and every other file in the folder (a repository, other
 ledgers, scans, the `.git` folder) is never listed, hashed, offered or deleted, whatever it is. The paths asked about are
 the project's files and the ones recorded as synced, so a file deleted here is still found there and its
-deletion is offered, never undone. A new file reaches the project only when a ledger file in the folder now
+deletion is carried to the folder, never undone. A new file reaches the project only when a ledger file in the folder now
 links to it (a new `include`, a new `document` line): the mirror walks the links of the main file as it is
-in the folder (`LedgerLinks`, §4) and offers the files it names as ordinary pull-ins, through the write
+in the folder (`LedgerLinks`, §4) and brings in the files it names as ordinary pull-ins, through the write
 protocol like any other. The walk reads every ledger file over the provider, so it runs only on the first
 pass and when a file known there differs from what was last synced, never on a pass where nothing changed. A link that goes above the
 folder is not followed. A file the ledger no longer links to stays in the project and is still mirrored;
-nothing is deleted because a link went away. Conflict copies and the app's own state are never mirrored.
+nothing is deleted because a link went away. Conflict copies, the app's own state and the project's `plugins/` folder are never mirrored, in either direction.
 
 A sync record for a file that is gone from both sides is dropped, so a file of the same content that
 arrives later is treated as new and is not removed as if it had been deleted.

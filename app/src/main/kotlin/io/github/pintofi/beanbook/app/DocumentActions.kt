@@ -14,6 +14,8 @@ import io.github.pintofi.beanbook.app.documents.reviewActions
 import io.github.pintofi.beanbook.app.ui.TonalButton
 import io.github.pintofi.beanbook.app.ui.plainClip
 import io.github.pintofi.beanbook.core.domain.DirectiveDraft
+import io.github.pintofi.beanbook.core.data.SourceText
+import io.github.pintofi.beanbook.core.domain.EntrySlices
 import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -121,19 +123,20 @@ internal fun MainActivity.attachDocument(
  * split by `include` may have many, and picking a different one for each operation would
  * unlink from one file what had been refiled in another.
  */
-private fun findDocumentDirective(
+internal fun findDocumentDirective(
     projectDir: File,
     path: String,
     rewrite: (text: String, path: String) -> String?,
-): Pair<File, String>? =
+): Rewrite? =
     projectDir.walkTopDown()
         .filter { it.isFile && (it.extension == "beancount" || it.extension == "bean") }
         .mapNotNull { file ->
-            val text = file.readText()
+            val source = SourceText.of(file)
+            val text = source.text
             // A directive names its file relative to the file it is written in, so the
             // one in files/documents.beancount says "../documents/…" for the same document.
             (rewrite(text, path) ?: pathAsNamedIn(file, projectDir, path)?.let { rewrite(text, it) })
-                ?.let { file to it }
+                ?.let { Rewrite(file, it, source) }
         }
         .firstOrNull()
 
@@ -271,14 +274,7 @@ internal fun MainActivity.unlinkDocument(
                 }
             } ?: break
 
-            val (file, rewritten) = holder
-            val result = app.writer.replace(
-                projectId = projectId,
-                file = file,
-                expectedSha = io.github.pintofi.beanbook.core.data.WriteJournal.sha256(file),
-                newContent = rewritten,
-                operation = "unlink-document",
-            )
+            val result = app.writer.save(projectId, holder, "unlink-document")
             when (result) {
                 is io.github.pintofi.beanbook.core.data.WriteResult.Committed -> removed += 1
                 is io.github.pintofi.beanbook.core.data.WriteResult.RolledBack -> {
@@ -371,14 +367,7 @@ internal fun MainActivity.refileDocument(
             saveMessage = "Nothing in the ledger files $path, or $newAccount is not an account."
             return@launch
         }
-        val (file, rewritten) = holder
-        val result = app.writer.replace(
-            projectId = projectId,
-            file = file,
-            expectedSha = io.github.pintofi.beanbook.core.data.WriteJournal.sha256(file),
-            newContent = rewritten,
-            operation = "refile-document",
-        )
+        val result = app.writer.save(projectId, holder, "refile-document")
         saveMessage = when (result) {
             is io.github.pintofi.beanbook.core.data.WriteResult.Committed -> "Filed $path under $newAccount."
             is io.github.pintofi.beanbook.core.data.WriteResult.RolledBack ->
@@ -520,26 +509,14 @@ internal fun MainActivity.deleteEntries(
         var lastCommitted: io.github.pintofi.beanbook.core.data.WriteResult.Committed? = null
         var failure: String? = null
         for ((path, inFile) in slices.groupBy { it.file }) {
-            val target = java.io.File(path)
             val updated = runCatching {
-                val lines = target.readText().split(Regex("(?<=\n)")).toMutableList()
-                if (lines.lastOrNull()?.isEmpty() == true) lines.removeAt(lines.lastIndex)
-                inFile.sortedByDescending { it.startLine }.forEach { slice ->
-                    io.github.pintofi.beanbook.core.domain.BeancountText
-                        .removeEntryLines(lines, slice.startLine, slice.endLine)
-                }
-                lines.joinToString("")
+                val found = inFile.map { EntrySlices.Slice(it.startLine, it.endLine, it.text, it.sha256) }
+                withoutEntries(java.io.File(path), found)
             }.getOrElse {
                 failure = it.message ?: "the file could not be read"
                 null
             } ?: break
-            val result = app.writer.replace(
-                projectId = projectId,
-                file = target,
-                expectedSha = io.github.pintofi.beanbook.core.data.WriteJournal.sha256(target),
-                newContent = updated,
-                operation = "delete-entries",
-            )
+            val result = app.writer.save(projectId, updated, "delete-entries")
             when (result) {
                 is io.github.pintofi.beanbook.core.data.WriteResult.Committed -> {
                     deleted += inFile.size
@@ -595,8 +572,10 @@ internal fun MainActivity.deleteEntry(
 
     lifecycleScope.launch {
         val mainFile = app.workspace.mainFile(projectId).absolutePath
-        val slice = runCatching { app.editor.sliceAt(mainFile, file, line) }.getOrNull()
-            ?.takeIf { sliceMatches(entry, it.text) }
+        val (expectedSha, slice) = hashedThenRead(java.io.File(file)) {
+            runCatching { app.editor.sliceAt(mainFile, file, line) }.getOrNull()
+                ?.takeIf { sliceMatches(entry, it.text) }
+        }
         if (slice == null) {
             saveMessage = "Could not find that entry in the file, or the file has changed since " +
                 "the list was read. Nothing was changed."
@@ -614,7 +593,7 @@ internal fun MainActivity.deleteEntry(
         val result = app.writer.replace(
             projectId = projectId,
             file = target,
-            expectedSha = io.github.pintofi.beanbook.core.data.WriteJournal.sha256(target),
+            expectedSha = expectedSha,
             newContent = updated,
             operation = "delete-entry",
         )
