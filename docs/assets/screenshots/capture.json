@@ -1,8 +1,8 @@
 {
   "fdroid": {
-    "on": "2026-12-28",
-    "app": "1.1.2",
-    "commit": "50ecd3be759d918c40c1f47c620e0107c9cdf9ad",
+    "on": "2027-01-02",
+    "app": "1.2.0",
+    "commit": "9aa5674677eb33f5fbc41e9da1663f45d62ca27c",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",
@@ -12,9 +12,9 @@
     ]
   },
   "readme": {
-    "on": "2026-12-28",
-    "app": "1.1.2",
-    "commit": "50ecd3be759d918c40c1f47c620e0107c9cdf9ad",
+    "on": "2027-01-02",
+    "app": "1.2.0",
+    "commit": "9aa5674677eb33f5fbc41e9da1663f45d62ca27c",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",
@@ -24,13 +24,13 @@
     ]
   },
   "widget": {
-    "on": "2026-12-28",
-    "app": "1.1.2",
-    "commit": "50ecd3be759d918c40c1f47c620e0107c9cdf9ad"
+    "on": "2027-01-02",
+    "app": "1.2.0",
+    "commit": "9aa5674677eb33f5fbc41e9da1663f45d62ca27c"
   },
   "graphics": {
-    "on": "2026-12-28",
-    "app": "1.1.2",
-    "commit": "50ecd3be759d918c40c1f47c620e0107c9cdf9ad"
+    "on": "2027-01-02",
+    "app": "1.2.0",
+    "commit": "9aa5674677eb33f5fbc41e9da1663f45d62ca27c"
   }
 }
