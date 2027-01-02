@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -31,6 +30,7 @@ import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -71,17 +72,22 @@ import io.github.pintofi.beanbook.app.clearFocusOnBlankTap
 import io.github.pintofi.beanbook.app.ui.theme.LocalMotionEnabled
 import io.github.pintofi.beanbook.app.ui.theme.MotionRole
 import io.github.pintofi.beanbook.core.domain.AccountSuggestions
+import io.github.pintofi.beanbook.core.domain.Chip
+import io.github.pintofi.beanbook.core.domain.DateStyle
 import io.github.pintofi.beanbook.core.domain.Direction
 import io.github.pintofi.beanbook.core.domain.LayoutBuilder
+import io.github.pintofi.beanbook.core.domain.LayoutCheck
+import io.github.pintofi.beanbook.core.domain.MarkProblem
 import io.github.pintofi.beanbook.core.domain.MessageLayout
 import io.github.pintofi.beanbook.core.domain.MessageLayouts
+import io.github.pintofi.beanbook.core.domain.NumberStyle
 import io.github.pintofi.beanbook.core.domain.Role
-import io.github.pintofi.beanbook.core.domain.SharedText
+import io.github.pintofi.beanbook.core.domain.Why
 
 private val PAINTS = listOf(Role.AMOUNT, Role.PAYEE, Role.DATE, Role.SKIP, Role.TEXT)
 
 @Composable
-private fun Role.label() = stringResource(
+internal fun Role.label() = stringResource(
     when (this) {
         Role.AMOUNT -> R.string.layout_role_amount
         Role.PAYEE -> R.string.layout_role_payee
@@ -102,11 +108,11 @@ private fun Role.prompt() = stringResource(
     },
 )
 
-private class RoleStyle(val fill: Color, val ink: Color, val icon: ImageVector, val outlined: Boolean)
+internal class RoleStyle(val fill: Color, val ink: Color, val icon: ImageVector, val outlined: Boolean)
 
 /** One look per role, shared by the mark buttons, the message pieces and the result rows, so they read as one. */
 @Composable
-private fun Role.style(): RoleStyle {
+internal fun Role.style(): RoleStyle {
     val c = MaterialTheme.colorScheme
     return when (this) {
         Role.AMOUNT -> RoleStyle(c.primaryContainer, c.onPrimaryContainer, Icons.Filled.Payments, false)
@@ -123,8 +129,8 @@ private fun Role.next() = if (this == Role.AMOUNT) Role.PAYEE else this
 /**
  * Makes a layout from a message the person has in front of them, or edits a saved one ([editing]; then [sample] is
  * ignored and the pieces come from its template). Step one marks the message, step two names the layout and picks
- * the account. It fills the screen, so the keyboard never moves it, and saving is possible only when the layout
- * reads the message back (a new one) or is still a usable layout (an edit).
+ * the account. It fills the screen, so the keyboard never moves it. Next and Save are refused, saying why, until
+ * the layout reads the message back (a new one) or is still a usable layout (an edit).
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -150,20 +156,26 @@ internal fun LayoutBuilderDialog(
     var at by rememberSaveable { mutableStateOf(1) }
     var name by rememberSaveable { mutableStateOf(editing?.name.orEmpty()) }
     var direction by rememberSaveable { mutableStateOf(editing?.direction ?: Direction.OUT) }
-    // The currency the message names wins over the ledger's own, so a EUR message is not saved as something else.
-    var code by rememberSaveable {
-        mutableStateOf(editing?.currency ?: (SharedText.read(sample) as? SharedText.Result.Ok)?.currency ?: currency)
-    }
+    var typedCode by rememberSaveable { mutableStateOf(editing?.currency) }
+    // The currency beside the amount wins over the ledger's own, so a EUR message is not saved as something else.
+    val code = typedCode ?: LayoutBuilder.currencyBeside(chips, roles.toList()) ?: currency
     var account by rememberSaveable { mutableStateOf(editing?.bankAccount.orEmpty()) }
-    val layout = if (editing == null) {
-        LayoutBuilder.layout(name, chips, roles.toList(), direction, code, account.trim())
+    var numbers by rememberSaveable { mutableStateOf<NumberStyle?>(null) }
+    var dates by rememberSaveable { mutableStateOf<DateStyle?>(null) }
+    val marks = LayoutCheck.check(chips, roles.toList(), code, numbers, dates, editing)
+    var nextPressed by rememberSaveable { mutableStateOf(false) }
+    val nextRefused = nextPressed && marks.problems.isNotEmpty()
+    // Put right, it is a fresh page again: the next change is a hint before it is a problem.
+    LaunchedEffect(marks.problems.isEmpty()) { if (marks.problems.isEmpty()) nextPressed = false }
+    var refusals by remember { mutableStateOf(0) }
+    var savePressed by rememberSaveable { mutableStateOf(false) }
+    val haptics = rememberOutcomeHaptics()
+    val marked = LayoutBuilder.assemble(chips, roles.toList()) != null
+    fun layout() = if (editing == null) {
+        LayoutBuilder.layout(name, chips, roles.toList(), direction, code, account.trim(), numbers, dates)
     } else {
         LayoutBuilder.edited(editing, name, chips, roles.toList(), direction, code, account.trim())
     }
-    val read = layout?.takeIf { editing == null }?.let { MessageLayouts.read(it, sample) }
-    val eachTime = stringResource(R.string.layout_read_each_time)
-    val notMarked = stringResource(R.string.layout_not_marked)
-    val marked = LayoutBuilder.assemble(chips, roles.toList()) != null
     // A new layout would take its message with it, so it always asks; an edit asks only when something changed.
     val dirty = editing == null || roles.toList() != start.second || name != editing.name ||
         account != editing.bankAccount || direction != editing.direction || code != editing.currency
@@ -182,7 +194,9 @@ internal fun LayoutBuilderDialog(
                 modifier = Modifier.fillMaxSize().clearFocusOnBlankTap(),
                 color = MaterialTheme.colorScheme.surface,
             ) {
-                val short = LocalConfiguration.current.screenHeightDp < SHORT_SCREEN_DP
+                val screen = LocalConfiguration.current
+                // Larger text leaves a pinned heading as little room as a short screen does.
+                val short = screen.screenHeightDp < SHORT_SCREEN_DP * screen.fontScale
                 val header: @Composable ColumnScope.() -> Unit = {
                     Text(
                         stringResource(if (editing == null) R.string.layout_make else R.string.layout_edit_title),
@@ -268,14 +282,25 @@ internal fun LayoutBuilderDialog(
                                             role = roles[i],
                                             spaced = chip.spaceBefore,
                                             markAs = paint.label(),
+                                            wrong = marks.problems.any {
+                                                it.role == roles[i] && (nextRefused || shows(it, paint, start, roles))
+                                            },
                                             onClick = {
-                                                val now = if (roles[i] == paint && !locked) Role.TEXT else paint
-                                                if (!(locked && now == Role.TEXT)) {
-                                                    roles[i] = now
+                                                val before = roles.toList()
+                                                val after = if (locked) {
+                                                    before.toMutableList().also { it[i] = paint }
+                                                } else {
+                                                    LayoutBuilder.tap(chips, before, i, paint)
+                                                }
+                                                if (!(locked && paint == Role.TEXT)) {
+                                                    after.forEachIndexed { at, role -> roles[at] = role }
+                                                    // An answer is about the pieces it was given for.
+                                                    if (changed(Role.AMOUNT, before, after)) numbers = null
+                                                    if (changed(Role.DATE, before, after)) dates = null
                                                     paint = when {
                                                         Role.AMOUNT !in roles -> Role.AMOUNT
-                                                        now == Role.TEXT -> paint
-                                                        else -> now.next()
+                                                        after[i] == Role.TEXT -> paint
+                                                        else -> after[i].next()
                                                     }
                                                 }
                                             },
@@ -284,47 +309,23 @@ internal fun LayoutBuilderDialog(
                                 }
                             }
                             SectionLabel(stringResource(R.string.layout_result_heading))
-                            listOf(Role.AMOUNT, Role.PAYEE, Role.DATE).forEach { role ->
-                                val value = chips.indices.filter { roles[it] == role }
-                                    .joinToString("") { at ->
-                                        val text = if (chips[at].text == LayoutBuilder.BLANK_TEXT) {
-                                            eachTime
-                                        } else {
-                                            chips[at].text
-                                        }
-                                        (if (chips[at].spaceBefore) " " else "") + text
-                                    }.trim()
-                                val look = role.style()
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                    modifier = Modifier.semantics(mergeDescendants = true) {},
-                                ) {
-                                    Icon(
-                                        look.icon, contentDescription = null, tint = look.ink,
-                                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(look.fill)
-                                            .padding(6.dp).size(20.dp),
-                                    )
-                                    Text(
-                                        role.label(),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        modifier = Modifier.widthIn(min = RESULT_LABEL_WIDTH),
-                                    )
-                                    Text(
-                                        value.ifEmpty { notMarked },
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        color = if (value.isEmpty()) {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        },
-                                    )
-                                }
-                            }
+                            LayoutResults(
+                                chips = chips,
+                                roles = roles.toList(),
+                                marks = marks,
+                                currency = code,
+                                editing = editing != null,
+                                refusals = refusals,
+                                refused = nextRefused,
+                                shows = { nextRefused || shows(it, paint, start, roles) },
+                                onNumbers = { numbers = it },
+                                onDates = { dates = it },
+                            )
                         } else {
                             OutlinedTextField(
                                 value = name,
                                 onValueChange = { name = it },
+                                isError = savePressed && MessageLayouts.cleanName(name) == null,
                                 label = { Text(stringResource(R.string.layout_name_label)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
@@ -354,30 +355,33 @@ internal fun LayoutBuilderDialog(
                             }
                             OutlinedTextField(
                                 value = code,
-                                onValueChange = { code = it },
+                                onValueChange = { typedCode = it },
+                                isError = savePressed && MessageLayouts.cleanCurrency(code) == null,
                                 label = { Text(stringResource(R.string.layout_currency_label)) },
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                                 placeholder = { Text(stringResource(R.string.hint_currency)) },
                             )
                         }
-                        // Last, so a message appearing while the account is typed pushes nothing the person is using.
-                        if (step == 2 && LayoutBuilder.accountProblem(account.trim())) {
-                            MessageBox(stringResource(R.string.layout_account_problem), kind = NoticeKind.ERROR)
+                        if (step == 2 && editing == null && marks.problems.isEmpty()) {
+                            marks.amount?.let { amount ->
+                                MessageBox(
+                                    stringResource(
+                                        R.string.layout_reads,
+                                        amount.toPlainString(),
+                                        MessageLayouts.cleanCurrency(code).orEmpty(),
+                                        marks.date?.toString() ?: "-",
+                                        marks.payee ?: "-",
+                                    ),
+                                    kind = NoticeKind.INFO,
+                                )
+                            }
                         }
-                        if (read != null) {
-                            MessageBox(
-                                stringResource(
-                                    R.string.layout_reads,
-                                    read.amount.toPlainString(),
-                                    layout.currency,
-                                    read.date?.toString() ?: "-",
-                                    read.payee ?: "-",
-                                ),
-                                kind = NoticeKind.INFO,
-                            )
-                        } else if (step == 2 && layout == null && !LayoutBuilder.accountProblem(account.trim())) {
-                            MessageBox(stringResource(R.string.layout_cannot_read), kind = NoticeKind.ERROR)
+                        // Last, so a message appearing pushes nothing the person is using.
+                        if (step == 2 && savePressed) {
+                            saveProblem(name, account.trim(), code, marks, layout() != null)?.let {
+                                RevealedError(it, refusals)
+                            }
                         }
                     }
                     Row(
@@ -386,7 +390,14 @@ internal fun LayoutBuilderDialog(
                     ) {
                         TonalButton(
                             onClick = {
-                                    if (step == 2) at = 1 else if (dirty) asking = true else close()
+                                    if (step == 2) {
+                                        at = 1
+                                        savePressed = false
+                                    } else if (dirty) {
+                                        asking = true
+                                    } else {
+                                        close()
+                                    }
                                 },
                             shapes = ButtonDefaults.shapes(),
                         ) {
@@ -394,16 +405,32 @@ internal fun LayoutBuilderDialog(
                         }
                         if (step == 1) {
                             Button(
-                                enabled = marked, onClick = { at = 2 },
+                                enabled = marked,
+                                onClick = {
+                                    nextPressed = marks.problems.isNotEmpty()
+                                    if (marks.problems.isEmpty()) {
+                                        at = 2
+                                    } else {
+                                        refusals++
+                                        haptics.reject()
+                                    }
+                                },
                                 shapes = ButtonDefaults.shapes(),
                             ) { Text(stringResource(R.string.layout_next)) }
                         } else {
                             Button(
-                                enabled = !saved && layout != null && (editing != null || read != null),
+                                enabled = !saved,
                                 onClick = {
-                                    saved = true
-                                onSave(layout!!)
-                                    close()
+                                    val made = layout()
+                                    if (made == null) {
+                                        savePressed = true
+                                        refusals++
+                                        haptics.reject()
+                                    } else {
+                                        saved = true
+                                        onSave(made)
+                                        close()
+                                    }
                                 },
                                 shapes = ButtonDefaults.shapes(),
                             ) { Text(stringResource(R.string.share_rule_save)) }
@@ -414,7 +441,7 @@ internal fun LayoutBuilderDialog(
         }
         PageStack(
             pages = if (at == 2) listOf(2) else emptyList(),
-            onBack = { at = 1 },
+            onBack = { at = 1; savePressed = false },
             preview = { true },
             base = { screen(1) },
             sideways = true,
@@ -422,8 +449,19 @@ internal fun LayoutBuilderDialog(
     }
 }
 
+private fun changed(role: Role, before: List<Role>, after: List<Role>) =
+    before.indices.any { (before[it] == role) != (after[it] == role) }
+
+/**
+ * Whether a finding is shown as a problem before Next is pressed: once the person has changed that mark and gone on
+ * to another. Until then it is a hint, and a question stays a question.
+ */
+private fun shows(problem: MarkProblem, paint: Role, start: Pair<List<Chip>, List<Role>>, roles: List<Role>) =
+    problem.why != Why.CHOOSE && problem.role != null && paint != problem.role &&
+        changed(problem.role!!, start.second, roles)
+
 private const val SHORT_SCREEN_DP = 480
-private val RESULT_LABEL_WIDTH = 72.dp
+internal val RESULT_LABEL_WIDTH = 72.dp
 
 @Composable
 private fun SectionLabel(text: String) {
@@ -442,9 +480,17 @@ private fun <T> moving(spec: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> =
 
 /** One tappable piece of the message: plain words as they are, a marked piece tinted with its role's icon. */
 @Composable
-private fun Piece(text: String, role: Role, spaced: Boolean, markAs: String, onClick: () -> Unit) {
+private fun Piece(
+    text: String,
+    role: Role,
+    spaced: Boolean,
+    markAs: String,
+    wrong: Boolean,
+    onClick: () -> Unit,
+) {
     val look = role.style()
     val roleName = role.label()
+    val state = if (wrong) stringResource(R.string.layout_piece_problem, roleName) else roleName
     val clickLabel = stringResource(R.string.layout_mark_as, markAs)
     val shape = RoundedCornerShape(8.dp)
     val outline = MaterialTheme.colorScheme.outline
@@ -456,13 +502,20 @@ private fun Piece(text: String, role: Role, spaced: Boolean, markAs: String, onC
                 .clip(shape)
                 .background(animateColorAsState(look.fill, moving(MotionRole.fade()), label = "mark").value)
                 .animateContentSize(moving(MotionRole.local()))
-                .then(if (look.outlined) Modifier.border(BorderStroke(1.dp, outline), shape) else Modifier)
+                .then(
+                    when {
+                        wrong -> Modifier.border(BorderStroke(2.dp, MaterialTheme.colorScheme.error), shape)
+                        look.outlined -> Modifier.border(BorderStroke(1.dp, outline), shape)
+                        else -> Modifier
+                    },
+                )
                 .clickable(onClickLabel = clickLabel, role = SemRole.Button, onClick = onClick)
-                .semantics(mergeDescendants = true) { stateDescription = roleName }
+                .semantics(mergeDescendants = true) { stateDescription = state }
                 .padding(horizontal = 6.dp, vertical = 4.dp),
         ) {
             if (role != Role.TEXT) {
-                Icon(look.icon, contentDescription = null, tint = look.ink, modifier = Modifier.size(16.dp))
+                val icon = if (wrong) Icons.Filled.Warning else look.icon
+                Icon(icon, contentDescription = null, tint = look.ink, modifier = Modifier.size(16.dp))
             }
             Text(text, style = MaterialTheme.typography.bodyLarge, color = look.ink)
         }

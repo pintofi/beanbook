@@ -15,9 +15,9 @@ data class Assembled(val template: String, val amountText: String?, val dateText
  * text here" or fixed words. Pieces next to each other with the same mark become one blank.
  */
 object LayoutBuilder {
-    private val NUMBER = Regex("\\d[\\d,.]*\\d|\\d")
-    private val WHITESPACE = Regex("\\s+")
-    private const val MAX_DATE_PIECES = 5
+    private val NUMBER = Regex("\\p{Nd}[\\p{Nd}.,'’]*\\p{Nd}|\\p{Nd}")
+    private val WHITESPACE = Regex("[${MessageValues.SPACES}]+")
+    private const val MAX_DATE_PIECES = 7
 
     fun chips(sample: String): List<Chip> {
         val out = mutableListOf<Chip>()
@@ -39,16 +39,72 @@ object LayoutBuilder {
         return out
     }
 
-    private fun joined(chips: List<Chip>) =
+    internal fun joined(chips: List<Chip>) =
         chips.foldIndexed("") { i, acc, chip -> acc + (if (i > 0 && chip.spaceBefore) " " else "") + chip.text }
 
-    /** The first style [text] is a date in, or null. */
-    fun dateStyleFor(text: String): DateStyle? =
-        DateStyle.entries.firstOrNull { MessageLayouts.readDate(text, it) != null }
+    private fun reads(chips: List<Chip>, range: IntRange) =
+        MessageValues.amount(joined(chips.subList(range.first, range.last + 1)), NumberStyle.BY_SHAPE, "") != null ||
+            MessageValues.AMBIGUOUS.matches(joined(chips.subList(range.first, range.last + 1)))
 
-    /** The first style [text] is an amount in, or null; a number with a decimal comma is the comma style. */
-    fun numberStyleFor(text: String): NumberStyle? =
-        NumberStyle.entries.firstOrNull { MessageLayouts.readAmount(text, it) != null }
+    /** [run] with the number pieces on both sides that belong to it, as in `1 234,50`. */
+    internal fun widen(chips: List<Chip>, run: IntRange): IntRange {
+        var from = run.first
+        var to = run.last
+        fun number(at: Int) = at in chips.indices && NUMBER.matches(chips[at].text)
+        while (number(from - 1) && number(from) && chips[from].spaceBefore && reads(chips, from - 1..to)) from--
+        while (number(to + 1) && number(to) && chips[to + 1].spaceBefore && reads(chips, from..to + 1)) to++
+        return from..to
+    }
+
+    /**
+     * The marks after tapping the piece at [at] with [paint] chosen. A tapped number takes the rest of a number
+     * written with spaces, and punctuation between two pieces with the same mark joins them.
+     */
+    fun tap(chips: List<Chip>, roles: List<Role>, at: Int, paint: Role): List<Role> {
+        val out = roles.toMutableList()
+        if (out[at] == paint) {
+            out[at] = Role.TEXT
+            return out
+        }
+        val wide = if (paint == Role.AMOUNT && NUMBER.matches(chips[at].text)) widen(chips, at..at) else at..at
+        wide.forEach { out[it] = paint }
+        if (paint == Role.AMOUNT || paint == Role.PAYEE || paint == Role.DATE) {
+            for (i in 1 until out.lastIndex) {
+                val punctuation = chips[i].text.none(Char::isLetterOrDigit)
+                if (punctuation && out[i] == Role.TEXT && out[i - 1] == paint && out[i + 1] == paint) out[i] = paint
+            }
+        }
+        return out
+    }
+
+    /** The first run of unmarked pieces that reads as a date, one with a year before one without. */
+    private fun guessedDate(chips: List<Chip>, roles: List<Role>): IntRange? {
+        // A stay or a period is no one date, and neither end of it is a guess to make.
+        val text = joined(chips)
+        if (MessageDates.withoutRanges(text) != text) return null
+        return firstDate(chips, roles, noYear = false) ?: firstDate(chips, roles, noYear = true)
+    }
+
+    private fun firstDate(chips: List<Chip>, roles: List<Role>, noYear: Boolean): IntRange? {
+        for (start in chips.indices) for (size in MAX_DATE_PIECES downTo 1) {
+            val end = start + size
+            if (end > chips.size || (start until end).any { roles[it] != Role.TEXT }) continue
+            if (isGuessableDate(chips, start, end, noYear)) return start until end
+        }
+        return null
+    }
+
+    private fun isGuessableDate(chips: List<Chip>, start: Int, end: Int, noYear: Boolean): Boolean {
+        val text = joined(chips.subList(start, end)).trim()
+        // A lone run of digits is as likely a reference as a date, and a date does not start or end on punctuation.
+        val loneNumber = end - start == 1 && text.all(Char::isDigit)
+        if (loneNumber || !text.first().isLetterOrDigit() || !text.last().isLetterOrDigit()) return false
+        val choices = MessageValues.dateChoices(text)
+        // Without a year only a named month is a guess: "12/34" is more often something else.
+        val kind = choices.isNotEmpty() && choices.all { it.noYear } == noYear &&
+            (!noYear || text.any(Char::isLetter))
+        return kind && !LayoutCheck.timeFollows(chips, end)
+    }
 
     /**
      * A first guess, to be corrected by the person: the first number with decimals is the amount, the first run of
@@ -58,21 +114,11 @@ object LayoutBuilder {
      */
     fun suggest(chips: List<Chip>): List<Role> {
         val roles = MutableList(chips.size) { Role.TEXT }
-        val decimals = Regex("[.,]\\d{1,2}$")
-        val amount = chips.indices.firstOrNull {
-            NUMBER.matches(chips[it].text) && decimals.containsMatchIn(chips[it].text)
-        }
-        amount?.let { roles[it] = Role.AMOUNT }
-        run {
-            for (start in chips.indices) for (size in MAX_DATE_PIECES downTo 1) {
-                val end = start + size
-                if (end > chips.size || (start until end).any { roles[it] != Role.TEXT }) continue
-                if (dateStyleFor(joined(chips.subList(start, end))) != null) {
-                    for (at in start until end) roles[at] = Role.DATE
-                    return@run
-                }
-            }
-        }
+        val decimals = Regex("[.,]\\p{Nd}{1,2}$")
+        chips.indices.firstOrNull {
+            NUMBER.matches(chips[it].text) && decimals.containsMatchIn(chips[it].text) && reads(chips, it..it)
+        }?.let { first -> widen(chips, first..first).forEach { roles[it] = Role.AMOUNT } }
+        guessedDate(chips, roles)?.forEach { roles[it] = Role.DATE }
         chips.forEachIndexed { i, chip ->
             if (roles[i] == Role.TEXT && chip.text.any(Char::isDigit)) roles[i] = Role.SKIP
         }
@@ -114,9 +160,8 @@ object LayoutBuilder {
     }
 
     /**
-     * The layout for the taps, or null when it cannot be one: no amount, an amount that is not a clean number, a
-     * date that is not a real date in a known style, or a template that [MessageLayouts.cleanTemplate] refuses
-     * (two blanks with nothing between them).
+     * The layout for the taps, or null when it cannot be one: a name, currency or account that is not usable, no
+     * amount, or marks that [LayoutCheck] finds a problem with. [numbers] and [dates] answer its questions.
      */
     fun layout(
         name: String,
@@ -125,16 +170,22 @@ object LayoutBuilder {
         direction: Direction,
         currency: String,
         bankAccount: String,
+        numbers: NumberStyle? = null,
+        dates: DateStyle? = null,
     ): MessageLayout? {
-        val made = assemble(chips, roles) ?: return null
         val cleanName = MessageLayouts.cleanName(name) ?: return null
         val cleanCurrency = MessageLayouts.cleanCurrency(currency) ?: return null
         if (accountProblem(bankAccount)) return null
-        val template = MessageLayouts.cleanTemplate(made.template) ?: return null
-        val numbers = numberStyleFor(made.amountText ?: return null) ?: return null
-        val dates = made.dateText?.let { dateStyleFor(it) ?: return null } ?: DateStyle.DAY_MONTH_NAME_YEAR
-        return MessageLayout(cleanName, template, direction, cleanCurrency, numbers, dates, bankAccount)
+        val marks = LayoutCheck.check(chips, roles, cleanCurrency, numbers, dates)
+        val template = marks.template ?: return null
+        return MessageLayout(
+            cleanName, template, direction, cleanCurrency, marks.numbers ?: return null,
+            marks.dates ?: DateStyle.BY_SHAPE, bankAccount,
+        )
     }
+
+    /** The currency written beside the marked amount, or null when neither side names one. */
+    fun currencyBeside(chips: List<Chip>, roles: List<Role>): String? = MessageCurrency.beside(chips, roles)
 
     /** Whether [account] is typed but is not a usable account name; blank is fine, it only means none was given. */
     fun accountProblem(account: String) = account.isNotBlank() && ShareRules.cleanAccount(account) == null
@@ -193,7 +244,7 @@ object LayoutBuilder {
         currency: String,
         bankAccount: String,
     ): MessageLayout? {
-        val template = assemble(chips, roles)?.template?.let { MessageLayouts.cleanTemplate(it) } ?: return null
+        val template = LayoutCheck.check(chips, roles, currency, editing = original).template ?: return null
         val cleanName = MessageLayouts.cleanName(name) ?: return null
         val cleanCurrency = MessageLayouts.cleanCurrency(currency) ?: return null
         if (accountProblem(bankAccount)) return null

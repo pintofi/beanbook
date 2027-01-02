@@ -13,9 +13,10 @@ With more than one ledger, each of these asks which ledger the entry goes into b
 ## Shared text
 
 A bank message or a note becomes the description of the entry (one line, at most 300
-characters). Beanbook also fills in the date if the text holds exactly one date written as `2026-12-10`, and the
-amount if it holds exactly one amount with a currency it can tell: a currency code such as `EUR` or `INR`, or the
-`€` or `£` sign. A bare `$` is not read, because it could be several currencies. Text that is empty, longer than
+characters). Beanbook also fills in the date if the text holds exactly one date with one meaning, such as `2026-12-10`
+or `10 Dec 2026`, and the amount if it holds exactly one amount with a currency it can tell: a code such as `EUR` or
+`INR`, or a symbol such as `€`, `£` or `₹`. A bare `$`, `¥`, `kr` or `Rs` is not read, because it could be several
+currencies, and neither is a number such as `1,234` that could mean two things. Text that is empty, longer than
 10,000 characters or holds control characters is refused with a sentence.
 
 ## Layouts for bank messages
@@ -30,10 +31,18 @@ and which parts change every time. Once a layout fits a message, the entry form 
 3. Under **Pick a mark**, choose what you are marking: **Amount**, **Payee**, **Date**, **Changes each time** (a
    reference or a masked account number) or **Fixed words**. Then, in the message below, tap the pieces that mark
    covers. Beanbook guesses the amount and the date first, and moves on to the next mark by itself.
-4. Check **What the layout reads** under the message. Tap a marked piece again to turn it back into fixed words.
+4. Check **What the layout reads** under the message. It shows how the amount and date are read, or what is wrong
+   with a mark. If a date or amount could mean two things, such as `01/02/2027`, it asks which. Tap a marked piece
+   again to turn it back into fixed words.
 5. Press **Next**. Step 2 is **Name and account**: give the layout a name, the bank account the money moved through
    (a full account name such as `Assets:Bank`, or leave it empty), whether it is money out or in, and the currency.
-6. Press **Save**. A layout is kept only if it reads the message you made it from.
+6. Press **Save**. A layout is kept only if it reads the message you made it from; if not, the page says why.
+
+Dates may name the month in English, German, French, Spanish, Italian, Portuguese or Dutch (`Jan 01, 2027`,
+`1 März 27`), start with the year, or be all digits (`25/12/2026`). A date with no year, such as `12 Jan`, is taken as
+the latest one up to the day after the message arrived. Amounts may use a point or a comma for decimals, with
+thousands split by comma, point, space or apostrophe, including `1,23,456`. Mark only the number: the currency, a
+minus, `Dr` and `Cr` stay fixed words. Amounts written with a word such as `lakh` are not read.
 
 ### Use it
 
