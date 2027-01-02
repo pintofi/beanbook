@@ -280,8 +280,9 @@ class BeancountApplication : Application() {
     }
 
     /**
-     * Runs [swap] with the engine process ended: a load under way would go on to import from the files being
-     * put in place. The restore's own steps start it again; a swap that fails starts it here.
+     * Ends the engine process before [swap]: a load already under way would go on to import from the files
+     * being put in place. A load begun during the swap is left to the second check in held_code. The restore's
+     * own steps start the engine again; a swap that fails starts it here.
      */
     private suspend fun <T> withoutEngine(swap: suspend () -> T): T {
         engine.restartProcess()

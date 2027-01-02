@@ -1,5 +1,8 @@
 package io.github.pintofi.beanbook.app.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -25,6 +28,29 @@ class CodeHeldNoticeTest {
         compose.onNodeWithText("Allow code").performClick()
         compose.onNodeWithText("Code is on for this ledger.").assertIsDisplayed()
         assertEquals(1, allowed)
+    }
+
+    @Test fun codeHeldAgainIsAskedAboutAgain() {
+        var held by mutableStateOf(names)
+        compose.setContent {
+            BeancountTheme {
+                val (later, notNow) = rememberNotNow("p", held)
+                if (!later) CodeHeldNotice(held, "p", { null }, onNotNow = notNow)
+            }
+        }
+        compose.onNodeWithText("Allow code").performClick()
+        held = emptyList()
+        compose.waitForIdle()
+        held = names
+        compose.onNodeWithText("Allow code").assertIsDisplayed()
+        compose.onNodeWithText("Code is on for this ledger.").assertDoesNotExist()
+
+        compose.onNodeWithText("Not now").performClick()
+        compose.onNodeWithText("Allow code").assertDoesNotExist()
+        held = emptyList()
+        compose.waitForIdle()
+        held = names
+        compose.onNodeWithText("Allow code").assertIsDisplayed()
     }
 
     @Test fun aFailureOpensTheErrorDialog() {

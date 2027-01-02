@@ -810,14 +810,15 @@ internal fun LedgerApp(
                                 shown?.let { notice -> RecoveryBanner(notice, onDismiss = onDismissRecovery) }
                             }
                             // Not on the Plugins page, which has its own card.
-                            var codeLater by rememberSaveable(activeProjectId) { mutableStateOf(false) }
+                            val (codeLater, notNow) =
+                                io.github.pintofi.beanbook.app.ui.rememberNotNow(activeProjectId, ledger?.heldCode)
                             if (!codeLater && moreSection != MoreSection.PLUGINS) {
                                 io.github.pintofi.beanbook.app.ui.CodeHeldNotice(
                                     ledger?.heldCode.orEmpty(),
                                     activeProjectId,
                                     plugins.onAllowCode,
                                     Modifier.padding(horizontal = Measure.gutter, vertical = Measure.snug),
-                                    onNotNow = { codeLater = true },
+                                    onNotNow = notNow,
                                 )
                             }
                             // Where the app is: the destination, whether the form is over it, and which More

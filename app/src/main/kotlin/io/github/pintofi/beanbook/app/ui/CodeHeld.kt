@@ -21,6 +21,18 @@ import io.github.pintofi.beanbook.app.ui.theme.Measure
 private const val NAMES_SHOWN = 3
 
 /**
+ * "Not now" for one ledger: whether it was said about this code, and how to say it. A ledger read with
+ * nothing held forgets it, so code that is held again is shown again. [names] is null until it is read.
+ */
+@Composable
+internal fun rememberNotNow(ledgerKey: String?, names: List<String>?): Pair<Boolean, () -> Unit> {
+    var dismissed by rememberSaveable(ledgerKey) { mutableStateOf<String?>(null) }
+    LaunchedEffect(names) { if (names != null && names.isEmpty()) dismissed = null }
+    val current = names.orEmpty().joinToString()
+    return (dismissed == current) to { dismissed = current }
+}
+
+/**
  * Says that a ledger which arrived by import or restore has its code off, and offers to allow it. [names] is what
  * the engine left out. [onAllow] answers why it could not be allowed, or null when it was. With no [onNotNow]
  * there is nothing to put away: this is the card on the Plugins page.
