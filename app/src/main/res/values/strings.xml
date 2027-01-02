@@ -1014,7 +1014,7 @@
     <string name="nf_s_month3" translatable="false">March 2027</string>
     <string name="nf_s_row1" translatable="false">"Teacup Corner   450.00"</string>
     <string name="nf_s_row2" translatable="false">"City Grocer     812.50"</string>
-    <string name="nf_s_row3" translatable="false">"Rent         12000.00"</string>
+    <string name="nf_s_row3" translatable="false">"Rent          12000.00"</string>
     <string name="editor_error_at_line">Line %1$d: %2$s</string>
     <plurals name="editor_error_count"><item quantity="one">%1$d line in this file has an error.</item><item quantity="other">%1$d lines in this file have errors.</item></plurals>
     <string name="editor_save_with_errors_title">Save with errors?</string>
