@@ -10,12 +10,13 @@ from __future__ import annotations
 import ast
 import os
 import re
+import sys
 from pathlib import Path
 
 MARK = os.path.join("plugins", "code-held")
 _BUNDLED = ("beancount.", "fava.")
 # A setting some bundled plugins `eval`: safe as a literal, a word or an account name.
-_PLAIN = re.compile(r"\s*[A-Za-z0-9:.\-]*\s*\Z")
+_PLAIN = re.compile(r"[\w:.\- ]*\Z")
 REFUSAL = "Off until you allow this ledger's code."
 
 
@@ -45,6 +46,17 @@ def _harmless(plugin) -> bool:
     return True
 
 
+def _strip(options_map) -> None:
+    """Takes the ledger's own code out of what is about to run."""
+    for directory in options_map.get("pythonpath") or []:
+        while directory in sys.path:
+            sys.path.remove(directory)
+    options_map["pythonpath"] = []
+    left = [name for name, config in options_map["plugin"] if not _harmless((name, config))]
+    options_map["beanbook_held"] = options_map.get("beanbook_held", []) + left
+    options_map["plugin"] = [plugin for plugin in options_map["plugin"] if _harmless(plugin)]
+
+
 _AGGREGATE = None
 
 
@@ -60,12 +72,20 @@ def install() -> None:
     def aggregate(options_map, other_options_map):
         result = _AGGREGATE(options_map, other_options_map)
         if is_held(result["filename"]):
-            result["pythonpath"] = []
-            result["beanbook_held"] = [name for name, config in result["plugin"] if not _harmless((name, config))]
-            result["plugin"] = [plugin for plugin in result["plugin"] if _harmless(plugin)]
+            _strip(result)
         return result
 
     loader.aggregate_options_map = aggregate
+
+    transform = loader.run_transformations
+
+    def run_transformations(entries, parse_errors, options_map, log_timings):
+        # Asked again: a restore may have replaced the folder since the options were read.
+        if is_held(options_map["filename"]):
+            _strip(options_map)
+        return transform(entries, parse_errors, options_map, log_timings)
+
+    loader.run_transformations = run_transformations
 
 
 def names(entries, options_map) -> list:
@@ -94,6 +114,7 @@ def guard_fava() -> None:
         return
     _FAVA = True
 
+    import fava
     import fava.application
     import fava.core.extensions
     import fava.json_api
@@ -103,9 +124,18 @@ def guard_fava() -> None:
     find = fava.core.extensions.find_extensions
 
     def find_extensions(base_path, name):
-        if not name.startswith("fava.ext.") and is_held(base_path):
-            return [], [FavaExtensionError(None, f'Importing module "{name}" failed.\nError: "{REFUSAL}"', None)]
-        return find(base_path, name)
+        if is_held(base_path):
+            if not name.startswith("fava.ext."):
+                return [], [FavaExtensionError(None, f'Importing module "{name}" failed.\nError: "{REFUSAL}"', None)]
+            # Fava puts this folder first on the import path: never the held ledger's, even for its own names.
+            base_path = Path(fava.__file__).resolve().parent.parent
+        added = sys.path.count(str(base_path))
+        try:
+            return find(base_path, name)
+        finally:
+            # Fava leaves the folder there when the import fails, for every later import to find.
+            if sys.path.count(str(base_path)) > added:
+                sys.path.remove(str(base_path))
 
     fava.core.extensions.find_extensions = find_extensions
 

@@ -14,6 +14,7 @@ object HeldCode {
 
     fun hold(projectRoot: File) {
         val mark = mark(projectRoot)
+        check(!mark.parentFile.isFile) { "This ledger has a file named plugins, so it cannot be brought in." }
         // Whatever arrived under this name is not a mark made here.
         if (mark.isDirectory) mark.deleteRecursively()
         mark.parentFile?.mkdirs()

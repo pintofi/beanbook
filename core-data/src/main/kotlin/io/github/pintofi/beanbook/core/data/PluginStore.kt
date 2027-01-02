@@ -61,11 +61,18 @@ data class InstalledPlugin(
     )
 
     internal companion object {
+        private val NOT_PLUGINS = setOf(".", "..", "installed.json", "safe-mode", "loading.marker", HeldCode.NAME)
+
+        private fun isFolderOfItsOwn(id: String): Boolean =
+            id.isNotEmpty() && id !in NOT_PLUGINS && id.all { it.isLetterOrDigit() || it in "-_." }
+
         fun fromJson(obj: Json.Obj): InstalledPlugin? {
             val kind = runCatching { PluginKind.valueOf(obj.string("kind") ?: return null) }
                 .getOrNull() ?: return null
+            // A list can arrive with a ledger, and removing a plugin deletes the folder its id names.
+            val id = obj.string("id")?.takeIf(::isFolderOfItsOwn) ?: return null
             return InstalledPlugin(
-                id = obj.string("id") ?: return null,
+                id = id,
                 name = obj.string("name") ?: return null,
                 kind = kind,
                 sourceSha256 = obj.string("source_sha256") ?: return null,

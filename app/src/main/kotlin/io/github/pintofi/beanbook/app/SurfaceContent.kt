@@ -415,7 +415,7 @@ QuickAddScreen(
                                 message = plugins.message,
                                 heldCode = ledger?.heldCode.orEmpty(),
                                 onAllowCode = plugins.onAllowCode,
-                                ledgerKey = ledger?.title,
+                                ledgerKey = activeProjectId,
                                 // What the last load said about each catalogue plugin's
                                 // modules: extension imports and plugin import errors.
                                 status = { id ->

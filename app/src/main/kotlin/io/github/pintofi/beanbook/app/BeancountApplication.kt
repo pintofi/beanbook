@@ -274,9 +274,23 @@ class BeancountApplication : Application() {
             installCatalogue = catalogueState.takeIf { it.canInstall }?.let { it::requestAll },
             reloadPreferences = ::reloadPreferences,
             // The mirror's lock first, then the writer's: a pass holds the first while it saves.
-            replacing = { id, swap -> mirror.replacing(id) { writer.exclusive { swap() } } },
+            replacing = { id, swap -> mirror.replacing(id) { writer.exclusive { withoutEngine { swap() } } } },
             mirrored = mirrorSettings::hasFolder,
         )
+    }
+
+    /**
+     * Runs [swap] with the engine process ended: a load under way would go on to import from the files being
+     * put in place. The restore's own steps start it again; a swap that fails starts it here.
+     */
+    private suspend fun <T> withoutEngine(swap: suspend () -> T): T {
+        engine.restartProcess()
+        var done = false
+        try {
+            return swap().also { done = true }
+        } finally {
+            if (!done) engineManager.restart()
+        }
     }
 
     /** After a restore has replaced the preference files: read them again, so they show and are not written over. */

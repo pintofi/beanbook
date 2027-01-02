@@ -65,7 +65,8 @@ class ImportFlowTest {
         assertTrue(result.toString(), result is ImportResult.Imported)
         val imported = workspace.projectDir("p").walkTopDown().filter { it.isFile }
             .map { it.relativeTo(workspace.projectDir("p")).path }.sorted().toList()
-        assertEquals(listOf("books/2025/jan.bean", "books/hmw", "shared.bean"), imported)
+        // And the mark that holds the code of whatever was imported.
+        assertEquals(listOf("books/2025/jan.bean", "books/hmw", "plugins/code-held", "shared.bean"), imported)
         assertEquals("books/hmw", workspace.rootPath("p"))
         // The original is as it was.
         assertEquals("secret", File(root, "private/passwords.txt").readText())

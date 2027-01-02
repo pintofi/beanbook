@@ -69,6 +69,24 @@ class HeldCodeTest {
         assertTrue(HeldCode.isHeld(workspace.projectDir("r")))
     }
 
+    @Test fun `an arriving plugin list cannot name the mark or another folder to remove`() {
+        import(folder("in", "main.beancount" to ""))
+        val project = workspace.projectDir("p")
+        val entry = { id: String ->
+            "{\"id\":\"$id\",\"name\":\"x\",\"kind\":\"SOURCE_FILE\",\"source_sha256\":\"a\"," +
+                "\"installed_sha256\":\"a\",\"size\":1,\"installed_at\":1,\"source\":\"x\",\"policy\":\"expert\"}"
+        }
+        val ids = listOf("code-held", ".", "..", "../../other", "a/b", "installed.json", "fine")
+        File(project, "plugins/installed.json")
+            .writeText("{\"schema\":1,\"plugins\":[${ids.joinToString(",", transform = entry)}]}")
+
+        assertEquals(listOf("fine"), PluginStore(project).list().map { it.id })
+    }
+
+    @Test fun `no ledger takes the id that would make its files a mark for all`() {
+        assertEquals("plugins-2", ProjectRegistry.idFor("Plugins", emptySet()))
+    }
+
     @Test fun `the mark stays on this phone`() {
         import(folder("in", "main.beancount" to ""))
         assertTrue(BackupArchive(workspace).entries("p").none { it.path.endsWith("code-held") })

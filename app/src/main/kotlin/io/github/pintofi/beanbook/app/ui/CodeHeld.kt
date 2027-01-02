@@ -7,6 +7,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,11 +35,27 @@ internal fun CodeHeldNotice(
 ) {
     var allowed by rememberSaveable(ledgerKey) { mutableStateOf(false) }
     var failure by remember(ledgerKey) { mutableStateOf<String?>(null) }
+    var reloaded by rememberSaveable(ledgerKey) { mutableStateOf(false) }
+    // Allowed, read again, and then held again by a restore over the same ledger: ask afresh.
+    LaunchedEffect(names.isEmpty()) {
+        if (names.isEmpty()) {
+            reloaded = allowed
+        } else if (reloaded) {
+            allowed = false
+            reloaded = false
+        }
+    }
     val failed = failure?.let { stringResource(R.string.code_held_failed, it) }
     ErrorDialog(failed) { failure = null }
+    var told by rememberSaveable(ledgerKey) { mutableStateOf(false) }
     if (allowed) {
-        Notice(NoticeTone.SUCCESS, modifier = modifier) {
-            Text(stringResource(R.string.code_held_allowed), style = MaterialTheme.typography.bodyMedium)
+        if (!told) {
+            Notice(NoticeTone.SUCCESS, modifier = modifier) {
+                Text(stringResource(R.string.code_held_allowed), style = MaterialTheme.typography.bodyMedium)
+                TonalButton(onClick = { told = true }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.dismiss))
+                }
+            }
         }
         return
     }
@@ -60,6 +77,7 @@ internal fun CodeHeldNotice(
                 onClick = {
                     failure = onAllow()
                     allowed = failure == null
+                    told = false
                 },
                 shapes = ButtonDefaults.shapes(),
             ) { Text(stringResource(R.string.code_held_allow)) }

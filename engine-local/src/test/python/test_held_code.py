@@ -87,6 +87,10 @@ class HeldCodeTest(unittest.TestCase):
         self.assertEqual([], payload["held_code"])
         self.assertEqual(0, payload["error_count"])
 
+    def test_a_plain_setting_in_any_alphabet_is_not_code(self):
+        self.write('plugin "beancount.plugins.currency_accounts" "Equity:Конвертация"\n')
+        self.assertEqual([], self.load()["held_code"])
+
     def test_extensions_and_import_settings_are_named(self):
         self.write('2026-01-01 custom "fava-extension" "held_ext"\n2026-01-01 custom "fava-option" "import-config" "go.txt"\n')
         self.assertEqual(["held_ext", "go.txt"], self.load()["held_code"])
@@ -145,6 +149,28 @@ class HeldFavaTest(HeldCodeTest):
 
         engine._record_extension_errors(self.app)
         self.assertEqual(REFUSAL, extension_state.errors["held_fext"])
+
+    def test_a_made_up_bundled_extension_does_not_leave_the_folder_importable(self):
+        self.start('2026-01-01 custom "fava-extension" "fava.ext.nope"\n')
+        self.assertNotIn(str(self.dir), sys.path)
+
+    def test_a_folder_swapped_in_during_a_load_runs_nothing(self):
+        import held_code
+        from beancount.parser import booking
+
+        self.module("held_swapped")
+        self.write('option "insert_pythonpath" "true"\nplugin "held_swapped"\n', hold=False)
+        book = booking.book
+
+        def swap_then_book(*args):
+            (self.dir / "plugins").mkdir(exist_ok=True)
+            (self.dir / "plugins" / "code-held").write_text("")
+            return book(*args)
+
+        held_code.install()
+        with mock.patch.object(booking, "book", swap_then_book):
+            self.load()
+        self.assertFalse(self.ran.exists())
 
     def test_the_mark_is_never_a_document_to_delete_or_move(self):
         import fava.json_api as api
