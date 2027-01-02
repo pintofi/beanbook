@@ -455,8 +455,8 @@
           {
             "x": 82.7,
             "y": 19.0,
-            "label": "Add and organize",
-            "text": "Scan or attach on Add; Organize lists every document in the ledger."
+            "label": "Add and organise",
+            "text": "Scan or attach on Add; Organise lists every document in the ledger."
           },
           {
             "x": 80.8,

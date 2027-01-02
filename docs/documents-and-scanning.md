@@ -8,7 +8,7 @@ A document is a receipt, an invoice or a statement kept with your ledger and lin
 **More, Documents** has two views:
 
 - **Add** files a new document.
-- **Organize** lists the documents in the ledger, lets you refile, unlink or delete one, and holds the
+- **Organise** lists the documents in the ledger, lets you refile, unlink or delete one, and holds the
   Trash.
 
 ## Filing a document
@@ -22,7 +22,7 @@ Under **Add**:
    can tell documents apart.
 4. Tap **Save as PDF and file** for scanned pages, or **File under this account** for an attached file.
 
-A document that is in the ledger but not yet linked to an account appears under **Organize**. Its menu has
+A document that is in the ledger but not yet linked to an account appears under **Organise**. Its menu has
 **File**.
 
 The first time you file a document, Beanbook asks you to approve one line, `include
@@ -58,5 +58,5 @@ Beanbook says which of two things you are doing:
 - **Unlink** removes the `document` line, or the `document:` metadata on an entry, and keeps the file.
 - **Delete file** moves the file to the Trash.
 
-The Trash is under **Organize**. Tap a deleted document there to put it back where it was. Anything
+The Trash is under **Organise**. Tap a deleted document there to put it back where it was. Anything
 in the Trash is deleted for good after 30 days.

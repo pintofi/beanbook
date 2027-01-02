@@ -305,15 +305,15 @@
     },
     {
       "id": "documents",
-      "alt": "The Documents screen's Organize tab: two receipts, each with the account it is filed under, a View button and a menu.",
+      "alt": "The Documents screen's Organise tab: two receipts, each with the account it is filed under, a View button and a menu.",
       "title": "Documents",
       "caption": "Receipts and statements, photographed or attached, filed under an account or an entry.",
       "overview": "Receipts and statements in the ledger, each filed under an account or linked from an entry.",
       "notes": [
         {
-          "target": "Organize",
-          "label": "Add and organize",
-          "text": "Scan or attach on Add; Organize lists every document in the ledger.",
+          "target": "Organise",
+          "label": "Add and organise",
+          "text": "Scan or attach on Add; Organise lists every document in the ledger.",
           "x": 82.7,
           "y": 19.0
         },
