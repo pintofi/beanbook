@@ -43,7 +43,11 @@ private fun MainActivity.allowCode(app: BeancountApplication): String? {
     val id = app.projectsState.activeId.value ?: return "No ledger is open."
     return runCatching { HeldCode.allow(app.workspace.projectDir(id)) }.fold(
         // A new process: Python keeps what it has already looked for and not found.
-        onSuccess = { restartEngine(app, id); null },
+        onSuccess = {
+            restartEngine(app, id)
+            app.pluginsState.refresh()
+            null
+        },
         onFailure = { it.plainReason() },
     )
 }

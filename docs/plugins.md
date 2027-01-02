@@ -13,7 +13,8 @@ network, in both editions, and the Plugins screen says so at the top. Run only c
 ## Code that arrives with a ledger
 
 A ledger you import or restore may name its own plugins, Fava extensions or import settings. They stay off, and a
-notice names them, until you tap **Allow code**. Plugins that ship with Beancount and Fava still run. Some figures
+notice names them, until you tap **Allow code**. Until then the switches of the plugins it brought stay off too.
+Plugins that ship with Beancount and Fava still run. Some figures
 can differ while the code is off. Once allowed, it can read and change your ledgers and use the network.
 
 ## Adding a plugin

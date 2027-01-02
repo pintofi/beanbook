@@ -3,6 +3,8 @@ package io.github.pintofi.beanbook.app
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.pintofi.beanbook.core.data.HeldCode
+import io.github.pintofi.beanbook.core.data.InstallResult
+import io.github.pintofi.beanbook.core.data.PluginStore
 import io.github.pintofi.beanbook.engine.local.LedgerReader
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -22,6 +24,23 @@ class HeldCodeDeviceTest {
 
     @After fun clean() {
         dir.deleteRecursively()
+    }
+
+    @Test fun aPluginsOwnSwitchWaitsForAllowCode() {
+        val app = context.applicationContext as BeancountApplication
+        val store = PluginStore(dir)
+        val source = File(context.cacheDir, "waits_${System.nanoTime()}.py").apply {
+            writeText("__plugins__ = []\n")
+        }
+        val added = store.install(source, app.pluginPolicy, "test") as InstallResult.Installed
+        source.delete()
+        HeldCode.hold(dir)
+        store.setEnabled(added.plugin.id, true)
+        val folder = store.directoryFor(added.plugin).absolutePath
+
+        assertFalse(folder in app.pluginsState.enabledDirectories(dir).split(","))
+        HeldCode.allow(dir)
+        assertTrue(folder in app.pluginsState.enabledDirectories(dir).split(","))
     }
 
     @Test fun aHeldLedgerRunsNoCodeUntilAllowed() {

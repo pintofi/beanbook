@@ -464,6 +464,7 @@
     <string name="code_held_more">%1$s and %2$d more</string>
     <string name="code_held_effect">Some figures may differ while it is off. Once allowed, it can read and change your ledgers and use the network.</string>
     <string name="code_held_allow">Allow code</string>
+    <string name="code_held_switch">Allow code first.</string>
     <string name="code_held_not_now">Not now</string>
     <string name="code_held_allowed">Code is on for this ledger.</string>
     <string name="code_held_failed">Could not allow the code: %1$s</string>
