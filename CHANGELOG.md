@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Mirror asks before bringing in code, or changes to include, plugin, option, document or Fava settings lines. ([#792])
 - Mirror says when the folder's side of a conflict is code or points at files. ([#792])
 - A scheduled backup of an unchanged ledger finishes much sooner, and an encrypted backup is quicker to open for a restore. ([#792])
+- Bank message layouts read dates with month names or without a year, and more amount formats, and say what they cannot read. ([#793])
 
 ### Fixed
 
@@ -861,3 +862,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [#789]: https://github.com/pintofi/beanbook/issues/789
 [#790]: https://github.com/pintofi/beanbook/issues/790
 [#792]: https://github.com/pintofi/beanbook/issues/792
+[#793]: https://github.com/pintofi/beanbook/issues/793
