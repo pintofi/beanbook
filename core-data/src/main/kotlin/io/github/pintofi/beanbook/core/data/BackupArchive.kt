@@ -931,7 +931,7 @@ class BackupArchive(private val workspace: ProjectWorkspace) {
          */
         internal val EXCLUDED_DIRECTORIES = setOf(".journal", ".snapshots", ".drafts", ".cache")
         internal val EXCLUDED_NAMES = setOf("mirror-state")
-        private val DEVICE_PLUGIN_STATE = setOf("loading.marker", "safe-mode")
+        private val DEVICE_PLUGIN_STATE = setOf("loading.marker", "safe-mode", HeldCode.NAME)
 
         /**
          * What the app's half-written files end in, and nothing a person would call theirs: only these are left

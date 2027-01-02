@@ -228,6 +228,8 @@ class ProjectImporter(
                 }
             }
 
+            // Marked before the files are in place: its plugins arrive off and its code is held.
+            RestoredPlugins.hold(staging, null)
             if (!staging.renameTo(target)) {
                 staging.copyRecursively(target, overwrite = false)
                 staging.deleteRecursively()

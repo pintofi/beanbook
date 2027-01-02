@@ -78,6 +78,10 @@ fun PluginsScreen(
      * (the engine's and Fava's load errors name the module that failed); unknown draws nothing.
      */
     status: (String) -> PluginStatus = { PluginStatus.Unknown },
+    /** What the open ledger brought with it and may not run yet. */
+    heldCode: List<String> = emptyList(),
+    onAllowCode: () -> String? = { null },
+    ledgerKey: String? = null,
 ) {
     // Replacing an added plugin picks its own file, so the card needs no wiring through the
     // activity: the state is the application's, like the other self-contained screens.
@@ -99,6 +103,7 @@ fun PluginsScreen(
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
 
         UnsandboxedWarning(policy)
+        CodeHeldNotice(heldCode, ledgerKey, onAllowCode)
 
         // Adding a plugin from a file is only for the edition that cannot download one:
         // in Expert the list below installs everything it offers, and the file route was

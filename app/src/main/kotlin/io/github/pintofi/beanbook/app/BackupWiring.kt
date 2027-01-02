@@ -31,7 +31,11 @@ internal fun MainActivity.backupUi(
     onChooseRestoreFile = { backupReader.launch(arrayOf("application/octet-stream", "*/*")) },
     onCheckBackupFile = { backupChecker.launch(arrayOf("application/octet-stream", "*/*")) },
     onAcceptRestore = { keys, clash ->
-        app.backupController.acceptRestore(activeId, keys, clash) { openProject(app, activeId) }
+        app.backupController.acceptRestore(activeId, keys, clash) {
+            openProject(app, activeId)
+            // The restored ledger is held; a new process drops whatever the one before it had imported.
+            restartEngine(app, activeId)
+        }
     },
     loadAppData = { app.backupController.appDataUi(activeId) },
     onDiscardRestore = { app.backupController.discardRestore(activeId) },

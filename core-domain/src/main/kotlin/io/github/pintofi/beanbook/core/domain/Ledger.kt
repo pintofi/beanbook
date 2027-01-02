@@ -73,6 +73,8 @@ data class LedgerSnapshot(
     val extensionHealth: Map<String, String?> = emptyMap(),
     /** A fingerprint of the files' content this was read from; a filter answer must carry the same one. */
     val inputHash: String? = null,
+    /** Plugins, extensions and import settings left out because the ledger is held (threat-model 3.6a). */
+    val heldCode: List<String> = emptyList(),
 ) {
     /** How many extensions fail to import: errors the ledger's own list does not include. */
     val extensionFailures: Int get() = extensionHealth.values.count { it != null }

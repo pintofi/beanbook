@@ -459,6 +459,14 @@
     <string name="reportworking" translatable="false">reportWorking</string>
     <string name="residual" translatable="false">residual</string>
     <string name="restart">Restart</string>
+    <string name="code_held_title">Code in this ledger is off</string>
+    <string name="code_held_body">This ledger wants to run: %1$s. Allow it only if you trust who made it.</string>
+    <string name="code_held_more">%1$s and %2$d more</string>
+    <string name="code_held_effect">Some figures may differ while it is off. Once allowed, it can read and change your ledgers and use the network.</string>
+    <string name="code_held_allow">Allow code</string>
+    <string name="code_held_not_now">Not now</string>
+    <string name="code_held_allowed">Code is on for this ledger.</string>
+    <string name="code_held_failed">Could not allow the code: %1$s</string>
     <string name="restart_the_app">Restart the app</string>
     <string name="restart_the_app_2">Restart the app?</string>
     <string name="restore">Restore</string>

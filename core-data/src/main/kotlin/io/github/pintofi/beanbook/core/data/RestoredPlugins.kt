@@ -50,6 +50,9 @@ object RestoredPlugins {
      * [policy] nothing is judged, but everything is still turned off.
      */
     fun hold(projectRoot: File, policy: PluginPolicy?): Held {
+        // First, so nothing that follows can leave the ledger unmarked. A mark that cannot be written stops the
+        // restore or import before anything is moved into place.
+        HeldCode.hold(projectRoot)
         val pluginsDir = File(projectRoot, "plugins")
         File(pluginsDir, "loading.marker").delete()
         File(pluginsDir, "safe-mode").delete()

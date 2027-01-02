@@ -5,6 +5,7 @@ import io.github.pintofi.beanbook.app.plugins.PluginRow
 import io.github.pintofi.beanbook.app.plugins.SavedScript
 import io.github.pintofi.beanbook.app.plugins.ScriptOutcome
 import io.github.pintofi.beanbook.app.ui.PluginsUi
+import io.github.pintofi.beanbook.core.data.HeldCode
 
 /** The Plugins and Scripts pages' state and what their buttons do. Kept out of [MainActivity] for size. */
 @Suppress("LongParameterList")
@@ -35,4 +36,14 @@ internal fun MainActivity.pluginsUi(
     onSetEnabled = { id, on -> app.pluginsState.setEnabled(id, on) },
     onRemove = { app.pluginsState.remove(it) },
     onSetSafeMode = { app.pluginsState.setSafeMode(it) },
+    onAllowCode = { allowCode(app) },
 )
+
+private fun MainActivity.allowCode(app: BeancountApplication): String? {
+    val id = app.projectsState.activeId.value ?: return "No ledger is open."
+    return runCatching { HeldCode.allow(app.workspace.projectDir(id)) }.fold(
+        // A new process: Python keeps what it has already looked for and not found.
+        onSuccess = { restartEngine(app, id); null },
+        onFailure = { it.plainReason() },
+    )
+}
