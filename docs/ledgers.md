@@ -15,6 +15,7 @@ A ledger is a folder of Beancount files, with its documents, that Beanbook keeps
 
 ## Good to know
 
+- An imported ledger opens with its code off until you tap **Allow code**. See [Plugins](plugins.md).
 - Each ledger keeps its own templates, reminders, share rules and entry-file choices.
 - The copy in the app is the working copy. To use it on a computer, [export it, mirror it or back it up](backup-and-restore.md).
 - With a [remote server](getting-started.md) there is no ledger on the phone.

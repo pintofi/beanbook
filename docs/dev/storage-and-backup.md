@@ -121,6 +121,10 @@ rule is off, written durably, so an export and the mirror carry nothing of it. A
 back and is deleted with it. A backup carries it as the app data item "Rules for shared text", and it is brought
 back automatically when a backup is restored as a new project.
 
+**Held code.** `plugins/code-held` inside a ledger's folder marks one that arrived by import or restore and has not
+been allowed to run its code (threat model 3.6a). It is written in the staging folder, so it arrives with the files,
+and is never in a backup, an export or the mirror. An older app ignores it.
+
 **Bank message layouts.** A layout is the text of one kind of bank message with its changing parts marked, and how to
 read its numbers and dates. They are kept per project, outside it, in `<app files>/message-layouts/<id>`: one line of
 eight tab-separated fields per layout, written durably, at most 50. Like the rules, the file follows the project to the

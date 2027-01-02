@@ -127,8 +127,9 @@ one, which is unchanged.
   password hash, another project), or pull in code. Those lines are changed in the app. The engine
   compares what Beancount's parser reads in the old and new bytes, not only the lines as text, and
   refuses when it cannot compare.
-- `/api/extract` is refused on a shared page: it runs the importers the ledger configures, which is
-  code and not a view of the ledger.
+- `/api/extract` and `/api/imports` are refused on a shared page: they run the importers the ledger
+  configures, which is code and not a view of the ledger. Extension pages are shown: they are the
+  owner's own reports.
 - Five wrong attempts from one address lock that address out for a minute, doubling each
   time up to a day.
 - A foreground service with a notification naming the address and offering Stop runs for
@@ -199,11 +200,19 @@ alters a line of the kinds listed in §3.3a, or that is a `.py`, `.pyc` or `.so`
 brought in by itself: it waits for the person's choice, and the choice covers only the copy that
 was shown. Other changes come in without asking, through the write protocol.
 
-**What stays open.** This covers the mirror only. A ledger that is **imported**, **restored from a
-backup** or **opened from someone else** is taken as it is, with its `include`, `plugin`, `option`,
-`document` and Fava settings lines and any code beside it, and Beancount and Fava act on them when
-it loads. Open only ledgers you trust. The mirror check is also not a sandbox: a file of code the
-ledger already points at, with an ending not listed above, is not recognised.
+A ledger that is **imported** or **restored from a backup** arrives with its code held
+(`plugins/code-held`, never in a backup or an export), and its plugins off. While the mark is there
+only the plugins and extensions that ship with Beancount and Fava run: none from beside the ledger
+or installed on the phone, no `fava-extension`, no `import-config`, and no setting a bundled plugin
+would `eval` unless it is a plain value. The engine checks the mark on every load. **Allow code**
+removes it for that ledger.
+
+**What stays open.** Allow code is full trust, not a sandbox. Ledgers that arrived before this, and
+files the person edits themselves, are not held. Lines that name files (`include`, `document`,
+`import-dirs`) still take effect, so a held ledger can point at any file the app can read, and a
+shared page would serve it. The guard wraps Beancount and Fava functions, so recheck it when either
+is updated. The mirror check is also not a sandbox: a file of code the ledger already points at,
+with an ending not listed above, is not recognised.
 
 ### 3.7 Supply chain (T8)
 
