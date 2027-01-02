@@ -77,22 +77,33 @@ object LayoutBuilder {
         return out
     }
 
-    /** The first run of unmarked pieces that reads as a date. */
+    /** The first run of unmarked pieces that reads as a date, one with a year before one without. */
     private fun guessedDate(chips: List<Chip>, roles: List<Role>): IntRange? {
+        // A stay or a period is no one date, and neither end of it is a guess to make.
+        val text = joined(chips)
+        if (MessageDates.withoutRanges(text) != text) return null
+        return firstDate(chips, roles, noYear = false) ?: firstDate(chips, roles, noYear = true)
+    }
+
+    private fun firstDate(chips: List<Chip>, roles: List<Role>, noYear: Boolean): IntRange? {
         for (start in chips.indices) for (size in MAX_DATE_PIECES downTo 1) {
             val end = start + size
             if (end > chips.size || (start until end).any { roles[it] != Role.TEXT }) continue
-            if (isGuessableDate(chips, start, end)) return start until end
+            if (isGuessableDate(chips, start, end, noYear)) return start until end
         }
         return null
     }
 
-    private fun isGuessableDate(chips: List<Chip>, start: Int, end: Int): Boolean {
+    private fun isGuessableDate(chips: List<Chip>, start: Int, end: Int, noYear: Boolean): Boolean {
         val text = joined(chips.subList(start, end)).trim()
         // A lone run of digits is as likely a reference as a date, and a date does not start or end on punctuation.
         val loneNumber = end - start == 1 && text.all(Char::isDigit)
         if (loneNumber || !text.first().isLetterOrDigit() || !text.last().isLetterOrDigit()) return false
-        return !LayoutCheck.timeFollows(chips, end) && MessageValues.dateChoices(text).isNotEmpty()
+        val choices = MessageValues.dateChoices(text)
+        // Without a year only a named month is a guess: "12/34" is more often something else.
+        val kind = choices.isNotEmpty() && choices.all { it.noYear } == noYear &&
+            (!noYear || text.any(Char::isLetter))
+        return kind && !LayoutCheck.timeFollows(chips, end)
     }
 
     /**

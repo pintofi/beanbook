@@ -38,6 +38,14 @@ enum class DateStyle(val pattern: String?) {
 
     /** As [BY_SHAPE], and `01/02/2027` is January 2. */
     MONTH_FIRST(null),
+
+    /** A day and a month with no year, `12 Jan` or `01/02` as 1 February. The year comes from when it arrived. */
+    NO_YEAR_DAY_FIRST(null),
+
+    /** As [NO_YEAR_DAY_FIRST], and `01/02` is January 2. */
+    NO_YEAR_MONTH_FIRST(null);
+
+    val noYear: Boolean get() = name.startsWith("NO_YEAR")
 }
 
 /**
@@ -82,6 +90,9 @@ object MessageLayouts {
     private val NEXT_GROUP = Regex("^ \\d{3}(?!\\d)")
     private val REST_OF_NUMBER = Regex("^(?: \\d{3})+[.,]\\d")
     private val TIME_FOLLOWS = Regex("^:\\d")
+    private val NUMBER_FOLLOWS = Regex("^[-/.,' ]{0,2}[0-9]+(?![0-9:])")
+    private val THREE_DIGITS = Regex("^[0-9]{3}(?![0-9])")
+    private val PRICE = Regex("[0-9]+[.,][0-9]{3,}")
 
     private fun squeeze(text: String) = text.trim().replace(WHITESPACE, " ")
 
@@ -141,13 +152,13 @@ object MessageLayouts {
     internal fun readAmount(text: String, style: NumberStyle, currency: String): BigDecimal? =
         MessageValues.amount(text, style, currency)
 
-    internal fun readDate(text: String, style: DateStyle): LocalDate? {
+    internal fun readDate(text: String, style: DateStyle, today: LocalDate = LocalDate.now()): LocalDate? {
         val pattern = style.pattern
         if (pattern != null) return runCatching { LocalDate.parse(text, dateFormat(pattern)) }.getOrNull()
-        val read = MessageValues.date(text)
+        val read = if (style.noYear) MessageValues.noYear(text, today) else MessageValues.date(text)
         return when (style) {
-            DateStyle.DAY_FIRST -> read.dayFirst
-            DateStyle.MONTH_FIRST -> read.monthFirst
+            DateStyle.DAY_FIRST, DateStyle.NO_YEAR_DAY_FIRST -> read.dayFirst
+            DateStyle.MONTH_FIRST, DateStyle.NO_YEAR_MONTH_FIRST -> read.monthFirst
             else -> read.all.singleOrNull()
         }
     }
@@ -169,16 +180,29 @@ object MessageLayouts {
      * message is not the kind the layout describes, so nothing is taken from it. Text before the first line of the
      * template and after the last is allowed, since banks add greetings and footers.
      */
-    fun read(layout: MessageLayout, message: String): LayoutMatch? {
+    fun read(layout: MessageLayout, message: String, today: LocalDate = LocalDate.now()): LayoutMatch? {
         val template = parts(layout.template) ?: return null
         if (message.length > MAX_MESSAGE || bad(message)) return null
         val text = squeeze(message)
         val held = cut(layout, template, text) ?: return null
         if (held.values.any { it.length > MAX_BLANK }) return null
-        val amount = readAmount(held["amount"] ?: return null, layout.numbers, layout.currency) ?: return null
-        val date = held["date"]?.let { readDate(it, layout.dates) ?: return null }
+        val amount = amountHeld(layout, template, held["amount"] ?: return null) ?: return null
+        val date = held["date"]?.let { readDate(it, layout.dates, today) ?: return null }
         val payee = held["payee"]?.let { readPayee(it) }
         return LayoutMatch(amount, payee, date)
+    }
+
+    /**
+     * The amount in the layout's style, or, for an older style, in the other way of writing it when that has one
+     * meaning: a point layout reads "12,50" as 12.50. Not a mark with three digits after it, and not where the
+     * words after the amount start with a separator, since the number may have run into them.
+     */
+    private fun amountHeld(layout: MessageLayout, template: List<Part>, held: String): BigDecimal? {
+        readAmount(held, layout.numbers, layout.currency)?.let { return it }
+        val next = template.getOrNull(template.indexOf(Part.Blank("amount")) + 1) as? Part.Text
+        val separator = next?.text?.firstOrNull()?.let { it in ".,'’" } == true
+        if (layout.numbers == NumberStyle.BY_SHAPE || separator || PRICE.matches(held)) return null
+        return readAmount(held, NumberStyle.BY_SHAPE, layout.currency)
     }
 
     /** What lands in each blank of [template], or null when [text] does not hold its words. */
@@ -201,6 +225,7 @@ object MessageLayouts {
             }
         }
         pending?.let { held[it] = text.substring(at).trim() }
+        if (splitFromPayee(template, held)) return null
         // The same for an amount that ends the message, looked at from the text that would follow it.
         if (pending == "amount" && joinsBefore(template, template.lastIndex, held.getValue("amount"))) return null
         return held
@@ -210,6 +235,7 @@ object MessageLayouts {
     private fun end(layout: MessageLayout, blank: String?, next: String, text: String, from: Int): Int? {
         var found = text.indexOf(next, from, ignoreCase = true)
         val anyDate = blank == "date" && layout.dates.pattern == null
+        val noYear = blank == "date" && layout.dates.noYear
         while (found >= 0) {
             val inNumber = blank == "amount" && cutsNumber(layout, text, from, found)
             if (anyDate && found - from > MAX_BLANK) return null
@@ -217,7 +243,9 @@ object MessageLayouts {
                 readDate(text.substring(from, found).trim(), layout.dates) == null ||
                     TIME_FOLLOWS.containsMatchIn(text.substring(found))
                 )
-            if (!inNumber && !shortDate) return found
+            // "1 Jan" must not be cut out of "1 Jan 2026" and given another year.
+            val cutsYear = noYear && NUMBER_FOLLOWS.containsMatchIn(text.substring(found))
+            if (!inNumber && !shortDate && !cutsYear) return found
             found = text.indexOf(next, found + 1, ignoreCase = true)
         }
         return null
@@ -235,6 +263,14 @@ object MessageLayouts {
         val longer = NUMBER_RUN.find(text, from)?.value.orEmpty().trim()
         return decimal !in text.substring(from, found) ||
             readAmount(longer, layout.numbers, layout.currency) != null
+    }
+
+    /** "Paid {payee} {amount}" over "Paid 1 234,50": a payee that is only the front of the number. */
+    private fun splitFromPayee(template: List<Part>, held: Map<String, String>): Boolean {
+        val at = template.indexOf(Part.Blank("amount"))
+        val next = at >= 2 && template[at - 2] == Part.Blank("payee") && (template[at - 1] as Part.Text).text == " "
+        return next && SHORT_NUMBER.matches(held["payee"].orEmpty()) &&
+            THREE_DIGITS.containsMatchIn(held["amount"].orEmpty())
     }
 
     /** Whether the amount blank took part of a number written with spaces, or a number from the blank before it. */
@@ -257,10 +293,14 @@ object MessageLayouts {
     }
 
     /** The first layout that is on and fits [message], with what it read. */
-    fun firstMatch(layouts: List<MessageLayout>, message: String): Pair<MessageLayout, LayoutMatch>? {
+    fun firstMatch(
+        layouts: List<MessageLayout>,
+        message: String,
+        today: LocalDate = LocalDate.now(),
+    ): Pair<MessageLayout, LayoutMatch>? {
         for (layout in layouts) {
             if (!layout.enabled) continue
-            read(layout, message)?.let { return layout to it }
+            read(layout, message, today)?.let { return layout to it }
         }
         return null
     }

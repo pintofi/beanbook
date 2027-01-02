@@ -72,7 +72,7 @@ class MessageReviewTest {
     @Test fun `readings a bank cannot have meant are no longer taken`() {
         fun saved(template: String, message: String, numbers: NumberStyle = NumberStyle.DOT_DECIMAL) =
             MessageLayouts.read(MessageLayout("x", template, currency = "EUR", numbers = numbers), message)?.amount
-        assertNull(saved("Paid {amount} now", "Paid 12,50 now"))
+        assertEquals(BigDecimal("12.50"), saved("Paid {amount} now", "Paid 12,50 now"))
         assertNull(saved("Paid {amount} now", "Paid 0,500 now"))
         assertNull(saved("Paid {amount} now", "Paid 1.234 now"))
         assertNull(saved("Paid {amount} {payee}", "Paid 1 234.50 Shop"))

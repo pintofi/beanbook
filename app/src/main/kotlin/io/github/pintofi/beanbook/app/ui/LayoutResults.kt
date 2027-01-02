@@ -162,9 +162,8 @@ internal fun LayoutResults(
             }
             if (role == Role.DATE && marks.dateChoices.size > 1) {
                 Choices(marks.dateChoices, marks.dates, onDates) { style ->
-                    stringResource(
-                        if (style == DateStyle.DAY_FIRST) R.string.layout_day_first else R.string.layout_month_first,
-                    )
+                    val dayFirst = style == DateStyle.DAY_FIRST || style == DateStyle.NO_YEAR_DAY_FIRST
+                    stringResource(if (dayFirst) R.string.layout_day_first else R.string.layout_month_first)
                 }
             }
         }

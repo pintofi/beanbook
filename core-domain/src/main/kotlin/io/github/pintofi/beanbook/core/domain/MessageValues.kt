@@ -96,11 +96,9 @@ internal object MessageValues {
 
     private const val YEAR4 = "((?:19|20)[0-9]{2})"
     private const val YEAR = "((?:19|20)[0-9]{2}|[0-9]{2})"
-    private const val MONTH = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|" +
-        "sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
-    private const val DAY = "([0-9]{1,2})(?:st|nd|rd|th)?"
-    private const val SEP = "[-/., ]{0,2}"
-    private val MONTHS = listOf("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+    private val MONTH = "(" + MonthNames.MARKED + ")"
+    private const val DAY = "([0-9]{1,2})(?:st|nd|rd|th|er)?"
+    private const val SEP = "(?:[-/., ]{0,2}| de )"
 
     private fun ci(pattern: String) = Regex(pattern, RegexOption.IGNORE_CASE)
 
@@ -120,7 +118,7 @@ internal object MessageValues {
         return runCatching { LocalDate.of(full, month, day.toInt()) }.getOrNull()
     }
 
-    private fun month(name: String) = MONTHS.indexOf(name.take(3).lowercase()) + 1
+    private fun month(name: String) = MonthNames.number(name)
 
     private fun one(date: LocalDate?) = DateReading(date, date, true)
 
@@ -142,15 +140,59 @@ internal object MessageValues {
         return DateReading(null, null, false)
     }
 
+    private val DAY_MONTH = ci("$DAY$SEP$MONTH")
+    private val MONTH_DAY = ci("$MONTH$SEP$DAY")
+    // No point between them: "12.50" is a number.
+    private val TWO_NUMBERS = Regex("([0-9]{1,2})([-/])([0-9]{1,2})")
+
+    /** The latest such day that is not past the day after [today]: a bank writes of what has happened. */
+    private fun latest(month: Int, day: String, today: LocalDate): LocalDate? =
+        // Nine years back: 29 February may be that far off.
+        (today.year + 1 downTo today.year - 8).firstNotNullOfOrNull { year ->
+            on(year.toString(), month, day)?.takeIf { !it.isAfter(today.plusDays(1)) }
+        }
+
+    /** What [text], the whole of it, reads as a day without a year, taken to be the last one before [today]. */
+    fun noYear(text: String, today: LocalDate): DateReading {
+        var plain = normalize(text).trim()
+        WEEKDAY.matchAt(plain, 0)?.let { plain = plain.substring(it.range.last + 1).trim() }
+        DAY_MONTH.matchEntire(plain)?.destructured?.let { (d, m) ->
+            val date = latest(month(m), d, today)
+            return DateReading(date, date, true)
+        }
+        MONTH_DAY.matchEntire(plain)?.destructured?.let { (m, d) ->
+            val date = latest(month(m), d, today)
+            return DateReading(date, date, true)
+        }
+        TWO_NUMBERS.matchEntire(plain)?.groupValues?.let {
+            return DateReading(
+                latest(it[3].toInt(), it[1], today), latest(it[1].toInt(), it[3], today), true,
+            )
+        }
+        return DateReading(null, null, false)
+    }
+
     /** The styles a new layout could read [text] in: two mean day or month first has to be asked. */
     fun dateChoices(text: String): List<DateStyle> {
         val plain = normalize(text).trim()
         val read = date(plain)
-        if (read.all.isEmpty()) return emptyList()
+        if (read.all.isEmpty()) return noYearChoices(plain)
         if (!DIGITS.matches(WEEKDAY.replaceFirst(plain, ""))) return listOf(DateStyle.BY_SHAPE)
         return listOfNotNull(
             DateStyle.DAY_FIRST.takeIf { read.dayFirst != null },
             DateStyle.MONTH_FIRST.takeIf { read.monthFirst != null },
+        )
+    }
+
+    private fun noYearChoices(plain: String): List<DateStyle> {
+        val read = noYear(plain, LocalDate.now())
+        // By name there is only one order to ask about.
+        if (plain.any { it.isLetter() }) {
+            return listOfNotNull(DateStyle.NO_YEAR_DAY_FIRST.takeIf { read.all.isNotEmpty() })
+        }
+        return listOfNotNull(
+            DateStyle.NO_YEAR_DAY_FIRST.takeIf { read.dayFirst != null },
+            DateStyle.NO_YEAR_MONTH_FIRST.takeIf { read.monthFirst != null },
         )
     }
 }

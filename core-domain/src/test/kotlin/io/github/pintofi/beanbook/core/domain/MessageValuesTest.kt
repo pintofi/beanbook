@@ -108,8 +108,8 @@ class MessageValuesTest {
     @Test fun `what is not a date is refused`() {
         val unreal = listOf("31-Feb-26", "Feb 29, 2027", "13/13/2027", "2026-13-45")
         val unread = listOf(
-            "Jan 01", "01/01", "Jan 2027", "January 27", "Jan 0127", "01012027", "25/12-2026",
-            "01 Jan 2027 15:27", "1 janvier 2027", "yesterday",
+            "Jan 2027", "Jan 0127", "01012027", "25/12-2026",
+            "01 Jan 2027 15:27", "1 enero2 2027", "yesterday",
         )
         for (text in unreal + unread) {
             assertEquals(listOf(null, null, null), readings(text), text)

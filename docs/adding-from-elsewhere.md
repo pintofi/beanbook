@@ -38,10 +38,11 @@ and which parts change every time. Once a layout fits a message, the entry form 
    (a full account name such as `Assets:Bank`, or leave it empty), whether it is money out or in, and the currency.
 6. Press **Save**. A layout is kept only if it reads the message you made it from; if not, the page says why.
 
-Dates may have an English month name in either order (`Jan 01, 2027`, `1 Jan 27`), start with the year, or be all
-digits (`25/12/2026`). Amounts may use a point or a comma for decimals, with thousands split by comma, point, space or
-apostrophe, including `1,23,456`. Mark only the number: the currency, a minus, `Dr` and `Cr` stay fixed words. Dates
-without a year and amounts written with a word such as `lakh` are not read.
+Dates may name the month in English, German, French, Spanish, Italian, Portuguese or Dutch (`Jan 01, 2027`,
+`1 März 27`), start with the year, or be all digits (`25/12/2026`). A date with no year, such as `12 Jan`, is taken as
+the latest one up to the day after the message arrived. Amounts may use a point or a comma for decimals, with
+thousands split by comma, point, space or apostrophe, including `1,23,456`. Mark only the number: the currency, a
+minus, `Dr` and `Cr` stay fixed words. Amounts written with a word such as `lakh` are not read.
 
 ### Use it
 

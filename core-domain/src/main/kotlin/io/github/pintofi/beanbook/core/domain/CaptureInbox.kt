@@ -37,8 +37,9 @@ object CaptureInbox {
         now: Long,
         id: String,
     ): CapturedEntry? {
+        val arrived = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()
         for ((projectId, layouts) in projects) {
-            val (layout, match) = MessageLayouts.firstMatch(layouts, text) ?: continue
+            val (layout, match) = MessageLayouts.firstMatch(layouts, text, arrived) ?: continue
             return CapturedEntry(
                 id, projectId, now, layout.name, layout.direction, layout.currency, layout.bankAccount,
                 match.amount, match.payee, match.date,

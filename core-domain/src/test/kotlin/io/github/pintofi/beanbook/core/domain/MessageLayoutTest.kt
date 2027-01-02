@@ -55,7 +55,9 @@ class MessageLayoutTest {
             "EU", "Paid {amount} EUR to {payee}", currency = "EUR", numbers = NumberStyle.COMMA_DECIMAL,
         )
         assertEquals(BigDecimal("1234.50"), MessageLayouts.read(layout, "Paid 1.234,50 EUR to Bakery")?.amount)
-        assertNull(MessageLayouts.read(layout, "Paid 1,234.50 EUR to Bakery"))
+        // Written the other way, and with one meaning only.
+        val other = MessageLayouts.read(layout, "Paid 1,234.50 EUR to Bakery")
+        assertEquals(BigDecimal("1234.50"), other?.amount)
     }
 
     @Test fun `a blank at the end takes the rest and the payee loses trailing punctuation`() {

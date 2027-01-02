@@ -31,6 +31,8 @@ class LayoutCheckTest {
         LayoutCheck.check(pair.first, pair.second, currency).problems
 
     @Test fun `the first guess makes a layout that reads its own message`() {
+        // No year in the message: the last 1 January.
+        val lastNewYear = MessageValues.noYear("1 Jan", LocalDate.now()).dayFirst
         val cases = listOf(
             Triple("INR 450.00 paid to Corner Shop on Jan 01, 2027 15:27:10 ref AB12", "450.00", newYear),
             Triple("INR 450.00 paid on Jan 01, 2027, ref 12", "450.00", newYear),
@@ -39,8 +41,8 @@ class LayoutCheckTest {
             Triple("On Fri, 01 Jan 2027 at 10:15 you paid 1 234,50 EUR at Shop", "1234.50", newYear),
             Triple("Spent on 25.12.26 EUR 12,50", "12.50", LocalDate.of(2026, 12, 25)),
             Triple("Sent 12.50.", "12.50", null),
-            Triple("INR 450.00 paid on Jan 01 15:27 ref", "450.00", null),
-            Triple("INR 450.00 paid on 01 Jan 15:27 ref", "450.00", null),
+            Triple("INR 450.00 paid on Jan 01 15:27 ref", "450.00", lastNewYear),
+            Triple("INR 450.00 paid on 01 Jan 15:27 ref", "450.00", lastNewYear),
             Triple("Paid 12.50 123 Shop", "12.50", null),
             Triple("Paid at 2027-01-01T14:30:00 EUR 5.00 now", "5.00", newYear),
         )
