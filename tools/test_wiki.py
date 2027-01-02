@@ -19,7 +19,9 @@ class WikiTest(unittest.TestCase):
     def test_pages_and_links_are_rewritten(self):
         root = self.repo("- [Home](home.md#cards)", "# Home\n\n[Help](help.md), [why](dev/architecture.md).\n")
         files = wiki.build(root, "v1.0.0")
-        self.assertEqual({"Home.md", "Home-screen.md", "_Sidebar.md"}, set(files))
+        self.assertEqual({"Home.md", "Home-screen.md", "_Sidebar.md", "_Footer.md"}, set(files))
+        self.assertIn("From v1.0.0.", files["_Footer.md"])
+        self.assertNotIn("copied from", files["Home.md"])
         self.assertIn(f"- [Home]({URL}/wiki/Home-screen)", files["_Sidebar.md"])
         self.assertIn(f"({URL}/wiki/Home-screen#cards)", files["Home.md"])
         self.assertIn(f"[why]({URL}/blob/v1.0.0/docs/dev/architecture.md)", files["Home-screen.md"])

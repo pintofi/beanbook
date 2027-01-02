@@ -87,14 +87,14 @@ def build(repo: Path, ref: str) -> dict[str, str]:
     if unlisted:
         raise ValueError(f"add these to docs/help.md: {', '.join(unlisted)}")
     source = "the main branch" if ref == "main" else ref
-    files = {"_Sidebar.md": side}
+    # GitHub shows _Footer.md under every page.
+    footer = (
+        f"From {source}. These pages are copied from `docs/`, so changes made in the Wiki are replaced. "
+        f"[Suggest a change]({GITHUB}/tree/main/docs).\n"
+    )
+    files = {"_Sidebar.md": side, "_Footer.md": footer}
     for page, name in names.items():
-        relative = page.relative_to(repo).as_posix()
-        files[f"{name}.md"] = (
-            rewrite(page.read_text(encoding="utf-8"), page, repo, names, ref)
-            + f"\n---\n\nFrom {source}. This page is copied from `{relative}`, so changes made in the Wiki are "
-            f"replaced. [Suggest a change]({GITHUB}/edit/main/{relative}).\n"
-        )
+        files[f"{name}.md"] = rewrite(page.read_text(encoding="utf-8"), page, repo, names, ref)
     return files
 
 
@@ -114,7 +114,7 @@ def main() -> int:
         args.out.mkdir(parents=True, exist_ok=True)
         for name, text in files.items():
             (args.out / name).write_text(text, encoding="utf-8")
-    print(f"wiki: {len(files) - 1} pages")
+    print(f"wiki: {len(files) - 2} pages")
     return 0
 
 
