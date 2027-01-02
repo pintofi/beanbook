@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,6 +79,10 @@ fun PluginsScreen(
      * (the engine's and Fava's load errors name the module that failed); unknown draws nothing.
      */
     status: (String) -> PluginStatus = { PluginStatus.Unknown },
+    /** What the open ledger brought with it and may not run yet. */
+    heldCode: List<String> = emptyList(),
+    onAllowCode: () -> String? = { null },
+    ledgerKey: String? = null,
 ) {
     // Replacing an added plugin picks its own file, so the card needs no wiring through the
     // activity: the state is the application's, like the other self-contained screens.
@@ -99,6 +104,10 @@ fun PluginsScreen(
     FolioPage(modifier = Modifier.readableMeasureCentred()) {
 
         UnsandboxedWarning(policy)
+        // Named here even when the ledger's text names none: this card is how their switches are freed.
+        val waiting = rows.filter { it.held }.map { it.plugin.name }
+        CodeHeldNotice((heldCode + waiting).distinct(), ledgerKey, onAllowCode)
+        LaunchedEffect(Unit) { app?.pluginsState?.refresh() }
 
         // Adding a plugin from a file is only for the edition that cannot download one:
         // in Expert the list below installs everything it offers, and the file route was
@@ -247,7 +256,9 @@ private fun PluginCard(
     Column {
         FolioSwitchRow(
             title = plugin.name,
-            checked = plugin.enabled,
+            detail = if (row.held) stringResource(R.string.code_held_switch) else null,
+            checked = plugin.enabled && !row.held,
+            enabled = !row.held,
             onCheckedChange = { onSetEnabled(plugin.id, it) },
             icon = Icons.Outlined.Extension,
             describe = "Load ${plugin.name}",

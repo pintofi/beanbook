@@ -27,6 +27,9 @@ Choose a folder, then turn on **Back up automatically**. Each run writes one fil
 2. Beanbook checks the file, rebuilds the ledger in a separate place and shows you a summary.
 3. Confirm to bring it in. It comes back as a new ledger and never replaces an existing one; your current ledger is kept so you can go back.
 
+A restored or imported ledger opens with its code off. If it names plugins, extensions or import settings of its
+own, Beanbook lists them with **Allow code**. Allow it only if you trust who made the ledger, even if that was you.
+
 ## Good to know
 
 - A backup that includes app data opens only in this version of Beanbook or a later one.

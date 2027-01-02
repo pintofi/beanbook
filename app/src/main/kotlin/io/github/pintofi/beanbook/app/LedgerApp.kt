@@ -1,5 +1,6 @@
 package io.github.pintofi.beanbook.app
 
+import io.github.pintofi.beanbook.app.ui.theme.Measure
 import io.github.pintofi.beanbook.app.ui.destructiveButtonColors
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -807,6 +808,18 @@ internal fun LedgerApp(
                                 // space it occupied does.
                                 val shown = androidx.compose.runtime.remember(recoveryNotice) { recoveryNotice }
                                 shown?.let { notice -> RecoveryBanner(notice, onDismiss = onDismissRecovery) }
+                            }
+                            // Not on the Plugins page, which has its own card.
+                            val (codeLater, notNow) =
+                                io.github.pintofi.beanbook.app.ui.rememberNotNow(activeProjectId, ledger?.heldCode)
+                            if (!codeLater && moreSection != MoreSection.PLUGINS) {
+                                io.github.pintofi.beanbook.app.ui.CodeHeldNotice(
+                                    ledger?.heldCode.orEmpty(),
+                                    activeProjectId,
+                                    plugins.onAllowCode,
+                                    Modifier.padding(horizontal = Measure.gutter, vertical = Measure.snug),
+                                    onNotNow = notNow,
+                                )
                             }
                             // Where the app is: the destination, whether the form is over it, and which More
                             // section is open. Peer destinations slide along the horizontal axis in the

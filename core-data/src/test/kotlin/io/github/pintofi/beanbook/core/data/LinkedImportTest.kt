@@ -74,7 +74,9 @@ class LinkedImportTest {
         return ProjectImporter(workspace, limits).importLinked(fake, ledger, mainFolders, id)
     }
 
-    private fun projectFiles(id: String) = workspace.projectDir(id).walkTopDown().filter { it.isFile }
+    // Without the held-code mark every import gets (HeldCodeTest).
+    private fun projectFiles(id: String) = workspace.projectDir(id).walkTopDown()
+        .filter { it.isFile && it.name != HeldCode.NAME }
         .map { it.relativeTo(workspace.projectDir(id)).path }.sorted().toList()
 
     @Test

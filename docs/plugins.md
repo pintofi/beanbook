@@ -10,6 +10,13 @@ Plugins** to add, update, hold back or remove them. This page walks through that
 Plugins are **not sandboxed**. A plugin you run can read and change your whole ledger and use the
 network, in both editions, and the Plugins screen says so at the top. Run only code you trust.
 
+## Code that arrives with a ledger
+
+A ledger you import or restore may name its own plugins, Fava extensions or import settings. They stay off, and a
+notice names them, until you tap **Allow code**. Until then the switches of the plugins it brought stay off too.
+Plugins that ship with Beancount and Fava still run. Some figures
+can differ while the code is off. Once allowed, it can read and change your ledgers and use the network.
+
 ## Adding a plugin
 
 - **Expert edition.** **Plugins you can install** lists tested plugins, and you can search the list.

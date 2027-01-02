@@ -178,7 +178,7 @@ class LoginGateTest(unittest.TestCase):
 
     def test_importers_cannot_be_run_from_a_shared_page(self):
         cookie = self.session_cookie()
-        for path in ("/hmw/api/extract", "/hmw/api/extract/"):
+        for path in ("/hmw/api/extract", "/hmw/api/extract/", "/hmw/api/imports", "/hmw/api/imports/"):
             status, _, _ = self.call(path=path, cookie=cookie)
             self.assertTrue(status.startswith("403"), f"{path}: {status}")
 

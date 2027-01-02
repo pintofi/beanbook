@@ -57,6 +57,11 @@ class LedgerReader(
         context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
     }.getOrDefault(0L)
 
+    /** The mark is in the ledger's folder, or above it when the main file is in a subfolder. */
+    private fun isHeld(ledgerPath: String): Boolean =
+        generateSequence(File(ledgerPath).absoluteFile.parentFile) { it.parentFile }
+            .any { File(it, "plugins/code-held").isFile }
+
     /**
      * @param pluginDirs the enabled plugins' directories, comma-separated. Beancount imports
      *   a plugin itself when it reaches a `plugin` directive; all this does is make them
@@ -74,7 +79,7 @@ class LedgerReader(
     ): Result<LedgerSnapshot> =
         withContext(io) {
             val inputs = SnapshotCache.Inputs(
-                journalLimit, pluginDirs, allowBridge, dateFrom, dateTo, appVersion,
+                journalLimit, pluginDirs, allowBridge, dateFrom, dateTo, appVersion, isHeld(ledgerPath),
             )
 
             // The cached answer first, and only if it still applies to the files on disk.
@@ -200,6 +205,7 @@ class LedgerReader(
         journal = root.optJSONArray("journal").map { it.toJournalEntry() }.asReversed(),
         errors = root.optJSONArray("errors").map { it.toLedgerError() },
         includedFiles = root.optJSONArray("included_files").toStringList(),
+        heldCode = root.optJSONArray("held_code").toStringList(),
         commodities = root.optJSONArray("commodities").toStringList(),
         documents = root.optJSONArray("documents").map { it.toDocumentDirective() },
         format = root.toLedgerFormat(),

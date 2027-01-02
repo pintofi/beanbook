@@ -125,6 +125,8 @@ internal class SnapshotCache(private val dir: File) {
          * of shape that somebody remembered to record; this covers all of them.
          */
         val appVersion: Long = 0L,
+        /** Whether the ledger's code is held: the same files then read differently. */
+        val held: Boolean = false,
     )
 
     /**
@@ -141,7 +143,7 @@ internal class SnapshotCache(private val dir: File) {
         // served for another, which would put the wrong figures on screen with no reload.
         digest.update(
             ("${inputs.journalLimit}|${inputs.pluginDirs}|${inputs.allowBridge}" +
-                "|${inputs.dateFrom}|${inputs.dateTo}|${inputs.appVersion}").toByteArray(),
+                "|${inputs.dateFrom}|${inputs.dateTo}|${inputs.appVersion}|${inputs.held}").toByteArray(),
         )
         // What is in the plugin directories, not only which directories they are. A plugin is
         // code the load runs, so installing, editing or removing one changes what the same
@@ -217,6 +219,6 @@ internal class SnapshotCache(private val dir: File) {
          * and silently missing it -- a screen quietly losing a column rather than a load
          * failing loudly.
          */
-        const val FORMAT = "9"
+        const val FORMAT = "10"
     }
 }

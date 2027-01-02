@@ -23,6 +23,8 @@ import time as time_module
 from pathlib import Path
 from typing import Any
 
+import held_code
+
 
 def _decimal_str(value: Any) -> str | None:
     """Amounts cross the boundary as strings, never as floats (invariant 1)."""
@@ -673,6 +675,7 @@ def inspect(
         "commodities": sorted(getters.get_commodity_directives(entries).keys()),
         "price_count": counts.get("Price", 0),
         "journal": journal,
+        "held_code": held_code.names(entries, options_map) if held_code.is_held(ledger_path) else [],
     }
     return json.dumps(payload, ensure_ascii=False, sort_keys=True)
 
@@ -894,7 +897,8 @@ def _shared(ledger_path: str, plugin_dirs: str, allow_bridge: bool, any_plugin: 
     import plugins
 
     directories = plugins._module_names(plugin_dirs)
-    key = (ledger_path, plugin_dirs, bool(allow_bridge), plugins.loader_cache_pattern(directories))
+    pattern = plugins.loader_cache_pattern(directories)
+    key = (ledger_path, plugin_dirs, bool(allow_bridge), pattern, held_code.is_held(ledger_path))
     with _LOAD_LOCK:
         cached = _ENTRY_CACHE
         if cached is not None and cached["key"][0] != ledger_path:

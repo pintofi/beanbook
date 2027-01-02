@@ -358,7 +358,8 @@ class ProjectRegistry(
                 .take(48)
                 .ifBlank { "ledger" }
 
-            if (base !in taken) return base
+            // "plugins" is a ledger's own folder name: as an id, a file beside the ledgers would mark them all.
+            if (base !in taken && base != "plugins") return base
             var suffix = 2
             while ("$base-$suffix" in taken) suffix++
             return "$base-$suffix"

@@ -14,6 +14,7 @@ import io.github.pintofi.beanbook.core.data.InstalledPlugin
 import io.github.pintofi.beanbook.core.data.PluginIntegrity
 import io.github.pintofi.beanbook.core.data.PluginSafeMode
 import io.github.pintofi.beanbook.core.data.PluginIndexDamaged
+import io.github.pintofi.beanbook.core.data.HeldCode
 import io.github.pintofi.beanbook.core.data.PluginStore
 import io.github.pintofi.beanbook.core.data.ReplaceResult
 import io.github.pintofi.beanbook.core.domain.PluginPolicy
@@ -34,6 +35,8 @@ data class PluginRow(
     val integrity: PluginIntegrity,
     /** The copy a replace set aside, which "Go back" restores; null when there is none. */
     val previous: InstalledPlugin? = null,
+    /** The ledger's code is off, so this cannot be switched on until it is allowed. */
+    val held: Boolean = false,
 )
 
 /**
@@ -85,7 +88,8 @@ class PluginsState(
             withContext(Dispatchers.IO) {
                 val store = store() ?: return@withContext
                 _safeMode.value = safe()?.isSafeMode == true
-                _rows.value = store.list().map { PluginRow(it, store.verify(it), store.previous(it.id)) }
+                val held = projectRoot?.let(HeldCode::isHeld) == true
+                _rows.value = store.list().map { PluginRow(it, store.verify(it), store.previous(it.id), held) }
                 // A list that cannot be read looks like "no plugins", which it is not.
                 store.indexProblem()?.let { _message.value = it }
             }
@@ -102,7 +106,9 @@ class PluginsState(
     fun enabledDirectories(of: File? = projectRoot): String {
         val root = of ?: return ""
         val store = PluginStore(root)
+        // A ledger that arrived with its code off loads none of its plugins, whatever their switches say.
         val plugins = PluginSafeMode(root).pluginsToLoad(store)
+            .filterNot { HeldCode.isHeld(root) }
             .map { store.directoryFor(it).absolutePath }
 
         // Packages the user fetched on demand (docs/on-demand-packages.md). They are

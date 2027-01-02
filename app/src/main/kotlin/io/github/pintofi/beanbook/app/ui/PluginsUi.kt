@@ -23,4 +23,6 @@ data class PluginsUi(
     val onSetEnabled: (String, Boolean) -> Unit,
     val onRemove: (String) -> Unit,
     val onSetSafeMode: (Boolean) -> Unit,
+    /** Allows the code that arrived with the open ledger; the reason it could not, or null. */
+    val onAllowCode: () -> String? = { null },
 )
