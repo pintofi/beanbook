@@ -192,10 +192,12 @@ def guard_fava() -> None:
 
 
 def _keep_queries_off_files() -> None:
-    """The query page answers on screen only: the shell's command for writing to a file does nothing."""
+    """The query page answers on screen only. What writes a file, opens one or prints to the log does nothing."""
     from fava.core.query_shell import FavaBQLShell
 
-    FavaBQLShell.do_output = FavaBQLShell.noop
+    # `CREATE TABLE ... USING 'csv:<path>'` opens any path the engine can read.
+    for command in ("do_output", "do_parse", "do_errors", "on_CreateTable", "on_Insert"):
+        setattr(FavaBQLShell, command, FavaBQLShell.noop)
 
 
 def _record_extension_errors(flask_app) -> None:

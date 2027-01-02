@@ -66,6 +66,23 @@ class SharedQueryTest(unittest.TestCase):
         status, _, body = self.query("api/query", "SELECT 1 + 1")
         self.assertEqual(200, status, body)
 
+    def test_the_query_page_cannot_open_a_file(self):
+        missing = self.dir / "nothing.csv"
+        for route in ("api/query", "download-query/query_result.csv"):
+            # The same answer either way, so it does not say whether a file is there.
+            answers = []
+            for path in (self.kept, missing):
+                status, _, body = self.query(route, f"CREATE TABLE t (a str) USING 'csv:{path}'")
+                self.assertNotIn("No such file", body)
+                answers.append((status, body))
+            self.assertEqual(answers[0], answers[1])
+        for command in (".errors", ".parse SELECT 1"):
+            status, _, body = self.query("api/query", command)
+            self.assertEqual(200, status, body)
+            self.assertIn("Doesn't do anything", body)
+        status, _, body = self.query("api/query", f"CREATE TABLE t (a str) USING 'csv:{missing}'")
+        self.assertIn("Doesn't do anything", body)
+
 
 if __name__ == "__main__":
     unittest.main()
