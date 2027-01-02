@@ -113,7 +113,7 @@ with or endorsed by them.
 <sub><b>Reports</b>: Fava itself, dressed in the app's colours.</sub>
 </td>
 <td align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/documents-dark.webp"><img src="docs/assets/screenshots/documents-light.webp" width="240" alt="Documents, Organize tab: two PDFs. One attached to the 2026-09-12 Corner grocer entry, one filed under Expenses:Home:Utilities. Each has a View button and a menu."></picture><br>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/documents-dark.webp"><img src="docs/assets/screenshots/documents-light.webp" width="240" alt="Documents, Organise tab: two PDFs. One attached to the 2026-09-12 Corner grocer entry, one filed under Expenses:Home:Utilities. Each has a View button and a menu."></picture><br>
 <sub><b>Documents</b>: receipts filed under an entry or an account.</sub>
 </td>
 </tr>
@@ -525,7 +525,7 @@ What is planned, as a checklist. Each item is an issue; [ROADMAP.md](ROADMAP.md)
 and the status of every item, and the [changelog](CHANGELOG.md) lists what each release changed.
 
 <details>
-<summary><b>Shipped: 1.0 to 1.1.0</b></summary>
+<summary><b>Shipped: 1.0 to 1.2.0</b></summary>
 
 - [x] **1.0**: local Beancount and Fava on the phone, entry forms, documents and scanning, backup,
 - [x] **1.0.1**: one APK per processor type, Trash for deleted projects, and fixes from the repository review
@@ -537,14 +537,16 @@ and the status of every item, and the [changelog](CHANGELOG.md) lists what each 
 - [x] **1.0.7 Trust and polish, continued**: an entry form you can finish from the keyboard, a What's new sheet, and Undo for account changes
 - [x] **1.0.8 Trust and polish, continued**: add an entry from shared text, a Quick Settings tile or a launcher shortcut, a Save to choice, and longer first-run pages
 - [x] **1.1.0 Capture**: bank-message layouts and the Ready to add inbox (texts and banking-app notifications in the Expert edition), templates with reminders, rules for shared messages, photos and PDFs, and Files as a ledger-folder explorer
+- [x] **1.1.1 and 1.1.2**: smoother movement between pages, and fixes
+- [x] **1.2.0**: layouts from a pasted message, backups you can check and limit, code in imported ledgers held until allowed, and many fixes
 
 </details>
 
-- [ ] **1.2.0 Reconcile and import** (now): check the ledger against the bank
+- [ ] **1.3.0 Reconcile and import** (now): check the ledger against the bank
   - [ ] A reconcile screen ([#26](https://github.com/pintofi/beanbook/issues/26)): compare the ledger with a bank statement, line by line
   - [ ] Import bank statements on the phone ([#27](https://github.com/pintofi/beanbook/issues/27)): the Beancount importers are already bundled
   - [ ] Syncthing conflict files in Mirror ([#28](https://github.com/pintofi/beanbook/issues/28)): a common way to sync a ledger folder, and it leaves conflict copies
-- [ ] **1.3.0 Reach**: use it with less setup and more of the world
+- [ ] **1.4.0 Reach**: use it with less setup and more of the world
   - [ ] A send queue for a remote Fava ([#29](https://github.com/pintofi/beanbook/issues/29)): add entries when the server is not reachable
   - [ ] Price updates on request, Expert edition ([#30](https://github.com/pintofi/beanbook/issues/30)): opt-in, never automatic
   - [ ] Translations ([#31](https://github.com/pintofi/beanbook/issues/31)), on [Hosted Weblate](https://hosted.weblate.org/): Beancount has a large non-English community

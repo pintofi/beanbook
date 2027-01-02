@@ -326,7 +326,7 @@ def documents(dev):
     dev.tab("More")
     dev.scroll_to("Documents", prefix=True)
     dev.tap("Documents", prefix=True)
-    dev.tap("Organize")
+    dev.tap("Organise")
     time.sleep(1.5)
 
 

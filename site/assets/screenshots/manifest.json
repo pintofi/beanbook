@@ -50,7 +50,7 @@
           "y": 81.8
         }
       ],
-      "notes_image": "4f1e37b6eb04a2352be4f1f4179bb20c828ac4d914aacec5407d72eff6fef1c8"
+      "notes_image": "296e2bea998be58e02f738c3cf6943111974ccf54234c41558e0952c30983919"
     },
     {
       "id": "journal",
@@ -95,7 +95,7 @@
           "y": 83.9
         }
       ],
-      "notes_image": "e6447d5cbef2fbb011269d12256f9dc442ee4b6825ba5f4b9cc565d7c89f3eb2"
+      "notes_image": "b35cef596a49dd7ca42342567256869a66500b93f276a6df1048577a28d48139"
     },
     {
       "id": "detail",
@@ -140,7 +140,7 @@
           "y": 90.7
         }
       ],
-      "notes_image": "a9a3f904a4dc3acefa04935d7931165ce008ddf15090586013036de00152a695"
+      "notes_image": "9cdc10caa84a464f8e34ef637c2aa9a9a9b240a543e0a5076c37ab4370370b84"
     },
     {
       "id": "entry",
@@ -179,7 +179,7 @@
           "y": 60.5
         }
       ],
-      "notes_image": "6d7a7f8b7ba38c708ecd97de9bd568c95b04206dd63a1ccf5194f221de6b0ad8"
+      "notes_image": "2de13eab210c5c5edfbc726a1a1e8a3c003c93c66d8d645f6ab8bc7b45fcd746"
     },
     {
       "id": "preview",
@@ -200,7 +200,7 @@
           "label": "Postings",
           "text": "Each posting is an account and an amount. The form says what does not balance before you save.",
           "x": 37.4,
-          "y": 44.7
+          "y": 45.7
         },
         {
           "target": "2026-09-18 * ",
@@ -208,14 +208,14 @@
           "text": "The exact lines, in the source face. What you see is what lands in the file.",
           "prefix": true,
           "x": 97.6,
-          "y": 63.6
+          "y": 64.6
         },
         {
           "target": "Save as template",
           "label": "Save as a template",
           "text": "Keep this entry's shape, without its date, to start from next time.",
           "x": 41.4,
-          "y": 75.4
+          "y": 76.4
         },
         {
           "target": "Save entry",
@@ -225,7 +225,7 @@
           "y": 91.5
         }
       ],
-      "notes_image": "3ce36f2f81259b1552a9633b3647543c90865133c5a2ef833e90592348f1423a"
+      "notes_image": "dfd11cbbaa71aaadf74388417a5e260b4f1690ed4b2fdafaa1b1dc32adc3038f"
     },
     {
       "id": "balances",
@@ -263,7 +263,7 @@
           "y": 43.2
         }
       ],
-      "notes_image": "d701be28a80d7401f06b3cc11b742a873bbeca5123eb246ef26e895c72699ec7"
+      "notes_image": "b2eb91f8f468d57dab4259ca21cf0c1a25b1fe80651a6b18bba79d3abcd3c84b"
     },
     {
       "id": "reports",
@@ -301,19 +301,19 @@
           "text": "Income and expenses by month, drawn from the ledger itself."
         }
       ],
-      "notes_image": "6adac9b255e5c55d2fb07d9cecf36654f28af6a26e9d0a60887f51972b2db526"
+      "notes_image": "ae8ce0bfe20427a87c9c213df7086ae488f21c5a4bff5d4bf6ac76f6a80036fa"
     },
     {
       "id": "documents",
-      "alt": "The Documents screen's Organize tab: two receipts, each with the account it is filed under, a View button and a menu.",
+      "alt": "The Documents screen's Organise tab: two receipts, each with the account it is filed under, a View button and a menu.",
       "title": "Documents",
       "caption": "Receipts and statements, photographed or attached, filed under an account or an entry.",
       "overview": "Receipts and statements in the ledger, each filed under an account or linked from an entry.",
       "notes": [
         {
-          "target": "Organize",
-          "label": "Add and organize",
-          "text": "Scan or attach on Add; Organize lists every document in the ledger.",
+          "target": "Organise",
+          "label": "Add and organise",
+          "text": "Scan or attach on Add; Organise lists every document in the ledger.",
           "x": 82.7,
           "y": 19.0
         },
@@ -334,7 +334,7 @@
           "y": 39.9
         }
       ],
-      "notes_image": "ef02386a8b0cab09086668b2cbd039c1190b392be8ef3f8fd37a0a72decdec09"
+      "notes_image": "3225bdba9c372e5bf2a9faa88ec911801510af165d6b62e71c2bc7784efef9f9"
     },
     {
       "id": "more",
@@ -343,13 +343,13 @@
       "caption": "Ledgers, accounts, files and documents, kept out of the way of the five main screens.",
       "overview": "Everything that is not one of the five main screens, in one list. This is the top of it.",
       "notes": [],
-      "notes_image": "815ee4389b25bc94569ebddad98174d5feb2df2c4949c41af052341a342c0c96"
+      "notes_image": "850d02aa3bb6c08da308b93ede60a2e695052e113ba00b3b5bcabf2ffbcfc0d5"
     }
   ],
   "capture": {
-    "on": "2026-12-28",
-    "app": "1.1.2",
-    "commit": "50ecd3be759d918c40c1f47c620e0107c9cdf9ad",
+    "on": "2027-01-02",
+    "app": "1.2.0",
+    "commit": "9aa5674677eb33f5fbc41e9da1663f45d62ca27c",
     "device": "Android emulator, 1080x1920 at 420 dpi, font scale 1.0, en-US, portrait",
     "fixture": "fixtures/site-screenshots/household",
     "clock": "2026-09-18",

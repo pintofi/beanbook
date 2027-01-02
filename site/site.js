@@ -364,19 +364,19 @@
           },
           {
             "x": 37.4,
-            "y": 44.7,
+            "y": 45.7,
             "label": "Postings",
             "text": "Each posting is an account and an amount. The form says what does not balance before you save."
           },
           {
             "x": 97.6,
-            "y": 63.6,
+            "y": 64.6,
             "label": "Will be written as",
             "text": "The exact lines, in the source face. What you see is what lands in the file."
           },
           {
             "x": 41.4,
-            "y": 75.4,
+            "y": 76.4,
             "label": "Save as a template",
             "text": "Keep this entry's shape, without its date, to start from next time."
           },
@@ -455,8 +455,8 @@
           {
             "x": 82.7,
             "y": 19.0,
-            "label": "Add and organize",
-            "text": "Scan or attach on Add; Organize lists every document in the ledger."
+            "label": "Add and organise",
+            "text": "Scan or attach on Add; Organise lists every document in the ledger."
           },
           {
             "x": 80.8,

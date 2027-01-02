@@ -17,8 +17,10 @@ are named that way.
 
 ## Shipped
 <details>
-<summary><b>Shipped 1.0.0 to 1.1.0:</b></summary>
+<summary><b>Shipped 1.0.0 to 1.2.0:</b></summary>
   
+- **1.2.0** (2027-01-02): layouts from a pasted message that read more dates and amounts, backups you can check and limit, code in imported ledgers held until you allow it, scroll bars and wallpaper colours, and many fixes. See the [changelog](CHANGELOG.md).
+- **1.1.1 and 1.1.2** (2026-12-25, 2026-12-28): smoother movement between pages, and fixes. See the [changelog](CHANGELOG.md).
 - **1.1.0** (2026-12-19): capture. Share a bank message and name its layout, and the next one like it arrives filled in under Ready to add (the Expert edition can read texts and banking-app notifications too); entry templates with reminders and rules that suggest the account; shared photos and PDFs; Files as an explorer for the whole ledger folder with a better editor; a tour, Help buttons and a page of what is new after an update. See the [changelog](CHANGELOG.md).
 - **1.0.8** (2026-12-10): add an entry from shared text, a Quick Settings tile or a launcher shortcut, each asking which project when there is more than one; an entry you are typing is kept; a Save to choice and an Entry files page; longer first-run pages with Read more links, a welcome page of three ways in, and a ready page that says what Beancount found. See the [changelog](CHANGELOG.md).
 - **1.0.7** (2026-12-05): an entry form you can finish from the keyboard (Next walks the boxes, a problem is said once its field is left, Save lists everything), a What's new sheet after each update, two short first-run pages on Beancount and Fava, and Undo for opening or closing an account
@@ -32,7 +34,7 @@ are named that way.
 
 </details>
 
-## Now: 1.2.0 Reconcile and import
+## Now: 1.3.0 Reconcile and import
 
 | Item | Status | Why |
 |---|---|---|
@@ -40,12 +42,9 @@ are named that way.
 | Import bank statements on the phone ([#27](https://github.com/pintofi/beanbook/issues/27)) | proposed | The importers are already bundled |
 | Syncthing conflict files in Mirror ([#28](https://github.com/pintofi/beanbook/issues/28)) | proposed | A common way to sync a ledger folder |
 
-The visual redesign (grouped folio rows, shapes, motion and wide screens) is **accepted** and on `main`, not yet
-in a release. The screens it changes are checked by screenshot tests.
-
 ## Later
 
-**1.3.0 Reach**
+**1.4.0 Reach**
 
 | Item | Status | Why |
 |---|---|---|
@@ -68,4 +67,4 @@ when a milestone takes it. A bug is not a roadmap item: use the
 [bug form](https://github.com/pintofi/beanbook/issues/new?template=bug_report.yml). Security
 problems go through [SECURITY.md](SECURITY.md).
 
-Last reviewed: 2026-12-19. The README carries a shorter checklist of the same plan; this page is the detail.
+Last reviewed: 2027-01-02. The README carries a shorter checklist of the same plan; this page is the detail.

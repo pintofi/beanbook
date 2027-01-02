@@ -37,7 +37,7 @@ internal class Feature(
  * app never carries old pages and never repeats one (the version shown is remembered by `WhatsNewRecord`).
  * `NewFeaturesTest` fails a build whose version has reached a new minor without its page.
  */
-internal val NEW_FEATURES: Pair<String, List<Feature>>? = "1.1.0" to NEW_1_1_FEATURES
+internal val NEW_FEATURES: Pair<String, List<Feature>>? = "1.2.0" to NEW_1_2_FEATURES
 
 /** [NEW_FEATURES] as this edition shows it: without the Expert-only features in Play, and null when none is left. */
 internal fun newFeaturesPage(): Pair<String, List<Feature>>? = NEW_FEATURES?.let { (version, all) ->
